@@ -266,8 +266,6 @@ $router->get('/api/calendar/events', [CalendarController::class, 'apiEvents']);
 $router->post('/api/calendar/events', [CalendarController::class, 'create']);
 $router->post('/api/calendar/events/:id', [CalendarController::class, 'update']);
 $router->post('/api/calendar/events/:id/delete', [CalendarController::class, 'delete']);
-$router->post('/api/calendar/vacations', [CalendarController::class, 'createVacation']);
-$router->post('/api/calendar/vacations/:id/delete', [CalendarController::class, 'deleteVacation']);
 $router->post('/api/calendar/caldav', [CalendarController::class, 'addCalDAV']);
 $router->post('/api/calendar/caldav/:id/sync', [CalendarController::class, 'syncCalDAV']);
 $router->post('/api/calendar/caldav/:id/delete', [CalendarController::class, 'deleteCalDAV']);
@@ -569,6 +567,10 @@ $router->post('/api/budget/recurring', [BudgetController::class, 'createRecurrin
 $router->post('/api/budget/recurring/:id', [BudgetController::class, 'updateRecurring']);
 $router->post('/api/budget/recurring/:id/delete', [BudgetController::class, 'deleteRecurring']);
 $router->get('/api/budget/chart', [BudgetController::class, 'chartData']);
+$router->get('/api/budget/trend', [BudgetController::class, 'trendData']);
+$router->post('/api/budget/account', [BudgetController::class, 'createAccount']);
+$router->post('/api/budget/account/:id', [BudgetController::class, 'updateAccount']);
+$router->post('/api/budget/account/:id/delete', [BudgetController::class, 'deleteAccount']);
 $router->get('/api/budget/suggest-category', [BudgetController::class, 'suggestCategory']);
 
 // Custody

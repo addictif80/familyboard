@@ -63,7 +63,7 @@ function eventClickAction(e) {
     if (type === 'custody')  return `window.location='${BASE_URL}/custody'`;
     if (type === 'project')  return `window.location='${BASE_URL}/projects/${e.extendedProps.project_id}'`;
     if (type === 'birthday') return `window.location='${BASE_URL}/contacts'`;
-    if (type === 'vacation') return `deleteVacationPrompt(${e.extendedProps.vacation_id})`;
+    if (type === 'leave') return `deleteVacationPrompt(${e.extendedProps.leave_id})`;
     if (type === 'school_holiday') return '';
     return `openEventDetails(${JSON.stringify(e.id)})`;
 }
@@ -204,7 +204,7 @@ function renderCalendar() {
             const typeLabel = isCustody ? ' (Garde alternée)'
                 : e.extendedProps?.type === 'project'  ? ' (Projet)'
                 : e.extendedProps?.type === 'birthday' ? ' (Anniversaire)'
-                : e.extendedProps?.type === 'vacation' ? ' — cliquer pour supprimer'
+                : e.extendedProps?.type === 'leave' ? ' — cliquer pour supprimer'
                 : '';
             // Un seul attribut style (un doublon était ignoré par le parseur, laissant les
             // puces non cliquables) ; titre échappé dans son intégralité.
@@ -650,38 +650,14 @@ function formatDateISO(d) {
     return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
 
-// ── Vacations ────────────────────────────────────────────────
-
-function openVacationModal(dateStr) {
-    const today = dateStr || formatDateISO(new Date());
-    document.getElementById('vac-title').value = 'Congé';
-    document.getElementById('vac-start').value = today;
-    document.getElementById('vac-end').value   = today;
-    openModal('vacation-modal');
-}
-
-async function saveVacation() {
-    const title = document.getElementById('vac-title').value.trim() || 'Congé';
-    const start = document.getElementById('vac-start').value;
-    const end   = document.getElementById('vac-end').value;
-    if (!start || !end) { Dialog.toast('Dates requises.', 'error'); return; }
-    if (end < start)    { Dialog.toast('La fin doit être après le début.', 'error'); return; }
-
-    const result = await apiFetch(`${BASE_URL}/api/calendar/vacations`, {
-        method: 'POST',
-        body: JSON.stringify({ title, start_date: start, end_date: end }),
-    });
-    if (result?.success) {
-        closeModal('vacation-modal');
-        loadEvents();
-    } else {
-        Dialog.toast('Erreur : ' + (result?.error || 'inconnue'), 'error');
-    }
-}
-
+// ── Congés ───────────────────────────────────────────────────
+// Poser un congé se fait uniquement depuis /leave (bouton "+ Congé" du calendrier y renvoie
+// directement, formulaire ouvert — voir templates/leave/index.php) : un seul formulaire de
+// saisie au lieu de deux pour la même donnée. La suppression reste possible ici en un clic sur
+// l'événement, sans quitter le calendrier.
 async function deleteVacationPrompt(id) {
     if (!await Dialog.confirm('Supprimer ce congé ?')) return;
-    const result = await apiFetch(`${BASE_URL}/api/calendar/vacations/${id}/delete`, { method: 'POST' });
+    const result = await apiFetch(`${BASE_URL}/api/leave/${id}/delete`, { method: 'POST' });
     if (result?.success) loadEvents();
     else Dialog.toast('Erreur lors de la suppression.', 'error');
 }

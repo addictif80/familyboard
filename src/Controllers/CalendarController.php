@@ -7,7 +7,7 @@ use App\Models\Event;
 use App\Models\CalDAVSource;
 use App\Models\Family;
 use App\Models\User;
-use App\Models\Vacation;
+use App\Models\LeaveRequest;
 use App\Models\SchoolHoliday;
 use App\Models\Notification;
 use App\Models\FamilyFriend;
@@ -156,22 +156,27 @@ class CalendarController extends BaseController
                 });
             }
 
-            // Personal vacations
+            // Congés (source unique : leave_requests, aussi affichés sur /leave — voir
+            // LeaveRequestController. Anciennement sa propre table "vacations", désormais
+            // fusionnée pour que poser un congé ici ou depuis /leave produise le même résultat
+            // partout, au lieu de deux listes qui ne se voyaient jamais entre elles).
             if (!empty($_GET['vacations'])) {
                 $safe('vacations', function () use (&$formatted, $user, $start, $end) {
-                $vacations = Vacation::getByFamily($user['family_id'], $start, $end);
-                foreach ($vacations as $v) {
+                $leaves = LeaveRequest::getForRange($user['family_id'], $start, $end);
+                foreach ($leaves as $v) {
+                    $t = LeaveRequest::TYPES[$v['leave_type']] ?? LeaveRequest::TYPES['autre'];
+                    $title = trim($v['title'] ?? '') ?: $t['label'];
                     $formatted[] = [
-                        'id'    => 'vacation_' . $v['id'],
-                        'title' => '🏖 ' . $v['title'] . ' — ' . $v['user_name'],
+                        'id'    => 'leave_' . $v['id'],
+                        'title' => $t['icon'] . ' ' . $title . ' — ' . $v['user_name'],
                         'start' => $v['start_date'],
                         'end'   => date('Y-m-d', strtotime($v['end_date'] . ' +1 day')),
                         'allDay'=> true,
                         'color' => $v['user_color'],
                         'extendedProps' => [
-                            'type'        => 'vacation',
-                            'vacation_id' => (int)$v['id'],
-                            'user_id'     => (int)$v['user_id'],
+                            'type'     => 'leave',
+                            'leave_id' => (int)$v['id'],
+                            'user_id'  => (int)$v['user_id'],
                         ],
                     ];
                 }
@@ -421,43 +426,9 @@ class CalendarController extends BaseController
         });
     }
 
-    // ── Vacations ────────────────────────────────────────────────
-
-    public function createVacation(array $params): void
-    {
-        $this->requireAuth();
-        $this->json(function () {
-            $user = Session::user();
-            $data = $this->jsonInput();
-            if (empty($data['start_date']) || empty($data['end_date'])) {
-                return ['success' => false, 'error' => 'Dates requises'];
-            }
-            if ($data['start_date'] > $data['end_date']) {
-                return ['success' => false, 'error' => 'La date de fin doit être après la date de début'];
-            }
-            $id = Vacation::create($user['family_id'], $user['id'], $data);
-            return ['success' => true, 'id' => $id];
-        });
-    }
-
-    public function deleteVacation(array $params): void
-    {
-        $this->requireAuth();
-        $this->json(function () use ($params) {
-            $user     = Session::user();
-            $id       = (int)$params['id'];
-            $vacation = Vacation::getById($id);
-            if (!$vacation || $vacation['family_id'] !== $user['family_id']) {
-                return ['success' => false, 'error' => 'Non autorisé'];
-            }
-            // Only the owner can delete their vacation
-            if ($vacation['user_id'] !== $user['id']) {
-                return ['success' => false, 'error' => 'Vous ne pouvez supprimer que vos propres congés'];
-            }
-            Vacation::delete($id);
-            return ['success' => true];
-        });
-    }
+    // Poser/supprimer un congé depuis le calendrier passe désormais par
+    // LeaveRequestController::create()/delete() (/api/leave), même logique que la page /leave
+    // dédiée — plus de doublon createVacation()/deleteVacation() ici.
 
     public function addCalDAV(array $params): void
     {

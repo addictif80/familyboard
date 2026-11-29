@@ -9,10 +9,21 @@ ob_start();
         <?php
         $prevMonth = date('Y-m', strtotime($month . '-01 -1 month'));
         $nextMonth = date('Y-m', strtotime($month . '-01 +1 month'));
+        $accountQs = $accountId ? '&account_id=' . $accountId : '';
         ?>
-        <a href="?month=<?= $prevMonth ?>" class="btn btn-secondary btn-sm">‹</a>
+        <a href="?month=<?= $prevMonth . $accountQs ?>" class="btn btn-secondary btn-sm">‹</a>
         <h3><?= \App\Core\DateHelper::monthYearUc($month . '-01') ?></h3>
-        <a href="?month=<?= $nextMonth ?>" class="btn btn-secondary btn-sm">›</a>
+        <a href="?month=<?= $nextMonth . $accountQs ?>" class="btn btn-secondary btn-sm">›</a>
+
+        <select id="budget-account-filter" onchange="location.href = '?month=<?= $month ?>' + (this.value ? '&account_id=' + this.value : '')" style="margin-left:auto">
+            <option value="">Tous les comptes</option>
+            <?php foreach ($accounts as $a): ?>
+                <option value="<?= $a['id'] ?>" <?= ((int)($accountId ?? 0) === (int)$a['id']) ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($a['icon']) ?> <?= htmlspecialchars($a['name']) ?><?= $a['is_closed'] ? ' (clôturé)' : '' ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <button class="btn btn-secondary btn-sm" onclick="openAccountsModal()">🏦 Comptes</button>
     </div>
 
     <!-- Summary cards -->
@@ -36,6 +47,10 @@ ob_start();
                 &nbsp;/&nbsp;
                 <span style="color:var(--danger)">-<?= number_format($recurringSummary['expenses'], 2, ',', ' ') ?> €</span>
             </span>
+        </div>
+        <div class="summary-card <?= $cumulativeBalance >= 0 ? 'summary-positive' : 'summary-negative' ?>">
+            <span class="summary-label">Solde cumulé<?= $accountId ? ' (ce compte)' : '' ?></span>
+            <span class="summary-amount"><?= ($cumulativeBalance >= 0 ? '+' : '') . number_format($cumulativeBalance, 2, ',', ' ') ?> €</span>
         </div>
     </div>
 
@@ -81,7 +96,10 @@ ob_start();
                         <td class="<?= $r['type'] === 'income' ? 'amount-income' : 'amount-expense' ?>">
                             <?= $r['type'] === 'income' ? '+' : '-' ?><?= number_format($r['amount'], 2, ',', ' ') ?> €
                         </td>
-                        <td><?= $r['category_icon'] ? htmlspecialchars($r['category_icon']) . ' ' : '' ?><?= htmlspecialchars($r['category_name'] ?? '—') ?></td>
+                        <td>
+                            <?= $r['category_icon'] ? htmlspecialchars($r['category_icon']) . ' ' : '' ?><?= htmlspecialchars($r['category_name'] ?? '—') ?>
+                            <?php if ($r['account_name']): ?><br><small style="color:var(--text-muted)"><?= htmlspecialchars($r['account_icon']) ?> <?= htmlspecialchars($r['account_name']) ?></small><?php endif; ?>
+                        </td>
                         <td>
                             <div style="display:flex;align-items:center;gap:.4rem">
                                 <?= \App\Core\Avatar::html($r['user_avatar'] ?? null, $r['user_color'], $r['user_name'], 'user-avatar user-avatar-xs') ?>
@@ -109,6 +127,57 @@ ob_start();
         <?php endif; ?>
     </div>
 
+    <?php if (!$accountId && $accounts): ?>
+    <!-- Comparatif par compte -->
+    <div class="card" style="margin-bottom:1.25rem">
+        <div class="card-header">
+            <h3>🏦 Par compte</h3>
+        </div>
+        <div class="recurring-table-wrap">
+            <table class="recurring-table">
+                <thead>
+                    <tr>
+                        <th>Compte</th>
+                        <th>Propriétaires</th>
+                        <th>Solde du mois</th>
+                        <th>Solde cumulé</th>
+                        <th>Charges fixes / mois</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($accountsOverview as $a): ?>
+                    <tr>
+                        <td><a href="?month=<?= $month ?>&account_id=<?= $a['id'] ?>"><?= htmlspecialchars($a['icon']) ?> <?= htmlspecialchars($a['name']) ?></a></td>
+                        <td><?= htmlspecialchars(implode(', ', array_map(fn($o) => $o['name'], $a['owners']))) ?: '—' ?></td>
+                        <td class="<?= ($a['month_income'] - $a['month_expenses']) >= 0 ? 'amount-income' : 'amount-expense' ?>">
+                            <?= number_format($a['month_income'] - $a['month_expenses'], 2, ',', ' ') ?> €
+                        </td>
+                        <td class="<?= $a['cumulative_balance'] >= 0 ? 'amount-income' : 'amount-expense' ?>">
+                            <?= number_format($a['cumulative_balance'], 2, ',', ' ') ?> €
+                        </td>
+                        <td>
+                            <span style="color:var(--success)">+<?= number_format($a['recurring_monthly_income'], 2, ',', ' ') ?> €</span>
+                            &nbsp;/&nbsp;
+                            <span style="color:var(--danger)">-<?= number_format($a['recurring_monthly_expenses'], 2, ',', ' ') ?> €</span>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- Évolution mensuelle -->
+    <div class="card" style="margin-bottom:1.25rem">
+        <div class="card-header">
+            <h3>📈 Évolution (12 derniers mois)<?= $accountId ? ' — ce compte' : '' ?></h3>
+        </div>
+        <div style="position:relative;min-height:220px">
+            <canvas id="budget-trend-chart"></canvas>
+        </div>
+    </div>
+
     <div class="budget-main-grid">
         <!-- Transactions -->
         <div class="card">
@@ -122,7 +191,7 @@ ob_start();
                         <div class="tx-icon"><?= htmlspecialchars($tx['category_icon'] ?? '💰') ?></div>
                         <div class="tx-body">
                             <strong><?= htmlspecialchars($tx['title']) ?></strong>
-                            <small><?= htmlspecialchars($tx['category_name'] ?? 'Sans catégorie') ?> · <?= date('d/m', strtotime($tx['date'])) ?> · <?= htmlspecialchars($tx['user_name']) ?></small>
+                            <small><?= htmlspecialchars($tx['category_name'] ?? 'Sans catégorie') ?> · <?= date('d/m', strtotime($tx['date'])) ?> · <?= htmlspecialchars($tx['user_name']) ?><?= $tx['account_name'] ? ' · ' . htmlspecialchars($tx['account_icon']) . ' ' . htmlspecialchars($tx['account_name']) : '' ?></small>
                         </div>
                         <span class="tx-amount <?= $tx['type'] === 'income' ? 'amount-income' : 'amount-expense' ?>">
                             <?= $tx['type'] === 'income' ? '+' : '-' ?><?= number_format($tx['amount'], 2, ',', ' ') ?> €
@@ -225,14 +294,25 @@ ob_start();
                 <div class="form-group"><label>Montant (€)</label><input type="number" id="tx-amount" step="0.01" min="0"></div>
                 <div class="form-group"><label>Date</label><input type="date" id="tx-date" value="<?= date('Y-m-d') ?>"></div>
             </div>
-            <div class="form-group">
-                <label>Catégorie <small id="tx-category-hint" style="color:var(--text-muted)"></small></label>
-                <select id="tx-category">
-                    <option value="">Sans catégorie</option>
-                    <?php foreach ($categories as $cat): ?>
-                        <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['icon']) ?> <?= htmlspecialchars($cat['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Catégorie <small id="tx-category-hint" style="color:var(--text-muted)"></small></label>
+                    <select id="tx-category">
+                        <option value="">Sans catégorie</option>
+                        <?php foreach ($categories as $cat): ?>
+                            <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['icon']) ?> <?= htmlspecialchars($cat['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Compte</label>
+                    <select id="tx-account">
+                        <option value="">Sans compte</option>
+                        <?php foreach ($accounts as $a): ?>
+                            <option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['icon']) ?> <?= htmlspecialchars($a['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
             <div class="form-group"><label>Notes</label><textarea id="tx-notes" rows="2"></textarea></div>
         </div>
@@ -304,6 +384,15 @@ ob_start();
                         <?php endforeach; ?>
                     </select>
                 </div>
+            </div>
+            <div class="form-group">
+                <label>Compte</label>
+                <select id="rec-account">
+                    <option value="">Sans compte</option>
+                    <?php foreach ($accounts as $a): ?>
+                        <option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['icon']) ?> <?= htmlspecialchars($a['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
             <div class="form-group">
                 <label>Alerte email (jours avant)</label>
@@ -378,9 +467,60 @@ ob_start();
     </div>
 </div>
 
+<!-- Accounts Modal -->
+<div class="modal-overlay" id="accounts-modal" style="display:none">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Comptes</h3>
+            <button onclick="closeModal('accounts-modal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div id="account-list">
+                <?php foreach ($accounts as $a): ?>
+                    <div class="cat-manage-item" data-id="<?= $a['id'] ?>">
+                        <span><?= htmlspecialchars($a['icon']) ?> <?= htmlspecialchars($a['name']) ?><?= $a['is_closed'] ? ' (clôturé)' : '' ?>
+                            — <small style="color:var(--text-muted)"><?= htmlspecialchars(implode(', ', array_map(fn($o) => $o['name'], $a['owners']))) ?: 'aucun propriétaire' ?></small>
+                        </span>
+                        <span>
+                            <button onclick='openEditAccountModal(<?= htmlspecialchars(json_encode($a)) ?>)' class="btn-icon-sm">✏️</button>
+                            <button onclick="deleteAccount(<?= $a['id'] ?>)" class="btn-icon-sm">🗑</button>
+                        </span>
+                    </div>
+                <?php endforeach; ?>
+                <?php if (empty($accounts)): ?><p class="empty-state">Aucun compte. Un compte joint, c'est juste un compte avec plusieurs propriétaires cochés ci-dessous.</p><?php endif; ?>
+            </div>
+            <hr>
+            <h4 id="account-form-title">Nouveau compte</h4>
+            <input type="hidden" id="account-id">
+            <div class="form-row">
+                <div class="form-group" style="flex:2"><label>Nom</label><input type="text" id="account-name" placeholder="Compte courant, Livret A, Compte joint…"></div>
+                <div class="form-group"><label>Icône</label><input type="text" id="account-icon" placeholder="🏦" style="width:60px"></div>
+                <div class="form-group"><label>Couleur</label><input type="color" id="account-color" value="#4A90D9"></div>
+            </div>
+            <div class="form-group">
+                <label>Propriétaire(s)</label>
+                <div id="account-owners">
+                    <?php foreach ($members as $m): ?>
+                        <label class="radio-option"><input type="checkbox" class="account-owner-cb" value="<?= $m['id'] ?>"> <?= htmlspecialchars($m['name']) ?></label>
+                    <?php endforeach; ?>
+                </div>
+                <small class="form-hint">Plusieurs membres cochés = compte joint.</small>
+            </div>
+            <label class="radio-option" id="account-closed-wrap" style="display:none">
+                <input type="checkbox" id="account-closed"> Compte clôturé (gardé pour l'historique, masqué des sélecteurs actifs)
+            </label>
+            <div style="display:flex;gap:.5rem;margin-top:.5rem">
+                <button class="btn btn-secondary btn-sm" id="account-cancel-edit" style="display:none" onclick="resetAccountForm()">Annuler la modification</button>
+                <button class="btn btn-primary btn-sm" onclick="saveAccount()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
 <script>
 const CURRENT_MONTH = <?= json_encode($month) ?>;
+const CURRENT_ACCOUNT_ID = <?= json_encode($accountId) ?>;
 const BUDGET_MEMBERS = <?= json_encode(array_map(fn($m) => ['id'=>$m['id'],'name'=>$m['name']], $members)) ?>;
 </script>
 <?php

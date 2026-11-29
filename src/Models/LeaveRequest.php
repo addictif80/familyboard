@@ -27,6 +27,20 @@ class LeaveRequest
         return Database::fetch('SELECT * FROM leave_requests WHERE id=?', [$id]);
     }
 
+    /** Congés chevauchant une période (toutes familles confondues sur ce familyId) — affichage
+     *  calendrier, voir CalendarController::apiEvents() (source "vacations"/"congés"). Même
+     *  logique de chevauchement que getOverlapping(), mais sans exclure de membre. */
+    public static function getForRange(int $familyId, string $start, string $end): array
+    {
+        return Database::fetchAll(
+            'SELECT lr.*, u.name AS user_name, u.color AS user_color
+             FROM leave_requests lr JOIN users u ON u.id=lr.user_id
+             WHERE lr.family_id=? AND lr.start_date<=? AND lr.end_date>=?
+             ORDER BY lr.start_date',
+            [$familyId, $end, $start]
+        );
+    }
+
     /** Congés d'autres membres qui chevauchent la période donnée — alerte informative. */
     public static function getOverlapping(int $familyId, string $start, string $end, int $excludeUserId, ?int $excludeId = null): array
     {
