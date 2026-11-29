@@ -37,9 +37,9 @@ ob_start();
                 🎓 Vacances scolaires
             </label>
             <?php endif; ?>
-            <button class="btn btn-secondary btn-sm" onclick="openVacationModal()">
+            <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/leave?new=1">
                 + Congé
-            </button>
+            </a>
             <button class="btn btn-secondary btn-sm" onclick="openCalDAVModal()">
                 🔗 CalDAV
             </button>
@@ -220,55 +220,6 @@ ob_start();
         <div class="modal-footer">
             <button class="btn btn-secondary" onclick="closeModal('day-modal')">Fermer</button>
             <button class="btn btn-primary" id="day-modal-add">+ Ajouter un événement</button>
-        </div>
-    </div>
-</div>
-
-<!-- Vacation Modal -->
-<div class="modal-overlay" id="vacation-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>🏖 Ajouter un congé</h3>
-            <button onclick="closeModal('vacation-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Membre</label>
-                    <select id="vac-user">
-                        <?php foreach ($members as $m): ?>
-                            <option value="<?= $m['id'] ?>" <?= $m['id'] === $user['id'] ? 'selected' : '' ?>><?= htmlspecialchars($m['name']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Type</label>
-                    <select id="vac-type">
-                        <?php foreach (\App\Models\LeaveRequest::TYPES as $slug => $t): ?>
-                            <option value="<?= $slug ?>"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-            </div>
-            <div class="form-group">
-                <label>Intitulé (optionnel)</label>
-                <input type="text" id="vac-title" placeholder="Vacances d'été…">
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Début *</label>
-                    <input type="date" id="vac-start">
-                </div>
-                <div class="form-group">
-                    <label>Fin *</label>
-                    <input type="date" id="vac-end">
-                </div>
-            </div>
-            <div id="vac-overlap-warning" style="display:none;color:#E67E22;font-size:.85rem"></div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('vacation-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveVacation()">Enregistrer</button>
         </div>
     </div>
 </div>

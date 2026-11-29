@@ -87,6 +87,14 @@ use App\Models\LeaveRequest;
     </div>
 </div>
 
+<?php if (!empty($_GET['new'])): ?>
+<script>
+// Renvoyé ici par le bouton "+ Congé" du calendrier (voir templates/calendar/index.php) :
+// ouvre directement le formulaire au lieu de le dupliquer sur la page calendrier.
+document.addEventListener('DOMContentLoaded', () => openNewLeaveModal());
+</script>
+<?php endif; ?>
+
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

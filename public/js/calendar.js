@@ -650,48 +650,11 @@ function formatDateISO(d) {
     return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
 
-// ── Vacations ────────────────────────────────────────────────
-
-function openVacationModal(dateStr) {
-    const today = dateStr || formatDateISO(new Date());
-    document.getElementById('vac-title').value = '';
-    document.getElementById('vac-start').value = today;
-    document.getElementById('vac-end').value   = today;
-    const warning = document.getElementById('vac-overlap-warning');
-    warning.style.display = 'none';
-    warning.textContent = '';
-    openModal('vacation-modal');
-}
-
-// Même endpoint que la page /leave dédiée (voir LeaveRequestController::create()) : poser un
-// congé depuis le calendrier ou depuis /leave produit exactement le même enregistrement, visible
-// aux deux endroits — plus de liste de congés séparée et déconnectée.
-async function saveVacation() {
-    const title = document.getElementById('vac-title').value.trim();
-    const start = document.getElementById('vac-start').value;
-    const end   = document.getElementById('vac-end').value;
-    if (!start || !end) { Dialog.toast('Dates requises.', 'error'); return; }
-    if (end < start)    { Dialog.toast('La fin doit être après le début.', 'error'); return; }
-
-    const result = await apiFetch(`${BASE_URL}/api/leave`, {
-        method: 'POST',
-        body: JSON.stringify({
-            user_id: document.getElementById('vac-user').value,
-            leave_type: document.getElementById('vac-type').value,
-            title, start_date: start, end_date: end,
-        }),
-    });
-    if (result?.success) {
-        closeModal('vacation-modal');
-        if (result.overlaps && result.overlaps.length) {
-            Dialog.toast(`Congé enregistré. Attention, chevauchement avec : ${result.overlaps.join(', ')}.`, 'error');
-        }
-        loadEvents();
-    } else {
-        Dialog.toast('Erreur : ' + (result?.error || 'inconnue'), 'error');
-    }
-}
-
+// ── Congés ───────────────────────────────────────────────────
+// Poser un congé se fait uniquement depuis /leave (bouton "+ Congé" du calendrier y renvoie
+// directement, formulaire ouvert — voir templates/leave/index.php) : un seul formulaire de
+// saisie au lieu de deux pour la même donnée. La suppression reste possible ici en un clic sur
+// l'événement, sans quitter le calendrier.
 async function deleteVacationPrompt(id) {
     if (!await Dialog.confirm('Supprimer ce congé ?')) return;
     const result = await apiFetch(`${BASE_URL}/api/leave/${id}/delete`, { method: 'POST' });
