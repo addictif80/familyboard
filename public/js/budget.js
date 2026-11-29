@@ -248,7 +248,10 @@ function setChartType(type) {
 function renderBudgetChart() {
     if (!_chartData) return;
     const canvas = document.getElementById('budget-chart');
-    if (!canvas) return;
+    // Chart.js vient d'un CDN externe (cdn.jsdelivr.net) : un échec de chargement (réseau,
+    // bloqueur de pub...) ne doit pas faire planter le reste de la page avec une erreur
+    // "Chart is not defined" non interceptée.
+    if (!canvas || typeof Chart === 'undefined') return;
 
     const rows = (_chartData[_chartType] || []);
     const labels   = rows.map(r => r.category || 'Sans catégorie');
@@ -303,7 +306,7 @@ async function loadBudgetTrend() {
         data = await apiFetch(`${BASE_URL}/api/budget/trend?months=12${acct}`);
     } catch (e) { return; }
     const canvas = document.getElementById('budget-trend-chart');
-    if (!canvas || !data.trend) return;
+    if (!canvas || !data.trend || typeof Chart === 'undefined') return;
 
     const rows = data.trend;
     const labels = rows.map(r => r.month);
