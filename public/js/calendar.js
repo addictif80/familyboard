@@ -63,7 +63,7 @@ function eventClickAction(e) {
     if (type === 'custody')  return `window.location='${BASE_URL}/custody'`;
     if (type === 'project')  return `window.location='${BASE_URL}/projects/${e.extendedProps.project_id}'`;
     if (type === 'birthday') return `window.location='${BASE_URL}/contacts'`;
-    if (type === 'vacation') return `deleteVacationPrompt(${e.extendedProps.vacation_id})`;
+    if (type === 'leave') return `deleteVacationPrompt(${e.extendedProps.leave_id})`;
     if (type === 'school_holiday') return '';
     return `openEventDetails(${JSON.stringify(e.id)})`;
 }
@@ -204,7 +204,7 @@ function renderCalendar() {
             const typeLabel = isCustody ? ' (Garde alternée)'
                 : e.extendedProps?.type === 'project'  ? ' (Projet)'
                 : e.extendedProps?.type === 'birthday' ? ' (Anniversaire)'
-                : e.extendedProps?.type === 'vacation' ? ' — cliquer pour supprimer'
+                : e.extendedProps?.type === 'leave' ? ' — cliquer pour supprimer'
                 : '';
             // Un seul attribut style (un doublon était ignoré par le parseur, laissant les
             // puces non cliquables) ; titre échappé dans son intégralité.
@@ -654,25 +654,38 @@ function formatDateISO(d) {
 
 function openVacationModal(dateStr) {
     const today = dateStr || formatDateISO(new Date());
-    document.getElementById('vac-title').value = 'Congé';
+    document.getElementById('vac-title').value = '';
     document.getElementById('vac-start').value = today;
     document.getElementById('vac-end').value   = today;
+    const warning = document.getElementById('vac-overlap-warning');
+    warning.style.display = 'none';
+    warning.textContent = '';
     openModal('vacation-modal');
 }
 
+// Même endpoint que la page /leave dédiée (voir LeaveRequestController::create()) : poser un
+// congé depuis le calendrier ou depuis /leave produit exactement le même enregistrement, visible
+// aux deux endroits — plus de liste de congés séparée et déconnectée.
 async function saveVacation() {
-    const title = document.getElementById('vac-title').value.trim() || 'Congé';
+    const title = document.getElementById('vac-title').value.trim();
     const start = document.getElementById('vac-start').value;
     const end   = document.getElementById('vac-end').value;
     if (!start || !end) { Dialog.toast('Dates requises.', 'error'); return; }
     if (end < start)    { Dialog.toast('La fin doit être après le début.', 'error'); return; }
 
-    const result = await apiFetch(`${BASE_URL}/api/calendar/vacations`, {
+    const result = await apiFetch(`${BASE_URL}/api/leave`, {
         method: 'POST',
-        body: JSON.stringify({ title, start_date: start, end_date: end }),
+        body: JSON.stringify({
+            user_id: document.getElementById('vac-user').value,
+            leave_type: document.getElementById('vac-type').value,
+            title, start_date: start, end_date: end,
+        }),
     });
     if (result?.success) {
         closeModal('vacation-modal');
+        if (result.overlaps && result.overlaps.length) {
+            Dialog.toast(`Congé enregistré. Attention, chevauchement avec : ${result.overlaps.join(', ')}.`, 'error');
+        }
         loadEvents();
     } else {
         Dialog.toast('Erreur : ' + (result?.error || 'inconnue'), 'error');
@@ -681,7 +694,7 @@ async function saveVacation() {
 
 async function deleteVacationPrompt(id) {
     if (!await Dialog.confirm('Supprimer ce congé ?')) return;
-    const result = await apiFetch(`${BASE_URL}/api/calendar/vacations/${id}/delete`, { method: 'POST' });
+    const result = await apiFetch(`${BASE_URL}/api/leave/${id}/delete`, { method: 'POST' });
     if (result?.success) loadEvents();
     else Dialog.toast('Erreur lors de la suppression.', 'error');
 }

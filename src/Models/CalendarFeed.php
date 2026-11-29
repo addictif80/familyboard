@@ -91,7 +91,7 @@ class CalendarFeed
                 [$uid, $vevent] = self::custodyEvent($e);
                 $items[$uid] = $vevent;
             }
-            foreach (Vacation::getByFamily($familyId, $start, $end) as $v) {
+            foreach (LeaveRequest::getForRange($familyId, $start, $end) as $v) {
                 [$uid, $vevent] = self::vacationEvent($v);
                 $items[$uid] = $vevent;
             }

@@ -8,6 +8,7 @@ function openTransactionModal() {
     document.getElementById('tx-date').value = new Date().toISOString().slice(0,10);
     document.getElementById('tx-category').value = '';
     document.getElementById('tx-category-hint').textContent = '';
+    document.getElementById('tx-account').value = CURRENT_ACCOUNT_ID || '';
     document.getElementById('tx-notes').value = '';
     document.getElementById('tx-type-expense').checked = true;
     openModal('transaction-modal');
@@ -39,6 +40,7 @@ async function saveTransaction() {
     const data = {
         title, amount, date, type,
         category_id: document.getElementById('tx-category').value || null,
+        account_id: document.getElementById('tx-account').value || null,
         notes: document.getElementById('tx-notes').value,
     };
 
@@ -156,6 +158,7 @@ function openRecurringModal() {
     document.getElementById('rec-day').value = '1';
     document.getElementById('rec-month').value = String(new Date().getMonth() + 1);
     document.getElementById('rec-category').value = '';
+    document.getElementById('rec-account').value = CURRENT_ACCOUNT_ID || '';
     document.getElementById('rec-alert').value = '3';
     document.getElementById('rec-notes').value = '';
     // Reset user to current user (first option)
@@ -176,6 +179,7 @@ function openEditRecurringModal(item) {
     document.getElementById('rec-day').value = item.day_of_month;
     document.getElementById('rec-month').value = String(item.renewal_month || (new Date().getMonth() + 1));
     document.getElementById('rec-category').value = item.category_id || '';
+    document.getElementById('rec-account').value = item.account_id || '';
     document.getElementById('rec-alert').value = item.alert_days_before;
     document.getElementById('rec-notes').value = item.notes || '';
     const sel = document.getElementById('rec-user');
@@ -198,6 +202,7 @@ async function saveRecurring() {
         day_of_month: day,
         renewal_month: parseInt(document.getElementById('rec-month').value, 10),
         category_id: document.getElementById('rec-category').value || null,
+        account_id: document.getElementById('rec-account').value || null,
         user_id: document.getElementById('rec-user').value,
         alert_days_before: parseInt(document.getElementById('rec-alert').value, 10),
         notes: document.getElementById('rec-notes').value,
@@ -224,8 +229,9 @@ let _chartData   = null;
 let _chartType   = 'expense';
 
 async function loadBudgetChart() {
+    const acct = CURRENT_ACCOUNT_ID ? `&account_id=${CURRENT_ACCOUNT_ID}` : '';
     try {
-        _chartData = await apiFetch(`${BASE_URL}/api/budget/chart?month=${CURRENT_MONTH}`);
+        _chartData = await apiFetch(`${BASE_URL}/api/budget/chart?month=${CURRENT_MONTH}${acct}`);
     } catch(e) { return; }
     renderBudgetChart();
 }
@@ -284,8 +290,111 @@ function renderBudgetChart() {
     });
 }
 
+// ──────────────────────────────────────────────────────────────
+// Chart.js — évolution mensuelle (12 derniers mois)
+// ──────────────────────────────────────────────────────────────
+
+let _trendChart = null;
+
+async function loadBudgetTrend() {
+    const acct = CURRENT_ACCOUNT_ID ? `&account_id=${CURRENT_ACCOUNT_ID}` : '';
+    let data;
+    try {
+        data = await apiFetch(`${BASE_URL}/api/budget/trend?months=12${acct}`);
+    } catch (e) { return; }
+    const canvas = document.getElementById('budget-trend-chart');
+    if (!canvas || !data.trend) return;
+
+    const rows = data.trend;
+    const labels = rows.map(r => r.month);
+    const income = rows.map(r => r.income);
+    const expenses = rows.map(r => r.expenses);
+    const balance = rows.map(r => r.balance);
+
+    const _rootStyle = getComputedStyle(document.documentElement);
+    const _incomeColor = _rootStyle.getPropertyValue('--success').trim() || '#2ECC71';
+    const _expenseColor = _rootStyle.getPropertyValue('--danger').trim() || '#E74C3C';
+    const _balanceColor = _rootStyle.getPropertyValue('--primary').trim() || '#7C5CFF';
+
+    if (_trendChart) { _trendChart.destroy(); _trendChart = null; }
+
+    _trendChart = new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                { label: 'Revenus', data: income, borderColor: _incomeColor, backgroundColor: 'transparent', tension: .3 },
+                { label: 'Dépenses', data: expenses, borderColor: _expenseColor, backgroundColor: 'transparent', tension: .3 },
+                { label: 'Solde', data: balance, borderColor: _balanceColor, backgroundColor: 'transparent', borderDash: [5,5], tension: .3 },
+            ],
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: true } },
+            scales: { y: { ticks: { callback: v => v + ' €' } } },
+        },
+    });
+}
+
+// ──────────────────────────────────────────────────────────────
+// Comptes
+// ──────────────────────────────────────────────────────────────
+
+function openAccountsModal() {
+    resetAccountForm();
+    openModal('accounts-modal');
+}
+
+function resetAccountForm() {
+    document.getElementById('account-form-title').textContent = 'Nouveau compte';
+    document.getElementById('account-id').value = '';
+    document.getElementById('account-name').value = '';
+    document.getElementById('account-icon').value = '';
+    document.getElementById('account-color').value = '#4A90D9';
+    document.querySelectorAll('.account-owner-cb').forEach(cb => cb.checked = false);
+    document.getElementById('account-closed').checked = false;
+    document.getElementById('account-closed-wrap').style.display = 'none';
+    document.getElementById('account-cancel-edit').style.display = 'none';
+}
+
+function openEditAccountModal(account) {
+    document.getElementById('account-form-title').textContent = 'Modifier le compte';
+    document.getElementById('account-id').value = account.id;
+    document.getElementById('account-name').value = account.name;
+    document.getElementById('account-icon').value = account.icon;
+    document.getElementById('account-color').value = account.color;
+    const ownerIds = (account.owners || []).map(o => String(o.id));
+    document.querySelectorAll('.account-owner-cb').forEach(cb => cb.checked = ownerIds.includes(cb.value));
+    document.getElementById('account-closed').checked = !!account.is_closed;
+    document.getElementById('account-closed-wrap').style.display = '';
+    document.getElementById('account-cancel-edit').style.display = '';
+}
+
+async function saveAccount() {
+    const name = document.getElementById('account-name').value.trim();
+    if (!name) { Dialog.toast('Nom requis.', 'error'); return; }
+    const data = {
+        name,
+        icon: document.getElementById('account-icon').value.trim(),
+        color: document.getElementById('account-color').value,
+        owner_ids: Array.from(document.querySelectorAll('.account-owner-cb:checked')).map(cb => parseInt(cb.value, 10)),
+        is_closed: document.getElementById('account-closed').checked,
+    };
+    const id = document.getElementById('account-id').value;
+    const url = id ? `${BASE_URL}/api/budget/account/${id}` : `${BASE_URL}/api/budget/account`;
+    const result = await apiFetch(url, { method: 'POST', body: JSON.stringify(data) });
+    if (result.success) { location.reload(); } else { Dialog.toast(result.error || 'Erreur.', 'error'); }
+}
+
+async function deleteAccount(id) {
+    if (!await Dialog.confirm('Supprimer ce compte ? Les transactions déjà enregistrées sont conservées, juste détachées du compte.')) return;
+    const result = await apiFetch(`${BASE_URL}/api/budget/account/${id}/delete`, { method: 'POST' });
+    if (result.success) location.reload();
+}
+
 // Init chart on page load
 document.addEventListener('DOMContentLoaded', () => {
     setChartType('expense');
     loadBudgetChart();
+    loadBudgetTrend();
 });

@@ -232,9 +232,27 @@ ob_start();
             <button onclick="closeModal('vacation-modal')">✕</button>
         </div>
         <div class="modal-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Membre</label>
+                    <select id="vac-user">
+                        <?php foreach ($members as $m): ?>
+                            <option value="<?= $m['id'] ?>" <?= $m['id'] === $user['id'] ? 'selected' : '' ?>><?= htmlspecialchars($m['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="vac-type">
+                        <?php foreach (\App\Models\LeaveRequest::TYPES as $slug => $t): ?>
+                            <option value="<?= $slug ?>"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
             <div class="form-group">
-                <label>Intitulé</label>
-                <input type="text" id="vac-title" placeholder="Congé, vacances, RTT…" value="Congé">
+                <label>Intitulé (optionnel)</label>
+                <input type="text" id="vac-title" placeholder="Vacances d'été…">
             </div>
             <div class="form-row">
                 <div class="form-group">
@@ -246,6 +264,7 @@ ob_start();
                     <input type="date" id="vac-end">
                 </div>
             </div>
+            <div id="vac-overlap-warning" style="display:none;color:#E67E22;font-size:.85rem"></div>
         </div>
         <div class="modal-footer">
             <button class="btn btn-secondary" onclick="closeModal('vacation-modal')">Annuler</button>

@@ -30,12 +30,14 @@ class Budget
     }
 
     // Transactions
-    public static function getTransactions(int $familyId, ?string $month = null, ?int $categoryId = null): array
+    public static function getTransactions(int $familyId, ?string $month = null, ?int $categoryId = null, ?int $accountId = null): array
     {
-        $sql = 'SELECT bt.*, u.name as user_name, bc.name as category_name, bc.color as category_color, bc.icon as category_icon
+        $sql = 'SELECT bt.*, u.name as user_name, bc.name as category_name, bc.color as category_color, bc.icon as category_icon,
+                       ba.name as account_name, ba.color as account_color, ba.icon as account_icon
                 FROM budget_transactions bt
                 JOIN users u ON u.id=bt.user_id
                 LEFT JOIN budget_categories bc ON bc.id=bt.category_id
+                LEFT JOIN budget_accounts ba ON ba.id=bt.account_id
                 WHERE bt.family_id=?';
         $params = [$familyId];
 
@@ -47,6 +49,10 @@ class Budget
             $sql .= ' AND bt.category_id = ?';
             $params[] = $categoryId;
         }
+        if ($accountId) {
+            $sql .= ' AND bt.account_id = ?';
+            $params[] = $accountId;
+        }
         $sql .= ' ORDER BY bt.date DESC, bt.created_at DESC';
         return Database::fetchAll($sql, $params);
     }
@@ -54,16 +60,16 @@ class Budget
     public static function createTransaction(int $familyId, int $userId, array $data): int
     {
         return Database::insert(
-            'INSERT INTO budget_transactions (family_id, user_id, category_id, title, amount, type, date, notes) VALUES (?,?,?,?,?,?,?,?)',
-            [$familyId, $userId, $data['category_id'] ?? null, $data['title'], $data['amount'], $data['type'], $data['date'], $data['notes'] ?? null]
+            'INSERT INTO budget_transactions (family_id, user_id, category_id, account_id, title, amount, type, date, notes) VALUES (?,?,?,?,?,?,?,?,?)',
+            [$familyId, $userId, $data['category_id'] ?? null, $data['account_id'] ?? null, $data['title'], $data['amount'], $data['type'], $data['date'], $data['notes'] ?? null]
         );
     }
 
     public static function updateTransaction(int $id, array $data): void
     {
         Database::execute(
-            'UPDATE budget_transactions SET category_id=?, title=?, amount=?, type=?, date=?, notes=? WHERE id=?',
-            [$data['category_id'] ?? null, $data['title'], $data['amount'], $data['type'], $data['date'], $data['notes'] ?? null, $id]
+            'UPDATE budget_transactions SET category_id=?, account_id=?, title=?, amount=?, type=?, date=?, notes=? WHERE id=?',
+            [$data['category_id'] ?? null, $data['account_id'] ?? null, $data['title'], $data['amount'], $data['type'], $data['date'], $data['notes'] ?? null, $id]
         );
     }
 
@@ -98,15 +104,15 @@ class Budget
         return Database::fetch('SELECT * FROM budget_transactions WHERE id=?', [$id]);
     }
 
-    public static function getSummary(int $familyId, string $month): array
+    public static function getSummary(int $familyId, string $month, ?int $accountId = null): array
     {
-        $row = Database::fetch(
-            'SELECT
+        $sql = 'SELECT
                SUM(CASE WHEN type="income" THEN amount ELSE 0 END) as income,
                SUM(CASE WHEN type="expense" THEN amount ELSE 0 END) as expenses
-             FROM budget_transactions WHERE family_id=? AND DATE_FORMAT(date, "%Y-%m")=?',
-            [$familyId, $month]
-        );
+             FROM budget_transactions WHERE family_id=? AND DATE_FORMAT(date, "%Y-%m")=?';
+        $params = [$familyId, $month];
+        if ($accountId) { $sql .= ' AND account_id=?'; $params[] = $accountId; }
+        $row = Database::fetch($sql, $params);
         return [
             'income' => (float)($row['income'] ?? 0),
             'expenses' => (float)($row['expenses'] ?? 0),
@@ -114,30 +120,139 @@ class Budget
         ];
     }
 
-    public static function getCategoryBreakdown(int $familyId, string $month): array
+    public static function getCategoryBreakdown(int $familyId, string $month, ?int $accountId = null): array
     {
-        return Database::fetchAll(
-            'SELECT bc.name, bc.color, bc.icon, SUM(bt.amount) as total, bt.type
+        $sql = 'SELECT bc.name, bc.color, bc.icon, SUM(bt.amount) as total, bt.type
              FROM budget_transactions bt
              LEFT JOIN budget_categories bc ON bc.id=bt.category_id
-             WHERE bt.family_id=? AND DATE_FORMAT(bt.date, "%Y-%m")=?
-             GROUP BY bt.category_id, bt.type ORDER BY total DESC',
+             WHERE bt.family_id=? AND DATE_FORMAT(bt.date, "%Y-%m")=?';
+        $params = [$familyId, $month];
+        if ($accountId) { $sql .= ' AND bt.account_id=?'; $params[] = $accountId; }
+        $sql .= ' GROUP BY bt.category_id, bt.type ORDER BY total DESC';
+        return Database::fetchAll($sql, $params);
+    }
+
+    /** Évolution mensuelle sur $monthsBack mois (jusqu'au mois courant inclus), avec les mois
+     *  sans transaction remplis à zéro plutôt qu'absents — sinon le graphique afficherait des
+     *  trous au lieu d'un vrai historique continu. */
+    public static function getMonthlyTrend(int $familyId, int $monthsBack = 12, ?int $accountId = null): array
+    {
+        $start = date('Y-m-01', strtotime('-' . ($monthsBack - 1) . ' months'));
+        $sql = 'SELECT DATE_FORMAT(date, "%Y-%m") as month,
+                   SUM(CASE WHEN type="income" THEN amount ELSE 0 END) as income,
+                   SUM(CASE WHEN type="expense" THEN amount ELSE 0 END) as expenses
+                FROM budget_transactions WHERE family_id=? AND date >= ?';
+        $params = [$familyId, $start];
+        if ($accountId) { $sql .= ' AND account_id=?'; $params[] = $accountId; }
+        $sql .= ' GROUP BY month';
+        $byMonth = [];
+        foreach (Database::fetchAll($sql, $params) as $r) $byMonth[$r['month']] = $r;
+
+        $result = [];
+        for ($i = $monthsBack - 1; $i >= 0; $i--) {
+            $m = date('Y-m', strtotime("-$i months"));
+            $income = (float)($byMonth[$m]['income'] ?? 0);
+            $expenses = (float)($byMonth[$m]['expenses'] ?? 0);
+            $result[] = ['month' => $m, 'income' => $income, 'expenses' => $expenses, 'balance' => $income - $expenses];
+        }
+        return $result;
+    }
+
+    /** Solde net depuis le début (toutes les transactions, pas juste le mois courant) — le
+     *  "patrimoine" tel que suivi dans Budget, utile dès qu'il y a plusieurs comptes. */
+    public static function getCumulativeBalance(int $familyId, ?int $accountId = null): float
+    {
+        $sql = 'SELECT SUM(CASE WHEN type="income" THEN amount ELSE -amount END) as balance
+                FROM budget_transactions WHERE family_id=?';
+        $params = [$familyId];
+        if ($accountId) { $sql .= ' AND account_id=?'; $params[] = $accountId; }
+        $row = Database::fetch($sql, $params);
+        return (float)($row['balance'] ?? 0);
+    }
+
+    /** Vue comparative par compte (carte "par compte" de la page Budget) : pour chaque compte,
+     *  revenus/dépenses du mois, solde cumulé depuis toujours, et charges fixes mensualisées
+     *  (un élément récurrent annuel est divisé par 12 pour rester comparable au mensuel — voir
+     *  getRecurringByAccount() qui fait le même calcul isolément). Trois requêtes group-by, peu
+     *  importe le nombre de comptes, plutôt qu'une requête par compte. */
+    public static function getAccountsOverview(int $familyId, string $month): array
+    {
+        $byId = [];
+        foreach (BudgetAccount::getByFamily($familyId) as $a) {
+            $byId[(int)$a['id']] = $a + [
+                'month_income' => 0.0, 'month_expenses' => 0.0,
+                'cumulative_balance' => 0.0,
+                'recurring_monthly_income' => 0.0, 'recurring_monthly_expenses' => 0.0,
+            ];
+        }
+        if (!$byId) return [];
+
+        foreach (Database::fetchAll(
+            'SELECT account_id,
+                SUM(CASE WHEN type="income" THEN amount ELSE 0 END) as income,
+                SUM(CASE WHEN type="expense" THEN amount ELSE 0 END) as expenses
+             FROM budget_transactions WHERE family_id=? AND account_id IS NOT NULL AND DATE_FORMAT(date,"%Y-%m")=?
+             GROUP BY account_id',
             [$familyId, $month]
+        ) as $r) {
+            $id = (int)$r['account_id'];
+            if (!isset($byId[$id])) continue;
+            $byId[$id]['month_income'] = (float)$r['income'];
+            $byId[$id]['month_expenses'] = (float)$r['expenses'];
+        }
+
+        foreach (Database::fetchAll(
+            'SELECT account_id, SUM(CASE WHEN type="income" THEN amount ELSE -amount END) as balance
+             FROM budget_transactions WHERE family_id=? AND account_id IS NOT NULL GROUP BY account_id',
+            [$familyId]
+        ) as $r) {
+            $id = (int)$r['account_id'];
+            if (isset($byId[$id])) $byId[$id]['cumulative_balance'] = (float)$r['balance'];
+        }
+
+        foreach (self::getRecurringByAccount($familyId) as $id => $rec) {
+            if (isset($byId[$id])) {
+                $byId[$id]['recurring_monthly_income'] = $rec['income'];
+                $byId[$id]['recurring_monthly_expenses'] = $rec['expenses'];
+            }
+        }
+
+        return array_values($byId);
+    }
+
+    /** @return array<int,array{income:float,expenses:float}> indexé par account_id */
+    public static function getRecurringByAccount(int $familyId): array
+    {
+        $rows = Database::fetchAll(
+            'SELECT account_id, type, amount, frequency FROM budget_recurring
+             WHERE family_id=? AND is_active=1 AND account_id IS NOT NULL',
+            [$familyId]
         );
+        $byAccount = [];
+        foreach ($rows as $r) {
+            $id = (int)$r['account_id'];
+            $monthly = $r['frequency'] === 'yearly' ? ((float)$r['amount'] / 12) : (float)$r['amount'];
+            $byAccount[$id] ??= ['income' => 0.0, 'expenses' => 0.0];
+            $byAccount[$id][$r['type'] === 'income' ? 'income' : 'expenses'] += $monthly;
+        }
+        return $byAccount;
     }
 
     // Recurring items
-    public static function getRecurring(int $familyId): array
+    public static function getRecurring(int $familyId, ?int $accountId = null): array
     {
-        return Database::fetchAll(
-            'SELECT br.*, u.name as user_name, u.color as user_color, u.avatar as user_avatar,
-                    bc.name as category_name, bc.icon as category_icon, bc.color as category_color
+        $sql = 'SELECT br.*, u.name as user_name, u.color as user_color, u.avatar as user_avatar,
+                    bc.name as category_name, bc.icon as category_icon, bc.color as category_color,
+                    ba.name as account_name, ba.color as account_color, ba.icon as account_icon
              FROM budget_recurring br
              JOIN users u ON u.id = br.user_id
              LEFT JOIN budget_categories bc ON bc.id = br.category_id
-             WHERE br.family_id = ? ORDER BY br.type DESC, br.day_of_month ASC',
-            [$familyId]
-        );
+             LEFT JOIN budget_accounts ba ON ba.id = br.account_id
+             WHERE br.family_id = ?';
+        $params = [$familyId];
+        if ($accountId) { $sql .= ' AND br.account_id = ?'; $params[] = $accountId; }
+        $sql .= ' ORDER BY br.type DESC, br.day_of_month ASC';
+        return Database::fetchAll($sql, $params);
     }
 
     public static function getRecurringItem(int $id): ?array
@@ -149,10 +264,10 @@ class Budget
     {
         [$frequency, $renewalMonth] = self::normalizeFrequency($data);
         return Database::insert(
-            'INSERT INTO budget_recurring (family_id, user_id, title, amount, type, category_id, day_of_month, alert_days_before, is_active, notes, frequency, renewal_month, provider)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO budget_recurring (family_id, user_id, title, amount, type, category_id, account_id, day_of_month, alert_days_before, is_active, notes, frequency, renewal_month, provider)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
             [$familyId, $userId, $data['title'], $data['amount'], $data['type'],
-             $data['category_id'] ?? null, (int)$data['day_of_month'], (int)($data['alert_days_before'] ?? 3),
+             $data['category_id'] ?? null, $data['account_id'] ?? null, (int)$data['day_of_month'], (int)($data['alert_days_before'] ?? 3),
              isset($data['is_active']) ? (int)$data['is_active'] : 1,
              $data['notes'] ?? null, $frequency, $renewalMonth, trim((string)($data['provider'] ?? '')) ?: null]
         );
@@ -162,8 +277,8 @@ class Budget
     {
         [$frequency, $renewalMonth] = self::normalizeFrequency($data);
         Database::execute(
-            'UPDATE budget_recurring SET title=?, amount=?, type=?, category_id=?, day_of_month=?, alert_days_before=?, user_id=?, is_active=?, notes=?, frequency=?, renewal_month=?, provider=? WHERE id=?',
-            [$data['title'], $data['amount'], $data['type'], $data['category_id'] ?? null,
+            'UPDATE budget_recurring SET title=?, amount=?, type=?, category_id=?, account_id=?, day_of_month=?, alert_days_before=?, user_id=?, is_active=?, notes=?, frequency=?, renewal_month=?, provider=? WHERE id=?',
+            [$data['title'], $data['amount'], $data['type'], $data['category_id'] ?? null, $data['account_id'] ?? null,
              (int)$data['day_of_month'], (int)($data['alert_days_before'] ?? 3), (int)$data['user_id'],
              isset($data['is_active']) ? (int)$data['is_active'] : 1,
              $data['notes'] ?? null, $frequency, $renewalMonth, trim((string)($data['provider'] ?? '')) ?: null, $id]
@@ -189,14 +304,14 @@ class Budget
         Database::execute('UPDATE budget_recurring SET last_alert_sent=CURDATE() WHERE id=?', [$id]);
     }
 
-    public static function getRecurringSummary(int $familyId): array
+    public static function getRecurringSummary(int $familyId, ?int $accountId = null): array
     {
-        $row = Database::fetch(
-            'SELECT SUM(CASE WHEN type="income" THEN amount ELSE 0 END)  as income,
+        $sql = 'SELECT SUM(CASE WHEN type="income" THEN amount ELSE 0 END)  as income,
                     SUM(CASE WHEN type="expense" THEN amount ELSE 0 END) as expenses
-             FROM budget_recurring WHERE family_id=? AND is_active=1',
-            [$familyId]
-        );
+             FROM budget_recurring WHERE family_id=? AND is_active=1';
+        $params = [$familyId];
+        if ($accountId) { $sql .= ' AND account_id=?'; $params[] = $accountId; }
+        $row = Database::fetch($sql, $params);
         return [
             'income'   => (float)($row['income']   ?? 0),
             'expenses' => (float)($row['expenses'] ?? 0),
@@ -204,29 +319,29 @@ class Budget
     }
 
     /** Returns chart data: fixed (recurring) and variable (transactions) by category for given month. */
-    public static function getChartData(int $familyId, string $month): array
+    public static function getChartData(int $familyId, string $month, ?int $accountId = null): array
     {
-        $fixed = Database::fetchAll(
-            'SELECT COALESCE(bc.name,"Sans catégorie") as name,
+        $fixedSql = 'SELECT COALESCE(bc.name,"Sans catégorie") as name,
                     COALESCE(bc.color,"#95a5a6") as color,
                     br.type, SUM(br.amount) as total
              FROM budget_recurring br
              LEFT JOIN budget_categories bc ON bc.id = br.category_id
-             WHERE br.family_id=? AND br.is_active=1
-             GROUP BY br.category_id, br.type ORDER BY total DESC',
-            [$familyId]
-        );
+             WHERE br.family_id=? AND br.is_active=1';
+        $fixedParams = [$familyId];
+        if ($accountId) { $fixedSql .= ' AND br.account_id=?'; $fixedParams[] = $accountId; }
+        $fixedSql .= ' GROUP BY br.category_id, br.type ORDER BY total DESC';
+        $fixed = Database::fetchAll($fixedSql, $fixedParams);
 
-        $variable = Database::fetchAll(
-            'SELECT COALESCE(bc.name,"Sans catégorie") as name,
+        $variableSql = 'SELECT COALESCE(bc.name,"Sans catégorie") as name,
                     COALESCE(bc.color,"#95a5a6") as color,
                     bt.type, SUM(bt.amount) as total
              FROM budget_transactions bt
              LEFT JOIN budget_categories bc ON bc.id = bt.category_id
-             WHERE bt.family_id=? AND DATE_FORMAT(bt.date,"%Y-%m")=?
-             GROUP BY bt.category_id, bt.type ORDER BY total DESC',
-            [$familyId, $month]
-        );
+             WHERE bt.family_id=? AND DATE_FORMAT(bt.date,"%Y-%m")=?';
+        $variableParams = [$familyId, $month];
+        if ($accountId) { $variableSql .= ' AND bt.account_id=?'; $variableParams[] = $accountId; }
+        $variableSql .= ' GROUP BY bt.category_id, bt.type ORDER BY total DESC';
+        $variable = Database::fetchAll($variableSql, $variableParams);
 
         return ['fixed' => $fixed, 'variable' => $variable];
     }
