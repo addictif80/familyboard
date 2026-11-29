@@ -25,7 +25,6 @@ class BudgetController extends BaseController
         $members         = User::getByFamily($familyId);
         $recurring       = Budget::getRecurring($familyId, $accountId);
         $recurringSummary = Budget::getRecurringSummary($familyId, $accountId);
-        $cumulativeBalance = Budget::getCumulativeBalance($familyId, $accountId);
         $accountsOverview  = $accountId ? [] : Budget::getAccountsOverview($familyId, $month);
         require BASE_PATH . '/templates/budget/index.php';
     }

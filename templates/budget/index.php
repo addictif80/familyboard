@@ -27,30 +27,36 @@ ob_start();
     </div>
 
     <!-- Summary cards -->
+    <?php
+    // Revenus = cumul du prévu (récurrent) et du réellement encaissé ce mois-ci (une transaction
+    // ponctuelle en plus d'un salaire récurrent, par exemple). Reste à vivre = ce qu'il reste une
+    // fois les charges fixes couvertes par ces revenus, avant même de compter les dépenses
+    // variables réellement engagées (celles-ci sont affichées à part, voir "Dépenses réelles").
+    $incomeTotal = $summary['income'] + $recurringSummary['income'];
+    $expensesFixed = $recurringSummary['expenses'];
+    $resteAVivre = $incomeTotal - $expensesFixed;
+    $expensesCumul = $expensesFixed + $summary['expenses'];
+    ?>
     <div class="budget-summary">
         <div class="summary-card summary-income">
-            <span class="summary-label">Revenus réels</span>
-            <span class="summary-amount">+<?= number_format($summary['income'], 2, ',', ' ') ?> €</span>
+            <span class="summary-label">Revenus</span>
+            <span class="summary-amount">+<?= number_format($incomeTotal, 2, ',', ' ') ?> €</span>
+        </div>
+        <div class="summary-card" style="border-left:3px solid var(--primary)">
+            <span class="summary-label">Dépenses fixes</span>
+            <span class="summary-amount">-<?= number_format($expensesFixed, 2, ',', ' ') ?> €</span>
+        </div>
+        <div class="summary-card <?= $resteAVivre >= 0 ? 'summary-positive' : 'summary-negative' ?>">
+            <span class="summary-label">Reste à vivre</span>
+            <span class="summary-amount"><?= ($resteAVivre >= 0 ? '+' : '') . number_format($resteAVivre, 2, ',', ' ') ?> €</span>
         </div>
         <div class="summary-card summary-expenses">
             <span class="summary-label">Dépenses réelles</span>
             <span class="summary-amount">-<?= number_format($summary['expenses'], 2, ',', ' ') ?> €</span>
         </div>
-        <div class="summary-card <?= $summary['balance'] >= 0 ? 'summary-positive' : 'summary-negative' ?>">
-            <span class="summary-label">Solde réel</span>
-            <span class="summary-amount"><?= ($summary['balance'] >= 0 ? '+' : '') . number_format($summary['balance'], 2, ',', ' ') ?> €</span>
-        </div>
-        <div class="summary-card" style="border-left:3px solid var(--primary)">
-            <span class="summary-label">Budget fixe / mois</span>
-            <span class="summary-amount" style="font-size:.95rem">
-                <span style="color:var(--success)">+<?= number_format($recurringSummary['income'], 2, ',', ' ') ?> €</span>
-                &nbsp;/&nbsp;
-                <span style="color:var(--danger)">-<?= number_format($recurringSummary['expenses'], 2, ',', ' ') ?> €</span>
-            </span>
-        </div>
-        <div class="summary-card <?= $cumulativeBalance >= 0 ? 'summary-positive' : 'summary-negative' ?>">
-            <span class="summary-label">Solde cumulé<?= $accountId ? ' (ce compte)' : '' ?></span>
-            <span class="summary-amount"><?= ($cumulativeBalance >= 0 ? '+' : '') . number_format($cumulativeBalance, 2, ',', ' ') ?> €</span>
+        <div class="summary-card summary-expenses">
+            <span class="summary-label">Cumul dépenses (fixes + réelles)</span>
+            <span class="summary-amount">-<?= number_format($expensesCumul, 2, ',', ' ') ?> €</span>
         </div>
     </div>
 

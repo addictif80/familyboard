@@ -158,18 +158,6 @@ class Budget
         return $result;
     }
 
-    /** Solde net depuis le début (toutes les transactions, pas juste le mois courant) — le
-     *  "patrimoine" tel que suivi dans Budget, utile dès qu'il y a plusieurs comptes. */
-    public static function getCumulativeBalance(int $familyId, ?int $accountId = null): float
-    {
-        $sql = 'SELECT SUM(CASE WHEN type="income" THEN amount ELSE -amount END) as balance
-                FROM budget_transactions WHERE family_id=?';
-        $params = [$familyId];
-        if ($accountId) { $sql .= ' AND account_id=?'; $params[] = $accountId; }
-        $row = Database::fetch($sql, $params);
-        return (float)($row['balance'] ?? 0);
-    }
-
     /** Vue comparative par compte (carte "par compte" de la page Budget) : pour chaque compte,
      *  revenus/dépenses du mois, solde cumulé depuis toujours, et charges fixes mensualisées
      *  (un élément récurrent annuel est divisé par 12 pour rester comparable au mensuel — voir
