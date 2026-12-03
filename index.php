@@ -556,6 +556,7 @@ $router->get('/api/chat/:id/audio', [ChatController::class, 'serveAudio']);
 $router->get('/budget', [BudgetController::class, 'index']);
 $router->get('/api/budget/data', [BudgetController::class, 'apiData']);
 $router->post('/api/budget/category', [BudgetController::class, 'createCategory']);
+$router->post('/api/budget/category/:id/type', [BudgetController::class, 'updateCategoryType']);
 $router->post('/api/budget/category/:id/delete', [BudgetController::class, 'deleteCategory']);
 $router->post('/api/budget/transaction', [BudgetController::class, 'createTransaction']);
 $router->post('/api/budget/transaction/:id', [BudgetController::class, 'updateTransaction']);
@@ -568,6 +569,7 @@ $router->post('/api/budget/recurring/:id', [BudgetController::class, 'updateRecu
 $router->post('/api/budget/recurring/:id/delete', [BudgetController::class, 'deleteRecurring']);
 $router->get('/api/budget/chart', [BudgetController::class, 'chartData']);
 $router->get('/api/budget/trend', [BudgetController::class, 'trendData']);
+$router->get('/budget/report.pdf', [BudgetController::class, 'reportPdf']);
 $router->post('/api/budget/account', [BudgetController::class, 'createAccount']);
 $router->post('/api/budget/account/:id', [BudgetController::class, 'updateAccount']);
 $router->post('/api/budget/account/:id/delete', [BudgetController::class, 'deleteAccount']);

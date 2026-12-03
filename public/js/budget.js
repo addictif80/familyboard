@@ -114,18 +114,19 @@ async function createCategory() {
         name,
         icon: document.getElementById('new-cat-icon').value || '💰',
         color: document.getElementById('new-cat-color').value,
+        budget_type: document.getElementById('new-cat-type').value,
     };
     const result = await apiFetch(`${BASE_URL}/api/budget/category`, { method: 'POST', body: JSON.stringify(data) });
-    if (result.success) {
-        document.getElementById('new-cat-name').value = '';
-        document.getElementById('new-cat-icon').value = '';
-        const list = document.getElementById('cat-list');
-        const div = document.createElement('div');
-        div.className = 'cat-manage-item';
-        div.setAttribute('data-id', result.id);
-        div.innerHTML = `<span>${escapeHtml(data.icon)} ${escapeHtml(name)}</span><button onclick="deleteCategory(${result.id})" class="btn-icon-sm">🗑</button>`;
-        list.appendChild(div);
-    }
+    // Rechargement plutôt que patch DOM : la ligne doit afficher le sélecteur de type (voir
+    // updateCategoryType()), plus simple à refaire rendre côté serveur qu'à reconstruire en JS.
+    if (result.success) location.reload();
+}
+
+async function updateCategoryType(id, budgetType) {
+    const result = await apiFetch(`${BASE_URL}/api/budget/category/${id}/type`, { method: 'POST', body: JSON.stringify({ budget_type: budgetType }) });
+    // La carte "Règle 50/30/20" est calculée côté serveur au chargement de la page — un simple
+    // toast ne suffirait pas à la mettre à jour, d'où le rechargement.
+    if (result.success) location.reload();
 }
 
 async function deleteCategory(id) {
@@ -159,6 +160,7 @@ function openRecurringModal() {
     document.getElementById('rec-month').value = String(new Date().getMonth() + 1);
     document.getElementById('rec-category').value = '';
     document.getElementById('rec-account').value = CURRENT_ACCOUNT_ID || '';
+    document.getElementById('rec-end-date').value = '';
     document.getElementById('rec-alert').value = '3';
     document.getElementById('rec-notes').value = '';
     // Reset user to current user (first option)
@@ -180,6 +182,7 @@ function openEditRecurringModal(item) {
     document.getElementById('rec-month').value = String(item.renewal_month || (new Date().getMonth() + 1));
     document.getElementById('rec-category').value = item.category_id || '';
     document.getElementById('rec-account').value = item.account_id || '';
+    document.getElementById('rec-end-date').value = item.end_date || '';
     document.getElementById('rec-alert').value = item.alert_days_before;
     document.getElementById('rec-notes').value = item.notes || '';
     const sel = document.getElementById('rec-user');
@@ -203,6 +206,7 @@ async function saveRecurring() {
         renewal_month: parseInt(document.getElementById('rec-month').value, 10),
         category_id: document.getElementById('rec-category').value || null,
         account_id: document.getElementById('rec-account').value || null,
+        end_date: document.getElementById('rec-end-date').value || null,
         user_id: document.getElementById('rec-user').value,
         alert_days_before: parseInt(document.getElementById('rec-alert').value, 10),
         notes: document.getElementById('rec-notes').value,
@@ -248,7 +252,10 @@ function setChartType(type) {
 function renderBudgetChart() {
     if (!_chartData) return;
     const canvas = document.getElementById('budget-chart');
-    if (!canvas) return;
+    // Chart.js vient d'un CDN externe (cdn.jsdelivr.net) : un échec de chargement (réseau,
+    // bloqueur de pub...) ne doit pas faire planter le reste de la page avec une erreur
+    // "Chart is not defined" non interceptée.
+    if (!canvas || typeof Chart === 'undefined') return;
 
     const rows = (_chartData[_chartType] || []);
     const labels   = rows.map(r => r.category || 'Sans catégorie');
@@ -303,7 +310,7 @@ async function loadBudgetTrend() {
         data = await apiFetch(`${BASE_URL}/api/budget/trend?months=12${acct}`);
     } catch (e) { return; }
     const canvas = document.getElementById('budget-trend-chart');
-    if (!canvas || !data.trend) return;
+    if (!canvas || !data.trend || typeof Chart === 'undefined') return;
 
     const rows = data.trend;
     const labels = rows.map(r => r.month);

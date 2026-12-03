@@ -24,6 +24,7 @@ ob_start();
             <?php endforeach; ?>
         </select>
         <button class="btn btn-secondary btn-sm" onclick="openAccountsModal()">🏦 Comptes</button>
+        <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/budget/report.pdf?month=<?= $month . $accountQs ?>" target="_blank">🖨️ Rapport</a>
     </div>
 
     <!-- Summary cards -->
@@ -67,6 +68,38 @@ ob_start();
         </div>
     </div>
 
+    <!-- Règle 50/30/20 -->
+    <div class="card" style="margin-bottom:1.25rem">
+        <div class="card-header">
+            <h3>⚖️ Règle 50/30/20</h3>
+            <small style="color:var(--text-muted)">Besoins / Envies / Épargne, par rapport aux revenus</small>
+        </div>
+        <?php
+        $ruleTargets = ['needs' => 50, 'wants' => 30, 'savings' => 20];
+        $ruleLabels  = ['needs' => '🏠 Besoins', 'wants' => '🎈 Envies', 'savings' => '💰 Épargne'];
+        ?>
+        <?php foreach ($ruleTargets as $key => $target): ?>
+            <?php
+            $actual = $incomeTotal > 0 ? ($budgetRule[$key] / $incomeTotal * 100) : 0;
+            $over = $actual > $target + 2;
+            ?>
+            <div class="cat-bar">
+                <div class="cat-label">
+                    <span><?= $ruleLabels[$key] ?> <small style="color:var(--text-muted)">(cible <?= $target ?>%)</small></span>
+                    <span class="<?= $over ? 'amount-expense' : 'amount-income' ?>">
+                        <?= number_format($budgetRule[$key], 2, ',', ' ') ?> € — <?= number_format($actual, 1, ',', ' ') ?>%
+                    </span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width:<?= max(2, min(100, $actual)) ?>%;background:<?= $over ? 'var(--danger)' : 'var(--success)' ?>"></div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+        <?php if ($incomeTotal <= 0): ?>
+            <p class="empty-state">Renseignez des revenus (réels ou récurrents) pour calculer la règle.</p>
+        <?php endif; ?>
+    </div>
+
     <!-- Recurring section -->
     <div class="card" style="margin-bottom:1.25rem">
         <div class="card-header">
@@ -85,6 +118,7 @@ ob_start();
                         <th>Montant</th>
                         <th>Catégorie</th>
                         <th>Membre</th>
+                        <th>Jour</th>
                         <th>Échéance</th>
                         <th>Alerte</th>
                         <th></th>
@@ -92,7 +126,8 @@ ob_start();
                 </thead>
                 <tbody>
                     <?php foreach ($recurring as $r): ?>
-                    <tr class="<?= $r['is_active'] ? '' : 'recurring-inactive' ?>">
+                    <?php $expired = !empty($r['end_date']) && $r['end_date'] < date('Y-m-d'); ?>
+                    <tr class="<?= ($r['is_active'] && !$expired) ? '' : 'recurring-inactive' ?>">
                         <td>
                             <span class="badge <?= $r['type'] === 'income' ? 'badge-income' : 'badge-expense' ?>">
                                 <?= $r['type'] === 'income' ? '💵 Virement' : '💸 Prélèvement' ?>
@@ -126,6 +161,13 @@ ob_start();
                             <?php else: ?>
                                 le <strong><?= $r['day_of_month'] ?></strong>
                             <?php endif; ?>
+                        </td>
+                        <td>
+                            <?php if (!empty($r['end_date'])): ?>
+                                <span class="<?= $expired ? 'amount-expense' : '' ?>">
+                                    <?= $expired ? 'Terminé le' : 'Jusqu\'au' ?> <?= (new \DateTime($r['end_date']))->format('d/m/Y') ?>
+                                </span>
+                            <?php else: ?>—<?php endif; ?>
                         </td>
                         <td><?= $r['alert_days_before'] > 0 ? $r['alert_days_before'] . 'j avant' : '—' ?></td>
                         <td>
@@ -398,14 +440,21 @@ ob_start();
                     </select>
                 </div>
             </div>
-            <div class="form-group">
-                <label>Compte</label>
-                <select id="rec-account">
-                    <option value="">Sans compte</option>
-                    <?php foreach ($accounts as $a): ?>
-                        <option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['icon']) ?> <?= htmlspecialchars($a['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Compte</label>
+                    <select id="rec-account">
+                        <option value="">Sans compte</option>
+                        <?php foreach ($accounts as $a): ?>
+                            <option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['icon']) ?> <?= htmlspecialchars($a['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Échéance (fin de prélèvement)</label>
+                    <input type="date" id="rec-end-date">
+                    <small class="form-hint">Optionnel — arrête automatiquement de compter dans les totaux après cette date.</small>
+                </div>
             </div>
             <div class="form-group">
                 <label>Alerte email (jours avant)</label>
@@ -465,7 +514,14 @@ ob_start();
                 <?php foreach ($categories as $cat): ?>
                     <div class="cat-manage-item" data-id="<?= $cat['id'] ?>">
                         <span><?= htmlspecialchars($cat['icon']) ?> <?= htmlspecialchars($cat['name']) ?></span>
-                        <button onclick="deleteCategory(<?= $cat['id'] ?>)" class="btn-icon-sm">🗑</button>
+                        <span style="display:flex;align-items:center;gap:.4rem">
+                            <select onchange="updateCategoryType(<?= $cat['id'] ?>, this.value)" style="font-size:.78rem">
+                                <?php foreach (\App\Models\Budget::BUDGET_TYPES as $slug => $label): ?>
+                                    <option value="<?= $slug ?>" <?= ($cat['budget_type'] ?? 'needs') === $slug ? 'selected' : '' ?>><?= $label ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button onclick="deleteCategory(<?= $cat['id'] ?>)" class="btn-icon-sm">🗑</button>
+                        </span>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -474,8 +530,14 @@ ob_start();
                 <input type="text" id="new-cat-name" placeholder="Nouvelle catégorie">
                 <input type="text" id="new-cat-icon" placeholder="💡" style="width:60px">
                 <input type="color" id="new-cat-color" value="#7C5CFF" style="width:50px">
+                <select id="new-cat-type">
+                    <?php foreach (\App\Models\Budget::BUDGET_TYPES as $slug => $label): ?>
+                        <option value="<?= $slug ?>"><?= $label ?></option>
+                    <?php endforeach; ?>
+                </select>
                 <button class="btn btn-primary btn-sm" onclick="createCategory()">Ajouter</button>
             </div>
+            <small class="form-hint">Le type (Besoin/Envie/Épargne) alimente la carte "Règle 50/30/20" ci-dessus.</small>
         </div>
     </div>
 </div>

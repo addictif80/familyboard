@@ -19,9 +19,21 @@ class Budget
         return (bool)Database::fetch('SELECT 1 FROM budget_categories WHERE id=? AND family_id=?', [$categoryId, $familyId]);
     }
 
-    public static function createCategory(int $familyId, string $name, string $color = '#4A90D9', string $icon = '💰'): int
+    public const BUDGET_TYPES = ['needs' => 'Besoin', 'wants' => 'Envie', 'savings' => 'Épargne'];
+
+    public static function createCategory(int $familyId, string $name, string $color = '#4A90D9', string $icon = '💰', string $budgetType = 'needs'): int
     {
-        return Database::insert('INSERT INTO budget_categories (family_id, name, color, icon) VALUES (?,?,?,?)', [$familyId, $name, $color, $icon]);
+        if (!isset(self::BUDGET_TYPES[$budgetType])) $budgetType = 'needs';
+        return Database::insert(
+            'INSERT INTO budget_categories (family_id, name, color, icon, budget_type) VALUES (?,?,?,?,?)',
+            [$familyId, $name, $color, $icon, $budgetType]
+        );
+    }
+
+    public static function updateCategoryType(int $id, int $familyId, string $budgetType): void
+    {
+        if (!isset(self::BUDGET_TYPES[$budgetType])) return;
+        Database::execute('UPDATE budget_categories SET budget_type=? WHERE id=? AND family_id=?', [$budgetType, $id, $familyId]);
     }
 
     public static function deleteCategory(int $id, int $familyId): void
@@ -213,7 +225,7 @@ class Budget
     {
         $rows = Database::fetchAll(
             'SELECT account_id, type, amount, frequency FROM budget_recurring
-             WHERE family_id=? AND is_active=1 AND account_id IS NOT NULL',
+             WHERE family_id=? AND is_active=1 AND account_id IS NOT NULL AND (end_date IS NULL OR end_date >= CURDATE())',
             [$familyId]
         );
         $byAccount = [];
@@ -252,12 +264,13 @@ class Budget
     {
         [$frequency, $renewalMonth] = self::normalizeFrequency($data);
         return Database::insert(
-            'INSERT INTO budget_recurring (family_id, user_id, title, amount, type, category_id, account_id, day_of_month, alert_days_before, is_active, notes, frequency, renewal_month, provider)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO budget_recurring (family_id, user_id, title, amount, type, category_id, account_id, day_of_month, alert_days_before, is_active, notes, frequency, renewal_month, provider, end_date)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
             [$familyId, $userId, $data['title'], $data['amount'], $data['type'],
              $data['category_id'] ?? null, $data['account_id'] ?? null, (int)$data['day_of_month'], (int)($data['alert_days_before'] ?? 3),
              isset($data['is_active']) ? (int)$data['is_active'] : 1,
-             $data['notes'] ?? null, $frequency, $renewalMonth, trim((string)($data['provider'] ?? '')) ?: null]
+             $data['notes'] ?? null, $frequency, $renewalMonth, trim((string)($data['provider'] ?? '')) ?: null,
+             trim((string)($data['end_date'] ?? '')) ?: null]
         );
     }
 
@@ -265,11 +278,12 @@ class Budget
     {
         [$frequency, $renewalMonth] = self::normalizeFrequency($data);
         Database::execute(
-            'UPDATE budget_recurring SET title=?, amount=?, type=?, category_id=?, account_id=?, day_of_month=?, alert_days_before=?, user_id=?, is_active=?, notes=?, frequency=?, renewal_month=?, provider=? WHERE id=?',
+            'UPDATE budget_recurring SET title=?, amount=?, type=?, category_id=?, account_id=?, day_of_month=?, alert_days_before=?, user_id=?, is_active=?, notes=?, frequency=?, renewal_month=?, provider=?, end_date=? WHERE id=?',
             [$data['title'], $data['amount'], $data['type'], $data['category_id'] ?? null, $data['account_id'] ?? null,
              (int)$data['day_of_month'], (int)($data['alert_days_before'] ?? 3), (int)$data['user_id'],
              isset($data['is_active']) ? (int)$data['is_active'] : 1,
-             $data['notes'] ?? null, $frequency, $renewalMonth, trim((string)($data['provider'] ?? '')) ?: null, $id]
+             $data['notes'] ?? null, $frequency, $renewalMonth, trim((string)($data['provider'] ?? '')) ?: null,
+             trim((string)($data['end_date'] ?? '')) ?: null, $id]
         );
     }
 
@@ -296,7 +310,7 @@ class Budget
     {
         $sql = 'SELECT SUM(CASE WHEN type="income" THEN amount ELSE 0 END)  as income,
                     SUM(CASE WHEN type="expense" THEN amount ELSE 0 END) as expenses
-             FROM budget_recurring WHERE family_id=? AND is_active=1';
+             FROM budget_recurring WHERE family_id=? AND is_active=1 AND (end_date IS NULL OR end_date >= CURDATE())';
         $params = [$familyId];
         if ($accountId) { $sql .= ' AND account_id=?'; $params[] = $accountId; }
         $row = Database::fetch($sql, $params);
@@ -314,7 +328,7 @@ class Budget
                     br.type, SUM(br.amount) as total
              FROM budget_recurring br
              LEFT JOIN budget_categories bc ON bc.id = br.category_id
-             WHERE br.family_id=? AND br.is_active=1';
+             WHERE br.family_id=? AND br.is_active=1 AND (br.end_date IS NULL OR br.end_date >= CURDATE())';
         $fixedParams = [$familyId];
         if ($accountId) { $fixedSql .= ' AND br.account_id=?'; $fixedParams[] = $accountId; }
         $fixedSql .= ' GROUP BY br.category_id, br.type ORDER BY total DESC';
@@ -332,6 +346,36 @@ class Budget
         $variable = Database::fetchAll($variableSql, $variableParams);
 
         return ['fixed' => $fixed, 'variable' => $variable];
+    }
+
+    /** Répartition des dépenses (fixes mensualisées + variables du mois) par type de catégorie
+     *  (besoins/envies/épargne) — alimente la carte "Règle 50/30/20". Une catégorie non reclassée
+     *  (ou une dépense sans catégorie) tombe dans "needs" par défaut, jamais ignorée en silence. */
+    public static function getBudgetRuleExpenses(int $familyId, string $month, ?int $accountId = null): array
+    {
+        $buckets = ['needs' => 0.0, 'wants' => 0.0, 'savings' => 0.0];
+
+        $fixedSql = "SELECT COALESCE(bc.budget_type,'needs') as budget_type, br.amount, br.frequency
+             FROM budget_recurring br LEFT JOIN budget_categories bc ON bc.id = br.category_id
+             WHERE br.family_id=? AND br.is_active=1 AND br.type='expense' AND (br.end_date IS NULL OR br.end_date >= CURDATE())";
+        $fixedParams = [$familyId];
+        if ($accountId) { $fixedSql .= ' AND br.account_id=?'; $fixedParams[] = $accountId; }
+        foreach (Database::fetchAll($fixedSql, $fixedParams) as $r) {
+            $monthly = $r['frequency'] === 'yearly' ? ((float)$r['amount'] / 12) : (float)$r['amount'];
+            $buckets[$r['budget_type']] += $monthly;
+        }
+
+        $variableSql = 'SELECT COALESCE(bc.budget_type,"needs") as budget_type, SUM(bt.amount) as total
+             FROM budget_transactions bt LEFT JOIN budget_categories bc ON bc.id = bt.category_id
+             WHERE bt.family_id=? AND bt.type="expense" AND DATE_FORMAT(bt.date,"%Y-%m")=?';
+        $variableParams = [$familyId, $month];
+        if ($accountId) { $variableSql .= ' AND bt.account_id=?'; $variableParams[] = $accountId; }
+        $variableSql .= ' GROUP BY budget_type';
+        foreach (Database::fetchAll($variableSql, $variableParams) as $r) {
+            $buckets[$r['budget_type']] += (float)$r['total'];
+        }
+
+        return $buckets;
     }
 
     // Goals
