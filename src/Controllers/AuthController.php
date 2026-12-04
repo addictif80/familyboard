@@ -283,14 +283,16 @@ class AuthController
             if ($refCode && (bool)(int)(\App\Models\AppSetting::get('referral_enabled') ?? '0')) {
                 $referrer = Family::findByReferralCode($refCode);
                 if ($referrer) {
-                    $referralId = \App\Models\Referral::create((int)$referrer['id'], $familyId);
-                    if ($referralId) {
-                        $rewardPlanId = (int)(\App\Models\AppSetting::get('referral_reward_plan_id') ?? '0');
-                        $rewardDays = (int)(\App\Models\AppSetting::get('referral_reward_days') ?? '30');
-                        if ($rewardPlanId) {
-                            \App\Models\FamilySubscription::extendManualDays((int)$referrer['id'], $rewardPlanId, $rewardDays);
-                            \App\Models\Referral::markRewarded($referralId);
-                        }
+                    $rewardDays = (int)(\App\Models\AppSetting::get('referral_reward_days') ?? '30');
+                    $referralId = \App\Models\Referral::create((int)$referrer['id'], $familyId, $rewardDays);
+                    // Le parrain doit être en abonnement payant actif (pas en essai, pas en
+                    // offre gratuite, pas un palier offert à la main) pour être récompensé tout
+                    // de suite — voir FamilySubscription::isEligibleReferrer(). Sinon la
+                    // récompense reste due (reward_days déjà figé ci-dessus) et sera accordée
+                    // automatiquement dès qu'il le deviendra (voir syncFromStripe()).
+                    if ($referralId && $rewardDays > 0 && \App\Models\FamilySubscription::isEligibleReferrer((int)$referrer['id'])) {
+                        \App\Models\FamilySubscription::grantReferralBonusDays((int)$referrer['id'], $rewardDays);
+                        \App\Models\Referral::markRewarded($referralId);
                     }
                 }
             }
