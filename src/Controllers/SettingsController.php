@@ -306,6 +306,11 @@ class SettingsController extends BaseController
         }
         $trackingEnabled = !empty($_POST['location_tracking_enabled']) ? 1 : 0;
         $data['location_tracking_enabled'] = $trackingEnabled;
+        if (!empty($_POST['newsletter_opt_in'])) {
+            \App\Models\Newsletter::subscribeAccount((int)$user['id'], $user['email'], $data['name']);
+        } else {
+            \App\Models\Newsletter::unsubscribeAccount((int)$user['id']);
+        }
         // User::update() ignore un champ valant null (isset() sur $data) : une chaîne vide plutôt
         // que null permet de bien effacer le téléphone si le champ est vidé, pas seulement de le
         // renseigner.

@@ -88,6 +88,13 @@ ob_start();
                 </small>
             </div>
             <div class="form-group">
+                <label style="display:flex;align-items:center;gap:.5rem">
+                    <input type="checkbox" name="newsletter_opt_in" value="1" <?= \App\Models\Newsletter::isSubscribedByUser((int)$user['id']) ? 'checked' : '' ?>>
+                    Recevoir la newsletter FamilyBoard
+                </label>
+                <small style="color:var(--text-muted)">Nouveautés produit, de temps en temps. Désinscription en un clic à tout moment.</small>
+            </div>
+            <div class="form-group">
                 <label>Nouveau mot de passe (laisser vide pour ne pas changer)</label>
                 <input type="password" name="password" minlength="8" placeholder="••••••••" autocomplete="new-password">
             </div>
