@@ -214,6 +214,23 @@ async function testSmtp() {
     }
 }
 
+// ──────────────────────────────────────────────────────────────
+// Offre gratuite personnalisée par famille (voir templates/admin/tabs/families.php)
+// ──────────────────────────────────────────────────────────────
+
+function openFreeTierModal(family) {
+    document.getElementById('free-tier-modal-title').textContent = 'Offre gratuite — ' + family.name;
+    document.getElementById('free-tier-form').action = BASE_URL + '/admin/families/' + family.id + '/free-tier-overrides';
+    document.querySelectorAll('.free-tier-module-cb').forEach(cb => cb.checked = family.extra_modules.includes(cb.value));
+    document.getElementById('free-tier-family-storage').value = family.family_storage_gb ?? '';
+    document.getElementById('free-tier-personal-storage').value = family.personal_storage_gb ?? '';
+    openModal('free-tier-modal');
+}
+
+function saveFreeTierOverrides() {
+    document.getElementById('free-tier-form').submit();
+}
+
 async function sendTestSmtpEmail() {
     const email = document.getElementById('smtp-test-email').value.trim();
     const box = document.getElementById('smtp-test-result');

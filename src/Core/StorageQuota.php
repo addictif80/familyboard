@@ -25,21 +25,28 @@ class StorageQuota
     public static function freeQuotaGb(?int $familyId = null): int
     {
         if ($familyId !== null && !FamilySubscription::isPremium($familyId)) {
+            // Un override propre à cette famille (geste commercial/support, voir
+            // AdminController::updateFamilyFreeTierOverrides()) prime sur le réglage global.
+            $override = Database::fetch('SELECT free_tier_personal_storage_gb FROM families WHERE id=?', [$familyId])['free_tier_personal_storage_gb'] ?? null;
+            if ($override !== null) return (int)$override;
             return (int)AppSetting::get('storage_personal_quota_free_gb', '1');
         }
         return (int)AppSetting::get('storage_free_quota_gb', '5');
     }
 
     /** Quota familial partagé total (Go) : réglage de base (premium ou gratuit selon
-     *  FamilySubscription::isPremium()) + somme des abonnements d'add-on familiaux actifs/en
-     *  grâce (voir FamilyStorageSubscription::totalAddonGbForFamily) quand $familyId est fourni.
-     *  Sans $familyId, ne retourne que le réglage de base premium (affichage global du panneau
-     *  admin, hors contexte d'une famille précise). */
+     *  FamilySubscription::isPremium(), avec un éventuel override propre à la famille pour la
+     *  base "gratuite") + somme des abonnements d'add-on familiaux actifs/en grâce (voir
+     *  FamilyStorageSubscription::totalAddonGbForFamily) quand $familyId est fourni. Sans
+     *  $familyId, ne retourne que le réglage de base premium (affichage global du panneau admin,
+     *  hors contexte d'une famille précise). */
     public static function familyQuotaGb(?int $familyId = null): int
     {
-        $base = ($familyId !== null && !FamilySubscription::isPremium($familyId))
-            ? (int)AppSetting::get('storage_family_quota_free_gb', '1')
-            : (int)AppSetting::get('storage_family_quota_gb', '50');
+        $base = (int)AppSetting::get('storage_family_quota_gb', '50');
+        if ($familyId !== null && !FamilySubscription::isPremium($familyId)) {
+            $override = Database::fetch('SELECT free_tier_family_storage_gb FROM families WHERE id=?', [$familyId])['free_tier_family_storage_gb'] ?? null;
+            $base = $override !== null ? (int)$override : (int)AppSetting::get('storage_family_quota_free_gb', '1');
+        }
         if ($familyId === null) return $base;
         return $base + \App\Models\FamilyStorageSubscription::totalAddonGbForFamily($familyId);
     }

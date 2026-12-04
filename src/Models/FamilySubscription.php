@@ -56,6 +56,25 @@ class FamilySubscription
         );
     }
 
+    /** Geste commercial/support : fait repasser une famille actuellement en offre gratuite dans
+     *  une nouvelle période d'essai (accès premium complet pendant $days jours) — par ex. pour
+     *  lui laisser une seconde chance de se décider. Ne touche pas trial_used (déjà à 1 après le
+     *  tout premier essai, Stripe ne doit jamais en accorder un second) : ceci est un geste admin
+     *  manuel, distinct du mécanisme d'essai automatique de startTrial(). Les données déjà
+     *  purgées (si la famille avait dépassé le délai de grâce) restent perdues — irréversible,
+     *  seul l'accès futur est restauré. */
+    public static function restartTrial(int $familyId, int $days): void
+    {
+        self::ensureRow($familyId);
+        $trialEndsAt = (new \DateTime())->modify("+{$days} days")->format('Y-m-d H:i:s');
+        Database::execute(
+            'UPDATE family_subscriptions SET status="trialing", trial_ends_at=?, grace_started_at=NULL, grace_ends_at=NULL,
+             data_purged_at=NULL, reminder_downgrade_sent_at=NULL, reminder_midpoint_sent_at=NULL, reminder_final_sent_at=NULL, manual=0
+             WHERE family_id=?',
+            [$trialEndsAt, $familyId]
+        );
+    }
+
     /** Essais jamais convertis en abonnement Stripe (trial_ends_at dépassé, statut resté
      *  "trialing" puisqu'aucun abonnement Stripe n'existe pour déclencher un webhook) : les fait
      *  entrer dans le même pipeline de relances/suppression que les abonnements Stripe en défaut
@@ -184,8 +203,36 @@ class FamilySubscription
     public static function isEntitled(int $familyId, string $moduleSlug): bool
     {
         if (!self::billingEnabled()) return true;
-        if (in_array($moduleSlug, self::freeModules(), true)) return true;
+        if (in_array($moduleSlug, self::freeModulesForFamily($familyId), true)) return true;
         return self::isPremium($familyId);
+    }
+
+    /** Modules accessibles en offre gratuite pour CETTE famille précisément : la liste globale
+     *  (sub_free_modules) + les modules spécifiquement autorisés pour elle (geste commercial/
+     *  support ponctuel, voir families.free_tier_extra_modules et AdminController). */
+    public static function freeModulesForFamily(int $familyId): array
+    {
+        $row = Database::fetch('SELECT free_tier_extra_modules FROM families WHERE id=?', [$familyId]);
+        $extra = array_values(array_filter(array_map('trim', explode(',', $row['free_tier_extra_modules'] ?? ''))));
+        return array_values(array_unique(array_merge(self::freeModules(), $extra)));
+    }
+
+    /** Remplace la liste des modules "offre gratuite" propres à cette famille (en plus de la
+     *  liste globale) — voir AdminController::updateFamilyFreeTierOverrides(). */
+    public static function setFreeTierExtraModules(int $familyId, array $modules): void
+    {
+        Database::execute('UPDATE families SET free_tier_extra_modules=? WHERE id=?', [implode(',', $modules) ?: null, $familyId]);
+    }
+
+    /** Quotas de stockage "offre gratuite" propres à cette famille (NULL = pas d'override, les
+     *  réglages globaux storage_family_quota_free_gb/storage_personal_quota_free_gb
+     *  s'appliquent — voir App\Core\StorageQuota). */
+    public static function setFreeTierStorageOverrides(int $familyId, ?int $familyGb, ?int $personalGb): void
+    {
+        Database::execute(
+            'UPDATE families SET free_tier_family_storage_gb=?, free_tier_personal_storage_gb=? WHERE id=?',
+            [$familyGb, $personalGb, $familyId]
+        );
     }
 
     /** Même logique que isEntitled() mais sans dépendre d'un module précis — utilisé partout où

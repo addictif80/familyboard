@@ -1667,6 +1667,44 @@ class AdminController extends BaseController
         $this->redirect('/admin?tab=families&family=' . $familyId);
     }
 
+    /** Geste commercial/support : fait repasser une famille en offre gratuite dans une nouvelle
+     *  période d'essai (accès premium complet le temps de se décider). */
+    public function restartFamilyTrial(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $familyId = (int)$params['id'];
+        $days = max(1, (int)($_POST['days'] ?? (int)(AppSetting::get('sub_trial_days') ?? '14')));
+        FamilySubscription::restartTrial($familyId, $days);
+        $this->redirect('/admin?tab=families&msg=trial_restarted');
+    }
+
+    /** Offre gratuite personnalisée pour UNE famille : modules autorisés en plus de la liste
+     *  globale (sub_free_modules) et quotas de stockage spécifiques à cette famille, qui
+     *  remplacent les réglages globaux "offre gratuite" quand ils sont renseignés — voir
+     *  FamilySubscription::freeModulesForFamily()/setFreeTierStorageOverrides(). */
+    public function updateFamilyFreeTierOverrides(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $familyId = (int)$params['id'];
+        $modules = array_values(array_intersect(
+            array_map('trim', (array)($_POST['free_tier_modules'] ?? [])),
+            array_keys(\App\Models\Family::MODULES)
+        ));
+        FamilySubscription::setFreeTierExtraModules($familyId, $modules);
+
+        $familyGb = trim((string)($_POST['free_tier_family_storage_gb'] ?? ''));
+        $personalGb = trim((string)($_POST['free_tier_personal_storage_gb'] ?? ''));
+        FamilySubscription::setFreeTierStorageOverrides(
+            $familyId,
+            $familyGb !== '' ? max(0, (int)$familyGb) : null,
+            $personalGb !== '' ? max(0, (int)$personalGb) : null
+        );
+        if (\App\Models\FamilyNextcloudFolder::findByFamily($familyId)) {
+            \App\Core\NextcloudGroupFolderService::applyFamilyQuota($familyId);
+        }
+        $this->redirect('/admin?tab=families&msg=family_free_tier_updated');
+    }
+
     /** Instantané HTML des données premium collecté juste avant leur suppression définitive
      *  (voir PremiumDataPurge::exportHtml(), appelé depuis cron.php) — consultable en cas de
      *  réclamation, jamais accessible à la famille elle-même. */
