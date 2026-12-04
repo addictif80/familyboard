@@ -161,6 +161,13 @@ class FamilySubscription
             . ' WHERE stripe_customer_id=?',
             [$stripeSubscriptionId, $status, $planId, $billingInterval, $trialEndsAt, $currentPeriodEnd, $graceStartedAt, $graceEndsAt, $trialUsed, $lapsedFromActive, $stripeCustomerId]
         );
+
+        // Abonnement payant réellement actif (manual=0 forcé ci-dessus) : si cette famille est
+        // parrain d'un filleul dont la récompense attendait qu'elle le devienne (voir
+        // isEligibleReferrer()/Referral::getUnrewarded()), c'est le moment de l'offrir.
+        if ($status === 'active') {
+            self::grantPendingReferralRewards((int)$row['family_id']);
+        }
     }
 
     /** Date à partir de laquelle une famille en échec de renouvellement bascule réellement en
@@ -191,22 +198,41 @@ class FamilySubscription
         );
     }
 
-    /** Récompense de parrainage (voir Referral) : prolonge l'accès manuel de $days jours à
-     *  partir de MAINTENANT, ou de la date de fin actuelle si elle est déjà plus tardive (pour
-     *  que plusieurs récompenses s'accumulent au lieu de s'écraser, contrairement à
-     *  grantManual() qui remplace toujours la date de fin). */
-    public static function extendManualDays(int $familyId, int $planId, int $days): void
+    /** Éligibilité à agir comme parrain récompensé (voir Referral) : abonnement payant actif
+     *  précisément — pas un essai (lapserait sans jamais avoir payé), pas l'offre gratuite, pas
+     *  un palier offert à la main par l'admin (manual=1, aucun paiement réel derrière), pas un
+     *  défaut de paiement. */
+    public static function isEligibleReferrer(int $familyId): bool
+    {
+        $sub = self::getByFamily($familyId);
+        return (bool)$sub && $sub['status'] === 'active' && !$sub['manual'];
+    }
+
+    /** Récompense de parrainage (voir Referral) : accorde $days jours d'accès Premium GARANTI,
+     *  cumulables à chaque nouveau filleul, stockés à part (bonus_access_until) plutôt que de
+     *  modifier status/plan_id/current_period_end — ces derniers restent entièrement pilotés par
+     *  Stripe (voir syncFromStripe()) et écraseraient silencieusement toute récompense qui y
+     *  serait mélangée au webhook suivant (renouvellement, fin d'essai…). Voir isPremium(). */
+    public static function grantReferralBonusDays(int $familyId, int $days): void
     {
         self::ensureRow($familyId);
-        $current = self::getByFamily($familyId);
-        $base = $current['current_period_end'] ?? null;
-        $baseTs = ($base && strtotime($base) > time()) ? strtotime($base) : time();
-        $newEnd = date('Y-m-d H:i:s', $baseTs + $days * 86400);
         Database::execute(
-            'UPDATE family_subscriptions SET plan_id=?, status="active", billing_interval=NULL, current_period_end=?, grace_started_at=NULL, grace_ends_at=NULL,
-             data_purged_at=NULL, reminder_downgrade_sent_at=NULL, reminder_midpoint_sent_at=NULL, reminder_final_sent_at=NULL, manual=1 WHERE family_id=?',
-            [$planId, $newEnd, $familyId]
+            'UPDATE family_subscriptions
+             SET bonus_access_until = DATE_ADD(GREATEST(COALESCE(bonus_access_until, NOW()), NOW()), INTERVAL ? DAY)
+             WHERE family_id=?',
+            [$days, $familyId]
         );
+    }
+
+    /** Accorde toutes les récompenses de parrainage encore en attente pour cette famille,
+     *  maintenant qu'elle est (re)devenue éligible — voir isEligibleReferrer(), appelé depuis
+     *  syncFromStripe() dès qu'un webhook Stripe la fait passer en abonnement payant actif. */
+    private static function grantPendingReferralRewards(int $familyId): void
+    {
+        foreach (\App\Models\Referral::getUnrewarded($familyId) as $referral) {
+            self::grantReferralBonusDays($familyId, (int)$referral['reward_days']);
+            \App\Models\Referral::markRewarded((int)$referral['id']);
+        }
     }
 
     public static function revokeManual(int $familyId): void
@@ -288,6 +314,13 @@ class FamilySubscription
         // le paiement — jamais pour un essai qui se termine normalement (lapsed_from_active=0,
         // accessCutoff() renvoie alors immédiatement grace_started_at, donc toujours dépassé).
         if (in_array($sub['status'], ['past_due', 'canceled'], true) && $sub['grace_started_at'] && $now < self::accessCutoff($sub)) {
+            return true;
+        }
+
+        // Jours offerts par parrainage (voir grantReferralBonusDays()) : un accès garanti qui
+        // s'ajoute à l'accès normal plutôt que de s'y substituer, donc vérifié en dernier,
+        // quel que soit le statut réel de l'abonnement (actif, en essai, gratuit, en défaut...).
+        if ($sub['bonus_access_until'] && $now < new \DateTime($sub['bonus_access_until'])) {
             return true;
         }
 

@@ -213,7 +213,15 @@ ob_start();
                 <tr>
                     <td><?= htmlspecialchars($r['referred_family_name']) ?></td>
                     <td><?= \App\Core\DateHelper::fromUtc($r['created_at'], 'd/m/Y') ?></td>
-                    <td><?= $r['reward_granted_at'] ? '✅ Offerte' : '—' ?></td>
+                    <td>
+                        <?php if ($r['reward_granted_at']): ?>
+                            ✅ Offerte (<?= (int)$r['reward_days'] ?> j)
+                        <?php elseif ((int)$r['reward_days'] > 0): ?>
+                            ⏳ Due dès votre abonnement payant actif
+                        <?php else: ?>
+                            —
+                        <?php endif; ?>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
