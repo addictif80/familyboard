@@ -994,10 +994,34 @@ function processSubscriptionLapses(string $appUrl): void
         $familyId = (int)$sub['family_id'];
         $familyName = $sub['family_name'];
         $graceEnd = new \DateTime($sub['grace_ends_at']);
+        $accessCutoff = FamilySubscription::accessCutoff($sub);
         $members = array_values(array_filter(User::getByFamily($familyId), fn($m) => $m['role'] !== 'coparent'));
         if (!$members) continue;
 
-        // 1) Bascule immédiate — un seul envoi, dès la détection.
+        // 0) Échec de renouvellement sur un abonnement actif (jamais pour un essai qui se
+        // termine normalement, voir accessCutoff()) : alerte immédiate, mais l'accès Premium
+        // reste actif encore sub_renewal_grace_days — pas de bascule tout de suite.
+        if ($sub['lapsed_from_active'] && !$sub['reminder_payment_failed_sent_at']) {
+            $daysLeft = max(0, (int)$now->diff($accessCutoff)->days);
+            foreach ($members as $member) {
+                if (!empty($member['email'])) {
+                    $rendered = EmailContent::render('subscription_payment_failed', [
+                        'user_name' => $member['name'], 'family_name' => $familyName,
+                        'cutoff_date' => $accessCutoff->format('d/m/Y'), 'days_remaining' => (string)$daysLeft,
+                    ]);
+                    $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], ['label' => 'Mettre à jour mon paiement', 'url' => $appUrl . '/settings#tab-abonnement']);
+                    Mail::send($familyId, $member['email'], $member['name'], $rendered['subject'], $html, 'subscription_payment_failed');
+                }
+                Notification::create($member['id'], 'subscription', '⚠️ Échec de paiement', "Régularisez votre paiement avant le " . $accessCutoff->format('d/m/Y') . " pour garder l'accès Premium de $familyName sans interruption.", '/settings#tab-abonnement');
+            }
+            FamilySubscription::markReminderSent($familyId, 'payment_failed');
+            echo "  → Payment failed alert: family #$familyId notified" . PHP_EOL;
+        }
+
+        // 1) Bascule réelle en offre Gratuite — immédiate pour un essai non converti, ou après
+        // accessCutoff() (délai de régularisation) pour un échec de renouvellement.
+        if ($now < $accessCutoff) continue;
+
         if (!$sub['reminder_downgrade_sent_at']) {
             foreach ($members as $member) {
                 if (!empty($member['email'])) {

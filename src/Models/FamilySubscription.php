@@ -55,7 +55,8 @@ class FamilySubscription
         $trialEndsAt = (new \DateTime())->modify("+{$days} days")->format('Y-m-d H:i:s');
         Database::execute(
             'UPDATE family_subscriptions SET status="trialing", trial_ends_at=?, grace_started_at=NULL, grace_ends_at=NULL,
-             data_purged_at=NULL, reminder_downgrade_sent_at=NULL, reminder_midpoint_sent_at=NULL, reminder_final_sent_at=NULL, manual=0
+             lapsed_from_active=0, data_purged_at=NULL, reminder_payment_failed_sent_at=NULL,
+             reminder_downgrade_sent_at=NULL, reminder_midpoint_sent_at=NULL, reminder_final_sent_at=NULL, manual=0
              WHERE family_id=?',
             [$trialEndsAt, $familyId]
         );
@@ -74,7 +75,7 @@ class FamilySubscription
         $graceDays = (int)(AppSetting::get('sub_grace_days') ?? '30');
         Database::execute(
             "UPDATE family_subscriptions
-             SET status='canceled', grace_started_at=trial_ends_at, grace_ends_at=DATE_ADD(trial_ends_at, INTERVAL ? DAY)
+             SET status='canceled', grace_started_at=trial_ends_at, grace_ends_at=DATE_ADD(trial_ends_at, INTERVAL ? DAY), lapsed_from_active=0
              WHERE status='trialing' AND trial_ends_at IS NOT NULL AND trial_ends_at < NOW() AND grace_ends_at IS NULL",
             [$graceDays]
         );
@@ -99,19 +100,28 @@ class FamilySubscription
 
         $graceStartedAt = $row['grace_started_at'];
         $graceEndsAt = null;
+        $lapsedFromActive = (int)($row['lapsed_from_active'] ?? 0);
         if ($isLapsed) {
             $graceDays = (int)(AppSetting::get('sub_grace_days') ?? '30');
             // Ne redémarre pas le compte à rebours si on était déjà en défaut de paiement (ex.
             // Stripe repasse plusieurs fois par 'past_due' pendant ses relances automatiques) —
             // seul le tout premier basculement fixe grace_started_at/grace_ends_at.
             if (!$wasLapsed) {
+                // Échec d'un renouvellement sur un abonnement qui était ACTIF (pas un essai qui se
+                // termine normalement) : délai supplémentaire avant la bascule en offre Gratuite,
+                // le temps de régulariser le paiement — voir isPremium()/getBillingAlert(). Pour
+                // un essai, lapsedFromActive reste à 0, donc ce délai est nul (bascule immédiate,
+                // comportement déjà en place).
+                $lapsedFromActive = $row['status'] === 'active' ? 1 : 0;
+                $renewalGraceDays = $lapsedFromActive ? (int)(AppSetting::get('sub_renewal_grace_days') ?? '14') : 0;
                 $graceStartedAt = (new \DateTime())->format('Y-m-d H:i:s');
-                $graceEndsAt = (new \DateTime())->modify("+{$graceDays} days")->format('Y-m-d H:i:s');
+                $graceEndsAt = (new \DateTime())->modify('+' . ($renewalGraceDays + $graceDays) . ' days')->format('Y-m-d H:i:s');
             } else {
                 $graceEndsAt = $row['grace_ends_at'];
             }
         } else {
             $graceStartedAt = null;
+            $lapsedFromActive = 0;
         }
 
         $trialUsed = $status === 'trialing' ? 1 : (int)$row['trial_used'];
@@ -121,11 +131,22 @@ class FamilySubscription
         $resetPurgeTracking = !$isLapsed;
 
         Database::execute(
-            'UPDATE family_subscriptions SET stripe_subscription_id=?, status=?, plan_id=?, billing_interval=?, trial_ends_at=?, current_period_end=?, grace_started_at=?, grace_ends_at=?, trial_used=?, manual=0'
-            . ($resetPurgeTracking ? ', data_purged_at=NULL, reminder_downgrade_sent_at=NULL, reminder_midpoint_sent_at=NULL, reminder_final_sent_at=NULL' : '')
+            'UPDATE family_subscriptions SET stripe_subscription_id=?, status=?, plan_id=?, billing_interval=?, trial_ends_at=?, current_period_end=?, grace_started_at=?, grace_ends_at=?, trial_used=?, lapsed_from_active=?, manual=0'
+            . ($resetPurgeTracking ? ', data_purged_at=NULL, reminder_payment_failed_sent_at=NULL, reminder_downgrade_sent_at=NULL, reminder_midpoint_sent_at=NULL, reminder_final_sent_at=NULL' : '')
             . ' WHERE stripe_customer_id=?',
-            [$stripeSubscriptionId, $status, $planId, $billingInterval, $trialEndsAt, $currentPeriodEnd, $graceStartedAt, $graceEndsAt, $trialUsed, $stripeCustomerId]
+            [$stripeSubscriptionId, $status, $planId, $billingInterval, $trialEndsAt, $currentPeriodEnd, $graceStartedAt, $graceEndsAt, $trialUsed, $lapsedFromActive, $stripeCustomerId]
         );
+    }
+
+    /** Date à partir de laquelle une famille en échec de renouvellement bascule réellement en
+     *  offre Gratuite (grace_started_at + sub_renewal_grace_days si lapsedFromActive, sinon
+     *  immédiat) — voir isPremium()/getBillingAlert()/cron.php::processSubscriptionLapses(). */
+    public static function accessCutoff(array $sub): \DateTime
+    {
+        $start = new \DateTime($sub['grace_started_at']);
+        if (!$sub['lapsed_from_active']) return $start;
+        $days = (int)(AppSetting::get('sub_renewal_grace_days') ?? '14');
+        return $start->modify("+{$days} days");
     }
 
     public static function hasUsedTrial(int $familyId): bool
@@ -237,6 +258,14 @@ class FamilySubscription
         if ($sub['status'] === 'trialing' && $sub['trial_ends_at'] && new \DateTime($sub['trial_ends_at']) > $now) return true;
         if ($sub['status'] === 'active') return true;
 
+        // Échec de renouvellement sur un abonnement qui était actif : accès premium maintenu
+        // jusqu'à accessCutoff() (sub_renewal_grace_days après l'échec), le temps de régulariser
+        // le paiement — jamais pour un essai qui se termine normalement (lapsed_from_active=0,
+        // accessCutoff() renvoie alors immédiatement grace_started_at, donc toujours dépassé).
+        if (in_array($sub['status'], ['past_due', 'canceled'], true) && $sub['grace_started_at'] && $now < self::accessCutoff($sub)) {
+            return true;
+        }
+
         return false;
     }
 
@@ -273,8 +302,9 @@ class FamilySubscription
     public static function markReminderSent(int $familyId, string $stage): void
     {
         $col = match ($stage) {
-            'trial_ending' => 'reminder_trial_ending_sent_at',
-            'downgrade'    => 'reminder_downgrade_sent_at',
+            'trial_ending'   => 'reminder_trial_ending_sent_at',
+            'payment_failed' => 'reminder_payment_failed_sent_at',
+            'downgrade'      => 'reminder_downgrade_sent_at',
             'midpoint'     => 'reminder_midpoint_sent_at',
             'final'        => 'reminder_final_sent_at',
             default        => null,
@@ -307,6 +337,17 @@ class FamilySubscription
         }
 
         if (in_array($sub['status'], ['past_due', 'canceled'], true) && $sub['grace_ends_at'] && !$sub['data_purged_at']) {
+            $cutoff = self::accessCutoff($sub);
+            if ($now < $cutoff) {
+                // Échec de renouvellement, accès premium encore maintenu — distinct du message
+                // "modules bloqués" ci-dessous, qui ne s'applique qu'après accessCutoff().
+                $daysLeft = max(0, (int)ceil(($cutoff->getTimestamp() - time()) / 86400));
+                return [
+                    'type' => 'payment_failed',
+                    'message' => "Échec de votre dernier paiement — régularisez sous $daysLeft jour" . ($daysLeft > 1 ? 's' : '')
+                        . " (avant le " . $cutoff->format('d/m/Y') . ") pour garder l'accès Premium sans interruption.",
+                ];
+            }
             $daysLeft = max(0, (int)ceil((strtotime($sub['grace_ends_at']) - time()) / 86400));
             return [
                 'type' => 'grace',

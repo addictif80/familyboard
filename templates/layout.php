@@ -141,6 +141,15 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
 </div>
 <?php endif; endif; ?>
 
+<?php if (\App\Core\Session::isLoggedIn() && (\App\Core\Session::user()['role'] ?? null) === 'admin'):
+    $_storageOverQuota = \App\Core\StorageQuota::familyOverQuota((int)\App\Core\Session::user()['family_id']);
+    if ($_storageOverQuota): ?>
+<div class="impersonation-banner" style="background:#B8860B">
+    📦 Stockage familial dépassé : <?= number_format($_storageOverQuota['used_gb'], 1, ',', ' ') ?> Go utilisés pour <?= $_storageOverQuota['quota_gb'] ?> Go autorisés — les fichiers déjà là restent accessibles, mais aucun nouvel envoi n'est possible tant que l'espace n'est pas libéré ou augmenté.
+    <a href="<?= BASE_URL ?>/settings#tab-stockage" class="btn btn-sm">Gérer le stockage</a>
+</div>
+<?php endif; endif; ?>
+
 <?php if (\App\Core\Session::isLoggedIn() && (\App\Core\Session::user()['role'] ?? null) !== 'coparent'): ?>
 <div class="impersonation-banner" id="pwa-onboarding-banner" style="background:#2E6E4A;display:none">
     <span id="pwa-onboarding-text"></span>

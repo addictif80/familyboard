@@ -103,4 +103,19 @@ class StorageQuota
     {
         return AppSetting::get('storage_billing_enabled', '0') === '1';
     }
+
+    /** Dépassement du quota familial (ex. 4 Go stockés pendant l'essai, retombés à 1 Go en offre
+     *  Gratuite) : jamais traité en supprimant quoi que ce soit — les fichiers déjà là restent
+     *  intacts et consultables, seuls les NOUVEAUX envois sont bloqués (voir
+     *  FileStore::enforceQuota()). Cette méthode sert uniquement à prévenir la famille via un
+     *  bandeau (voir templates/layout.php) : null si pas de dépassement. */
+    public static function familyOverQuota(int $familyId): ?array
+    {
+        if (self::familyQuotaUnlimited($familyId)) return null;
+        $quotaGb = self::familyQuotaGb($familyId);
+        $usedBytes = \App\Models\StoredFile::totalBytesForFamily($familyId, FileStore::excludedModules());
+        $usedGb = $usedBytes / (1024 * 1024 * 1024);
+        if ($usedGb <= $quotaGb) return null;
+        return ['used_gb' => $usedGb, 'quota_gb' => $quotaGb];
+    }
 }

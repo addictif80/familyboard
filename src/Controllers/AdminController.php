@@ -216,6 +216,7 @@ class AdminController extends BaseController
         $subBillingEnabled = FamilySubscription::billingEnabled();
         $subTrialDays = (int)(AppSetting::get('sub_trial_days') ?? '14');
         $subGraceDays = (int)(AppSetting::get('sub_grace_days') ?? '30');
+        $subRenewalGraceDays = (int)(AppSetting::get('sub_renewal_grace_days') ?? '14');
         $subAnnualDiscount = (int)(AppSetting::get('sub_annual_discount_pct') ?? '20');
         $subFreeModules = FamilySubscription::freeModules();
         $stripePublishableKey = AppSetting::get('stripe_publishable_key') ?? '';
@@ -903,6 +904,7 @@ class AdminController extends BaseController
         AppSetting::set('sub_billing_enabled', !empty($_POST['sub_billing_enabled']) ? '1' : '0');
         AppSetting::set('sub_trial_days', (string)max(0, (int)($_POST['sub_trial_days'] ?? 14)));
         AppSetting::set('sub_grace_days', (string)max(0, (int)($_POST['sub_grace_days'] ?? 30)));
+        AppSetting::set('sub_renewal_grace_days', (string)max(0, (int)($_POST['sub_renewal_grace_days'] ?? 14)));
         AppSetting::set('sub_annual_discount_pct', (string)max(0, min(90, (int)($_POST['sub_annual_discount_pct'] ?? 20))));
         $freeModules = array_values(array_intersect(
             array_map('trim', (array)($_POST['sub_free_modules'] ?? [])),

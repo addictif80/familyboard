@@ -29,7 +29,12 @@
                     <input type="number" name="sub_trial_days" min="0" max="90" value="<?= $subTrialDays ?>">
                 </div>
                 <div class="form-group">
-                    <label>Délai de grâce après impayé/résiliation (jours)</label>
+                    <label>Délai avant bascule en offre Gratuite après échec de renouvellement (jours)</label>
+                    <input type="number" name="sub_renewal_grace_days" min="0" max="90" value="<?= $subRenewalGraceDays ?>">
+                    <small class="form-hint">Accès Premium maintenu le temps de régulariser le paiement — jamais pour un essai qui se termine normalement (bascule toujours immédiate).</small>
+                </div>
+                <div class="form-group">
+                    <label>Délai de rétention des données après bascule (jours)</label>
                     <input type="number" name="sub_grace_days" min="0" max="180" value="<?= $subGraceDays ?>">
                 </div>
                 <div class="form-group">

@@ -72,6 +72,10 @@ class EmailContent
             'subject' => '⏳ Votre essai gratuit {{family_name}} se termine le {{trial_end_date}}',
             'message' => "Bonjour {{user_name}},\n\nVotre essai gratuit de {{family_name}} se termine le {{trial_end_date}}. Une carte bancaire est enregistrée : elle sera débitée automatiquement à cette date pour poursuivre en offre Premium, sauf résiliation avant.\n\nSi vous préférez ne pas continuer, résiliez avant cette date pour ne rien payer — vous basculerez alors en offre Gratuite.",
         ],
+        'subscription_payment_failed' => [
+            'subject' => '⚠️ Échec de paiement — {{family_name}}',
+            'message' => "Bonjour {{user_name}},\n\nLe dernier prélèvement de l'abonnement Premium de {{family_name}} a échoué. Vous avez jusqu'au {{cutoff_date}} ({{days_remaining}} jours) pour mettre à jour votre moyen de paiement : l'accès Premium reste actif pendant ce délai, mais sera bloqué passé cette date.",
+        ],
         'subscription_downgraded' => [
             'subject' => '{{family_name}} est repassée en offre Gratuite',
             'message' => "Bonjour {{user_name}},\n\nL'essai gratuit de {{family_name}} s'est terminé sans abonnement (ou le dernier paiement a échoué) : les modules Premium sont maintenant bloqués pour toute la famille.\n\nVos données de ces modules sont conservées jusqu'au {{grace_end_date}} — réabonnez-vous avant cette date pour tout retrouver tel quel. Passé ce délai, elles seront supprimées définitivement.",
@@ -163,6 +167,7 @@ class EmailContent
             'expiry_reminder'       => 'Rappel d\'échéance (garantie/document J-30 et J-7, ou stock frigo/congélo J-3 et jour même)',
             'account_deleted'       => 'Compte supprimé (motif et attribution renvoyés par l\'admin système ou en libre-service)',
             'subscription_trial_ending_soon'  => 'Abonnement — essai gratuit bientôt terminé',
+            'subscription_payment_failed'     => 'Abonnement — échec de renouvellement (accès encore actif)',
             'subscription_downgraded'         => 'Abonnement — bascule immédiate en offre Gratuite',
             'subscription_retention_reminder' => 'Abonnement — rappel à mi-parcours du délai de rétention',
             'subscription_final_warning'      => 'Abonnement — dernier avertissement avant suppression',
@@ -189,6 +194,7 @@ class EmailContent
             'expiry_reminder'       => ['user_name', 'item_label', 'item_kind', 'expiry_date', 'days_remaining'],
             'account_deleted'       => ['user_name', 'deleted_by', 'reason'],
             'subscription_trial_ending_soon'  => ['user_name', 'family_name', 'trial_end_date'],
+            'subscription_payment_failed'     => ['user_name', 'family_name', 'cutoff_date', 'days_remaining'],
             'subscription_downgraded'         => ['user_name', 'family_name', 'grace_end_date'],
             'subscription_retention_reminder' => ['user_name', 'family_name', 'grace_end_date', 'days_remaining'],
             'subscription_final_warning'      => ['user_name', 'family_name', 'grace_end_date'],
