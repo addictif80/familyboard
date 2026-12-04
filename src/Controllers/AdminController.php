@@ -196,6 +196,14 @@ class AdminController extends BaseController
         $tickets      = SupportTicket::getAll();
         $smtp         = SmtpSettings::get();
         $emailContents = EmailContent::getAll();
+        $newsletterStats = [
+            'subscribed'   => \App\Models\Newsletter::countByStatus('subscribed'),
+            'unsubscribed' => \App\Models\Newsletter::countByStatus('unsubscribed'),
+        ];
+        $newsletterSubscribers = $tab === 'newsletter' ? \App\Models\Newsletter::getAll() : [];
+        $newsletterCampaigns = $tab === 'newsletter' ? \App\Models\Newsletter::getCampaigns() : [];
+        $newsletterEditingDraft = ($tab === 'newsletter' && !empty($_GET['edit']))
+            ? \App\Models\Newsletter::getCampaign((int)$_GET['edit']) : null;
         $highlights = AbhdHighlight::getAll();
         $certifiedLinks = PortalLink::getCertified();
         $legalPrivacy = LegalContent::get('privacy');
@@ -1069,6 +1077,62 @@ class AdminController extends BaseController
         $this->requireSuperAdmin();
         \App\Models\Announcement::delete((int)$params['id']);
         $this->redirect('/admin?tab=announcements&msg=announcement_deleted');
+    }
+
+    // ── Newsletter (voir add_newsletter.sql) ──────────────────────
+
+    public function saveNewsletterDraft(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $subject = trim($_POST['subject'] ?? '');
+        $body = $_POST['body_html'] ?? '';
+        if ($subject === '' || trim(strip_tags($body)) === '') {
+            $this->redirect('/admin?tab=newsletter&msg=newsletter_invalid');
+            return;
+        }
+        $id = !empty($_POST['campaign_id']) ? (int)$_POST['campaign_id'] : null;
+        \App\Models\Newsletter::saveDraft($id, $subject, $body, Session::user()['id'] ?? null);
+        $this->redirect('/admin?tab=newsletter&msg=newsletter_saved');
+    }
+
+    public function sendNewsletterCampaign(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $id = (int)$params['id'];
+        $campaign = \App\Models\Newsletter::getCampaign($id);
+        if (!$campaign || $campaign['status'] !== 'draft') {
+            $this->redirect('/admin?tab=newsletter&msg=newsletter_invalid');
+            return;
+        }
+        $recipients = \App\Models\Newsletter::getActiveRecipients();
+        @set_time_limit(0);
+        $sent = 0;
+        foreach ($recipients as $r) {
+            $unsubscribeUrl = rtrim(getenv('APP_URL') ?: '', '/') . BASE_URL . '/newsletter/unsubscribe?token=' . $r['unsubscribe_token'];
+            $footer = '<p style="font-size:12px;color:#7C7568;margin-top:24px">
+                Vous recevez cet e-mail car vous êtes inscrit à la newsletter FamilyBoard.
+                <a href="' . htmlspecialchars($unsubscribeUrl, ENT_QUOTES, 'UTF-8') . '">Se désinscrire</a>.</p>';
+            $html = \App\Core\EmailLayout::render($campaign['subject'], $campaign['body_html'], null, $footer);
+            if (\App\Core\Mail::send(0, $r['email'], $r['name'] ?: $r['email'], $campaign['subject'], $html, 'newsletter', Session::user()['id'] ?? null)) {
+                $sent++;
+            }
+        }
+        \App\Models\Newsletter::markSent($id, $sent);
+        $this->redirect('/admin?tab=newsletter&msg=newsletter_sent');
+    }
+
+    public function deleteNewsletterCampaign(array $params): void
+    {
+        $this->requireSuperAdmin();
+        \App\Models\Newsletter::deleteCampaign((int)$params['id']);
+        $this->redirect('/admin?tab=newsletter&msg=newsletter_deleted');
+    }
+
+    public function deleteNewsletterSubscriber(array $params): void
+    {
+        $this->requireSuperAdmin();
+        \App\Models\Newsletter::deleteSubscriber((int)$params['id']);
+        $this->redirect('/admin?tab=newsletter&msg=newsletter_sub_deleted');
     }
 
     // ── Stockage perso payant (voir add_storage_billing.sql) ──────

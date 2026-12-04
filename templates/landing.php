@@ -321,6 +321,26 @@
         </div>
     </section>
 
+    <section class="landing-section" id="newsletter-signup">
+        <div class="section-heading reveal">
+            <span class="kicker">Newsletter</span>
+            <h2>Suivez les nouveautés FamilyBoard</h2>
+            <p>Un e-mail occasionnel, jamais plus. Désinscription en un clic à tout moment.</p>
+        </div>
+        <form method="POST" action="<?= BASE_URL ?>/newsletter/subscribe" style="max-width:420px;margin:0 auto;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center">
+            <?= \App\Core\Csrf::field() ?>
+            <input type="email" name="email" required placeholder="votre@email.fr" style="flex:1;min-width:220px">
+            <button type="submit" class="btn btn-primary">S'inscrire</button>
+        </form>
+        <?php if (($_GET['newsletter'] ?? '') === 'ok'): ?>
+            <p style="text-align:center;color:var(--success-text);margin-top:.75rem">✅ Inscription confirmée, merci !</p>
+        <?php elseif (($_GET['newsletter'] ?? '') === 'invalid'): ?>
+            <p style="text-align:center;color:var(--danger-text);margin-top:.75rem">Adresse e-mail invalide.</p>
+        <?php elseif (($_GET['newsletter'] ?? '') === 'error'): ?>
+            <p style="text-align:center;color:var(--danger-text);margin-top:.75rem">Une erreur est survenue, réessayez.</p>
+        <?php endif; ?>
+    </section>
+
     <footer class="landing-footer">
         <p>&copy; <?= date('Y') ?> <?= APP_NAME ?> — <a href="<?= BASE_URL ?>/login">Se connecter</a> · <a href="<?= BASE_URL ?>/register">Créer ma famille</a></p>
         <p><a href="<?= BASE_URL ?>/faq">FAQ</a> · <a href="<?= BASE_URL ?>/confidentialite">Confidentialité</a> · <a href="<?= BASE_URL ?>/cgu">CGU</a></p>

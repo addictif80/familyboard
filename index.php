@@ -23,6 +23,7 @@ use App\Controllers\DashboardController;
 use App\Controllers\LoyaltyCardController;
 use App\Controllers\TourController;
 use App\Controllers\LegalController;
+use App\Controllers\NewsletterController;
 use App\Controllers\HelpController;
 use App\Controllers\SearchController;
 use App\Controllers\CalendarController;
@@ -244,6 +245,8 @@ $router->post('/compte-supprime', [DeletedAccountController::class, 'submitReque
 $router->get('/confidentialite', [LegalController::class, 'privacy']);
 $router->get('/cgu', [LegalController::class, 'terms']);
 $router->get('/faq', [LegalController::class, 'faq']);
+$router->post('/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
+$router->get('/newsletter/unsubscribe', [NewsletterController::class, 'unsubscribe']);
 
 // Guide d'utilisation (réservé aux utilisateurs connectés)
 $router->get('/aide', [HelpController::class, 'index']);
@@ -704,6 +707,10 @@ $router->post('/admin/announcements/:id', [AdminController::class, 'updateAnnoun
 $router->post('/admin/announcements/:id/publish', [AdminController::class, 'publishAnnouncement']);
 $router->post('/admin/announcements/:id/unpublish', [AdminController::class, 'unpublishAnnouncement']);
 $router->post('/admin/announcements/:id/delete', [AdminController::class, 'deleteAnnouncement']);
+$router->post('/admin/newsletter/draft', [AdminController::class, 'saveNewsletterDraft']);
+$router->post('/admin/newsletter/:id/send', [AdminController::class, 'sendNewsletterCampaign']);
+$router->post('/admin/newsletter/:id/delete', [AdminController::class, 'deleteNewsletterCampaign']);
+$router->post('/admin/newsletter/subscribers/:id/delete', [AdminController::class, 'deleteNewsletterSubscriber']);
 $router->post('/admin/testimonials', [AdminController::class, 'createTestimonial']);
 $router->post('/admin/testimonials/:id/approve', [AdminController::class, 'approveTestimonial']);
 $router->post('/admin/testimonials/:id/reject', [AdminController::class, 'rejectTestimonial']);
