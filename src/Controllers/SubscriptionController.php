@@ -86,6 +86,10 @@ class SubscriptionController extends BaseController
                 'customer' => $customerId,
                 'line_items' => [['price' => $priceId, 'quantity' => 1]],
                 'subscription_data' => $subscriptionData,
+                // Codes promo gérés entièrement côté Stripe (Coupons + Codes promotionnels,
+                // tableau de bord Stripe) — le client les saisit lui-même sur la page Checkout,
+                // aucun stockage ni logique de validation à construire ici.
+                'allow_promotion_codes' => true,
                 'success_url' => BASE_URL . '/abonnement?success=1',
                 'cancel_url' => BASE_URL . '/abonnement?canceled=1',
                 'metadata' => ['family_id' => $familyId, 'plan_id' => $planId],
@@ -163,6 +167,11 @@ class SubscriptionController extends BaseController
                 case 'customer.subscription.updated':
                 case 'customer.subscription.deleted':
                     $this->dispatchSubscriptionSync($obj);
+                    break;
+                case 'charge.dispute.created':
+                case 'charge.dispute.updated':
+                case 'charge.dispute.closed':
+                    $this->syncDispute($obj);
                     break;
                 default:
                     break;
@@ -250,6 +259,54 @@ class SubscriptionController extends BaseController
         }
     }
 
+    /** Litige commercial Stripe (chargeback) — suivi/visibilité uniquement, répondre avec des
+     *  preuves se fait toujours depuis le tableau de bord Stripe. Alerte l'admin système par
+     *  email dès la création, pour ne jamais découvrir un litige après l'échéance de réponse. */
+    private function syncDispute($dispute): void
+    {
+        $familyId = null;
+        $client = StripeGateway::client();
+        if ($client) {
+            try {
+                $charge = $client->charges->retrieve($dispute->charge);
+                if (!empty($charge->customer)) {
+                    $sub = \App\Models\FamilySubscription::getByStripeCustomerId($charge->customer);
+                    $familyId = $sub ? (int)$sub['family_id'] : null;
+                }
+            } catch (\Throwable $e) {
+                error_log('Dispute charge lookup error: ' . $e->getMessage());
+            }
+        }
+
+        $isNew = !\App\Core\Database::fetch('SELECT 1 FROM commercial_disputes WHERE stripe_dispute_id=?', [$dispute->id]);
+
+        \App\Models\CommercialDispute::upsertFromStripe(
+            $familyId,
+            $dispute->id,
+            $dispute->charge,
+            (int)$dispute->amount,
+            $dispute->currency ?? 'eur',
+            $dispute->reason ?? null,
+            $dispute->status,
+            !empty($dispute->evidence_details->due_by) ? gmdate('Y-m-d H:i:s', $dispute->evidence_details->due_by) : null
+        );
+
+        if ($isNew) {
+            $adminEmail = AppSetting::get('admin_email') ?? '';
+            if ($adminEmail) {
+                $amount = number_format($dispute->amount / 100, 2, ',', ' ') . ' ' . strtoupper($dispute->currency ?? 'EUR');
+                $familyLabel = $familyId ? (\App\Models\Family::findById($familyId)['name'] ?? "famille #$familyId") : 'famille inconnue';
+                $html = '<p>Un litige commercial (chargeback) vient d\'être ouvert sur Stripe.</p>'
+                    . '<p>Famille : <strong>' . htmlspecialchars($familyLabel) . '</strong><br>'
+                    . 'Montant : <strong>' . htmlspecialchars($amount) . '</strong><br>'
+                    . 'Motif : ' . htmlspecialchars($dispute->reason ?? 'non précisé') . '</p>'
+                    . '<p>⚠️ Répondez avec vos preuves directement depuis le tableau de bord Stripe'
+                    . (!empty($dispute->evidence_details->due_by) ? ', avant le ' . gmdate('d/m/Y', $dispute->evidence_details->due_by) : '') . '.</p>';
+                \App\Core\Mail::send(0, $adminEmail, 'Administrateur', '⚠️ Nouveau litige commercial Stripe', $html, 'commercial_dispute');
+            }
+        }
+    }
+
     private function syncSubscriptionObject($stripeSub): void
     {
         $statusMap = [
@@ -282,5 +339,25 @@ class SubscriptionController extends BaseController
             $trialEnd,
             $periodEnd
         );
+
+        // L'essai ne doit JAMAIS se convertir automatiquement en abonnement payant à sa fin — la
+        // carte est enregistrée pour simplifier un abonnement ultérieur, pas pour être débitée
+        // sans action explicite du client. Dès qu'un essai en cours n'a pas encore d'annulation
+        // programmée, on en programme une pile à la date de fin d'essai : Stripe annule alors la
+        // souscription au lieu de la faire passer "active" et de débiter la carte. Le client qui
+        // veut basculer en Premium le fait via une nouvelle souscription explicite (checkout()),
+        // normale et reconduite automatiquement jusqu'à résiliation, comme pour tout abonnement
+        // payant classique. Idempotent (cancel_at déjà posé → rien à refaire, évite un appel API
+        // à chaque relecture du même webhook par Stripe).
+        if ($stripeSub->status === 'trialing' && $stripeSub->trial_end && !$stripeSub->cancel_at) {
+            $client = StripeGateway::client();
+            if ($client) {
+                try {
+                    $client->subscriptions->update($stripeSub->id, ['cancel_at' => $stripeSub->trial_end]);
+                } catch (\Throwable $e) {
+                    error_log('Stripe cancel_at scheduling error: ' . $e->getMessage());
+                }
+            }
+        }
     }
 }

@@ -215,6 +215,56 @@ async function testSmtp() {
 }
 
 // ──────────────────────────────────────────────────────────────
+// Paiements & remboursements par famille (voir templates/admin/tabs/families.php)
+// ──────────────────────────────────────────────────────────────
+
+async function openChargesModal(familyId, familyName) {
+    document.getElementById('charges-modal-title').textContent = 'Paiements — ' + familyName;
+    document.getElementById('charges-modal').dataset.familyId = familyId;
+    const list = document.getElementById('charges-list');
+    list.innerHTML = '<p class="empty-state">Chargement…</p>';
+    openModal('charges-modal');
+
+    const result = await apiFetch(`${BASE_URL}/admin/families/${familyId}/charges`);
+    if (!result.charges || !result.charges.length) {
+        list.innerHTML = '<p class="empty-state">Aucun paiement trouvé.</p>';
+        return;
+    }
+    list.innerHTML = result.charges.map(c => {
+        const amount = (c.amount / 100).toFixed(2).replace('.', ',') + ' ' + c.currency;
+        const refundedLabel = c.refunded
+            ? `<span class="badge badge-danger">Remboursé intégralement</span>`
+            : (c.amount_refunded > 0 ? `<span class="badge">Partiellement remboursé (${(c.amount_refunded / 100).toFixed(2).replace('.', ',')} ${c.currency})</span>` : '');
+        return `<div class="cat-manage-item" data-charge-id="${c.id}">
+            <span>${escapeHtml(c.created)} — ${escapeHtml(c.description)} — <strong>${amount}</strong> ${refundedLabel}</span>
+            ${!c.refunded ? `<button class="btn btn-danger btn-sm" onclick="refundCharge('${c.id}')">Rembourser</button>` : ''}
+        </div>`;
+    }).join('');
+}
+
+async function refundCharge(chargeId) {
+    const amountInput = prompt('Montant à rembourser en euros (laisser vide pour un remboursement total) :');
+    if (amountInput === null) return;
+    const data = { charge_id: chargeId };
+    if (amountInput.trim() !== '') {
+        const cents = Math.round(parseFloat(amountInput.replace(',', '.')) * 100);
+        if (!cents || cents <= 0) { Dialog.toast('Montant invalide.', 'error'); return; }
+        data.amount_cents = cents;
+    }
+    if (!await Dialog.confirm('Confirmer le remboursement ? Cette action est irréversible.')) return;
+
+    const familyId = document.getElementById('charges-modal').dataset.familyId;
+    const result = await apiFetch(`${BASE_URL}/admin/families/${familyId}/refund`, { method: 'POST', body: JSON.stringify(data) });
+    if (result.success) {
+        Dialog.toast('Remboursement effectué.', 'success');
+        const familyName = document.getElementById('charges-modal-title').textContent.replace('Paiements — ', '');
+        openChargesModal(familyId, familyName);
+    } else {
+        Dialog.toast(result.error || 'Erreur lors du remboursement.', 'error');
+    }
+}
+
+// ──────────────────────────────────────────────────────────────
 // Offre gratuite personnalisée par famille (voir templates/admin/tabs/families.php)
 // ──────────────────────────────────────────────────────────────
 

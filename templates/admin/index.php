@@ -36,7 +36,7 @@
             $adminNavGroups = [
                 'Vue d\'ensemble' => ['dashboard' => '📊 Tableau de bord', 'health' => '🩺 Santé plateforme'],
                 'Comptes' => ['families' => '🏠 Familles', 'users' => '👥 Utilisateurs', 'ldap-directory' => '🗂️ Annuaire LDAP', 'deleted-accounts' => '🗑️ Comptes supprimés'],
-                'Facturation' => ['subscriptions' => '💳 Abonnements', 'referrals' => '🤝 Parrainage'],
+                'Facturation' => ['subscriptions' => '💳 Abonnements', 'referrals' => '🤝 Parrainage', 'disputes' => '⚠️ Litiges commerciaux'],
                 'Stockage & fichiers' => [
                     'storage' => '⚙️ Réglages',
                     'storage:storage-produits' => '📦 Paliers de stockage',
@@ -88,6 +88,12 @@
                 ⚠️ <?= $provisioningPermanentlyFailed ?> job(s) de provisioning LDAP/Synology ont épuisé leurs tentatives
                 et restent bloqués sans intervention manuelle —
                 <a href="<?= BASE_URL ?>/admin?tab=storage&sub=storage-infra">voir la file de provisioning</a>.
+            </div>
+        <?php endif; ?>
+        <?php $_openDisputes = \App\Models\CommercialDispute::countOpen(); if ($_openDisputes > 0): ?>
+            <div class="alert alert-error" style="margin-bottom:1rem">
+                ⚠️ <?= $_openDisputes ?> litige(s) commercial(aux) ouvert(s) —
+                <a href="<?= BASE_URL ?>/admin?tab=disputes">voir les litiges</a>.
             </div>
         <?php endif; ?>
         <?php if (\App\Models\AppSetting::get('admin_password_hash') === null && ADMIN_PASS === 'changeme'): ?>

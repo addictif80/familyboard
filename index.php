@@ -716,6 +716,8 @@ $router->post('/admin/families/:id/subscription/grant', [AdminController::class,
 $router->post('/admin/families/:id/subscription/revoke', [AdminController::class, 'revokeManualSubscription']);
 $router->post('/admin/families/:id/subscription/restart-trial', [AdminController::class, 'restartFamilyTrial']);
 $router->post('/admin/families/:id/free-tier-overrides', [AdminController::class, 'updateFamilyFreeTierOverrides']);
+$router->get('/admin/families/:id/charges', [AdminController::class, 'familyCharges']);
+$router->post('/admin/families/:id/refund', [AdminController::class, 'refundCharge']);
 $router->post('/admin/storage/settings', [AdminController::class, 'updateStorageSettings']);
 $router->post('/admin/storage/infra', [AdminController::class, 'updateStorageInfraSettings']);
 $router->post('/admin/storage/products', [AdminController::class, 'saveStorageProduct']);

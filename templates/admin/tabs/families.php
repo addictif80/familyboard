@@ -45,6 +45,9 @@
                         <button type="submit" class="btn btn-secondary btn-sm" title="Repasse la famille en période d'essai premium">🔄 Relancer un essai</button>
                     </form>
                     <?php endif; ?>
+                    <?php if ($fs && !empty($fs['stripe_customer_id'])): ?>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="openChargesModal(<?= $f['id'] ?>, <?= htmlspecialchars(json_encode($f['name'])) ?>)">💳 Paiements</button>
+                    <?php endif; ?>
                     <button type="button" class="btn btn-secondary btn-sm" onclick='openFreeTierModal(<?= htmlspecialchars(json_encode([
                         "id" => $f['id'], "name" => $f['name'],
                         "extra_modules" => array_values(array_filter(explode(",", $f["free_tier_extra_modules"] ?? ""))),
@@ -56,6 +59,19 @@
             <?php endforeach; ?>
             </tbody>
         </table>
+
+        <!-- Paiements & remboursements (Stripe en direct, rien stocké en base) -->
+        <div class="modal-overlay" id="charges-modal" style="display:none">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 id="charges-modal-title">Paiements</h3>
+                    <button onclick="closeModal('charges-modal')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div id="charges-list"><p class="empty-state">Chargement…</p></div>
+                </div>
+            </div>
+        </div>
 
         <!-- Offre gratuite personnalisée (modules + stockage spécifiques à une famille) -->
         <div class="modal-overlay" id="free-tier-modal" style="display:none">

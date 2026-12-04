@@ -237,6 +237,7 @@ class AdminController extends BaseController
         $referralRewardPlanId = (int)(AppSetting::get('referral_reward_plan_id') ?? '0');
         $referralRewardDays = (int)(AppSetting::get('referral_reward_days') ?? '30');
         $referrals = \App\Models\Referral::getAll();
+        $commercialDisputes = \App\Models\CommercialDispute::getAll();
         $announcements = \App\Models\Announcement::getAll();
         $editingAnnouncement = ($tab === 'announcements' && !empty($_GET['edit']))
             ? \App\Models\Announcement::getById((int)$_GET['edit']) : null;
@@ -1703,6 +1704,55 @@ class AdminController extends BaseController
             \App\Core\NextcloudGroupFolderService::applyFamilyQuota($familyId);
         }
         $this->redirect('/admin?tab=families&msg=family_free_tier_updated');
+    }
+
+    /** Derniers paiements Stripe d'une famille (geste commercial : remboursement) — Stripe reste
+     *  la source de vérité, rien n'est dupliqué en base ici (contrairement aux litiges, qui
+     *  arrivent par webhook et doivent survivre même si l'admin ne regarde jamais cet écran). */
+    public function familyCharges(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $this->json(function () use ($params) {
+            $familyId = (int)$params['id'];
+            $client = \App\Core\StripeGateway::client();
+            $sub = FamilySubscription::getByFamily($familyId);
+            if (!$client || !$sub || empty($sub['stripe_customer_id'])) return ['charges' => []];
+
+            $charges = $client->charges->all(['customer' => $sub['stripe_customer_id'], 'limit' => 10]);
+            return ['charges' => array_map(fn($c) => [
+                'id' => $c->id,
+                'amount' => $c->amount,
+                'currency' => strtoupper($c->currency),
+                'created' => gmdate('d/m/Y', $c->created),
+                'description' => $c->description ?: ($c->invoice ? 'Facture ' . $c->invoice : 'Paiement'),
+                'refunded' => $c->refunded,
+                'amount_refunded' => $c->amount_refunded,
+            ], $charges->data) ?: []];
+        });
+    }
+
+    /** Remboursement total ou partiel d'un paiement — geste commercial/support, voir
+     *  familyCharges() pour la liste des paiements proposés dans l'écran admin. */
+    public function refundCharge(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $this->json(function () use ($params) {
+            $chargeId = trim((string)($_POST['charge_id'] ?? ''));
+            $amountCents = isset($_POST['amount_cents']) && $_POST['amount_cents'] !== '' ? max(1, (int)$_POST['amount_cents']) : null;
+            if ($chargeId === '') return ['success' => false, 'error' => 'Paiement invalide.'];
+
+            $client = \App\Core\StripeGateway::client();
+            if (!$client) return ['success' => false, 'error' => 'Stripe non configuré.'];
+
+            try {
+                $refundParams = ['charge' => $chargeId];
+                if ($amountCents) $refundParams['amount'] = $amountCents;
+                $client->refunds->create($refundParams);
+                return ['success' => true];
+            } catch (\Throwable $e) {
+                return ['success' => false, 'error' => $e->getMessage()];
+            }
+        });
     }
 
     /** Instantané HTML des données premium collecté juste avant leur suppression définitive
