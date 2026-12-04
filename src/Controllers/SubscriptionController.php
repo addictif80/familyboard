@@ -28,6 +28,44 @@ class SubscriptionController extends BaseController
         exit;
     }
 
+    /** Parcours "faites votre choix" affiché à la fin d'un essai non converti (voir
+     *  FamilySubscription::needsTrialChoice(), redirection depuis DashboardController::index()). */
+    public function choice(array $params): void
+    {
+        $this->requireAuth();
+        $user = Session::user();
+        $familyId = (int)$user['family_id'];
+        if ($user['role'] !== 'admin' || !FamilySubscription::needsTrialChoice($familyId)) {
+            header('Location: ' . BASE_URL . '/');
+            exit;
+        }
+
+        $plans = Plan::getAll(true);
+        $plan = $plans[0] ?? null;
+        $sub = FamilySubscription::getByFamily($familyId);
+
+        $premiumFamilyGb   = \App\Core\StorageQuota::familyQuotaGb();
+        $premiumPersonalGb = \App\Core\StorageQuota::freeQuotaGb();
+        $freeFamilyGb      = (int)(AppSetting::get('storage_family_quota_free_gb') ?? '1');
+        $freePersonalGb    = (int)(AppSetting::get('storage_personal_quota_free_gb') ?? '0');
+        $graceDays         = (int)(AppSetting::get('sub_grace_days') ?? '60');
+        $purgeDate          = $sub['grace_ends_at'] ? (new \DateTime($sub['grace_ends_at']))->format('d/m/Y') : null;
+
+        require BASE_PATH . '/templates/subscription/choice.php';
+    }
+
+    public function confirmFree(array $params): void
+    {
+        $this->requireAuth();
+        $user = Session::user();
+        $familyId = (int)$user['family_id'];
+        if ($user['role'] === 'admin') {
+            FamilySubscription::confirmFreeTier($familyId);
+        }
+        header('Location: ' . BASE_URL . '/');
+        exit;
+    }
+
     public function checkout(array $params): void
     {
         $this->requireAuth();

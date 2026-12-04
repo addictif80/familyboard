@@ -55,7 +55,7 @@ class FamilySubscription
         $trialEndsAt = (new \DateTime())->modify("+{$days} days")->format('Y-m-d H:i:s');
         Database::execute(
             'UPDATE family_subscriptions SET status="trialing", trial_ends_at=?, grace_started_at=NULL, grace_ends_at=NULL,
-             lapsed_from_active=0, data_purged_at=NULL, reminder_payment_failed_sent_at=NULL,
+             lapsed_from_active=0, data_purged_at=NULL, free_tier_confirmed_at=NULL, reminder_payment_failed_sent_at=NULL,
              reminder_downgrade_sent_at=NULL, reminder_midpoint_sent_at=NULL, reminder_final_sent_at=NULL, manual=0
              WHERE family_id=?',
             [$trialEndsAt, $familyId]
@@ -75,10 +75,35 @@ class FamilySubscription
         $graceDays = (int)(AppSetting::get('sub_grace_days') ?? '30');
         Database::execute(
             "UPDATE family_subscriptions
-             SET status='canceled', grace_started_at=trial_ends_at, grace_ends_at=DATE_ADD(trial_ends_at, INTERVAL ? DAY), lapsed_from_active=0
+             SET status='canceled', grace_started_at=trial_ends_at, grace_ends_at=DATE_ADD(trial_ends_at, INTERVAL ? DAY), lapsed_from_active=0, free_tier_confirmed_at=NULL
              WHERE status='trialing' AND trial_ends_at IS NOT NULL AND trial_ends_at < NOW() AND grace_ends_at IS NULL",
             [$graceDays]
         );
+    }
+
+    /** Vrai tant que l'administrateur de cette famille n'a pas encore tranché, à la fin d'un
+     *  essai non converti, entre payer (Premium) ou rester en offre Gratuite — voir
+     *  DashboardController::index() (redirige vers /abonnement/choix) et
+     *  SubscriptionController::choice()/confirmFree(). Distinct d'un échec de renouvellement sur
+     *  un abonnement qui ÉTAIT actif (lapsed_from_active=1, traité par les bandeaux existants,
+     *  pas ce parcours) : ici la carte enregistrée pendant l'essai n'a jamais été débitée. */
+    public static function needsTrialChoice(int $familyId): bool
+    {
+        if (!self::billingEnabled()) return false;
+        $sub = self::getByFamily($familyId);
+        if (!$sub) return false;
+        return $sub['status'] === 'canceled'
+            && !$sub['lapsed_from_active']
+            && !$sub['data_purged_at']
+            && !$sub['free_tier_confirmed_at'];
+    }
+
+    /** L'administrateur choisit explicitement l'offre Gratuite plutôt que de payer — n'efface
+     *  rien (les données premium restent soumises au même délai de grâce qu'avant, voir
+     *  getLapsed()/cron.php), seulement de quoi ne plus réafficher /abonnement/choix. */
+    public static function confirmFreeTier(int $familyId): void
+    {
+        Database::execute('UPDATE family_subscriptions SET free_tier_confirmed_at=NOW() WHERE family_id=?', [$familyId]);
     }
 
     /** Reflète l'état d'un abonnement Stripe (appelé depuis les webhooks). $periodEnd/$trialEnd
@@ -338,6 +363,7 @@ class FamilySubscription
 
         if (in_array($sub['status'], ['past_due', 'canceled'], true) && $sub['grace_ends_at'] && !$sub['data_purged_at']) {
             $cutoff = self::accessCutoff($sub);
+            $now = new \DateTime();
             if ($now < $cutoff) {
                 // Échec de renouvellement, accès premium encore maintenu — distinct du message
                 // "modules bloqués" ci-dessous, qui ne s'applique qu'après accessCutoff().

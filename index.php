@@ -334,6 +334,8 @@ $router->post('/api/school/students/:id/documents/link', [SchoolController::clas
 
 // ── Abonnement (Stripe Billing) ──────────────────────────────
 $router->get('/abonnement', [SubscriptionController::class, 'index']);
+$router->get('/abonnement/choix', [SubscriptionController::class, 'choice']);
+$router->post('/abonnement/confirm-free', [SubscriptionController::class, 'confirmFree']);
 $router->post('/api/subscription/checkout', [SubscriptionController::class, 'checkout']);
 $router->post('/api/subscription/portal', [SubscriptionController::class, 'portal']);
 $router->post('/stripe/webhook', [SubscriptionController::class, 'webhook']);
