@@ -79,6 +79,14 @@ class DashboardController extends \App\Controllers\BaseController
         $user     = Session::user();
         $familyId = (int)$user['family_id'];
 
+        // Essai terminé sans conversion : l'administrateur doit choisir (payer ou offre
+        // gratuite) avant de retrouver le tableau de bord — voir
+        // FamilySubscription::needsTrialChoice() / SubscriptionController::choice().
+        if ($user['role'] === 'admin' && \App\Models\FamilySubscription::needsTrialChoice($familyId)) {
+            header('Location: ' . BASE_URL . '/abonnement/choix');
+            exit;
+        }
+
         $family          = Family::findById($familyId);
         $disabledModules = Family::getDisabledModules($family ?? []);
         $widgetConfig    = $this->getUserWidgets($user, $disabledModules);
