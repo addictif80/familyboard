@@ -948,6 +948,12 @@ function processSubscriptionLapses(string $appUrl): void
 {
     $now = new \DateTime();
 
+    // Essais jamais convertis (jamais passés par Stripe, donc aucun webhook pour les faire
+    // basculer tout seuls) : les fait entrer dans le même pipeline que ci-dessous avant de lire
+    // getLapsed(), sinon ils resteraient indéfiniment bloqués en accès restreint sans jamais
+    // recevoir de relance ni finir purgés.
+    FamilySubscription::expireUnconvertedTrials();
+
     foreach (FamilySubscription::getLapsed() as $sub) {
         $familyId = (int)$sub['family_id'];
         $familyName = $sub['family_name'];

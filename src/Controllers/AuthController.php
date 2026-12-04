@@ -279,6 +279,14 @@ class AuthController
             $role = 'admin';
             $isFounder = true;
 
+            // Essai gratuit sans carte bancaire, démarré automatiquement à la création de la
+            // famille — voir FamilySubscription::startTrial(). N'a d'effet que si la facturation
+            // est activée (sub_billing_enabled) ; sinon isEntitled()/isPremium() renvoient déjà
+            // vrai pour tout le monde et cette ligne ne servirait à rien.
+            if (\App\Models\FamilySubscription::billingEnabled()) {
+                \App\Models\FamilySubscription::startTrial($familyId);
+            }
+
             $refCode = preg_replace('/[^A-Z0-9]/', '', strtoupper(trim($_POST['referral_code'] ?? '')));
             if ($refCode && (bool)(int)(\App\Models\AppSetting::get('referral_enabled') ?? '0')) {
                 $referrer = Family::findByReferralCode($refCode);

@@ -41,6 +41,38 @@ class FamilySubscription
         Database::execute('UPDATE family_subscriptions SET stripe_customer_id=? WHERE family_id=?', [$customerId, $familyId]);
     }
 
+    /** Démarre l'essai gratuit (sans carte bancaire) à la création d'une famille — voir
+     *  AuthController::register(). trial_used=1 dès la création : si cette famille passe
+     *  ensuite par checkout(), Stripe ne doit pas lui accorder un second essai (voir
+     *  SubscriptionController::checkout(), hasUsedTrial()). */
+    public static function startTrial(int $familyId): void
+    {
+        if (self::getByFamily($familyId)) return;
+        $trialDays = (int)(AppSetting::get('sub_trial_days') ?? '14');
+        $trialEndsAt = (new \DateTime())->modify("+{$trialDays} days")->format('Y-m-d H:i:s');
+        Database::execute(
+            "INSERT INTO family_subscriptions (family_id, status, trial_ends_at, trial_used) VALUES (?, 'trialing', ?, 1)",
+            [$familyId, $trialEndsAt]
+        );
+    }
+
+    /** Essais jamais convertis en abonnement Stripe (trial_ends_at dépassé, statut resté
+     *  "trialing" puisqu'aucun abonnement Stripe n'existe pour déclencher un webhook) : les fait
+     *  entrer dans le même pipeline de relances/suppression que les abonnements Stripe en défaut
+     *  de paiement (voir getLapsed(), cron.php::processSubscriptionLapses()), en calculant
+     *  grace_started_at/grace_ends_at comme le ferait syncFromStripe() pour un vrai webhook.
+     *  Idempotent (grace_ends_at IS NULL dans le WHERE) : safe à rappeler à chaque passage cron. */
+    public static function expireUnconvertedTrials(): void
+    {
+        $graceDays = (int)(AppSetting::get('sub_grace_days') ?? '30');
+        Database::execute(
+            "UPDATE family_subscriptions
+             SET status='canceled', grace_started_at=trial_ends_at, grace_ends_at=DATE_ADD(trial_ends_at, INTERVAL ? DAY)
+             WHERE status='trialing' AND trial_ends_at IS NOT NULL AND trial_ends_at < NOW() AND grace_ends_at IS NULL",
+            [$graceDays]
+        );
+    }
+
     /** Reflète l'état d'un abonnement Stripe (appelé depuis les webhooks). $periodEnd/$trialEnd
      *  au format DATETIME SQL ou null. */
     public static function syncFromStripe(
