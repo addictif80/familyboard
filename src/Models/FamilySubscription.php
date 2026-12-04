@@ -153,6 +153,15 @@ class FamilySubscription
     {
         if (!self::billingEnabled()) return true;
         if (in_array($moduleSlug, self::freeModules(), true)) return true;
+        return self::isPremium($familyId);
+    }
+
+    /** Même logique que isEntitled() mais sans dépendre d'un module précis — utilisé partout où
+     *  il faut juste savoir "cette famille est-elle en essai/abonnement actif ?" (ex. quota de
+     *  stockage réduit en offre gratuite, voir App\Core\StorageQuota). */
+    public static function isPremium(int $familyId): bool
+    {
+        if (!self::billingEnabled()) return true;
 
         $sub = self::getByFamily($familyId);
         if (!$sub) return false;

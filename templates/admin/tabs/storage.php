@@ -47,6 +47,18 @@
                     <input type="number" name="storage_member_addon_cap_gb" min="0" value="<?= $storageMemberAddonCapGb ?>">
                 </div>
             </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Quota perso — offre gratuite (Go)</label>
+                    <input type="number" name="storage_personal_quota_free_gb" min="0" value="<?= $storagePersonalQuotaFreeGb ?>">
+                    <small style="color:var(--text-muted)">Appliqué à la place du quota gratuit ci-dessus dès qu'une famille n'est plus en essai/abonnement premium (voir le modèle d'abonnement, onglet Abonnements).</small>
+                </div>
+                <div class="form-group">
+                    <label>Quota familial — offre gratuite (Go)</label>
+                    <input type="number" name="storage_family_quota_free_gb" min="0" value="<?= $storageFamilyQuotaFreeGb ?>">
+                    <small style="color:var(--text-muted)">Idem, à la place du quota familial ci-dessus.</small>
+                </div>
+            </div>
             <div class="form-group">
                 <label><input type="checkbox" name="storage_nextcloud_files_enabled" value="1" <?= $storageNextcloudFilesEnabled ? 'checked' : '' ?>> Stocker les documents des modules sur Nextcloud (espace familial partagé, Group Folders) au lieu du disque FamilyBoard</label>
                 <small style="color:var(--text-muted)">Chaque famille obtient son propre dossier Nextcloud partagé en lecture/écriture à tous ses membres, avec un quota natif indépendant (le réglage « Quota familial partagé » ci-dessus). Nécessite l'app <strong>Group Folders</strong> activée côté serveur Nextcloud. Les documents déjà existants ne sont pas déplacés automatiquement — voir « Migration vers Nextcloud » ci-dessous.</small>

@@ -2,6 +2,7 @@
 namespace App\Core;
 
 use App\Models\AppSetting;
+use App\Models\FamilySubscription;
 use App\Models\MemberStorageSubscription;
 
 /**
@@ -9,21 +10,36 @@ use App\Models\MemberStorageSubscription;
  * additionnels actifs/en grâce (App\Models\MemberStorageSubscription::totalAddonGbForBeneficiary).
  * Le quota familial partagé (storage_family_quota_gb) est séparé et ne dépend d'aucun membre.
  * Tous les réglages viennent de app_settings, rien n'est en dur (voir add_storage_billing.sql).
+ *
+ * Les deux quotas de base (perso et familial) dépendent aussi du modèle d'abonnement
+ * (FamilySubscription::isPremium()) : une famille en essai ou abonnée à l'offre premium a droit
+ * au quota "normal" (storage_free_quota_gb / storage_family_quota_gb), une famille passée en
+ * offre gratuite (essai terminé sans paiement, ou abonnement en défaut) retombe sur un quota
+ * réduit dédié (storage_personal_quota_free_gb / storage_family_quota_free_gb) — voir le modèle
+ * commercial (essai 14j → premium ou gratuit, données premium supprimées après le délai de
+ * grâce). Sans $familyId (affichage admin hors contexte d'une famille précise), on retombe
+ * toujours sur le quota premium, comme avant.
  */
 class StorageQuota
 {
-    public static function freeQuotaGb(): int
+    public static function freeQuotaGb(?int $familyId = null): int
     {
+        if ($familyId !== null && !FamilySubscription::isPremium($familyId)) {
+            return (int)AppSetting::get('storage_personal_quota_free_gb', '1');
+        }
         return (int)AppSetting::get('storage_free_quota_gb', '5');
     }
 
-    /** Quota familial partagé total (Go) : réglage de base + somme des abonnements d'add-on
-     *  familiaux actifs/en grâce (voir FamilyStorageSubscription::totalAddonGbForFamily) quand
-     *  $familyId est fourni. Sans $familyId, ne retourne que le réglage de base (affichage
-     *  global du panneau admin, hors contexte d'une famille précise). */
+    /** Quota familial partagé total (Go) : réglage de base (premium ou gratuit selon
+     *  FamilySubscription::isPremium()) + somme des abonnements d'add-on familiaux actifs/en
+     *  grâce (voir FamilyStorageSubscription::totalAddonGbForFamily) quand $familyId est fourni.
+     *  Sans $familyId, ne retourne que le réglage de base premium (affichage global du panneau
+     *  admin, hors contexte d'une famille précise). */
     public static function familyQuotaGb(?int $familyId = null): int
     {
-        $base = (int)AppSetting::get('storage_family_quota_gb', '50');
+        $base = ($familyId !== null && !FamilySubscription::isPremium($familyId))
+            ? (int)AppSetting::get('storage_family_quota_free_gb', '1')
+            : (int)AppSetting::get('storage_family_quota_gb', '50');
         if ($familyId === null) return $base;
         return $base + \App\Models\FamilyStorageSubscription::totalAddonGbForFamily($familyId);
     }
@@ -49,10 +65,12 @@ class StorageQuota
         return $userCap ?? (int)AppSetting::get('storage_member_addon_cap_gb', '1024');
     }
 
-    /** Quota perso total (Go) actuellement dû à un membre : gratuit + add-ons actifs/en grâce. */
+    /** Quota perso total (Go) actuellement dû à un membre : gratuit (premium ou offre gratuite
+     *  selon l'abonnement de SA famille) + add-ons actifs/en grâce. */
     public static function totalQuotaGbForMember(int $userId): int
     {
-        return self::freeQuotaGb() + MemberStorageSubscription::totalAddonGbForBeneficiary($userId);
+        $familyId = (int)(\App\Core\Database::fetch('SELECT family_id FROM users WHERE id = ?', [$userId])['family_id'] ?? 0) ?: null;
+        return self::freeQuotaGb($familyId) + MemberStorageSubscription::totalAddonGbForBeneficiary($userId);
     }
 
     /** Quota perso illimité pour ce membre (réglage admin par compte, users.storage_quota_unlimited)

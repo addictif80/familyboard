@@ -245,6 +245,8 @@ class AdminController extends BaseController
         $storageBillingEnabled = \App\Core\StorageQuota::billingEnabled();
         $storageFreeQuotaGb = \App\Core\StorageQuota::freeQuotaGb();
         $storageFamilyQuotaGb = \App\Core\StorageQuota::familyQuotaGb();
+        $storagePersonalQuotaFreeGb = (int)(\App\Models\AppSetting::get('storage_personal_quota_free_gb') ?? '1');
+        $storageFamilyQuotaFreeGb = (int)(\App\Models\AppSetting::get('storage_family_quota_free_gb') ?? '1');
         $storageFamilyQuotaUnlimited = \App\Core\StorageQuota::familyQuotaUnlimited();
         $storageNextcloudFilesEnabled = \App\Core\FileStore::nextcloudFilesEnabled();
         $nextcloudFileMigrationReport = \App\Core\Session::get('admin_nextcloud_file_migration_report');
@@ -1074,6 +1076,10 @@ class AdminController extends BaseController
         AppSetting::set('storage_billing_enabled', !empty($_POST['storage_billing_enabled']) ? '1' : '0');
         AppSetting::set('storage_free_quota_gb', (string)max(0, (int)($_POST['storage_free_quota_gb'] ?? 5)));
         AppSetting::set('storage_family_quota_gb', (string)max(0, (int)($_POST['storage_family_quota_gb'] ?? 50)));
+        // Quotas appliqués aux familles qui ne sont pas (ou plus) en offre premium (essai
+        // écoulé/abonnement en défaut) — voir StorageQuota::freeQuotaGb()/familyQuotaGb($familyId).
+        AppSetting::set('storage_personal_quota_free_gb', (string)max(0, (int)($_POST['storage_personal_quota_free_gb'] ?? 1)));
+        AppSetting::set('storage_family_quota_free_gb', (string)max(0, (int)($_POST['storage_family_quota_free_gb'] ?? 1)));
         AppSetting::set('storage_family_quota_unlimited', !empty($_POST['storage_family_quota_unlimited']) ? '1' : '0');
         AppSetting::set('storage_nextcloud_files_enabled', !empty($_POST['storage_nextcloud_files_enabled']) ? '1' : '0');
         AppSetting::set('storage_member_addon_cap_gb', (string)max(0, (int)($_POST['storage_member_addon_cap_gb'] ?? 1024)));
