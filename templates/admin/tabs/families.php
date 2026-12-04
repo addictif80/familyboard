@@ -39,9 +39,75 @@
                         <button type="submit" class="btn btn-secondary btn-sm">Offrir ce palier</button>
                     </form>
                     <?php endif; ?>
+                    <?php if (!$fs || $fs['status'] !== 'trialing' || ($fs['trial_ends_at'] ?? null) <= date('Y-m-d H:i:s')): ?>
+                    <form method="POST" action="<?= BASE_URL ?>/admin/families/<?= $f['id'] ?>/subscription/restart-trial" style="display:flex;gap:.3rem;align-items:center"><?= \App\Core\Csrf::field() ?>
+                        <input type="number" name="days" value="<?= (int)(\App\Models\AppSetting::get('sub_trial_days') ?? '14') ?>" min="1" style="width:60px" title="Durée en jours">
+                        <button type="submit" class="btn btn-secondary btn-sm" title="Repasse la famille en période d'essai premium">🔄 Relancer un essai</button>
+                    </form>
+                    <?php endif; ?>
+                    <?php if ($fs && !empty($fs['stripe_customer_id'])): ?>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="openChargesModal(<?= $f['id'] ?>, <?= htmlspecialchars(json_encode($f['name'])) ?>)">💳 Paiements</button>
+                    <?php endif; ?>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick='openFreeTierModal(<?= htmlspecialchars(json_encode([
+                        "id" => $f['id'], "name" => $f['name'],
+                        "extra_modules" => array_values(array_filter(explode(",", $f["free_tier_extra_modules"] ?? ""))),
+                        "family_storage_gb" => $f["free_tier_family_storage_gb"],
+                        "personal_storage_gb" => $f["free_tier_personal_storage_gb"],
+                    ])) ?>)'>⚙️ Offre gratuite</button>
                 </td>
             </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
+
+        <!-- Paiements & remboursements (Stripe en direct, rien stocké en base) -->
+        <div class="modal-overlay" id="charges-modal" style="display:none">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 id="charges-modal-title">Paiements</h3>
+                    <button onclick="closeModal('charges-modal')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div id="charges-list"><p class="empty-state">Chargement…</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offre gratuite personnalisée (modules + stockage spécifiques à une famille) -->
+        <div class="modal-overlay" id="free-tier-modal" style="display:none">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 id="free-tier-modal-title">Offre gratuite</h3>
+                    <button onclick="closeModal('free-tier-modal')">✕</button>
+                </div>
+                <div class="modal-body">
+                    <form id="free-tier-form" method="POST">
+                        <?= \App\Core\Csrf::field() ?>
+                        <div class="form-group">
+                            <label>Modules autorisés en plus (liste globale déjà incluse d'office)</label>
+                            <div id="free-tier-modules" style="max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:.2rem">
+                                <?php foreach (\App\Models\Family::MODULES as $slug => $mod): ?>
+                                    <label style="font-weight:normal"><input type="checkbox" class="free-tier-module-cb" name="free_tier_modules[]" value="<?= $slug ?>"> <?= $mod['icon'] ?> <?= htmlspecialchars($mod['label']) ?></label>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Stockage familial (Go)</label>
+                                <input type="number" id="free-tier-family-storage" name="free_tier_family_storage_gb" min="0" placeholder="Réglage global">
+                            </div>
+                            <div class="form-group">
+                                <label>Stockage perso par membre (Go)</label>
+                                <input type="number" id="free-tier-personal-storage" name="free_tier_personal_storage_gb" min="0" placeholder="Réglage global">
+                            </div>
+                        </div>
+                        <small class="form-hint">Laisser vide pour suivre le réglage global "offre gratuite" (onglet Stockage).</small>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeModal('free-tier-modal')">Annuler</button>
+                    <button class="btn btn-primary" onclick="saveFreeTierOverrides()">Enregistrer</button>
+                </div>
+            </div>
+        </div>
 

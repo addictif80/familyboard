@@ -101,7 +101,7 @@ class SettingsController extends BaseController
         $storageBillingEnabled = \App\Core\StorageQuota::billingEnabled();
         $storageNextcloudUrl = !empty($freshUser['ldap_username']) ? (\App\Models\StorageSettings::get()['nextcloud_url'] ?: null) : null;
         $isAdultForStorage = \App\Core\Majority::isAdult($freshUser['birthday'] ?? null);
-        $storageFreeQuotaGb = \App\Core\StorageQuota::freeQuotaGb();
+        $storageFreeQuotaGb = \App\Core\StorageQuota::freeQuotaGb((int)$user['family_id']);
         $myStorageAddonGb = \App\Models\MemberStorageSubscription::totalAddonGbForBeneficiary((int)$user['id']);
         $myStorageUnlimited = \App\Core\StorageQuota::isMemberUnlimited((int)$user['id']);
         $myStorageSubscriptions = \App\Models\MemberStorageSubscription::getForBeneficiary((int)$user['id']);

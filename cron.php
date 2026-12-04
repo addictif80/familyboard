@@ -153,6 +153,13 @@ try {
     error_log('Purge RGPD error: ' . $e->getMessage());
 }
 
+// Rappel "votre essai se termine bientôt" — avant même la bascule en offre Gratuite.
+try {
+    processTrialEndingSoon($appUrl);
+} catch (\Throwable $e) {
+    error_log('Trial ending soon reminder error: ' . $e->getMessage());
+}
+
 // Relances + suppression définitive des données Premium après un impayé/essai non converti —
 // transverse (une famille en défaut n'a pas de raison de coïncider avec l'itération ci-dessus).
 try {
@@ -937,6 +944,35 @@ function generateAiWeeklyDigest(int $familyId): void
 }
 
 // ──────────────────────────────────────────────────────────────────────────
+// Essais sur le point de se terminer : email + notification push, avant même que l'accès ne soit
+// restreint (voir FamilySubscription::getTrialEndingSoon()/getBillingAlert() pour le bandeau).
+// ──────────────────────────────────────────────────────────────────────────
+function processTrialEndingSoon(string $appUrl): void
+{
+    foreach (FamilySubscription::getTrialEndingSoon() as $sub) {
+        $familyId = (int)$sub['family_id'];
+        $familyName = $sub['family_name'];
+        $trialEnd = new \DateTime($sub['trial_ends_at']);
+        $members = array_values(array_filter(User::getByFamily($familyId), fn($m) => $m['role'] !== 'coparent'));
+        if (!$members) continue;
+
+        foreach ($members as $member) {
+            if (!empty($member['email'])) {
+                $rendered = EmailContent::render('subscription_trial_ending_soon', [
+                    'user_name' => $member['name'], 'family_name' => $familyName,
+                    'trial_end_date' => $trialEnd->format('d/m/Y'),
+                ]);
+                $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], ['label' => 'Gérer mon abonnement', 'url' => $appUrl . '/settings#tab-abonnement']);
+                Mail::send($familyId, $member['email'], $member['name'], $rendered['subject'], $html, 'subscription_trial_ending_soon');
+            }
+            Notification::create($member['id'], 'subscription', '⏳ Essai bientôt terminé', "Votre essai gratuit $familyName se termine le " . $trialEnd->format('d/m/Y') . ".", '/settings#tab-abonnement');
+        }
+        FamilySubscription::markReminderSent($familyId, 'trial_ending');
+        echo "  → Trial ending soon: family #$familyId notified" . PHP_EOL;
+    }
+}
+
+// ──────────────────────────────────────────────────────────────────────────
 // Abonnements en défaut de paiement (essai non converti ou paiement échoué) : bascule déjà
 // immédiate côté accès (FamilySubscription::isEntitled(), voir BaseController::requireModule())
 // — ici on gère uniquement les relances email et, une fois grace_ends_at dépassé, la suppression
@@ -948,36 +984,70 @@ function processSubscriptionLapses(string $appUrl): void
 {
     $now = new \DateTime();
 
+    // Essais jamais convertis (jamais passés par Stripe, donc aucun webhook pour les faire
+    // basculer tout seuls) : les fait entrer dans le même pipeline que ci-dessous avant de lire
+    // getLapsed(), sinon ils resteraient indéfiniment bloqués en accès restreint sans jamais
+    // recevoir de relance ni finir purgés.
+    FamilySubscription::expireUnconvertedTrials();
+
     foreach (FamilySubscription::getLapsed() as $sub) {
         $familyId = (int)$sub['family_id'];
         $familyName = $sub['family_name'];
         $graceEnd = new \DateTime($sub['grace_ends_at']);
+        $accessCutoff = FamilySubscription::accessCutoff($sub);
         $members = array_values(array_filter(User::getByFamily($familyId), fn($m) => $m['role'] !== 'coparent'));
         if (!$members) continue;
 
-        // 1) Bascule immédiate — un seul envoi, dès la détection.
+        // 0) Échec de renouvellement sur un abonnement actif (jamais pour un essai qui se
+        // termine normalement, voir accessCutoff()) : alerte immédiate, mais l'accès Premium
+        // reste actif encore sub_renewal_grace_days — pas de bascule tout de suite.
+        if ($sub['lapsed_from_active'] && !$sub['reminder_payment_failed_sent_at']) {
+            $daysLeft = max(0, (int)$now->diff($accessCutoff)->days);
+            foreach ($members as $member) {
+                if (!empty($member['email'])) {
+                    $rendered = EmailContent::render('subscription_payment_failed', [
+                        'user_name' => $member['name'], 'family_name' => $familyName,
+                        'cutoff_date' => $accessCutoff->format('d/m/Y'), 'days_remaining' => (string)$daysLeft,
+                    ]);
+                    $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], ['label' => 'Mettre à jour mon paiement', 'url' => $appUrl . '/settings#tab-abonnement']);
+                    Mail::send($familyId, $member['email'], $member['name'], $rendered['subject'], $html, 'subscription_payment_failed');
+                }
+                Notification::create($member['id'], 'subscription', '⚠️ Échec de paiement', "Régularisez votre paiement avant le " . $accessCutoff->format('d/m/Y') . " pour garder l'accès Premium de $familyName sans interruption.", '/settings#tab-abonnement');
+            }
+            FamilySubscription::markReminderSent($familyId, 'payment_failed');
+            echo "  → Payment failed alert: family #$familyId notified" . PHP_EOL;
+        }
+
+        // 1) Bascule réelle en offre Gratuite — immédiate pour un essai non converti, ou après
+        // accessCutoff() (délai de régularisation) pour un échec de renouvellement.
+        if ($now < $accessCutoff) continue;
+
         if (!$sub['reminder_downgrade_sent_at']) {
             foreach ($members as $member) {
-                if (empty($member['email'])) continue;
-                $rendered = EmailContent::render('subscription_downgraded', [
-                    'user_name' => $member['name'], 'family_name' => $familyName,
-                    'grace_end_date' => $graceEnd->format('d/m/Y'),
-                ]);
-                $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], ['label' => 'Gérer mon abonnement', 'url' => $appUrl . '/settings#tab-abonnement']);
-                Mail::send($familyId, $member['email'], $member['name'], $rendered['subject'], $html, 'subscription_downgraded');
+                if (!empty($member['email'])) {
+                    $rendered = EmailContent::render('subscription_downgraded', [
+                        'user_name' => $member['name'], 'family_name' => $familyName,
+                        'grace_end_date' => $graceEnd->format('d/m/Y'),
+                    ]);
+                    $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], ['label' => 'Gérer mon abonnement', 'url' => $appUrl . '/settings#tab-abonnement']);
+                    Mail::send($familyId, $member['email'], $member['name'], $rendered['subject'], $html, 'subscription_downgraded');
+                }
+                // Notification::create() envoie aussi une notification push (voir App\Core\Push) —
+                // un seul appel couvre bandeau in-app (données en base) + push.
+                Notification::create($member['id'], 'subscription', 'Offre Gratuite', "Les modules Premium de $familyName sont bloqués (essai terminé ou paiement en échec).", '/settings#tab-abonnement');
             }
             FamilySubscription::markReminderSent($familyId, 'downgrade');
             echo "  → Subscription downgraded: family #$familyId notified" . PHP_EOL;
         }
 
-        // 2) Rappel à mi-parcours du délai de rétention.
-        if (!$sub['reminder_midpoint_sent_at'] && $sub['grace_started_at']) {
-            $graceStart = new \DateTime($sub['grace_started_at']);
-            $midpoint = (clone $graceStart)->modify('+' . (int)(($graceEnd->getTimestamp() - $graceStart->getTimestamp()) / 2) . ' seconds');
-            if ($now >= $midpoint) {
-                $daysRemaining = max(0, (int)$now->diff($graceEnd)->days);
-                foreach ($members as $member) {
-                    if (empty($member['email'])) continue;
+        // 2) Rappel hebdomadaire pendant tout le délai de grâce (un mail par semaine, pas une
+        // seule fois à mi-parcours) — reminder_midpoint_sent_at sert ici de "dernier envoi",
+        // pas d'indicateur d'envoi unique.
+        $lastWeekly = $sub['reminder_midpoint_sent_at'] ? new \DateTime($sub['reminder_midpoint_sent_at']) : null;
+        if ($now < $graceEnd && (!$lastWeekly || $now->diff($lastWeekly)->days >= 7)) {
+            $daysRemaining = max(0, (int)$now->diff($graceEnd)->days);
+            foreach ($members as $member) {
+                if (!empty($member['email'])) {
                     $rendered = EmailContent::render('subscription_retention_reminder', [
                         'user_name' => $member['name'], 'family_name' => $familyName,
                         'grace_end_date' => $graceEnd->format('d/m/Y'), 'days_remaining' => (string)$daysRemaining,
@@ -985,9 +1055,10 @@ function processSubscriptionLapses(string $appUrl): void
                     $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], ['label' => 'Gérer mon abonnement', 'url' => $appUrl . '/settings#tab-abonnement']);
                     Mail::send($familyId, $member['email'], $member['name'], $rendered['subject'], $html, 'subscription_retention_reminder');
                 }
-                FamilySubscription::markReminderSent($familyId, 'midpoint');
-                echo "  → Subscription retention reminder: family #$familyId notified" . PHP_EOL;
+                Notification::create($member['id'], 'subscription', 'Modules Premium toujours bloqués', "Il vous reste $daysRemaining jour(s) pour vous réabonner avant la suppression définitive des données Premium de $familyName.", '/settings#tab-abonnement');
             }
+            FamilySubscription::markReminderSent($familyId, 'midpoint');
+            echo "  → Subscription weekly reminder: family #$familyId notified" . PHP_EOL;
         }
 
         // 3) Dernier avertissement (J-2 avant suppression définitive).
@@ -995,13 +1066,15 @@ function processSubscriptionLapses(string $appUrl): void
             $finalWarningAt = (clone $graceEnd)->modify('-2 days');
             if ($now >= $finalWarningAt) {
                 foreach ($members as $member) {
-                    if (empty($member['email'])) continue;
-                    $rendered = EmailContent::render('subscription_final_warning', [
-                        'user_name' => $member['name'], 'family_name' => $familyName,
-                        'grace_end_date' => $graceEnd->format('d/m/Y'),
-                    ]);
-                    $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], ['label' => 'Gérer mon abonnement', 'url' => $appUrl . '/settings#tab-abonnement']);
-                    Mail::send($familyId, $member['email'], $member['name'], $rendered['subject'], $html, 'subscription_final_warning');
+                    if (!empty($member['email'])) {
+                        $rendered = EmailContent::render('subscription_final_warning', [
+                            'user_name' => $member['name'], 'family_name' => $familyName,
+                            'grace_end_date' => $graceEnd->format('d/m/Y'),
+                        ]);
+                        $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], ['label' => 'Gérer mon abonnement', 'url' => $appUrl . '/settings#tab-abonnement']);
+                        Mail::send($familyId, $member['email'], $member['name'], $rendered['subject'], $html, 'subscription_final_warning');
+                    }
+                    Notification::create($member['id'], 'subscription', '⚠️ Suppression définitive imminente', "Les données Premium de $familyName seront supprimées définitivement le " . $graceEnd->format('d/m/Y') . " si l'abonnement n'est pas repris avant.", '/settings#tab-abonnement');
                 }
                 FamilySubscription::markReminderSent($familyId, 'final');
                 echo "  → Subscription final warning: family #$familyId notified" . PHP_EOL;
@@ -1025,13 +1098,15 @@ function processSubscriptionLapses(string $appUrl): void
                     $purgedModules
                 );
                 foreach ($members as $member) {
-                    if (empty($member['email'])) continue;
-                    $rendered = EmailContent::render('subscription_data_purged', [
-                        'user_name' => $member['name'], 'family_name' => $familyName,
-                        'modules_list' => implode(', ', $modulesLabels),
-                    ]);
-                    $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], ['label' => 'Voir les offres', 'url' => $appUrl . '/settings#tab-abonnement']);
-                    Mail::send($familyId, $member['email'], $member['name'], $rendered['subject'], $html, 'subscription_data_purged');
+                    if (!empty($member['email'])) {
+                        $rendered = EmailContent::render('subscription_data_purged', [
+                            'user_name' => $member['name'], 'family_name' => $familyName,
+                            'modules_list' => implode(', ', $modulesLabels),
+                        ]);
+                        $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], ['label' => 'Voir les offres', 'url' => $appUrl . '/settings#tab-abonnement']);
+                        Mail::send($familyId, $member['email'], $member['name'], $rendered['subject'], $html, 'subscription_data_purged');
+                    }
+                    Notification::create($member['id'], 'subscription', 'Données Premium supprimées', "Les données des modules Premium de $familyName (" . implode(', ', $modulesLabels) . ") ont été supprimées définitivement.", '/settings#tab-abonnement');
                 }
                 echo "  → Subscription data purged: family #$familyId (" . implode(',', $purgedModules) . ")" . PHP_EOL;
             } catch (\Throwable $e) {

@@ -216,6 +216,7 @@ class AdminController extends BaseController
         $subBillingEnabled = FamilySubscription::billingEnabled();
         $subTrialDays = (int)(AppSetting::get('sub_trial_days') ?? '14');
         $subGraceDays = (int)(AppSetting::get('sub_grace_days') ?? '30');
+        $subRenewalGraceDays = (int)(AppSetting::get('sub_renewal_grace_days') ?? '14');
         $subAnnualDiscount = (int)(AppSetting::get('sub_annual_discount_pct') ?? '20');
         $subFreeModules = FamilySubscription::freeModules();
         $stripePublishableKey = AppSetting::get('stripe_publishable_key') ?? '';
@@ -237,6 +238,7 @@ class AdminController extends BaseController
         $referralRewardPlanId = (int)(AppSetting::get('referral_reward_plan_id') ?? '0');
         $referralRewardDays = (int)(AppSetting::get('referral_reward_days') ?? '30');
         $referrals = \App\Models\Referral::getAll();
+        $commercialDisputes = \App\Models\CommercialDispute::getAll();
         $announcements = \App\Models\Announcement::getAll();
         $editingAnnouncement = ($tab === 'announcements' && !empty($_GET['edit']))
             ? \App\Models\Announcement::getById((int)$_GET['edit']) : null;
@@ -245,6 +247,8 @@ class AdminController extends BaseController
         $storageBillingEnabled = \App\Core\StorageQuota::billingEnabled();
         $storageFreeQuotaGb = \App\Core\StorageQuota::freeQuotaGb();
         $storageFamilyQuotaGb = \App\Core\StorageQuota::familyQuotaGb();
+        $storagePersonalQuotaFreeGb = (int)(\App\Models\AppSetting::get('storage_personal_quota_free_gb') ?? '1');
+        $storageFamilyQuotaFreeGb = (int)(\App\Models\AppSetting::get('storage_family_quota_free_gb') ?? '1');
         $storageFamilyQuotaUnlimited = \App\Core\StorageQuota::familyQuotaUnlimited();
         $storageNextcloudFilesEnabled = \App\Core\FileStore::nextcloudFilesEnabled();
         $nextcloudFileMigrationReport = \App\Core\Session::get('admin_nextcloud_file_migration_report');
@@ -900,6 +904,7 @@ class AdminController extends BaseController
         AppSetting::set('sub_billing_enabled', !empty($_POST['sub_billing_enabled']) ? '1' : '0');
         AppSetting::set('sub_trial_days', (string)max(0, (int)($_POST['sub_trial_days'] ?? 14)));
         AppSetting::set('sub_grace_days', (string)max(0, (int)($_POST['sub_grace_days'] ?? 30)));
+        AppSetting::set('sub_renewal_grace_days', (string)max(0, (int)($_POST['sub_renewal_grace_days'] ?? 14)));
         AppSetting::set('sub_annual_discount_pct', (string)max(0, min(90, (int)($_POST['sub_annual_discount_pct'] ?? 20))));
         $freeModules = array_values(array_intersect(
             array_map('trim', (array)($_POST['sub_free_modules'] ?? [])),
@@ -1074,6 +1079,10 @@ class AdminController extends BaseController
         AppSetting::set('storage_billing_enabled', !empty($_POST['storage_billing_enabled']) ? '1' : '0');
         AppSetting::set('storage_free_quota_gb', (string)max(0, (int)($_POST['storage_free_quota_gb'] ?? 5)));
         AppSetting::set('storage_family_quota_gb', (string)max(0, (int)($_POST['storage_family_quota_gb'] ?? 50)));
+        // Quotas appliqués aux familles qui ne sont pas (ou plus) en offre premium (essai
+        // écoulé/abonnement en défaut) — voir StorageQuota::freeQuotaGb()/familyQuotaGb($familyId).
+        AppSetting::set('storage_personal_quota_free_gb', (string)max(0, (int)($_POST['storage_personal_quota_free_gb'] ?? 1)));
+        AppSetting::set('storage_family_quota_free_gb', (string)max(0, (int)($_POST['storage_family_quota_free_gb'] ?? 1)));
         AppSetting::set('storage_family_quota_unlimited', !empty($_POST['storage_family_quota_unlimited']) ? '1' : '0');
         AppSetting::set('storage_nextcloud_files_enabled', !empty($_POST['storage_nextcloud_files_enabled']) ? '1' : '0');
         AppSetting::set('storage_member_addon_cap_gb', (string)max(0, (int)($_POST['storage_member_addon_cap_gb'] ?? 1024)));
@@ -1659,6 +1668,93 @@ class AdminController extends BaseController
         $familyId = (int)$params['id'];
         FamilySubscription::revokeManual($familyId);
         $this->redirect('/admin?tab=families&family=' . $familyId);
+    }
+
+    /** Geste commercial/support : fait repasser une famille en offre gratuite dans une nouvelle
+     *  période d'essai (accès premium complet le temps de se décider). */
+    public function restartFamilyTrial(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $familyId = (int)$params['id'];
+        $days = max(1, (int)($_POST['days'] ?? (int)(AppSetting::get('sub_trial_days') ?? '14')));
+        FamilySubscription::restartTrial($familyId, $days);
+        $this->redirect('/admin?tab=families&msg=trial_restarted');
+    }
+
+    /** Offre gratuite personnalisée pour UNE famille : modules autorisés en plus de la liste
+     *  globale (sub_free_modules) et quotas de stockage spécifiques à cette famille, qui
+     *  remplacent les réglages globaux "offre gratuite" quand ils sont renseignés — voir
+     *  FamilySubscription::freeModulesForFamily()/setFreeTierStorageOverrides(). */
+    public function updateFamilyFreeTierOverrides(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $familyId = (int)$params['id'];
+        $modules = array_values(array_intersect(
+            array_map('trim', (array)($_POST['free_tier_modules'] ?? [])),
+            array_keys(\App\Models\Family::MODULES)
+        ));
+        FamilySubscription::setFreeTierExtraModules($familyId, $modules);
+
+        $familyGb = trim((string)($_POST['free_tier_family_storage_gb'] ?? ''));
+        $personalGb = trim((string)($_POST['free_tier_personal_storage_gb'] ?? ''));
+        FamilySubscription::setFreeTierStorageOverrides(
+            $familyId,
+            $familyGb !== '' ? max(0, (int)$familyGb) : null,
+            $personalGb !== '' ? max(0, (int)$personalGb) : null
+        );
+        if (\App\Models\FamilyNextcloudFolder::findByFamily($familyId)) {
+            \App\Core\NextcloudGroupFolderService::applyFamilyQuota($familyId);
+        }
+        $this->redirect('/admin?tab=families&msg=family_free_tier_updated');
+    }
+
+    /** Derniers paiements Stripe d'une famille (geste commercial : remboursement) — Stripe reste
+     *  la source de vérité, rien n'est dupliqué en base ici (contrairement aux litiges, qui
+     *  arrivent par webhook et doivent survivre même si l'admin ne regarde jamais cet écran). */
+    public function familyCharges(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $this->json(function () use ($params) {
+            $familyId = (int)$params['id'];
+            $client = \App\Core\StripeGateway::client();
+            $sub = FamilySubscription::getByFamily($familyId);
+            if (!$client || !$sub || empty($sub['stripe_customer_id'])) return ['charges' => []];
+
+            $charges = $client->charges->all(['customer' => $sub['stripe_customer_id'], 'limit' => 10]);
+            return ['charges' => array_map(fn($c) => [
+                'id' => $c->id,
+                'amount' => $c->amount,
+                'currency' => strtoupper($c->currency),
+                'created' => gmdate('d/m/Y', $c->created),
+                'description' => $c->description ?: ($c->invoice ? 'Facture ' . $c->invoice : 'Paiement'),
+                'refunded' => $c->refunded,
+                'amount_refunded' => $c->amount_refunded,
+            ], $charges->data) ?: []];
+        });
+    }
+
+    /** Remboursement total ou partiel d'un paiement — geste commercial/support, voir
+     *  familyCharges() pour la liste des paiements proposés dans l'écran admin. */
+    public function refundCharge(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $this->json(function () use ($params) {
+            $chargeId = trim((string)($_POST['charge_id'] ?? ''));
+            $amountCents = isset($_POST['amount_cents']) && $_POST['amount_cents'] !== '' ? max(1, (int)$_POST['amount_cents']) : null;
+            if ($chargeId === '') return ['success' => false, 'error' => 'Paiement invalide.'];
+
+            $client = \App\Core\StripeGateway::client();
+            if (!$client) return ['success' => false, 'error' => 'Stripe non configuré.'];
+
+            try {
+                $refundParams = ['charge' => $chargeId];
+                if ($amountCents) $refundParams['amount'] = $amountCents;
+                $client->refunds->create($refundParams);
+                return ['success' => true];
+            } catch (\Throwable $e) {
+                return ['success' => false, 'error' => $e->getMessage()];
+            }
+        });
     }
 
     /** Instantané HTML des données premium collecté juste avant leur suppression définitive

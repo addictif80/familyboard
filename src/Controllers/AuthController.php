@@ -313,7 +313,15 @@ class AuthController
         }
 
         $user = User::findById($userId);
-        $this->completeLogin($user, $isFounder ? '/onboarding' : '/');
+        // Fondateur d'une nouvelle famille, facturation active : l'essai de 14 jours exige une
+        // carte bancaire (Stripe Checkout, voir SubscriptionController::checkout()) — redirigé
+        // vers l'abonnement avant l'onboarding plutôt que de lui laisser utiliser l'appli sans
+        // jamais démarrer son essai.
+        $redirectTo = '/onboarding';
+        if ($isFounder && \App\Models\FamilySubscription::billingEnabled()) {
+            $redirectTo = '/abonnement?new=1';
+        }
+        $this->completeLogin($user, $isFounder ? $redirectTo : '/');
     }
 
     /** Prévient le titulaire d'un compte existant qu'une inscription a été tentée avec son
