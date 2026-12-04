@@ -132,6 +132,15 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
 </div>
 <?php endif; endif; ?>
 
+<?php if (\App\Core\Session::isLoggedIn() && (\App\Core\Session::user()['role'] ?? null) !== 'coparent'):
+    $_billingAlert = \App\Models\FamilySubscription::getBillingAlert((int)\App\Core\Session::user()['family_id']);
+    if ($_billingAlert): ?>
+<div class="impersonation-banner" style="background:<?= $_billingAlert['type'] === 'grace' ? '#B33A3A' : '#B8860B' ?>">
+    <?= $_billingAlert['type'] === 'grace' ? '💳' : '⏳' ?> <?= htmlspecialchars($_billingAlert['message']) ?>
+    <a href="<?= BASE_URL ?>/settings#tab-abonnement" class="btn btn-sm">Gérer mon abonnement</a>
+</div>
+<?php endif; endif; ?>
+
 <?php if (\App\Core\Session::isLoggedIn() && (\App\Core\Session::user()['role'] ?? null) !== 'coparent'): ?>
 <div class="impersonation-banner" id="pwa-onboarding-banner" style="background:#2E6E4A;display:none">
     <span id="pwa-onboarding-text"></span>

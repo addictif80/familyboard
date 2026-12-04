@@ -830,6 +830,12 @@ ob_start();
         $subStatusInfo = $subStatusLabels[$subStatus] ?? $subStatusLabels['none'];
         $subUpsell = trim($_GET['upsell'] ?? '');
         ?>
+        <?php if (!empty($_GET['new']) && $subStatus !== 'trialing' && $subStatus !== 'active'): ?>
+        <div class="card settings-section" style="border-left:4px solid var(--success)">
+            <h3 style="margin-top:0">🎉 Bienvenue sur FamilyBoard !</h3>
+            <p style="margin:0">Démarrez votre essai gratuit de <?= $subTrialDays ?> jours : accès complet à tous les modules, sans engagement. Une carte bancaire est enregistrée pour démarrer l'essai, mais <strong>n'est débitée qu'à la fin de celui-ci</strong>, et seulement si vous ne l'avez pas résilié avant.</p>
+        </div>
+        <?php endif; ?>
         <?php if ($subUpsell): ?>
         <div class="card settings-section" style="border-left:4px solid var(--primary)">
             <p style="margin:0">🔒 Le module que vous venez d'ouvrir fait partie de l'offre <strong>Premium</strong>. Abonnez-vous pour en profiter, ainsi que de tous les autres modules avancés.</p>

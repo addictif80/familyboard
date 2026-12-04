@@ -41,28 +41,14 @@ class FamilySubscription
         Database::execute('UPDATE family_subscriptions SET stripe_customer_id=? WHERE family_id=?', [$customerId, $familyId]);
     }
 
-    /** Démarre l'essai gratuit (sans carte bancaire) à la création d'une famille — voir
-     *  AuthController::register(). trial_used=1 dès la création : si cette famille passe
-     *  ensuite par checkout(), Stripe ne doit pas lui accorder un second essai (voir
-     *  SubscriptionController::checkout(), hasUsedTrial()). */
-    public static function startTrial(int $familyId): void
-    {
-        if (self::getByFamily($familyId)) return;
-        $trialDays = (int)(AppSetting::get('sub_trial_days') ?? '14');
-        $trialEndsAt = (new \DateTime())->modify("+{$trialDays} days")->format('Y-m-d H:i:s');
-        Database::execute(
-            "INSERT INTO family_subscriptions (family_id, status, trial_ends_at, trial_used) VALUES (?, 'trialing', ?, 1)",
-            [$familyId, $trialEndsAt]
-        );
-    }
-
     /** Geste commercial/support : fait repasser une famille actuellement en offre gratuite dans
      *  une nouvelle période d'essai (accès premium complet pendant $days jours) — par ex. pour
      *  lui laisser une seconde chance de se décider. Ne touche pas trial_used (déjà à 1 après le
-     *  tout premier essai, Stripe ne doit jamais en accorder un second) : ceci est un geste admin
-     *  manuel, distinct du mécanisme d'essai automatique de startTrial(). Les données déjà
-     *  purgées (si la famille avait dépassé le délai de grâce) restent perdues — irréversible,
-     *  seul l'accès futur est restauré. */
+     *  tout premier essai Stripe, qui reste le seul moyen d'obtenir un essai normalement — ceci
+     *  est un geste admin manuel, hors Stripe). Comme aucun abonnement Stripe n'est créé pour ce
+     *  second essai, expireUnconvertedTrials() est ce qui le fera sortir de "trialing" tout seul
+     *  si la famille ne se décide pas. Les données déjà purgées (si la famille avait dépassé le
+     *  délai de grâce) restent perdues — irréversible, seul l'accès futur est restauré. */
     public static function restartTrial(int $familyId, int $days): void
     {
         self::ensureRow($familyId);
@@ -75,12 +61,14 @@ class FamilySubscription
         );
     }
 
-    /** Essais jamais convertis en abonnement Stripe (trial_ends_at dépassé, statut resté
-     *  "trialing" puisqu'aucun abonnement Stripe n'existe pour déclencher un webhook) : les fait
-     *  entrer dans le même pipeline de relances/suppression que les abonnements Stripe en défaut
-     *  de paiement (voir getLapsed(), cron.php::processSubscriptionLapses()), en calculant
-     *  grace_started_at/grace_ends_at comme le ferait syncFromStripe() pour un vrai webhook.
-     *  Idempotent (grace_ends_at IS NULL dans le WHERE) : safe à rappeler à chaque passage cron. */
+    /** Essais restés "trialing" sans qu'aucun webhook Stripe ne vienne jamais les en sortir —
+     *  le cas normal (essai via checkout()) a toujours un abonnement Stripe actif derrière, donc
+     *  ce cas ne concerne en pratique que les essais relancés manuellement par un admin
+     *  (restartTrial(), hors Stripe). Les fait entrer dans le même pipeline de relances/
+     *  suppression que les abonnements Stripe en défaut de paiement (voir getLapsed(),
+     *  cron.php::processSubscriptionLapses()), en calculant grace_started_at/grace_ends_at comme
+     *  le ferait syncFromStripe() pour un vrai webhook. Idempotent (grace_ends_at IS NULL dans le
+     *  WHERE) : safe à rappeler à chaque passage cron. */
     public static function expireUnconvertedTrials(): void
     {
         $graceDays = (int)(AppSetting::get('sub_grace_days') ?? '30');
@@ -263,16 +251,72 @@ class FamilySubscription
         );
     }
 
+    /** Essais dont la fin approche (sub_trial_ending_soon_days avant trial_ends_at), pas encore
+     *  prévenus — alimente l'email + la notification push + le bandeau "votre essai se termine
+     *  bientôt" (voir cron.php::processTrialEndingSoon()). */
+    public static function getTrialEndingSoon(): array
+    {
+        $days = (int)(AppSetting::get('sub_trial_ending_soon_days') ?? '3');
+        return Database::fetchAll(
+            "SELECT fs.*, f.name as family_name FROM family_subscriptions fs JOIN families f ON f.id=fs.family_id
+             WHERE fs.status='trialing' AND fs.trial_ends_at IS NOT NULL
+               AND fs.trial_ends_at BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL ? DAY)
+               AND fs.reminder_trial_ending_sent_at IS NULL",
+            [$days]
+        );
+    }
+
+    /** "midpoint" envoie en réalité une relance chaque semaine jusqu'à grace_ends_at (demandé :
+     *  "un mail par semaine"), pas une seule fois à mi-parcours — reminder_midpoint_sent_at est
+     *  réinterprété comme "dernier envoi de cette relance hebdomadaire" plutôt que comme un
+     *  indicateur d'envoi unique, pour ne pas ajouter une colonne de plus pour la même donnée. */
     public static function markReminderSent(int $familyId, string $stage): void
     {
         $col = match ($stage) {
-            'downgrade' => 'reminder_downgrade_sent_at',
-            'midpoint'  => 'reminder_midpoint_sent_at',
-            'final'     => 'reminder_final_sent_at',
-            default     => null,
+            'trial_ending' => 'reminder_trial_ending_sent_at',
+            'downgrade'    => 'reminder_downgrade_sent_at',
+            'midpoint'     => 'reminder_midpoint_sent_at',
+            'final'        => 'reminder_final_sent_at',
+            default        => null,
         };
         if (!$col) return;
         Database::execute("UPDATE family_subscriptions SET `$col`=NOW() WHERE family_id=?", [$familyId]);
+    }
+
+    /** Alerte de facturation à afficher pour CETTE famille (bandeau persistant, voir
+     *  layout.php) — null si rien à signaler. Lecture seule, n'écrit jamais reminder_*_sent_at
+     *  (ça reste le rôle du cron, pour que le bandeau n'influence jamais la cadence des emails). */
+    public static function getBillingAlert(int $familyId): ?array
+    {
+        if (!self::billingEnabled()) return null;
+        $sub = self::getByFamily($familyId);
+        if (!$sub) return null;
+
+        if ($sub['status'] === 'trialing' && $sub['trial_ends_at']) {
+            $daysLeft = (int)ceil((strtotime($sub['trial_ends_at']) - time()) / 86400);
+            $soonDays = (int)(AppSetting::get('sub_trial_ending_soon_days') ?? '3');
+            if ($daysLeft >= 0 && $daysLeft <= $soonDays) {
+                return [
+                    'type' => 'trial_ending',
+                    'message' => $daysLeft <= 0
+                        ? "Votre essai gratuit se termine aujourd'hui — une carte enregistrée sera débitée sauf résiliation."
+                        : "Votre essai gratuit se termine dans $daysLeft jour" . ($daysLeft > 1 ? 's' : '') . ".",
+                ];
+            }
+            return null;
+        }
+
+        if (in_array($sub['status'], ['past_due', 'canceled'], true) && $sub['grace_ends_at'] && !$sub['data_purged_at']) {
+            $daysLeft = max(0, (int)ceil((strtotime($sub['grace_ends_at']) - time()) / 86400));
+            return [
+                'type' => 'grace',
+                'message' => "Modules Premium bloqués : réabonnez-vous avant le "
+                    . (new \DateTime($sub['grace_ends_at']))->format('d/m/Y')
+                    . " ($daysLeft jour" . ($daysLeft > 1 ? 's' : '') . ") pour retrouver vos données telles quelles, sinon elles seront supprimées définitivement.",
+            ];
+        }
+
+        return null;
     }
 
     public static function markDataPurged(int $familyId): void

@@ -18,7 +18,12 @@ class SubscriptionController extends BaseController
     {
         $this->requireAuth();
         $upsell = trim($_GET['upsell'] ?? '');
-        $target = BASE_URL . '/settings' . ($upsell !== '' ? '?upsell=' . urlencode($upsell) : '') . '#tab-abonnement';
+        $qs = [];
+        if ($upsell !== '') $qs['upsell'] = $upsell;
+        // Fondateur tout juste inscrit (voir AuthController::register()) : affiche un accueil
+        // dédié "démarrez votre essai" au lieu du tableau de bord abonnement habituel.
+        if (!empty($_GET['new'])) $qs['new'] = '1';
+        $target = BASE_URL . '/settings' . ($qs ? '?' . http_build_query($qs) : '') . '#tab-abonnement';
         header('Location: ' . $target);
         exit;
     }
