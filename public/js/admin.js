@@ -215,6 +215,30 @@ async function testSmtp() {
 }
 
 // ──────────────────────────────────────────────────────────────
+// Modales admin — pas de app.js chargé sur /admin (seulement admin.js), donc pas d'openModal()/
+// closeModal() globaux comme côté app : mini-équivalents locaux, même convention que le reste de
+// ce fichier (fetch() brut + X-Requested-With, confirm() natif, pas de Dialog/apiFetch).
+// ──────────────────────────────────────────────────────────────
+
+function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) { el.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+}
+
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) { el.style.display = 'none'; document.body.style.overflow = ''; }
+}
+
+async function adminApiFetch(url, options = {}) {
+    const res = await fetch(url, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...(options.headers || {}) },
+    });
+    return res.json();
+}
+
+// ──────────────────────────────────────────────────────────────
 // Paiements & remboursements par famille (voir templates/admin/tabs/families.php)
 // ──────────────────────────────────────────────────────────────
 
@@ -225,7 +249,7 @@ async function openChargesModal(familyId, familyName) {
     list.innerHTML = '<p class="empty-state">Chargement…</p>';
     openModal('charges-modal');
 
-    const result = await apiFetch(`${BASE_URL}/admin/families/${familyId}/charges`);
+    const result = await adminApiFetch(`${BASE_URL}/admin/families/${familyId}/charges`);
     if (!result.charges || !result.charges.length) {
         list.innerHTML = '<p class="empty-state">Aucun paiement trouvé.</p>';
         return;
@@ -248,19 +272,18 @@ async function refundCharge(chargeId) {
     const data = { charge_id: chargeId };
     if (amountInput.trim() !== '') {
         const cents = Math.round(parseFloat(amountInput.replace(',', '.')) * 100);
-        if (!cents || cents <= 0) { Dialog.toast('Montant invalide.', 'error'); return; }
+        if (!cents || cents <= 0) { alert('Montant invalide.'); return; }
         data.amount_cents = cents;
     }
-    if (!await Dialog.confirm('Confirmer le remboursement ? Cette action est irréversible.')) return;
+    if (!confirm('Confirmer le remboursement ? Cette action est irréversible.')) return;
 
     const familyId = document.getElementById('charges-modal').dataset.familyId;
-    const result = await apiFetch(`${BASE_URL}/admin/families/${familyId}/refund`, { method: 'POST', body: JSON.stringify(data) });
+    const result = await adminApiFetch(`${BASE_URL}/admin/families/${familyId}/refund`, { method: 'POST', body: JSON.stringify(data) });
     if (result.success) {
-        Dialog.toast('Remboursement effectué.', 'success');
         const familyName = document.getElementById('charges-modal-title').textContent.replace('Paiements — ', '');
         openChargesModal(familyId, familyName);
     } else {
-        Dialog.toast(result.error || 'Erreur lors du remboursement.', 'error');
+        alert(result.error || 'Erreur lors du remboursement.');
     }
 }
 
