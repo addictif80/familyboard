@@ -257,7 +257,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
             </li>
             <?php endif; ?>
 
-            <?php if ($_navEnabled('wall') || $_navEnabled('chat') || $_navEnabled('calendar') || $_navEnabled('tasks') || $_navEnabled('contacts') || $_navEnabled('meals') || $_navEnabled('stock') || $_navEnabled('links')): ?>
+            <?php if ($_navEnabled('wall') || $_navEnabled('chat') || $_navEnabled('calendar') || $_navEnabled('tasks') || $_navEnabled('notes') || $_navEnabled('contacts') || $_navEnabled('meals') || $_navEnabled('stock') || $_navEnabled('links')): ?>
             <li class="nav-section-label" data-section-toggle="quotidien" role="button" tabindex="0">
                 <span>Quotidien</span><span class="nav-section-chevron">▾</span>
             </li>
@@ -299,6 +299,14 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
                 <a href="<?= BASE_URL ?>/tasks" class="nav-link">
                     <span class="nav-icon">✅</span>
                     <span class="nav-label">Tâches & Courses</span>
+                </a>
+            </li>
+            <?php endif; ?>
+            <?php if ($_navEnabled('notes')): ?>
+            <li class="nav-item <?= str_contains($currentPath, '/notes') ? 'active' : '' ?>" data-section="quotidien">
+                <a href="<?= BASE_URL ?>/notes" class="nav-link">
+                    <span class="nav-icon">🗒️</span>
+                    <span class="nav-label">Notes</span>
                 </a>
             </li>
             <?php endif; ?>

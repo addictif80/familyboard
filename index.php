@@ -47,6 +47,7 @@ use App\Controllers\ContactController;
 use App\Controllers\WishlistController;
 use App\Controllers\WishlistChildAccessController;
 use App\Controllers\PollController;
+use App\Controllers\NoteController;
 use App\Controllers\PortalLinkController;
 use App\Controllers\HighlightController;
 use App\Controllers\AdminController;
@@ -806,6 +807,13 @@ $router->post('/api/polls/:id/vote', [PollController::class, 'vote']);
 $router->post('/api/polls/:id/close', [PollController::class, 'close']);
 $router->post('/api/polls/:id/act', [PollController::class, 'actOnResult']);
 $router->post('/api/polls/:id/delete', [PollController::class, 'delete']);
+$router->get('/notes', [NoteController::class, 'index']);
+$router->get('/notes/:id', [NoteController::class, 'show']);
+$router->post('/api/notes', [NoteController::class, 'create']);
+$router->post('/api/notes/:id', [NoteController::class, 'update']);
+$router->post('/api/notes/:id/pin', [NoteController::class, 'togglePin']);
+$router->post('/api/notes/:id/share', [NoteController::class, 'share']);
+$router->post('/api/notes/:id/delete', [NoteController::class, 'delete']);
 
 // Settings
 $router->get('/settings', [SettingsController::class, 'index']);
