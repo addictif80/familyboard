@@ -26,6 +26,15 @@ TXT;
         return date('Y-m-d', strtotime('monday this week'));
     }
 
+    /** Lundi de la semaine à VENIR (strictement après aujourd'hui) — distinct de
+     *  currentWeekStart() : la génération (cron, dimanche soir — voir generate()) a lieu la
+     *  veille de la semaine qu'elle doit décrire, donc "cette semaine" au moment de la
+     *  génération désignerait encore la semaine qui se termine, pas celle qui arrive. */
+    public static function nextWeekStart(): string
+    {
+        return date('Y-m-d', strtotime('next monday'));
+    }
+
     public static function getForWeek(int $familyId, string $weekStart): ?array
     {
         return Database::fetch(
@@ -52,14 +61,15 @@ TXT;
         Database::execute('UPDATE users SET last_digest_week_seen=? WHERE id=?', [$weekStart, $userId]);
     }
 
-    /** Génère (ou régénère) le digest de la semaine en cours pour une famille. Appelé par cron.php
-     *  uniquement — silencieux si l'IA n'est pas configurée ou si l'appel échoue (pas de digest
-     *  plutôt qu'une erreur qui bloquerait le reste du cron). */
+    /** Génère (ou régénère) le digest de la semaine à VENIR pour une famille — appelé par
+     *  cron.php le dimanche soir uniquement (voir nextWeekStart()), silencieux si l'IA n'est pas
+     *  configurée ou si l'appel échoue (pas de digest plutôt qu'une erreur qui bloquerait le
+     *  reste du cron). */
     public static function generate(int $familyId): bool
     {
         if (!AiProvider::isConfigured()) return false;
 
-        $weekStart = self::currentWeekStart();
+        $weekStart = self::nextWeekStart();
         $context = self::buildContext($familyId, $weekStart);
 
         $result = AiProvider::chat([

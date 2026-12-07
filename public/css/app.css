@@ -1610,6 +1610,22 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .member-pick-item:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
 .member-pick-item input[type=checkbox] { display: none; }
 
+/* Module Notes (templates/notes/*.php, public/js/notes.js) */
+.notes-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.note-card { display: block; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; text-decoration: none; color: var(--text); transition: transform .15s, box-shadow .15s; min-height: 140px; display: flex; flex-direction: column; }
+.note-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.note-card-title { font-weight: 700; font-size: .95rem; margin-bottom: .4rem; }
+.note-card-snippet { color: var(--text-muted); font-size: .85rem; line-height: 1.4; flex: 1; white-space: pre-wrap; }
+.note-card-footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .6rem; font-size: .72rem; color: var(--text-muted); flex-wrap: wrap; }
+.note-card-shared-by { color: var(--primary); }
+.note-editor-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.note-editor-toolbar-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+.note-shared-banner { background: var(--primary-soft, var(--bg)); border-radius: var(--radius-sm); padding: .5rem .75rem; font-size: .82rem; margin-bottom: .75rem; display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+#note-title-input { width: 100%; font-size: 1.3rem; font-weight: 700; border: none; background: transparent; padding: .25rem 0; color: var(--text); font-family: inherit; }
+#note-title-input:focus { outline: none; }
+.note-save-status { text-align: right; font-size: .75rem; color: var(--text-muted); height: 1rem; margin-top: .4rem; }
+
 /* Multi-avatar row on doc cards */
 .doc-card-members { display: flex; flex-wrap: wrap; gap: .15rem; }
 .doc-card-members .user-avatar-xs { margin-right: 0; }

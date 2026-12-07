@@ -423,12 +423,41 @@ function openDocDetail(item) {
             <summary style="cursor:pointer;font-size:.8rem;color:var(--text-muted)">Texte OCR extrait</summary>
             <pre style="font-size:.72rem;white-space:pre-wrap;margin-top:.4rem;background:var(--bg);padding:.75rem;border-radius:var(--radius)">${escapeHtml(item.ocr_text)}</pre>
         </details>` : ''}
+        <div id="doc-ai-summary-block" style="margin-top:.75rem">${docAiSummaryHtml(item)}</div>
         <div id="doc-detail-history"></div>
     `;
 
     document.getElementById('doc-detail-edit-btn').onclick = () => openEditDocModal(item);
     openModal('doc-detail-modal');
     loadDocHistory(item.id);
+}
+
+function docAiSummaryHtml(item) {
+    if (item.ai_summary) {
+        return `
+            <div style="background:var(--bg);padding:.75rem;border-radius:var(--radius);font-size:.85rem;white-space:pre-wrap">
+                <strong>🧠 Synthèse IA</strong>
+                <div style="margin-top:.4rem">${escapeHtml(item.ai_summary)}</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:.4rem" onclick="summarizeDocument(${item.id}, this)">🔄 Régénérer la synthèse</button>
+        `;
+    }
+    if (!item.ocr_text) return '';
+    return `<button type="button" class="btn btn-secondary btn-sm" onclick="summarizeDocument(${item.id}, this)">🧠 Synthèse du document</button>`;
+}
+
+async function summarizeDocument(id, btn) {
+    const original = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Analyse en cours…'; }
+    const res = await apiFetch(`${BASE_URL}/api/documents/${id}/summarize`, { method: 'POST', body: JSON.stringify({}) });
+    if (res.success) {
+        if (_detailItem && _detailItem.id === id) _detailItem.ai_summary = res.summary;
+        const block = document.getElementById('doc-ai-summary-block');
+        if (block) block.innerHTML = docAiSummaryHtml({ id, ai_summary: res.summary, ocr_text: true });
+    } else {
+        Dialog.toast(res.error || 'Erreur lors de la synthèse.', 'error');
+        if (btn) { btn.disabled = false; btn.textContent = original; }
+    }
 }
 
 async function loadDocHistory(id) {

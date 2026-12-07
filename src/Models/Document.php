@@ -259,6 +259,14 @@ class Document
         return $chain;
     }
 
+    public static function saveSummary(int $id, int $familyId, string $summary): void
+    {
+        Database::execute(
+            'UPDATE documents SET ai_summary=?, ai_summary_generated_at=NOW() WHERE id=? AND family_id=?',
+            [$summary, $id, $familyId]
+        );
+    }
+
     public static function delete(int $id, int $familyId): void
     {
         $row = Database::fetch('SELECT file_path FROM documents WHERE id=? AND family_id=?', [$id, $familyId]);

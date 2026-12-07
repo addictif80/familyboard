@@ -46,6 +46,11 @@
             "name": "Tâches",
             "url": "/tasks",
             "icons": [{ "src": "/public/icons/icon.svg", "sizes": "any" }]
+        },
+        {
+            "name": "Nouvelle note",
+            "url": "/notes?new=1",
+            "icons": [{ "src": "/public/icons/icon.svg", "sizes": "any" }]
         }
     ],
     "categories": ["productivity", "lifestyle"],
