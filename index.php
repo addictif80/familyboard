@@ -894,6 +894,7 @@ $router->get('/api/documents/search', [DocumentController::class, 'search']);
 $router->post('/api/documents/:id', [DocumentController::class, 'update']);
 $router->post('/api/documents/:id/delete', [DocumentController::class, 'delete']);
 $router->get('/api/documents/:id/history', [DocumentController::class, 'history']);
+$router->post('/api/documents/:id/summarize', [DocumentController::class, 'summarize']);
 
 // Baby
 $router->get('/baby', [BabyController::class, 'index']);

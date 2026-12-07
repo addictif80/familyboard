@@ -10,6 +10,13 @@ use App\Models\Notification;
 
 class DocumentController extends BaseController
 {
+    private const SUMMARY_SYSTEM_PROMPT = <<<'TXT'
+Tu rédiges la synthèse d'un document pour une application familiale. Écris en français, 5 à 10
+lignes maximum, de façon factuelle et structurée (utilise des tirets si plusieurs points
+distincts). Ne retiens que les informations vraiment utiles (objet du document, montants, dates,
+obligations, personnes concernées...). N'invente aucune information absente du texte fourni.
+TXT;
+
     public function index(array $params): void
     {
         $this->requireAuth();
@@ -212,6 +219,44 @@ class DocumentController extends BaseController
             'classified'  => $classified,
             'expiry_date' => OcrHelper::extractExpiryDate($text),
         ]);
+    }
+
+    /** Synthèse IA à la demande — utilise le texte déjà extrait à l'envoi (ocr_text, voir
+     *  OcrHelper::run() dans Document::processFile()), jamais de nouvelle extraction ici. Appel
+     *  synchrone (comme AiAssistantController::sendMessage()) : plus lent qu'une page normale,
+     *  mais c'est une action explicite de l'utilisateur, pas un chargement de page. */
+    public function summarize(array $params): void
+    {
+        $this->requireAuth();
+        $this->requireModule('documents');
+        $this->json(function () use ($params) {
+            $user = Session::user();
+            $doc = Document::findById((int)$params['id'], (int)$user['family_id']);
+            if (!$doc) return ['success' => false, 'error' => 'Document introuvable.'];
+
+            $text = trim((string)($doc['ocr_text'] ?? ''));
+            if ($text === '') {
+                return ['success' => false, 'error' => "Aucun texte n'a pu être extrait de ce document (format non reconnu ou OCR indisponible) : impossible d'en faire une synthèse."];
+            }
+            if (!\App\Core\AiProvider::isConfigured()) {
+                return ['success' => false, 'error' => "L'IA n'est pas encore configurée par l'administrateur système."];
+            }
+
+            // Budget de contexte raisonnable (l'OCR d'un gros PDF peut être très long) — le début
+            // du document porte presque toujours l'essentiel (objet, parties, dates).
+            $excerpt = mb_substr($text, 0, 12000);
+            $result = \App\Core\AiProvider::chat([
+                ['role' => 'system', 'content' => self::SUMMARY_SYSTEM_PROMPT],
+                ['role' => 'user', 'content' => 'Titre du document : ' . ($doc['title'] ?? '(sans titre)') . "\n\nTexte extrait :\n" . $excerpt],
+            ]);
+            if (!$result['ok'] || trim($result['content'] ?? '') === '') {
+                return ['success' => false, 'error' => $result['error'] ?? "L'IA n'a pas pu générer de synthèse."];
+            }
+
+            $summary = trim($result['content']);
+            Document::saveSummary((int)$params['id'], (int)$user['family_id'], $summary);
+            return ['success' => true, 'summary' => $summary];
+        });
     }
 
     public function search(array $params): void
