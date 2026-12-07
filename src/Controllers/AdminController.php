@@ -274,6 +274,41 @@ class AdminController extends BaseController
         \App\Core\Session::delete('admin_nextcloud_visibility_resync_report');
         $legacyLdapUserCount = (int)(Database::fetch("SELECT COUNT(*) c FROM users WHERE ldap_username IS NULL AND blocked_at IS NULL")['c'] ?? 0);
         $ldapDirectory = $tab === 'ldap-directory' ? $this->buildLdapDirectory() : null;
+
+        // Historique admin des e-mails et notifications envoyés (toutes familles confondues,
+        // rétroactif — voir EmailLog::getAllAdmin()/Notification::getAllAdmin()) : coûteux
+        // (plusieurs requêtes filtrées + comptage), calculé uniquement pour cet onglet.
+        if ($tab === 'history') {
+            $historyPage = max(1, (int)($_GET['page'] ?? 1));
+            $historyLimit = 50;
+            $historyOffset = ($historyPage - 1) * $historyLimit;
+            $emailFilters = array_filter([
+                'family_id' => (int)($_GET['email_family'] ?? 0),
+                'type'      => trim($_GET['email_type'] ?? ''),
+                'status'    => trim($_GET['email_status'] ?? ''),
+                'q'         => trim($_GET['email_q'] ?? ''),
+                'date_from' => trim($_GET['email_from'] ?? ''),
+                'date_to'   => trim($_GET['email_to'] ?? ''),
+            ]);
+            $notifFilters = array_filter([
+                'family_id' => (int)($_GET['notif_family'] ?? 0),
+                'type'      => trim($_GET['notif_type'] ?? ''),
+                'q'         => trim($_GET['notif_q'] ?? ''),
+                'date_from' => trim($_GET['notif_from'] ?? ''),
+                'date_to'   => trim($_GET['notif_to'] ?? ''),
+            ]);
+            $historyEmails = \App\Models\EmailLog::getAllAdmin($emailFilters, $historyLimit, $historyOffset);
+            $historyEmailsTotal = \App\Models\EmailLog::countAllAdmin($emailFilters);
+            $historyEmailTypes = \App\Models\EmailLog::getDistinctTypes();
+            $historyNotifs = \App\Models\Notification::getAllAdmin($notifFilters, $historyLimit, $historyOffset);
+            $historyNotifsTotal = \App\Models\Notification::countAllAdmin($notifFilters);
+            $historyNotifTypes = \App\Models\Notification::getDistinctTypes();
+        } else {
+            $historyPage = 1;
+            $historyLimit = 50;
+            $historyEmails = $historyNotifs = $historyEmailTypes = $historyNotifTypes = [];
+            $historyEmailsTotal = $historyNotifsTotal = 0;
+        }
         $storageMemberAddonCapGb = (int)(AppSetting::get('storage_member_addon_cap_gb') ?? '1024');
         $storageGraceDays = \App\Core\StorageQuota::gracePeriodDays();
         $storageCapacityThresholdPct = \App\Core\StorageQuota::capacityAlertThresholdPct();
