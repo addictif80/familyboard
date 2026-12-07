@@ -46,7 +46,7 @@
                     'storage:storage-infra' => '🖥️ LDAP / Synology',
                 ],
                 'Support & sécurité' => ['tickets' => '🎫 Tickets support', 'impersonation' => '🕵️ Impersonation', 'ips' => '🚫 IPs bloquées'],
-                'Communication' => ['notifications' => '📣 Notifications & intégrations', 'newsletter' => '📰 Newsletter', 'smtp' => '✉️ SMTP', 'email' => '📧 Emails'],
+                'Communication' => ['notifications' => '📣 Notifications & intégrations', 'newsletter' => '📰 Newsletter', 'smtp' => '✉️ SMTP', 'email' => '📧 Emails', 'history' => '📜 Historique des envois', 'history:history-notifications' => '📨 Historique notifications'],
                 'Contenu' => ['announcements' => '📣 Annonces', 'testimonials' => '💬 Témoignages', 'namedays' => '🎉 Fêtes des prénoms', 'highlights' => '🏢 Mises en avant ABHD', 'links' => '🔗 Liens certifiés', 'legal' => '📜 Contenu légal', 'roadmap' => '🗺️ Roadmap'],
             ];
             $currentSub = $_GET['sub'] ?? '';

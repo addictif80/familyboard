@@ -124,6 +124,71 @@ class Notification
         return self::sendSystemNotification($validIds, $title, $shortText, $contentHtml);
     }
 
+    /** Historique admin, toutes familles confondues — rétroactif : la table notifications existe
+     *  depuis la toute première version de l'application (schema.sql), donc cette vue couvre
+     *  aussi tout ce qui a été envoyé avant que ce panneau admin n'existe. Les notifications
+     *  "système" (broadcast admin, voir sendSystemNotification()) sont enrichies du contenu HTML
+     *  complet (system_notifications.content_html) pour l'aperçu — les autres (générées par
+     *  l'activité courante de l'app : tâche assignée, post mur...) n'ont qu'un message court.
+     *  Voir AdminController::index() (tab=history) / templates/admin/tabs/history.php. */
+    public static function getAllAdmin(array $filters, int $limit, int $offset): array
+    {
+        [$where, $params] = self::buildAdminWhere($filters);
+        return Database::fetchAll(
+            "SELECT n.*, u.name as recipient_name, u.email as recipient_email, f.id as family_id, f.name as family_name,
+                    sn.content_html as system_content_html
+             FROM notifications n
+             JOIN users u ON u.id = n.user_id
+             JOIN families f ON f.id = u.family_id
+             LEFT JOIN system_notifications sn ON n.entity_type = 'system' AND sn.id = n.entity_id
+             WHERE $where ORDER BY n.created_at DESC LIMIT ? OFFSET ?",
+            [...$params, $limit, $offset]
+        );
+    }
+
+    public static function countAllAdmin(array $filters): int
+    {
+        [$where, $params] = self::buildAdminWhere($filters);
+        $row = Database::fetch(
+            "SELECT COUNT(*) c FROM notifications n JOIN users u ON u.id = n.user_id JOIN families f ON f.id = u.family_id WHERE $where",
+            $params
+        );
+        return (int)($row['c'] ?? 0);
+    }
+
+    public static function getDistinctTypes(): array
+    {
+        return array_column(Database::fetchAll('SELECT DISTINCT type FROM notifications ORDER BY type'), 'type');
+    }
+
+    private static function buildAdminWhere(array $filters): array
+    {
+        $where  = ['1=1'];
+        $params = [];
+        if (!empty($filters['family_id'])) {
+            $where[] = 'f.id = ?';
+            $params[] = (int)$filters['family_id'];
+        }
+        if (!empty($filters['type'])) {
+            $where[] = 'n.type = ?';
+            $params[] = $filters['type'];
+        }
+        if (!empty($filters['q'])) {
+            $where[] = '(n.title LIKE ? OR n.message LIKE ? OR u.name LIKE ?)';
+            $like = '%' . $filters['q'] . '%';
+            $params[] = $like; $params[] = $like; $params[] = $like;
+        }
+        if (!empty($filters['date_from'])) {
+            $where[] = 'n.created_at >= ?';
+            $params[] = $filters['date_from'] . ' 00:00:00';
+        }
+        if (!empty($filters['date_to'])) {
+            $where[] = 'n.created_at <= ?';
+            $params[] = $filters['date_to'] . ' 23:59:59';
+        }
+        return [implode(' AND ', $where), $params];
+    }
+
     private static function sendSystemNotification(array $userIds, string $title, string $shortText, string $contentHtml): int
     {
         if (!$userIds) return 0;
