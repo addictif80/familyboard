@@ -937,7 +937,7 @@ function sendWeeklyDigest(int $familyId, array $family, array $members, string $
 function generateAiWeeklyDigest(int $familyId): void
 {
     if ((int)date('N') !== 7 || (int)date('G') < 18) return;
-    if (AiWeeklyDigest::getForWeek($familyId, AiWeeklyDigest::currentWeekStart())) return;
+    if (AiWeeklyDigest::getForWeek($familyId, AiWeeklyDigest::nextWeekStart())) return;
     if (AiWeeklyDigest::generate($familyId)) {
         echo "  → AI weekly digest generated for family {$familyId}" . PHP_EOL;
     }
