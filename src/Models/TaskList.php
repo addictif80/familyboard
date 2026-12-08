@@ -69,6 +69,15 @@ class TaskList
     /** Première liste existante du type demandé (peu importe son nom), ou une liste par défaut
      *  créée à la volée — utilisé par l'assistant IA pour ne jamais avoir à faire choisir une
      *  liste précise par le modèle (surface d'erreur inutile pour un modèle local). */
+    /** Même recherche que findOrCreateDefaultList() mais sans jamais créer la liste — pour un
+     *  outil qui ne fait que chercher/retirer/cocher un article existant (voir AiAssistant),
+     *  où une liste absente veut juste dire "rien à trouver", pas "en créer une vide". */
+    public static function getDefaultListId(int $familyId, string $type): ?int
+    {
+        $row = Database::fetch('SELECT id FROM task_lists WHERE family_id=? AND type=? ORDER BY id LIMIT 1', [$familyId, $type]);
+        return $row ? (int)$row['id'] : null;
+    }
+
     public static function findOrCreateDefaultList(int $familyId, int $userId, string $type): int
     {
         $existing = Database::fetch(
@@ -131,6 +140,51 @@ class TaskList
             'UPDATE tasks SET title=?, notes=?, assigned_to=?, due_date=?, priority=? WHERE id=?',
             [$data['title'], $data['notes'] ?? null, $data['assigned_to'] ?? null, $data['due_date'] ?? null, $data['priority'] ?? 'medium', $id]
         );
+    }
+
+    /** Met à jour uniquement le titre — utilisé pour fusionner des quantités d'ingrédients dans
+     *  la liste de courses (voir MealController) sans devoir re-fournir tous les champs comme
+     *  updateTask(). */
+    public static function updateTaskTitle(int $id, string $title): void
+    {
+        Database::execute('UPDATE tasks SET title=? WHERE id=?', [$title, $id]);
+    }
+
+    /** Ajoute un article à la liste de courses de la famille en fusionnant avec un article déjà
+     *  présent du même nom (additionne les quantités si les deux sont reconnues avec la même
+     *  unité ; si un article du même nom existe mais sans quantité comparable, ne duplique pas
+     *  mais n'additionne pas non plus — ligne laissée telle quelle). Point d'entrée unique pour
+     *  "ajouter aux courses", utilisé par MealController (ingrédients de recette) et l'assistant
+     *  IA (add_shopping_item), pour que la même règle de fusion s'applique partout. */
+    public static function addOrMergeShoppingItem(int $familyId, int $userId, string $title): array
+    {
+        $listId = self::findOrCreateDefaultList($familyId, $userId, 'shopping');
+        $parsed = Recipe::parseIngredientLine($title);
+        $nameKey = mb_strtolower(trim($parsed['name']));
+        $unitKey = mb_strtolower((string)($parsed['unit'] ?? ''));
+
+        foreach (self::getTasks($listId) as $t) {
+            if ($t['is_completed']) continue;
+            $existing = Recipe::parseIngredientLine($t['title']);
+            if (mb_strtolower(trim($existing['name'])) !== $nameKey) continue;
+
+            if ($parsed['quantity'] !== null && $existing['quantity'] !== null
+                && mb_strtolower((string)($existing['unit'] ?? '')) === $unitKey) {
+                $newQty = $existing['quantity'] + $parsed['quantity'];
+                $newTitle = Recipe::formatIngredientLine($parsed['name'], $newQty, $parsed['unit']);
+                self::updateTaskTitle((int)$t['id'], $newTitle);
+                return ['merged' => true, 'task_id' => (int)$t['id'], 'title' => $newTitle];
+            }
+            if ($parsed['quantity'] === null) {
+                // Même nom, aucune quantité comparable des deux côtés : déjà sur la liste,
+                // on ne crée pas de doublon (comportement historique).
+                return ['merged' => true, 'task_id' => (int)$t['id'], 'title' => $t['title']];
+            }
+            break; // nom identique mais unité incompatible : jamais fusionné au hasard
+        }
+
+        $taskId = self::createTask($listId, $userId, ['title' => $title]);
+        return ['merged' => false, 'task_id' => $taskId, 'title' => $title];
     }
 
     public static function toggleTask(int $id): bool

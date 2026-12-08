@@ -52,6 +52,20 @@ async function testMeteoFranceKey() {
     }
 }
 
+async function testTavilyKey() {
+    const box = document.getElementById('tavily-test-result');
+    box.innerHTML = '<p style="color:var(--text-muted)">⏳ Test en cours…</p>';
+    try {
+        const res = await fetch(BASE_URL + '/admin/tavily-key/test', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+        const data = await res.json();
+        box.innerHTML = data.ok
+            ? '<p style="color:var(--success)">✅ Clé valide, Tavily a répondu.</p>'
+            : '<p style="color:var(--danger)">❌ ' + escapeHtml(data.error || 'Échec du test.') + '</p>';
+    } catch {
+        box.innerHTML = '<p style="color:var(--danger)">Erreur réseau.</p>';
+    }
+}
+
 function confirmUserDelete(form, name) {
     const purgeAll = form.querySelector('input[name="purge_all"]').checked;
     const msg = purgeAll

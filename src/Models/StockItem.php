@@ -83,6 +83,55 @@ class StockItem
         );
     }
 
+    /** Ajoute une quantité au stock — fusionne avec un article existant du même nom (même
+     *  emplacement, insensible à la casse) en additionnant les quantités, sinon crée une
+     *  nouvelle ligne. Utilisé par l'outil IA add_to_stock (voir AiAssistant) pour que "j'ai
+     *  acheté 2 briques de lait" alors qu'il en restait déjà une ne crée pas deux lignes "lait".
+     *  Retourne l'id de la ligne (existante mise à jour, ou nouvelle). */
+    public static function addOrIncrement(int $familyId, int $userId, string $name, int $quantity, ?string $unit, string $location, ?string $expiryDate): int
+    {
+        $name = trim($name);
+        $location = in_array($location, ['fridge', 'freezer'], true) ? $location : 'fridge';
+        $existing = Database::fetch(
+            'SELECT id, quantity FROM stock_items WHERE family_id=? AND location=? AND LOWER(name)=LOWER(?)',
+            [$familyId, $location, $name]
+        );
+        if ($existing) {
+            $newQty = max(0, (int)$existing['quantity'] + $quantity);
+            Database::execute(
+                'UPDATE stock_items SET quantity=?, expiry_date=COALESCE(?, expiry_date) WHERE id=?',
+                [$newQty, $expiryDate ?: null, $existing['id']]
+            );
+            return (int)$existing['id'];
+        }
+        return self::create($familyId, $userId, [
+            'name' => $name, 'location' => $location, 'quantity' => $quantity, 'unit' => $unit, 'expiry_date' => $expiryDate,
+        ]);
+    }
+
+    /** Diminue (ou retire entièrement si $quantity est null : "j'ai fini les tomates") la
+     *  quantité d'un article trouvé par correspondance approximative de nom (toutes familles de
+     *  localisation confondues, en commençant par celui qui périme le plus tôt — FIFO). Utilisé
+     *  par l'outil IA consume_stock_item. Retourne null si aucun article ne correspond. */
+    public static function consumeByName(int $familyId, string $name, ?int $quantity): ?array
+    {
+        $like = '%' . trim($name) . '%';
+        $match = Database::fetch(
+            "SELECT * FROM stock_items WHERE family_id=? AND name LIKE ?
+             ORDER BY expiry_date IS NULL, expiry_date ASC LIMIT 1",
+            [$familyId, $like]
+        );
+        if (!$match) return null;
+
+        if ($quantity === null || $quantity >= (int)$match['quantity']) {
+            self::delete((int)$match['id'], $familyId);
+            return ['name' => $match['name'], 'removed' => true, 'remaining' => 0];
+        }
+        $remaining = max(0, (int)$match['quantity'] - $quantity);
+        Database::execute('UPDATE stock_items SET quantity=? WHERE id=?', [$remaining, $match['id']]);
+        return ['name' => $match['name'], 'removed' => false, 'remaining' => $remaining];
+    }
+
     /** +1/-1 depuis la liste (jamais sous zéro) — pour ajuster la quantité sans ouvrir le
      *  formulaire complet à chaque fois qu'on sort un produit du frigo. */
     public static function adjustQuantity(int $id, int $familyId, int $delta): ?int

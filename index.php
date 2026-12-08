@@ -692,6 +692,8 @@ $router->get('/admin/email-content/:type/preview', [AdminController::class, 'pre
 $router->post('/admin/notifications/send', [AdminController::class, 'sendSystemNotification']);
 $router->post('/admin/meteofrance-key', [AdminController::class, 'updateMeteoFranceKey']);
 $router->post('/admin/meteofrance-key/test', [AdminController::class, 'testMeteoFranceKey']);
+$router->post('/admin/tavily-key', [AdminController::class, 'updateTavilyKey']);
+$router->post('/admin/tavily-key/test', [AdminController::class, 'testTavilyKey']);
 $router->post('/admin/2fa-policy', [AdminController::class, 'updateTwoFactorPolicy']);
 $router->post('/admin/vaultwarden', [AdminController::class, 'updateVaultwardenSettings']);
 $router->post('/admin/vaultwarden/test', [AdminController::class, 'testVaultwardenConnection']);
