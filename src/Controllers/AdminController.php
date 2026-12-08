@@ -212,6 +212,7 @@ class AdminController extends BaseController
         $legalTermsIsCustom   = LegalContent::isCustom('terms');
         $deletedUsers = AccountDeletion::getDeletedUsers();
         $meteoFranceApiKey = AppSetting::get('meteofrance_api_key') ?? '';
+        $tavilyApiKey = AppSetting::get('tavily_api_key') ?? '';
         $vaultwardenSettings = VaultwardenSettings::get();
         $ollamaSettings = \App\Models\OllamaSettings::get();
         $oneMinSettings = \App\Models\OneMinAiSettings::get();
@@ -845,6 +846,26 @@ class AdminController extends BaseController
             }
             return ['ok' => true];
         });
+    }
+
+    // ── Tavily (recherche web pour l'assistant IA — recherche/import de recettes) ────
+
+    public function updateTavilyKey(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $newKey = trim($_POST['api_key'] ?? '');
+        if ($newKey === '' && !empty($_POST['keep_existing'])) {
+            $this->redirect('/admin?tab=notifications&msg=tavily_saved');
+            return;
+        }
+        AppSetting::set('tavily_api_key', $newKey);
+        $this->redirect('/admin?tab=notifications&msg=tavily_saved');
+    }
+
+    public function testTavilyKey(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $this->json(fn() => \App\Core\TavilySearch::testConnection());
     }
 
     // ── Vaultwarden (coffre-fort de mots de passe, réservé aux membres non co-parent) ──

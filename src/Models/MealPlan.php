@@ -25,13 +25,13 @@ class MealPlan
         return $byKey;
     }
 
-    public static function set(int $familyId, int $userId, string $date, string $mealType, ?int $recipeId, ?string $customTitle): void
+    public static function set(int $familyId, int $userId, string $date, string $mealType, ?int $recipeId, ?string $customTitle, ?int $servings = null): void
     {
         Database::execute(
-            'INSERT INTO meal_plans (family_id, date, meal_type, recipe_id, custom_title, created_by)
-             VALUES (?,?,?,?,?,?)
-             ON DUPLICATE KEY UPDATE recipe_id=VALUES(recipe_id), custom_title=VALUES(custom_title), created_by=VALUES(created_by)',
-            [$familyId, $date, $mealType, $recipeId, $customTitle, $userId]
+            'INSERT INTO meal_plans (family_id, date, meal_type, recipe_id, custom_title, created_by, servings)
+             VALUES (?,?,?,?,?,?,?)
+             ON DUPLICATE KEY UPDATE recipe_id=VALUES(recipe_id), custom_title=VALUES(custom_title), created_by=VALUES(created_by), servings=VALUES(servings)',
+            [$familyId, $date, $mealType, $recipeId, $customTitle, $userId, $servings]
         );
     }
 

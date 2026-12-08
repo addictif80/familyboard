@@ -129,6 +129,10 @@ ob_start();
                 <label>Ou texte libre</label>
                 <input type="text" id="meal-custom-title" placeholder="Ex : Restes d'hier">
             </div>
+            <div class="form-group">
+                <label>Convives <small style="color:var(--text-muted)">(vide = portions de base de la recette)</small></label>
+                <input type="number" id="meal-servings" min="1" placeholder="Ex : 4">
+            </div>
         </div>
         <div class="modal-footer">
             <button class="btn btn-danger" onclick="clearMeal()">Effacer</button>

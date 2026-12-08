@@ -171,10 +171,12 @@
 
         <h2 style="margin-top:2rem">Assistant IA</h2>
         <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
-            L'assistant peut créer des tâches, des articles de liste de courses et des événements
-            calendrier à la demande — jamais rien d'autre (pas de suppression, pas d'accès aux
-            modules sensibles). N'apparaît dans une famille que si le module « Assistant IA » y est
-            activé (réglages de la famille).
+            L'assistant peut créer/retirer des tâches, des articles de liste de courses et des
+            événements calendrier, planifier des repas, créer ou importer des recettes (recherche
+            web via Tavily, voir plus bas) et mettre à jour le stock frigo/congélo — toujours
+            limité à ces actions, jamais d'accès libre à la base ni aux modules sensibles.
+            N'apparaît dans une famille que si le module « Assistant IA » y est activé (réglages
+            de la famille).
         </p>
 
         <form method="POST" action="<?= BASE_URL ?>/admin/ai-provider" class="card" style="padding:1.25rem;max-width:640px;margin-bottom:1rem"><?= \App\Core\Csrf::field() ?>
@@ -238,6 +240,35 @@
                 <?php endif; ?>
             </div>
             <div id="onemin-test-result" style="margin-top:.75rem"></div>
+        </form>
+
+        <h3 style="margin-top:2rem">Recherche web pour l'assistant IA (Tavily)</h3>
+        <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
+            Permet à l'assistant de chercher des recettes sur le web (et de les importer directement) à la
+            demande d'une famille — compte gratuit sur <a href="https://tavily.com" target="_blank" rel="noopener">tavily.com</a>.
+            Sans clé, l'assistant reste limité aux recettes déjà enregistrées dans la famille.
+        </p>
+        <form method="POST" action="<?= BASE_URL ?>/admin/tavily-key" class="card" style="padding:1.25rem;max-width:640px"><?= \App\Core\Csrf::field() ?>
+            <div class="form-group">
+                <label>Clé API Tavily</label>
+                <?php if ($tavilyApiKey): ?>
+                    <input type="text" value="•••••••••••••• <?= htmlspecialchars(substr($tavilyApiKey, -4)) ?>" disabled>
+                    <input type="hidden" name="keep_existing" value="1">
+                    <details style="margin-top:.4rem">
+                        <summary style="cursor:pointer;font-size:.8rem;color:var(--text-muted)">Changer ou désactiver la clé</summary>
+                        <input type="text" name="api_key" placeholder="Nouvelle clé (laisser vide pour désactiver)" autocomplete="off" style="margin-top:.5rem">
+                    </details>
+                <?php else: ?>
+                    <input type="text" name="api_key" placeholder="tvly-..." autocomplete="off">
+                <?php endif; ?>
+            </div>
+            <div style="display:flex;gap:.5rem;align-items:center">
+                <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                <?php if ($tavilyApiKey): ?>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="testTavilyKey()">🔌 Tester la clé</button>
+                <?php endif; ?>
+            </div>
+            <div id="tavily-test-result" style="margin-top:.75rem"></div>
         </form>
 
         <h2 style="margin-top:2rem">Correction de bugs par l'IA (GitHub)</h2>

@@ -66,12 +66,14 @@ function openMealModal(date, type, label, meal) {
     document.getElementById('meal-recipe-select').value = meal && meal.recipe_id ? meal.recipe_id : '';
     document.getElementById('meal-custom-title').value = meal ? (meal.custom_title || '') : '';
     document.getElementById('meal-custom-title').disabled = !!(meal && meal.recipe_id);
+    document.getElementById('meal-servings').value = meal && meal.servings ? meal.servings : '';
     openModal('meal-modal');
 }
 
 async function saveMeal() {
     const recipeId = document.getElementById('meal-recipe-select').value;
     const customTitle = document.getElementById('meal-custom-title').value.trim();
+    const servings = document.getElementById('meal-servings').value;
     const r = await apiFetch(BASE_URL + '/api/meals/plan', {
         method: 'POST',
         body: JSON.stringify({
@@ -79,6 +81,7 @@ async function saveMeal() {
             meal_type: currentMealType,
             recipe_id: recipeId || null,
             custom_title: customTitle,
+            servings: servings || null,
         }),
     });
     if (r.success) {
