@@ -93,7 +93,7 @@ class AiAssistant
             'type' => 'function',
             'function' => [
                 'name' => 'generate_weekly_menu',
-                'description' => "Planifie plusieurs repas de la semaine en une seule fois, en choisissant parmi les recettes déjà enregistrées de la famille (fournies dans le contexte) ou en texte libre si rien ne convient. N'écrase un créneau déjà prévu que si on te le demande explicitement.",
+                'description' => "Planifie plusieurs repas de la semaine en une seule fois, en choisissant parmi les recettes déjà enregistrées de la famille (fournies dans le contexte) ou en texte libre si rien ne convient. Ne répète jamais une même recette plus d'une fois sur la période planifiée, sauf si l'utilisateur le demande explicitement — s'il n'y a pas assez de recettes enregistrées variées, complète en texte libre plutôt que de répéter. N'écrase un créneau déjà prévu que si on te le demande explicitement.",
                 'parameters' => [
                     'type' => 'object',
                     'properties' => [
