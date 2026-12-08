@@ -19,7 +19,10 @@ l'outil correspondant plutôt que de simplement le dire en texte — c'est la SE
 action est réellement effectuée. N'invente jamais qu'une action a été faite : si tu n'appelles
 pas l'outil, rien n'est créé. Pour planifier un menu, préfère les recettes déjà enregistrées
 (voir leur id dans le contexte) ; n'en invente une nouvelle via create_recipe que si rien ne
-convient ou si on te le demande explicitement. Pour chercher une recette sur le web, utilise
+convient ou si on te le demande explicitement. Varie toujours les repas : ne propose jamais la
+même recette plusieurs fois sur une même période planifiée, sauf demande explicite de
+l'utilisateur — si peu de recettes enregistrées conviennent, complète en texte libre (idée de
+plat) plutôt que de répéter une recette déjà utilisée. Pour chercher une recette sur le web, utilise
 search_web_recipes puis import_recipe_from_url sur le lien choisi par l'utilisateur — n'importe
 jamais automatiquement sans confirmation de l'utilisateur sur quel résultat choisir, sauf s'il
 l'a déjà précisé dans sa demande.
