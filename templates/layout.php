@@ -173,7 +173,15 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
 document.documentElement.style.setProperty('--banners-h', document.getElementById('top-banners').offsetHeight + 'px');
 </script>
 
-<?php if (\App\Core\Session::isLoggedIn() && (\App\Core\Session::user()['role'] ?? null) === 'coparent'): ?>
+<?php if (\App\Core\Session::isLoggedIn() && (\App\Core\Session::user()['role'] ?? null) === 'coparent'):
+    // Requis par le menu "⋯" partagé plus bas (topbar-menu-popover / tour_widget.php /
+    // tour_modal.php), qui s'affiche aussi pour ce rôle — sans ça $currentUser/$currentPath
+    // restent indéfinis pour ce rôle et User::hasSeenTour(array $user, ...) plante (TypeError),
+    // coupant le rendu avant les <script> de bas de page (app.js, coparent.js).
+    $currentUser = \App\Core\Session::user();
+    $currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    $unreadAnnouncements = \App\Models\Announcement::unreadCountForUser($currentUser['id']);
+?>
 <!-- Compte à accès restreint : pas de sidebar complète, seulement l'essentiel — et pas de
      mise en avant ABHD non plus (ni bandeau, ni modale), contrairement au reste de l'app. -->
 <div class="coparent-shell">

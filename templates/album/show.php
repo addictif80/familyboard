@@ -21,7 +21,7 @@ ob_start();
             </select>
             <button class="btn btn-secondary btn-sm" onclick="albumOpenEditModal(<?= (int)$album['id'] ?>, <?= htmlspecialchars(json_encode($album['title']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($album['description'] ?? ''), ENT_QUOTES) ?>)">Renommer</button>
             <?php if ($user['role'] === 'admin'): ?>
-            <button class="btn btn-secondary btn-sm" onclick="albumOpenShareModal(<?= (int)$album['id'] ?>, <?= json_encode($album['custody_schedule_ids'] ?? '') ?>)">Partager</button>
+            <button class="btn btn-secondary btn-sm" onclick="albumOpenShareModal(<?= (int)$album['id'] ?>, <?= htmlspecialchars(json_encode($album['custody_schedule_ids'] ?? '')) ?>)">Partager</button>
             <button class="btn btn-secondary btn-sm" onclick="albumOpenPublicLinkModal(<?= (int)$album['id'] ?>, <?= htmlspecialchars(json_encode($shareLink ?: null), ENT_QUOTES) ?>)">🔗 Lien public</button>
             <?php endif; ?>
             <button class="btn btn-danger btn-sm" onclick="albumDelete(<?= (int)$album['id'] ?>)">Supprimer l'album</button>
