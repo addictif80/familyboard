@@ -35,7 +35,7 @@ class LdapService
     }
 
     /** @return resource|\LDAP\Connection|null */
-    private static function connect()
+    private static function connect(?string &$error = null)
     {
         if (!self::isAvailable()) return null;
         $settings = StorageSettings::get();
@@ -46,6 +46,11 @@ class LdapService
         ldap_set_option($conn, LDAP_OPT_PROTOCOL_VERSION, 3);
         ldap_set_option($conn, LDAP_OPT_NETWORK_TIMEOUT, 10);
         if (!@ldap_bind($conn, $settings['ldap_bind_dn'], $settings['ldap_bind_password'])) {
+            // ldap_bind() ne distingue pas, côté retour, un échec de handshake TLS (ex. certificat
+            // du serveur non reconnu par le magasin de confiance système) d'un DN/mot de passe
+            // invalide — on remonte le message LDAP réel (ldap_error) plutôt qu'un message
+            // générique, sans quoi les deux causes sont indiscernables depuis l'admin.
+            $error = ldap_error($conn);
             return null;
         }
         return $conn;
@@ -141,9 +146,10 @@ class LdapService
         if (!self::isAvailable()) {
             return ['ok' => false, 'error' => "L'extension PHP ldap n'est pas installée sur ce serveur."];
         }
-        $conn = self::connect();
+        $conn = self::connect($bindError);
         if (!$conn) {
-            return ['ok' => false, 'error' => 'Connexion ou authentification LDAP refusée — vérifiez hôte/DN/mot de passe.'];
+            $detail = $bindError ? ' (' . $bindError . ')' : '';
+            return ['ok' => false, 'error' => 'Connexion ou authentification LDAP refusée — vérifiez hôte/DN/mot de passe.' . $detail];
         }
         try {
             self::ensureGroup($conn);
@@ -166,9 +172,10 @@ class LdapService
         if (!self::isAvailable()) {
             return ['ok' => false, 'found' => false, 'error' => "L'extension PHP ldap n'est pas installée sur ce serveur."];
         }
-        $conn = self::connect();
+        $conn = self::connect($bindError);
         if (!$conn) {
-            return ['ok' => false, 'found' => false, 'error' => 'Connexion ou authentification LDAP refusée — vérifiez hôte/DN/mot de passe.'];
+            $detail = $bindError ? ' (' . $bindError . ')' : '';
+            return ['ok' => false, 'found' => false, 'error' => 'Connexion ou authentification LDAP refusée — vérifiez hôte/DN/mot de passe.' . $detail];
         }
         try {
             $entry = self::findAccount($conn, $username, ['uid', 'uidNumber', 'gidNumber', 'mail', 'cn']);
@@ -411,9 +418,10 @@ class LdapService
             $error = "L'extension PHP ldap n'est pas installée sur ce serveur.";
             return null;
         }
-        $conn = self::connect();
+        $conn = self::connect($bindError);
         if (!$conn) {
-            $error = 'Connexion ou authentification LDAP refusée — vérifiez hôte/DN/mot de passe.';
+            $detail = $bindError ? ' (' . $bindError . ')' : '';
+            $error = 'Connexion ou authentification LDAP refusée — vérifiez hôte/DN/mot de passe.' . $detail;
             return null;
         }
 
@@ -560,9 +568,10 @@ class LdapService
         if (!self::isAvailable()) {
             return ['ok' => false, 'error' => "L'extension PHP ldap n'est pas installée sur ce serveur."] + $empty;
         }
-        $conn = self::connect();
+        $conn = self::connect($bindError);
         if (!$conn) {
-            return ['ok' => false, 'error' => 'Connexion ou authentification LDAP refusée.'] + $empty;
+            $detail = $bindError ? ' (' . $bindError . ')' : '';
+            return ['ok' => false, 'error' => 'Connexion ou authentification LDAP refusée.' . $detail] + $empty;
         }
         try {
             return [
