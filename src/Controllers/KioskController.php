@@ -60,7 +60,7 @@ class KioskController extends BaseController
 
     public function tvRedeem(array $params): void
     {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ip = \App\Core\ClientIp::resolve() ?? 'unknown';
         if (LoginAttempt::isLocked('tv', $ip)) {
             $_SESSION['tv_error'] = 'Trop de tentatives. Réessayez dans ' . LoginAttempt::minutesUntilUnlock() . ' minutes.';
             header('Location: ' . BASE_URL . '/tv');

@@ -179,6 +179,29 @@ class Custody
         );
     }
 
+    /** Retire l'accès d'un co-parent à CE planning précis — ne touche à aucun autre planning
+     *  auquel ce même compte aurait par ailleurs accès (ex. accès de test laissé en place après
+     *  la mise en place d'un accès réel, ou accès à un autre enfant de la même famille). */
+    public static function revokeAccess(int $userId, int $scheduleId): void
+    {
+        Database::execute('DELETE FROM custody_access WHERE user_id=? AND schedule_id=?', [$userId, $scheduleId]);
+    }
+
+    /** Co-parents (comptes) ayant accès à CE planning précis — pour l'écran "Gérer les accès"
+     *  d'un enfant, qui doit permettre de révoquer un accès (ex. compte de test) sans toucher
+     *  aux autres plannings de ce même compte. */
+    public static function getAccessForSchedule(int $scheduleId): array
+    {
+        return Database::fetchAll(
+            'SELECT u.id, u.name, u.email, u.role
+             FROM custody_access ca
+             JOIN users u ON u.id = ca.user_id
+             WHERE ca.schedule_id = ?
+             ORDER BY u.name',
+            [$scheduleId]
+        );
+    }
+
     /** Co-parents (comptes distincts, qu'ils soient à accès restreint ou membres à part entière
      *  d'une autre famille) ayant accès à au moins un planning de cette famille, avec la liste
      *  des plannings concernés pour chacun (utile pour journaliser une notification par planning). */

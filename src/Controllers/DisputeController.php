@@ -234,7 +234,7 @@ class DisputeController extends BaseController
             require BASE_PATH . '/templates/disputes/public.php';
             return;
         }
-        DisputeAccessLog::record((int)$share['dispute_id'], $_SERVER['REMOTE_ADDR'] ?? null);
+        DisputeAccessLog::record((int)$share['dispute_id'], \App\Core\ClientIp::resolve());
 
         // Volontairement limité aux détails + pièces jointes : la traçabilité des échanges
         // (numéros, e-mails, adresses postales) n'est jamais exposée sur le lien public.
