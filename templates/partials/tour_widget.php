@@ -10,6 +10,6 @@
 $_tourRoute = trim((string)preg_replace('#^' . preg_quote(rtrim(BASE_URL, '/'), '#') . '#', '', (string)$currentPath), '/');
 $_tourKey   = $_tourRoute === '' ? 'dashboard' : \App\Core\ModuleGuide::keyForRoute($_tourRoute);
 ?>
-<button type="button" class="topbar-menu-item" onclick="Tour.open(<?= json_encode($_tourKey ?: 'global') ?>)">
+<button type="button" class="topbar-menu-item" onclick="Tour.open(<?= htmlspecialchars(json_encode($_tourKey ?: 'global')) ?>)">
     <span class="topbar-menu-item-icon">❓</span> Comment ça marche ?
 </button>
