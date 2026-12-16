@@ -67,7 +67,8 @@ class DirectMessageController extends BaseController
                 'sender_name' => $user['name'],
                 'sender_color' => $user['color'],
                 'sender_avatar' => $user['avatar'],
-                'created_at' => date('Y-m-d H:i:s'),
+                // UTC (comme la colonne en base, lue via DateHelper::fromUtc()/messages.js avec 'Z').
+                'created_at' => gmdate('Y-m-d H:i:s'),
             ]];
         });
     }

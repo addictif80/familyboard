@@ -239,7 +239,7 @@ class Document
     {
         Database::execute(
             'UPDATE documents SET archived_at=?, replaced_by_id=? WHERE id=? AND family_id=?',
-            [date('Y-m-d H:i:s'), $newId, $oldId, $familyId]
+            [gmdate('Y-m-d H:i:s'), $newId, $oldId, $familyId]
         );
     }
 

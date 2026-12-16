@@ -37,7 +37,7 @@ class TaskList
         Database::execute('UPDATE tasks SET is_completed=0, completed_at=NULL WHERE list_id=?', [$id]);
         Database::execute(
             'UPDATE task_lists SET linked_event_id=?, event_reset_at=? WHERE id=?',
-            [$eventId, date('Y-m-d H:i:s'), $id]
+            [$eventId, gmdate('Y-m-d H:i:s'), $id]
         );
     }
 
@@ -198,7 +198,7 @@ class TaskList
             // rejetée par MySQL en mode strict pour une colonne entière — d'où le cast explicite,
             // sans quoi décocher une tâche échoue silencieusement côté API (cocher fonctionne,
             // `true` devenant '1').
-            [(int)$completed, $completed ? date('Y-m-d H:i:s') : null, $id]
+            [(int)$completed, $completed ? gmdate('Y-m-d H:i:s') : null, $id]
         );
         return $completed;
     }

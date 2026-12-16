@@ -191,7 +191,8 @@ class OfficialAlertFeed
             $sourceUrl,
             $city,
             $dedupeKey,
-            date('Y-m-d H:i:s')
+            // UTC (comme la colonne en base, lue via DateHelper::fromUtc() dans templates/alerts/*).
+            gmdate('Y-m-d H:i:s')
         );
 
         self::notifyConcernedFamilies($category, $title, $city);

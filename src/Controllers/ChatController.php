@@ -64,7 +64,9 @@ class ChatController extends BaseController
                     'user_name' => $user['name'],
                     'user_color' => $user['color'],
                     'user_avatar' => $user['avatar'],
-                    'created_at' => date('Y-m-d H:i:s'),
+                    // UTC (comme la colonne en base) : affiché via formatMsgTime()/DateHelper::fromUtc(),
+                    // qui interprètent toujours created_at comme un instant UTC.
+                    'created_at' => gmdate('Y-m-d H:i:s'),
                     'user_id' => $user['id'],
                 ],
             ];

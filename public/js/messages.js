@@ -18,7 +18,7 @@ function dmAppendMessage(msg, isOwn) {
         ${!isOwn ? `<div class="user-avatar-sm" style="background:${escapeHtml(msg.sender_color || '#4A90D9')}">${msg.sender_avatar ? `<img src="${BASE_URL}${msg.sender_avatar}" alt="">` : escapeHtml((msg.sender_name || '?').charAt(0))}</div>` : ''}
         <div class="message-bubble ${isOwn ? 'bubble-own' : 'bubble-other'}">
             <div class="message-text">${escapeHtml(msg.content).replace(/\n/g, '<br>')}</div>
-            <div class="message-time">${new Date((msg.created_at || '').replace(' ', 'T') + 'Z').toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>
+            <div class="message-time">${new Date((msg.created_at || '').replace(' ', 'T') + 'Z').toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: APP_TIMEZONE })}</div>
         </div>`;
     container.appendChild(row);
 }
