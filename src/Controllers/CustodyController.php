@@ -453,4 +453,37 @@ class CustodyController extends BaseController
             return ['success' => false, 'error' => "Erreur d'envoi. Vérifiez la configuration SMTP."];
         });
     }
+
+    /** Liste les co-parents ayant accès à ce planning — pour pouvoir révoquer un accès devenu
+     *  inutile (ex. compte de test) sans toucher aux autres plannings de ce même compte. */
+    public function accessList(array $params): void
+    {
+        $this->requireAdmin();
+        $this->json(function () use ($params) {
+            $user = Session::user();
+            $schedule = Custody::getScheduleById((int)$params['id']);
+            if (!$schedule || $schedule['family_id'] !== $user['family_id']) {
+                return ['success' => false, 'error' => 'Planning introuvable'];
+            }
+            return ['success' => true, 'access' => Custody::getAccessForSchedule((int)$params['id'])];
+        });
+    }
+
+    public function revokeAccess(array $params): void
+    {
+        $this->requireAdmin();
+        $this->json(function () use ($params) {
+            $user = Session::user();
+            $schedule = Custody::getScheduleById((int)$params['id']);
+            if (!$schedule || $schedule['family_id'] !== $user['family_id']) {
+                return ['success' => false, 'error' => 'Planning introuvable'];
+            }
+            $targetUserId = (int)($this->jsonInput()['user_id'] ?? 0);
+            if (!$targetUserId) return ['success' => false, 'error' => 'Utilisateur invalide'];
+
+            Custody::revokeAccess($targetUserId, (int)$params['id']);
+            CustodyActivityLog::record((int)$params['id'], $user['id'], 'access_revoked', null);
+            return ['success' => true];
+        });
+    }
 }

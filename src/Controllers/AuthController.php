@@ -35,7 +35,7 @@ class AuthController
         }
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ip = \App\Core\ClientIp::resolve() ?? 'unknown';
 
         if (!$email || !$password) {
             Session::flash('error', 'Veuillez remplir tous les champs.');
@@ -136,7 +136,7 @@ class AuthController
             exit;
         }
 
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ip = \App\Core\ClientIp::resolve() ?? 'unknown';
         $acctKey = 'acct:' . $userId;
         if (LoginAttempt::isLocked('2fa', $ip) || LoginAttempt::isLocked('2fa', $acctKey)) {
             Session::flash('error', 'Trop de tentatives. Réessayez dans ' . LoginAttempt::minutesUntilUnlock() . ' minutes.');
@@ -231,7 +231,7 @@ class AuthController
             exit;
         }
 
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ip = \App\Core\ClientIp::resolve() ?? 'unknown';
         if (LoginAttempt::isLocked('register', $ip)) {
             Session::flash('error', 'Trop de tentatives. Réessayez dans ' . LoginAttempt::minutesUntilUnlock() . ' minutes.');
             header('Location: ' . BASE_URL . '/register');
@@ -253,7 +253,7 @@ class AuthController
 
         // Join existing family or create new one
         if ($inviteCode) {
-            $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+            $ip = \App\Core\ClientIp::resolve() ?? 'unknown';
             if (LoginAttempt::isLocked('invite', $ip)) {
                 Session::flash('error', 'Trop de tentatives. Réessayez dans ' . LoginAttempt::minutesUntilUnlock() . ' minutes.');
                 header('Location: ' . BASE_URL . '/register');
@@ -362,7 +362,7 @@ class AuthController
             exit;
         }
         $email = trim($_POST['email'] ?? '');
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ip = \App\Core\ClientIp::resolve() ?? 'unknown';
 
         // Message générique dans tous les cas ci-dessous (compte inexistant, verrouillage,
         // erreur d'envoi...) : révéler "cet email n'existe pas" permettrait de découvrir qui a

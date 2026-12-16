@@ -943,6 +943,51 @@ async function sendCoparentInvite() {
     }
 }
 
+// ---- Manage co-parent access ----
+
+async function openManageAccessModal(scheduleId, childName) {
+    document.getElementById('manage-access-title').textContent = `Accès co-parent 👥 — ${childName}`;
+    document.getElementById('manage-access-modal').dataset.scheduleId = scheduleId;
+    const list = document.getElementById('manage-access-list');
+    list.innerHTML = '<div class="skel skel-text" aria-hidden="true" style="width:70%"></div>';
+    openModal('manage-access-modal');
+    await loadManageAccessList(scheduleId);
+}
+
+async function loadManageAccessList(scheduleId) {
+    const result = await apiFetch(`${BASE_URL}/api/custody/schedule/${scheduleId}/access`);
+    const list = document.getElementById('manage-access-list');
+    if (!result.success) { list.innerHTML = '<p style="color:var(--text-muted)">Erreur de chargement.</p>'; return; }
+    if (!result.access.length) {
+        list.innerHTML = '<p style="color:var(--text-muted)">Aucun co-parent n\'a accès à ce planning.</p>';
+        return;
+    }
+    list.innerHTML = result.access.map(a => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--border)">
+            <div>
+                <strong>${escapeHtml(a.name)}</strong>
+                <div style="font-size:.8rem;color:var(--text-muted)">${escapeHtml(a.email)}</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="revokeCoparentAccess(${scheduleId}, ${a.id})">Révoquer</button>
+        </div>
+    `).join('');
+}
+
+async function revokeCoparentAccess(scheduleId, userId) {
+    const confirmed = await Dialog.confirm('Révoquer l\'accès de cette personne à cet enfant ? Elle ne verra plus rien concernant ce planning (mais garde ses autres accès éventuels).');
+    if (!confirmed) return;
+    const result = await apiFetch(`${BASE_URL}/api/custody/schedule/${scheduleId}/access/revoke`, {
+        method: 'POST',
+        body: JSON.stringify({ user_id: userId }),
+    });
+    if (result.success) {
+        Dialog.toast('Accès révoqué.', 'success');
+        loadManageAccessList(scheduleId);
+    } else {
+        Dialog.toast(result.error || 'Erreur.', 'error');
+    }
+}
+
 // ---- Activity log ----
 
 async function openActivityLogModal(scheduleId, childName) {

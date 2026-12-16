@@ -58,7 +58,7 @@ class AdminController extends BaseController
 
     public function login(array $params): void
     {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ip = \App\Core\ClientIp::resolve() ?? 'unknown';
         if (\App\Models\LoginAttempt::isLocked('admin', $ip)) {
             $_SESSION['admin_error'] = 'Trop de tentatives. Réessayez dans ' . \App\Models\LoginAttempt::minutesUntilUnlock() . ' minutes.';
             header('Location: ' . BASE_URL . '/admin/login');
@@ -600,7 +600,7 @@ class AdminController extends BaseController
         }
 
         $adminUsername = AppSetting::get('admin_username') ?? ADMIN_USER;
-        $logId = ImpersonationLog::create($id, (int)$target['family_id'], $adminUsername, $_SERVER['REMOTE_ADDR'] ?? null);
+        $logId = ImpersonationLog::create($id, (int)$target['family_id'], $adminUsername, \App\Core\ClientIp::resolve());
         $_SESSION['impersonation']['log_id'] = $logId;
 
         Session::login($target);

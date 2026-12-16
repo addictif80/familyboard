@@ -31,6 +31,7 @@ class CustodyActivityLog
         'event_updated'         => 'Évènement de calendrier modifié',
         'notification_sent'     => 'Notification envoyée au co-parent',
         'coparent_access_removed' => "Accès co-parent retiré (compte supprimé par l'admin de famille)",
+        'access_revoked'        => "Accès à ce planning révoqué par l'admin de famille",
     ];
 
     public static function isActiveForSchedule(int $scheduleId): bool
@@ -84,7 +85,7 @@ class CustodyActivityLog
                 $schedule['family_id'] ?? 0,
                 $schedule['child_name'] ?? null,
                 $userId, $action, $details,
-                $_SERVER['REMOTE_ADDR'] ?? null,
+                \App\Core\ClientIp::resolve(),
             ]
         );
     }

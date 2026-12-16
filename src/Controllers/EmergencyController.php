@@ -56,7 +56,7 @@ class EmergencyController extends BaseController
 
         // Journal de consultation : ces données de santé sont accessibles sans authentification
         // à quiconque possède le lien — la famille doit pouvoir savoir que le lien a été utilisé.
-        EmergencyCard::logAccess((int)$card['id'], $_SERVER['REMOTE_ADDR'] ?? null);
+        EmergencyCard::logAccess((int)$card['id'], \App\Core\ClientIp::resolve());
 
         $subjectName = $card['subject_type'] === 'baby'
             ? (Baby::findById((int)$card['subject_id'])['name'] ?? '')

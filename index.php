@@ -596,6 +596,8 @@ $router->post('/api/custody/schedule/:id/vacation', [CustodyController::class, '
 $router->post('/api/custody/vacation/:id', [CustodyController::class, 'updateVacationPeriod']);
 $router->post('/api/custody/vacation/:id/delete', [CustodyController::class, 'deleteVacationPeriod']);
 $router->post('/api/custody/schedule/:id/invite-coparent', [CustodyController::class, 'inviteCoparent']);
+$router->get('/api/custody/schedule/:id/access', [CustodyController::class, 'accessList']);
+$router->post('/api/custody/schedule/:id/access/revoke', [CustodyController::class, 'revokeAccess']);
 $router->get('/api/custody/schedule/:id/activity-log', [CustodyController::class, 'activityLog']);
 $router->post('/api/custody/checklist', [CustodyController::class, 'addChecklistItem']);
 $router->post('/api/custody/checklist/:id/delete', [CustodyController::class, 'deleteChecklistItem']);

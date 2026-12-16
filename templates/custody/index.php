@@ -16,6 +16,7 @@ ob_start();
                     <button onclick="openVacationModal(<?= (int)$schedule['id'] ?>, <?= htmlspecialchars(json_encode($schedule['child_name'])) ?>)" class="btn-chip" title="Périodes de vacances">🏖️</button>
                     <?php if ($user['role'] === 'admin'): ?>
                     <button onclick="openInviteCoparentModal(<?= (int)$schedule['id'] ?>)" class="btn-chip" title="Inviter un co-parent">🔒</button>
+                    <button onclick="openManageAccessModal(<?= (int)$schedule['id'] ?>, <?= htmlspecialchars(json_encode($schedule['child_name'])) ?>)" class="btn-chip" title="Gérer les accès co-parent">👥</button>
                     <?php endif; ?>
                     <?php if ($additionsEnabled && !empty($coparentsBySchedule[$schedule['id']])): ?>
                         <?php $cp = $coparentsBySchedule[$schedule['id']][0]; ?>
@@ -445,6 +446,28 @@ ob_start();
         <div class="modal-footer">
             <button class="btn btn-secondary" onclick="closeModal('invite-coparent-modal')">Annuler</button>
             <button class="btn btn-primary" onclick="sendCoparentInvite()">Envoyer l'invitation</button>
+        </div>
+    </div>
+</div>
+
+<!-- Manage co-parent access modal -->
+<div class="modal-overlay" id="manage-access-modal" style="display:none">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="manage-access-title">Accès co-parent 👥</h3>
+            <button onclick="closeModal('manage-access-modal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem">
+                Révoquer un accès ne supprime pas le compte — il ne s'applique qu'à cet enfant,
+                sans toucher aux autres plannings auxquels ce même compte aurait par ailleurs accès
+                (utile pour retirer un accès de test laissé en place après la mise en place d'un
+                accès réel).
+            </p>
+            <div id="manage-access-list"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('manage-access-modal')">Fermer</button>
         </div>
     </div>
 </div>

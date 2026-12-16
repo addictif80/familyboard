@@ -32,7 +32,7 @@ class DeletedAccountController extends BaseController
             exit;
         }
         $email = trim($_POST['email'] ?? '');
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ip = \App\Core\ClientIp::resolve() ?? 'unknown';
 
         // Message générique dans tous les cas (aucun compte supprimé pour cette adresse,
         // verrouillage, erreur d'envoi...) : révéler "cette adresse n'a jamais été supprimée"
