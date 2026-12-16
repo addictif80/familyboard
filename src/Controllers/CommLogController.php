@@ -69,7 +69,8 @@ class CommLogController extends BaseController
                     'user_name' => $user['name'],
                     'user_color' => $user['color'],
                     'user_avatar' => $user['avatar'],
-                    'created_at' => date('Y-m-d H:i:s'),
+                    // UTC (comme la colonne en base, lue via DateHelper::fromUtc() partout ailleurs).
+                    'created_at' => gmdate('Y-m-d H:i:s'),
                     'user_id' => $user['id'],
                 ],
             ];

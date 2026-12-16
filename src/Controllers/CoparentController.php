@@ -241,7 +241,8 @@ class CoparentController extends BaseController
                     'user_name' => $user['name'],
                     'user_color' => $user['color'],
                     'user_avatar' => $user['avatar'],
-                    'created_at' => date('Y-m-d H:i:s'),
+                    // UTC (même colonne/convention que le reste du journal, voir cpFormatDateTime()).
+                    'created_at' => gmdate('Y-m-d H:i:s'),
                     'user_id' => $user['id'],
                 ],
             ];

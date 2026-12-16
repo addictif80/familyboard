@@ -1005,7 +1005,7 @@ function formatTime(datetime) {
     if (diff < 60000) return 'à l\'instant';
     if (diff < 3600000) return Math.floor(diff/60000) + 'min';
     if (diff < 86400000) return Math.floor(diff/3600000) + 'h';
-    return d.toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit'});
+    return d.toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit', timeZone: APP_TIMEZONE});
 }
 
 async function apiFetch(url, options = {}) {

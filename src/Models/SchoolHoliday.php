@@ -170,7 +170,7 @@ class SchoolHoliday
             if (empty($rows)) return;
 
             Database::execute('DELETE FROM school_holidays WHERE zone = ?', [$zone]);
-            $now = date('Y-m-d H:i:s');
+            $now = gmdate('Y-m-d H:i:s');
             foreach ($rows as [$description, $startDate, $endDate]) {
                 Database::execute(
                     'INSERT INTO school_holidays (zone, description, start_date, end_date, synced_at) VALUES (?,?,?,?,?)',

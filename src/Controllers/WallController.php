@@ -264,7 +264,8 @@ class WallController extends BaseController
                 'user_color' => $user['color'],
                 'user_avatar' => $user['avatar'],
                 'content' => $content,
-                'created_at' => date('Y-m-d H:i:s'),
+                // UTC (comme la colonne en base, lue via DateHelper::fromUtc() dans templates/wall/*).
+                'created_at' => gmdate('Y-m-d H:i:s'),
             ]];
         });
     }

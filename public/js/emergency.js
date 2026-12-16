@@ -57,7 +57,7 @@ async function viewEmergencyAccessLog(cardId) {
         body.innerHTML = '<p style="color:var(--text-muted)">Aucune consultation enregistrée pour l\'instant.</p>';
     } else {
         body.innerHTML = '<table class="table"><thead><tr><th>Date</th><th>Adresse IP</th></tr></thead><tbody>'
-            + r.log.map(e => `<tr><td>${new Date(e.accessed_at.replace(' ', 'T') + 'Z').toLocaleString('fr-FR')}</td><td>${e.ip || '—'}</td></tr>`).join('')
+            + r.log.map(e => `<tr><td>${new Date(e.accessed_at.replace(' ', 'T') + 'Z').toLocaleString('fr-FR', { timeZone: APP_TIMEZONE })}</td><td>${e.ip || '—'}</td></tr>`).join('')
             + '</tbody></table>';
     }
     openModal('emergency-log-modal');

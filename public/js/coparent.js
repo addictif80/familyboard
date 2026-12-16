@@ -379,7 +379,7 @@ function cpAppendJournalMessage(m) {
 
 function cpFormatDateTime(datetime) {
     const iso = datetime.includes('T') ? datetime : datetime.replace(' ', 'T') + 'Z';
-    return new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: APP_TIMEZONE });
 }
 
 async function cpSendJournal() {

@@ -47,7 +47,7 @@ function appendAssistantMessage(role, content, authorName) {
         <div class="message-bubble ${isAssistant ? 'bubble-other' : 'bubble-own'}">
             ${!isAssistant ? `<div class="message-author">${escHtmlAi(authorName || '')}</div>` : ''}
             <div class="message-text"></div>
-            <div class="message-time">${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>
+            <div class="message-time">${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: APP_TIMEZONE })}</div>
         </div>`;
     row.querySelector('.message-text').textContent = content;
     wrap.appendChild(row);
