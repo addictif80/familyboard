@@ -104,6 +104,22 @@ class StorageProvisioningRunner
             User::setLdapUsername((int)$user['id'], $externalUsername);
         }
 
+        // Mot de passe d'application Nextcloud (une seule fois — un changement de mot de passe
+        // FamilyBoard ultérieur n'invalide pas un mot de passe d'application déjà émis, inutile
+        // de le réémettre à chaque provisioning). Cet appel authentifie réellement le membre
+        // contre le backend LDAP de Nextcloud (voir NextcloudService::mintAppPassword()) : il
+        // déclenche au passage sa résolution LDAP normale côté Nextcloud, avant même la tentative
+        // d'ajout au groupe familial ci-dessous — best-effort, jamais bloquant pour ce job.
+        if (FileStore::nextcloudFilesEnabled() && !User::getNextcloudAppPassword((int)$user['id'])) {
+            $appPasswordError = null;
+            $appPassword = NextcloudService::mintAppPassword($externalUsername, $plainPassword, $appPasswordError);
+            if ($appPassword) {
+                User::setNextcloudAppPassword((int)$user['id'], $appPassword);
+            } else {
+                error_log('StorageProvisioningRunner: minage du mot de passe d\'application Nextcloud différé pour ' . $externalUsername . ' : ' . ($appPasswordError ?: 'erreur inconnue'));
+            }
+        }
+
         // Sans cette étape, le membre ne verrait jamais le Group Folder partagé de sa famille
         // apparaître dans son propre espace Nextcloud (un Group Folder ne se monte que pour les
         // comptes membres du groupe assigné, vérifié contre une instance réelle).

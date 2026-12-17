@@ -861,6 +861,7 @@ $router->post('/settings/timers/:id/delete', [SettingsController::class, 'delete
 $router->post('/settings/home-location', [SettingsController::class, 'updateHomeLocation']);
 $router->post('/settings/testimonial', [SettingsController::class, 'submitTestimonial']);
 $router->post('/settings/home-location/clear', [SettingsController::class, 'clearHomeLocation']);
+$router->post('/api/settings/connect-nextcloud-storage', [SettingsController::class, 'connectNextcloudStorage']);
 $router->get('/notifications/:id', [NotificationController::class, 'show']);
 $router->get('/api/alerts/active', [AlertController::class, 'active']);
 $router->get('/alertes/:category', [AlertController::class, 'category']);
