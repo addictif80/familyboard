@@ -2,12 +2,16 @@
 namespace App\Core;
 
 use App\Models\CalendarFeed;
+use App\Models\User;
 
 /**
  * Synchronisation à sens unique FamilyBoard → Nextcloud (calendrier), par membre — voir
- * App\Core\NextcloudCalDavClient pour le pourquoi d'un calendrier dédié possédé par le compte
- * technique et partagé en lecture seule, plutôt qu'une écriture directe dans le calendrier
- * personnel du membre.
+ * App\Core\NextcloudCalDavClient. Le calendrier dédié ("familyboard") est possédé par le membre
+ * lui-même (son propre mot de passe d'application Nextcloud), jamais par le compte admin
+ * partagé : réduit la portée d'une éventuelle fuite des identifiants admin stockés à seulement
+ * les membres n'ayant pas encore connecté leur espace (voir
+ * SettingsController::connectNextcloudStorage) — ces membres sont `skipped`, pas en erreur,
+ * exactement comme ceux sans compte LDAP provisionné.
  *
  * Fonctionne par RÉCONCILIATION plutôt que par hook sur chaque écriture : les occurrences
  * récurrentes de garde alternée (voir Custody::generateRecurringEvents) n'ont pas de ligne DB
@@ -35,11 +39,19 @@ class NextcloudCalendarSync
         }
         $username = $user['ldap_username'];
 
-        if (!NextcloudCalDavClient::ensureCalendar($username)) {
+        $appPassword = User::getNextcloudAppPassword((int)$user['id']);
+        if (!$appPassword) {
+            // Pas encore connecté (voir SettingsController::connectNextcloudStorage) — pas une
+            // erreur, rattrapé dès qu'il se connecte (comme les autres conditions ci-dessus).
+            $result['skipped'] = true;
+            return $result;
+        }
+        $actAs = ['username' => $username, 'password' => $appPassword];
+
+        if (!NextcloudCalDavClient::ensureCalendar($username, $actAs)) {
             $result['error'] = 'Impossible de créer/joindre le calendrier Nextcloud.';
             return $result;
         }
-        NextcloudCalDavClient::ensureSharedReadOnly($username); // idempotent, échec non bloquant (déjà partagé la plupart du temps)
 
         $desired = CalendarFeed::buildItems($user); // uid => contenu VEVENT
         $tracked = \App\Models\NextcloudCalendarItem::getForUser((int)$user['id']); // uid => hash
@@ -47,12 +59,12 @@ class NextcloudCalendarSync
         foreach ($desired as $uid => $vevent) {
             $hash = hash('sha256', $vevent);
             if (!isset($tracked[$uid])) {
-                if (NextcloudCalDavClient::putEvent($username, $uid, self::wrapVevent($vevent))) {
+                if (NextcloudCalDavClient::putEvent($username, $actAs, $uid, self::wrapVevent($vevent))) {
                     \App\Models\NextcloudCalendarItem::upsert((int)$user['id'], $uid, $hash);
                     $result['pushed']++;
                 }
             } elseif ($tracked[$uid] !== $hash) {
-                if (NextcloudCalDavClient::putEvent($username, $uid, self::wrapVevent($vevent))) {
+                if (NextcloudCalDavClient::putEvent($username, $actAs, $uid, self::wrapVevent($vevent))) {
                     \App\Models\NextcloudCalendarItem::upsert((int)$user['id'], $uid, $hash);
                     $result['updated']++;
                 }
@@ -61,7 +73,7 @@ class NextcloudCalendarSync
 
         foreach ($tracked as $uid => $hash) {
             if (!isset($desired[$uid])) {
-                if (NextcloudCalDavClient::deleteEvent($username, $uid)) {
+                if (NextcloudCalDavClient::deleteEvent($username, $actAs, $uid)) {
                     \App\Models\NextcloudCalendarItem::delete((int)$user['id'], $uid);
                     $result['deleted']++;
                 }

@@ -522,7 +522,7 @@
             </div>
             <div class="form-group">
                 <label><input type="checkbox" name="nextcloud_calendar_sync_enabled" value="1" <?= $nextcloudCalendarSyncEnabled ? 'checked' : '' ?>> Synchroniser le calendrier (événements, garde alternée, congés) vers Nextcloud, à sens unique</label>
-                <small style="color:var(--text-muted)">Pousse vers un calendrier "FamilyBoard" dédié par membre (compte technique ci-dessus, partagé en lecture seule) — jamais l'inverse, aucune écriture depuis Nextcloud ne revient dans FamilyBoard. Nécessite les comptes LDAP activés ci-dessus.</small>
+                <small style="color:var(--text-muted)">Pousse vers un calendrier "familyboard" dédié, possédé par le membre lui-même (jamais le compte technique ci-dessus) — jamais l'inverse, aucune écriture depuis Nextcloud ne revient dans FamilyBoard. Nécessite les comptes LDAP activés ci-dessus, et que chaque membre ait connecté son espace de stockage (réglages personnels) — sans quoi il est simplement ignoré jusqu'à ce qu'il le fasse.</small>
             </div>
             <?php if (!empty($storageSettings['nextcloud_url'])): ?>
             <div style="margin-bottom:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
