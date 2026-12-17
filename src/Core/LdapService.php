@@ -232,7 +232,7 @@ class LdapService
             'gidNumber'   => (string)$gidNumber,
         ];
         if (!@ldap_add($conn, $groupDn, $newEntry)) {
-            throw new \RuntimeException(ldap_error($conn));
+            throw new \RuntimeException('Création du groupe "' . $group . '" (' . $groupDn . ') : ' . ldap_error($conn));
         }
         AppSetting::set('storage_ldap_group_gid', (string)$gidNumber);
         return $gidNumber;
@@ -276,7 +276,7 @@ class LdapService
             'gidNumber'   => (string)$gidNumber,
         ];
         if (!@ldap_add($conn, $groupDn, $newEntry)) {
-            throw new \RuntimeException(ldap_error($conn));
+            throw new \RuntimeException('Création du groupe "' . $groupName . '" (' . $groupDn . ') : ' . ldap_error($conn));
         }
         return $gidNumber;
     }
@@ -443,7 +443,7 @@ class LdapService
 
             if ($existing) {
                 $ok = @ldap_mod_replace($conn, $existing['dn'], ['userPassword' => [self::sshaHash($plainPassword)]]);
-                if (!$ok) throw new \RuntimeException(ldap_error($conn));
+                if (!$ok) throw new \RuntimeException('Mise à jour du mot de passe (' . $existing['dn'] . ') : ' . ldap_error($conn));
                 self::addToGroup($conn, $username); // idempotent — au cas où le compte a été adopté (voir deriveUsername) sans être déjà dans le groupe
             } else {
                 $uidNumber = self::nextUidNumber();
@@ -461,7 +461,7 @@ class LdapService
                     'userPassword'     => self::sshaHash($plainPassword),
                 ];
                 if (!@ldap_add($conn, $dn, $entry)) {
-                    throw new \RuntimeException(ldap_error($conn));
+                    throw new \RuntimeException('Création du compte (' . $dn . ') : ' . ldap_error($conn));
                 }
                 self::addToGroup($conn, $username);
             }
