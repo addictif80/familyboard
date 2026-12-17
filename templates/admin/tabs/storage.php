@@ -524,13 +524,19 @@
                 <label><input type="checkbox" name="nextcloud_calendar_sync_enabled" value="1" <?= $nextcloudCalendarSyncEnabled ? 'checked' : '' ?>> Synchroniser le calendrier (événements, garde alternée, congés) vers Nextcloud, à sens unique</label>
                 <small style="color:var(--text-muted)">Pousse vers un calendrier "familyboard" dédié, possédé par le membre lui-même (jamais le compte technique ci-dessus) — jamais l'inverse, aucune écriture depuis Nextcloud ne revient dans FamilyBoard. Nécessite les comptes LDAP activés ci-dessus, et que chaque membre ait connecté son espace de stockage (réglages personnels) — sans quoi il est simplement ignoré jusqu'à ce qu'il le fasse.</small>
             </div>
+            <div class="form-group">
+                <label><input type="checkbox" name="nextcloud_contacts_sync_enabled" value="1" <?= $nextcloudContactsSyncEnabled ? 'checked' : '' ?>> Synchroniser les contacts vers Nextcloud, à sens unique</label>
+                <small style="color:var(--text-muted)">Pousse vers un carnet d'adresses "familyboard" unique par famille, partagé entre tous ses membres — possédé par le fondateur de la famille une fois qu'il a connecté son espace de stockage (jamais le compte technique ci-dessus). Tant que le fondateur n'a pas connecté son espace, toute la famille est simplement ignorée.</small>
+            </div>
             <?php if (!empty($storageSettings['nextcloud_url'])): ?>
             <div style="margin-bottom:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="testStorageConnection('nextcloud')">🔌 Tester la connexion Nextcloud (OCS)</button>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="testStorageConnection('nextcloud-caldav')">🔌 Tester l'accès calendrier (CalDAV)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="testStorageConnection('nextcloud-carddav')">🔌 Tester l'accès contacts (CardDAV)</button>
             </div>
             <div id="storage-nextcloud-test-result" style="margin-bottom:.5rem"></div>
-            <div id="storage-nextcloud-caldav-test-result" style="margin-bottom:1rem"></div>
+            <div id="storage-nextcloud-caldav-test-result" style="margin-bottom:.5rem"></div>
+            <div id="storage-nextcloud-carddav-test-result" style="margin-bottom:1rem"></div>
             <?php endif; ?>
             <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
         </form>
@@ -551,6 +557,30 @@
             <?php if (!empty($nextcloudCalendarSyncReport['errors'])): ?>
             <ul style="margin:.5rem 0 0;padding-left:1.2rem;font-size:.85rem;color:var(--danger)">
                 <?php foreach ($nextcloudCalendarSyncReport['errors'] as $err): ?>
+                    <li><?= htmlspecialchars($err) ?></li>
+                <?php endforeach; ?>
+            </ul>
+            <?php endif; ?>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+
+        <?php if ($nextcloudContactsSyncEnabled): ?>
+        <div class="card" style="padding:1.25rem;max-width:640px;margin-top:1rem">
+            <h4 style="margin-top:0">Synchronisation contacts → Nextcloud</h4>
+            <form method="POST" action="<?= BASE_URL ?>/admin/nextcloud/contact-sync/run"><?= \App\Core\Csrf::field() ?>
+                <button type="submit" class="btn btn-secondary btn-sm">🔄 Synchroniser maintenant</button>
+            </form>
+            <?php if ($nextcloudContactsSyncReport): ?>
+            <p style="margin-top:.75rem;font-size:.9rem">
+                <?= $nextcloudContactsSyncReport['families'] ?> famille(s) synchronisée(s) —
+                <?= $nextcloudContactsSyncReport['pushed'] ?> contact(s) créé(s),
+                <?= $nextcloudContactsSyncReport['updated'] ?> mis à jour,
+                <?= $nextcloudContactsSyncReport['deleted'] ?> supprimé(s).
+            </p>
+            <?php if (!empty($nextcloudContactsSyncReport['errors'])): ?>
+            <ul style="margin:.5rem 0 0;padding-left:1.2rem;font-size:.85rem;color:var(--danger)">
+                <?php foreach ($nextcloudContactsSyncReport['errors'] as $err): ?>
                     <li><?= htmlspecialchars($err) ?></li>
                 <?php endforeach; ?>
             </ul>

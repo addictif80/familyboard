@@ -199,6 +199,19 @@ try {
     error_log('Nextcloud calendar sync error: ' . $e->getMessage());
 }
 
+// Synchronisation contacts → Nextcloud (voir App\Core\NextcloudContactSync) — même principe que
+// la synchro calendrier ci-dessus, à l'échelle de la famille (un seul carnet partagé, pas un par
+// membre). Sans effet tant que nextcloud_contacts_sync_enabled=0.
+try {
+    $lastContactSync = AppSetting::get('nextcloud_contacts_sync_last_run');
+    if (!$lastContactSync || strtotime($lastContactSync) <= time() - 15 * 60) {
+        \App\Core\NextcloudContactSync::syncAllFamilies();
+        AppSetting::set('nextcloud_contacts_sync_last_run', date('Y-m-d H:i:s'));
+    }
+} catch (\Throwable $e) {
+    error_log('Nextcloud contact sync error: ' . $e->getMessage());
+}
+
 // Détection des fichiers déposés directement dans Nextcloud, hors FamilyBoard (voir
 // App\Core\NextcloudInboxSync) — throttlée (toutes les 3 min, plus serré que les autres synchros
 // Nextcloud car c'est ce qui se rapproche le plus d'un délai "instantané" sans webhook).
