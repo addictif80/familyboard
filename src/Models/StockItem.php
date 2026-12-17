@@ -59,7 +59,7 @@ class StockItem
                 trim((string)($data['category'] ?? '')) ?: null,
                 max(0, (int)($data['quantity'] ?? 1)),
                 trim((string)($data['unit'] ?? '')) ?: null,
-                $data['expiry_date'] ?: null,
+                ($data['expiry_date'] ?? '') ?: null,
                 trim((string)($data['notes'] ?? '')) ?: null,
             ]
         );
@@ -76,7 +76,7 @@ class StockItem
                 trim((string)($data['category'] ?? '')) ?: null,
                 max(0, (int)($data['quantity'] ?? 1)),
                 trim((string)($data['unit'] ?? '')) ?: null,
-                $data['expiry_date'] ?: null,
+                ($data['expiry_date'] ?? '') ?: null,
                 trim((string)($data['notes'] ?? '')) ?: null,
                 $id, $familyId,
             ]

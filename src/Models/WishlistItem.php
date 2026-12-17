@@ -56,7 +56,7 @@ class WishlistItem
                 self::sanitizeUrl($data['url'] ?? null),
                 $data['image_path'] ?? null,
                 isset($data['price']) && $data['price'] !== '' ? (float)$data['price'] : null,
-                in_array($data['priority'] ?? 'medium', ['low', 'medium', 'high'], true) ? $data['priority'] : 'medium',
+                self::sanitizePriority($data['priority'] ?? null),
             ]
         );
     }
@@ -79,10 +79,15 @@ class WishlistItem
                 self::sanitizeUrl($data['url'] ?? null),
                 $imagePath,
                 isset($data['price']) && $data['price'] !== '' ? (float)$data['price'] : null,
-                in_array($data['priority'] ?? 'medium', ['low', 'medium', 'high'], true) ? $data['priority'] : 'medium',
+                self::sanitizePriority($data['priority'] ?? null),
                 $id,
             ]
         );
+    }
+
+    private static function sanitizePriority(?string $priority): string
+    {
+        return in_array($priority, ['low', 'medium', 'high'], true) ? $priority : 'medium';
     }
 
     /** N'accepte que http(s) — un lien "javascript:" stocké serait exécuté au clic par
