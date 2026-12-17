@@ -13,6 +13,7 @@ class AlbumController extends BaseController
     {
         $this->requireAuth();
         $this->requireModule('albums');
+        if ($this->blockedWithoutNextcloudStorage('Albums')) return;
         $user = Session::user();
         $albums = Album::getByFamily($user['family_id']);
         require BASE_PATH . '/templates/album/index.php';
@@ -22,6 +23,7 @@ class AlbumController extends BaseController
     {
         $this->requireAuth();
         $this->requireModule('albums');
+        if ($this->blockedWithoutNextcloudStorage('Albums')) return;
         $user = Session::user();
         $album = Album::getById((int)$params['id']);
         if (!$album || (int)$album['family_id'] !== (int)$user['family_id']) {

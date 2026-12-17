@@ -23,19 +23,31 @@ class NextcloudFileClient
 {
     private const TIMEOUT = 30;
 
-    private static function baseUrl(string $mountPoint): ?string
+    /**
+     * $actAs (optionnel) : {username, password} pour agir avec l'identité propre d'un membre
+     * (mot de passe d'application, voir users.nextcloud_app_password) plutôt qu'avec le compte
+     * admin partagé — un Group Folder se monte dans l'espace DAV de TOUT compte membre du groupe
+     * assigné, pas seulement l'admin (voir docblock de classe), donc le contenu accédé est le
+     * même quel que soit l'acteur. Repli sur le compte admin si non fourni ou si le membre n'a
+     * pas encore connecté son espace (voir SettingsController::connectNextcloudStorage).
+     */
+    private static function baseUrl(string $mountPoint, ?array $actAs = null): ?string
     {
         $settings = StorageSettings::get();
-        if (!$settings['nextcloud_url'] || !$settings['nextcloud_admin_user']) return null;
+        if (!$settings['nextcloud_url']) return null;
+        $username = $actAs['username'] ?? $settings['nextcloud_admin_user'] ?? null;
+        if (!$username) return null;
         return rtrim($settings['nextcloud_url'], '/') . '/remote.php/dav/files/'
-            . rawurlencode($settings['nextcloud_admin_user']) . '/' . rawurlencode($mountPoint) . '/';
+            . rawurlencode($username) . '/' . rawurlencode($mountPoint) . '/';
     }
 
     /** @return array{ok:bool,status:int,body:string,headers:array<string,string>,error:string} */
-    private static function request(string $method, string $url, ?string $body = null, array $extraHeaders = []): array
+    private static function request(string $method, string $url, ?string $body = null, array $extraHeaders = [], ?array $actAs = null): array
     {
         $settings = StorageSettings::get();
-        if (!$settings['nextcloud_url'] || !$settings['nextcloud_admin_user']) {
+        $username = $actAs['username'] ?? $settings['nextcloud_admin_user'] ?? null;
+        $password = $actAs['password'] ?? $settings['nextcloud_admin_password'] ?? null;
+        if (!$settings['nextcloud_url'] || !$username) {
             return ['ok' => false, 'status' => 0, 'body' => '', 'headers' => [], 'error' => 'Nextcloud non configuré.'];
         }
 
@@ -45,7 +57,7 @@ class NextcloudFileClient
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT        => self::TIMEOUT,
             CURLOPT_CUSTOMREQUEST  => $method,
-            CURLOPT_USERPWD        => $settings['nextcloud_admin_user'] . ':' . $settings['nextcloud_admin_password'],
+            CURLOPT_USERPWD        => $username . ':' . $password,
             CURLOPT_HTTPHEADER     => $extraHeaders,
             CURLOPT_USERAGENT      => 'FamilyBoard/1.0',
             CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
@@ -80,18 +92,18 @@ class NextcloudFileClient
 
     /** Écrit le contenu, crée les dossiers intermédiaires manquants au besoin (MKCOL, idempotent
      *  — 405 = déjà existant). @return array{ok:bool,status:int,etag:?string,error:string} */
-    public static function putFile(string $mountPoint, string $remotePath, string $content): array
+    public static function putFile(string $mountPoint, string $remotePath, string $content, ?array $actAs = null): array
     {
-        $base = self::baseUrl($mountPoint);
+        $base = self::baseUrl($mountPoint, $actAs);
         if (!$base) return ['ok' => false, 'status' => 0, 'etag' => null, 'error' => 'Nextcloud non configuré.'];
 
         $dir = trim(dirname($remotePath), '.');
         if ($dir !== '' && $dir !== '.') {
-            self::request('MKCOL', $base . implode('/', array_map('rawurlencode', explode('/', $dir))) . '/');
+            self::request('MKCOL', $base . implode('/', array_map('rawurlencode', explode('/', $dir))) . '/', null, [], $actAs);
         }
 
         $url = $base . implode('/', array_map('rawurlencode', explode('/', $remotePath)));
-        $r = self::request('PUT', $url, $content, ['Content-Type: application/octet-stream']);
+        $r = self::request('PUT', $url, $content, ['Content-Type: application/octet-stream'], $actAs);
         if (!$r['ok']) {
             // 507 Insufficient Storage = quota du Group Folder dépassé (quota natif Nextcloud,
             // voir NextcloudGroupFolderService::applyFamilyQuota) — message dédié plutôt qu'un
@@ -106,7 +118,7 @@ class NextcloudFileClient
         if ($etag === null) {
             // Pas renvoyé par tous les serveurs/proxys — on le récupère par un PROPFIND dédié
             // plutôt que de laisser nextcloud_etag vide (empêcherait toute lecture conditionnelle).
-            $p = self::request('PROPFIND', $url, '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:getetag/></d:prop></d:propfind>', ['Depth: 0']);
+            $p = self::request('PROPFIND', $url, '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:getetag/></d:prop></d:propfind>', ['Depth: 0'], $actAs);
             if (preg_match('/<d:getetag>(.*?)<\/d:getetag>/', $p['body'], $m)) $etag = $m[1];
         }
         return ['ok' => true, 'status' => $r['status'], 'etag' => $etag !== null ? trim($etag, '"') : null, 'error' => ''];
@@ -137,19 +149,19 @@ class NextcloudFileClient
 
     /** Copie côté serveur (méthode WebDAV COPY) — évite un aller-retour GET+PUT complet pour
      *  dupliquer un fichier déjà sur Nextcloud (voir FileStore::copyRoute). */
-    public static function copyFile(string $mountPoint, string $sourcePath, string $destPath): array
+    public static function copyFile(string $mountPoint, string $sourcePath, string $destPath, ?array $actAs = null): array
     {
-        $base = self::baseUrl($mountPoint);
+        $base = self::baseUrl($mountPoint, $actAs);
         if (!$base) return ['ok' => false, 'etag' => null, 'error' => 'Nextcloud non configuré.'];
 
         $dir = trim(dirname($destPath), '.');
         if ($dir !== '' && $dir !== '.') {
-            self::request('MKCOL', $base . implode('/', array_map('rawurlencode', explode('/', $dir))) . '/');
+            self::request('MKCOL', $base . implode('/', array_map('rawurlencode', explode('/', $dir))) . '/', null, [], $actAs);
         }
 
         $sourceUrl = $base . implode('/', array_map('rawurlencode', explode('/', $sourcePath)));
         $destUrl = $base . implode('/', array_map('rawurlencode', explode('/', $destPath)));
-        $r = self::request('COPY', $sourceUrl, null, ['Destination: ' . $destUrl]);
+        $r = self::request('COPY', $sourceUrl, null, ['Destination: ' . $destUrl], $actAs);
         if (!$r['ok']) return ['ok' => false, 'etag' => null, 'error' => $r['error'] ?: 'Échec de la copie Nextcloud.'];
 
         $etag = $r['headers']['oc-etag'] ?? $r['headers']['etag'] ?? null;

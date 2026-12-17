@@ -21,6 +21,7 @@ TXT;
     {
         $this->requireAuth();
         $this->requireModule('documents');
+        if ($this->blockedWithoutNextcloudStorage('Gestionnaire de documents')) return;
         $user     = Session::user();
         $familyId = $user['family_id'];
 
