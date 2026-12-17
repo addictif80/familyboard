@@ -751,7 +751,9 @@ $router->post('/admin/storage/ldap/test-account', [AdminController::class, 'test
 $router->post('/admin/storage/synology/test', [AdminController::class, 'testStorageSynologyConnection']);
 $router->post('/admin/storage/nextcloud/test', [AdminController::class, 'testStorageNextcloudConnection']);
 $router->post('/admin/storage/nextcloud-caldav/test', [AdminController::class, 'testStorageNextcloudCalDavConnection']);
+$router->post('/admin/storage/nextcloud-carddav/test', [AdminController::class, 'testStorageNextcloudCardDavConnection']);
 $router->post('/admin/nextcloud/calendar-sync/run', [AdminController::class, 'runNextcloudCalendarSync']);
+$router->post('/admin/nextcloud/contact-sync/run', [AdminController::class, 'runNextcloudContactSync']);
 $router->post('/admin/storage/ldap/migration/analyze', [AdminController::class, 'analyzeStorageLdapMigration']);
 $router->post('/admin/storage/ldap/migration/:id/resolve', [AdminController::class, 'resolveStorageLdapMigration']);
 $router->post('/admin/storage/provisioning/run', [AdminController::class, 'runStorageProvisioning']);

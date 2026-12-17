@@ -330,6 +330,8 @@ class AdminController extends BaseController
         $storageOutstandingJobs = $tab === 'storage' ? \App\Models\ProvisioningJob::getOutstanding(100) : [];
         $nextcloudCalendarSyncEnabled = \App\Core\NextcloudCalendarSync::isEnabled();
         $nextcloudCalendarSyncReport = \App\Core\Session::get('admin_nextcloud_calendar_sync_report');
+        $nextcloudContactsSyncEnabled = \App\Core\NextcloudContactSync::isEnabled();
+        $nextcloudContactsSyncReport = \App\Core\Session::get('admin_nextcloud_contacts_sync_report');
         \App\Core\Session::delete('admin_nextcloud_calendar_sync_report');
         $storageLdapMigrationReport = \App\Core\Session::get('admin_storage_ldap_migration_report');
         \App\Core\Session::delete('admin_storage_ldap_migration_report');
@@ -1243,6 +1245,7 @@ class AdminController extends BaseController
         ));
         AppSetting::set('storage_quota_backends', implode(',', $quotaBackends));
         AppSetting::set('nextcloud_calendar_sync_enabled', !empty($_POST['nextcloud_calendar_sync_enabled']) ? '1' : '0');
+        AppSetting::set('nextcloud_contacts_sync_enabled', !empty($_POST['nextcloud_contacts_sync_enabled']) ? '1' : '0');
         $this->redirect('/admin?tab=storage&msg=storage_infra_saved');
     }
 
@@ -1255,6 +1258,17 @@ class AdminController extends BaseController
         $totals = \App\Core\NextcloudCalendarSync::syncAllMembers();
         \App\Core\Session::set('admin_nextcloud_calendar_sync_report', $totals);
         $this->redirect('/admin?tab=storage&msg=nextcloud_calendar_sync_done');
+    }
+
+    /** Déclenche immédiatement une réconciliation contacts → Nextcloud pour toutes les familles
+     *  éligibles (voir App\Core\NextcloudContactSync) — sans attendre le prochain passage
+     *  throttlé du cron. Aucun accès SSH requis. */
+    public function runNextcloudContactSync(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $totals = \App\Core\NextcloudContactSync::syncAllFamilies();
+        \App\Core\Session::set('admin_nextcloud_contacts_sync_report', $totals);
+        $this->redirect('/admin?tab=storage&msg=nextcloud_contacts_sync_done');
     }
 
     public function testStorageLdapConnection(array $params): void
@@ -1287,6 +1301,13 @@ class AdminController extends BaseController
     {
         $this->requireSuperAdmin();
         $this->json(fn() => \App\Core\NextcloudCalDavClient::testConnection());
+    }
+
+    /** Teste l'accès DAV (contacts), distinct de l'API OCS et du CalDAV ci-dessus. */
+    public function testStorageNextcloudCardDavConnection(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $this->json(fn() => \App\Core\NextcloudCardDavClient::testConnection());
     }
 
     /**
