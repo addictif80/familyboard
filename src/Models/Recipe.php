@@ -145,6 +145,6 @@ class Recipe
         $qtyStr = (abs($quantity - round($quantity)) < 0.01)
             ? (string)(int)round($quantity)
             : rtrim(rtrim(sprintf('%.2f', $quantity), '0'), '.');
-        return trim($qtyStr . ' ' . ($unit ?? '') . ' ' . $name);
+        return trim(implode(' ', array_filter([$qtyStr, $unit, $name], fn($p) => $p !== null && $p !== '')));
     }
 }
