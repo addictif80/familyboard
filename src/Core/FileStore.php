@@ -136,6 +136,24 @@ class FileStore
         return BASE_PATH . '/storage/nextcloud_cache/' . $familyId;
     }
 
+    /**
+     * {username, password} pour que NextcloudFileClient agisse avec l'identité propre de ce
+     * membre (mot de passe d'application, voir users.nextcloud_app_password) plutôt qu'avec le
+     * compte admin partagé — réduit la portée d'une éventuelle fuite des identifiants admin
+     * stockés à seulement les membres n'ayant pas encore connecté leur espace (voir
+     * SettingsController::connectNextcloudStorage). null = repli sur le compte admin (membre pas
+     * encore connecté, ou $userId absent — ex. action système sans utilisateur courant).
+     */
+    private static function actorFor(?int $userId): ?array
+    {
+        if (!$userId) return null;
+        $appPassword = \App\Models\User::getNextcloudAppPassword($userId);
+        if (!$appPassword) return null;
+        $ldapUsername = \App\Models\User::findById($userId)['ldap_username'] ?? null;
+        if (!$ldapUsername) return null;
+        return ['username' => $ldapUsername, 'password' => $appPassword];
+    }
+
     private static function writeLocalCache(int $familyId, string $remotePath, string $content): void
     {
         $dest = self::cacheDir($familyId) . '/' . $remotePath;
@@ -256,7 +274,7 @@ class FileStore
         if (!$folder) throw new \RuntimeException($error ?: 'Espace familial Nextcloud indisponible — réessayez plus tard.');
 
         $remotePath = self::nextcloudFolder($module) . '/' . self::nextcloudFilename($file['name'] ?? null, $ext);
-        $put = NextcloudFileClient::putFile($folder['mount_point'], $remotePath, $content);
+        $put = NextcloudFileClient::putFile($folder['mount_point'], $remotePath, $content, self::actorFor($userId));
         if (!$put['ok']) throw new \RuntimeException($put['error']);
 
         self::writeLocalCache($familyId, $remotePath, $content);
@@ -288,7 +306,7 @@ class FileStore
             if (!$folder) return null;
 
             $destPath = self::nextcloudFolder($newModule) . '/' . self::nextcloudFilename($originalName, $ext);
-            $copy = NextcloudFileClient::copyFile($folder['mount_point'], $sourcePath, $destPath);
+            $copy = NextcloudFileClient::copyFile($folder['mount_point'], $sourcePath, $destPath, self::actorFor($userId));
             if (!$copy['ok']) return null;
 
             $srcCache = self::cacheDir((int)$source['family_id']) . '/' . $sourcePath;
@@ -429,7 +447,7 @@ class FileStore
                 return null;
             }
             $remotePath = self::nextcloudFolder($module) . '/' . self::nextcloudFilename($file['name'] ?? null, self::IMAGE_EXT_BY_MIME[$realType]);
-            $put = NextcloudFileClient::putFile($folder['mount_point'], $remotePath, $content);
+            $put = NextcloudFileClient::putFile($folder['mount_point'], $remotePath, $content, self::actorFor($userId));
             if (!$put['ok']) {
                 $lastError = $put['error'];
                 return null;
@@ -482,7 +500,7 @@ class FileStore
             $folder = NextcloudGroupFolderService::ensureFamilyFolder($familyId, $error);
             if (!$folder) return null;
             $destPath = self::nextcloudFolder($newModule) . '/' . self::nextcloudFilename($source['original_name'] ?? null, $ext);
-            $copy = NextcloudFileClient::copyFile($folder['mount_point'], $source['path'], $destPath);
+            $copy = NextcloudFileClient::copyFile($folder['mount_point'], $source['path'], $destPath, self::actorFor($userId));
             if (!$copy['ok']) return null;
 
             $srcCache = self::cacheDir((int)$source['family_id']) . '/' . $source['path'];

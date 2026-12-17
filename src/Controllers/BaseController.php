@@ -144,6 +144,28 @@ class BaseController
         exit;
     }
 
+    /**
+     * Affiche l'écran "Connecter mon espace de stockage" à la place du module si ce membre n'a
+     * pas encore connecté son propre accès Nextcloud (voir FileStore::actorFor()/
+     * SettingsController::connectNextcloudStorage) — sans quoi ses écritures passeraient par le
+     * compte admin partagé plutôt que sa propre identité. Sans effet si le backend fichiers
+     * Nextcloud n'est pas actif (stockage local — pas de notion d'identité par membre).
+     *
+     * @return bool true si bloqué — l'appelant doit `return;` immédiatement après.
+     */
+    protected function blockedWithoutNextcloudStorage(string $pageTitle): bool
+    {
+        if (!\App\Core\FileStore::nextcloudFilesEnabled()) return false;
+        $user = Session::user();
+        if (!$user || User::hasNextcloudAppPassword((int)$user['id'])) return false;
+
+        ob_start();
+        require BASE_PATH . '/templates/partials/connect_nextcloud_storage.php';
+        $content = ob_get_clean();
+        require BASE_PATH . '/templates/layout.php';
+        return true;
+    }
+
     protected function requireAdmin(): void
     {
         $this->requireAuth();
