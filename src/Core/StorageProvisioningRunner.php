@@ -107,6 +107,16 @@ class StorageProvisioningRunner
         // Sans cette étape, le membre ne verrait jamais le Group Folder partagé de sa famille
         // apparaître dans son propre espace Nextcloud (un Group Folder ne se monte que pour les
         // comptes membres du groupe assigné, vérifié contre une instance réelle).
+        //
+        // Best-effort, jamais bloquant pour ce job : juste après la création de son compte LDAP,
+        // Nextcloud ne connaît souvent pas encore ce membre (un compte LDAP n'est provisionné
+        // côté Nextcloud qu'à sa toute première connexion — erreur OCS 103, "utilisateur
+        // introuvable", vérifiée en situation réelle). Faire échouer provision_ldap ici le
+        // ferait retenter indéfiniment une étape qui ne peut réussir qu'après ce premier login —
+        // sans jamais progresser, puisque la création LDAP elle-même (le but de ce job) a déjà
+        // réussi. ensureFamilyFolder() réessaie déjà best-effort ce rattachement à chaque
+        // provisioning ultérieur de la famille (voir ensureAllMembersInGroup) : ce membre y sera
+        // automatiquement rattrapé dès qu'il existera côté Nextcloud.
         if (FileStore::nextcloudFilesEnabled()) {
             $groupError = null;
             // Voir users.nextcloud_username : rare cas de collision d'uid où Nextcloud a dû
@@ -114,8 +124,7 @@ class StorageProvisioningRunner
             // uid LDAP) ne correspond alors plus à aucun compte Nextcloud réel.
             $nextcloudUsername = $user['nextcloud_username'] ?: $externalUsername;
             if (!NextcloudGroupFolderService::addMemberToFamilyGroup((int)$user['family_id'], $nextcloudUsername, $groupError)) {
-                $error = $groupError ?: "Ajout au groupe Nextcloud de la famille échoué.";
-                return false;
+                error_log('StorageProvisioningRunner: ajout au groupe Nextcloud différé pour ' . $nextcloudUsername . ' (famille ' . $user['family_id'] . ') : ' . ($groupError ?: 'erreur inconnue'));
             }
         }
 
