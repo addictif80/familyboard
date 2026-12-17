@@ -111,6 +111,16 @@ class NextcloudGroupFolderService
         $statuscode = (int)($body['ocs']['meta']['statuscode'] ?? 0);
         $ok = $status >= 200 && $status < 300 && in_array($statuscode, [100, 200], true);
         $message = trim($body['ocs']['meta']['message'] ?? '');
+        // Voir App\Core\NextcloudService::request() pour le détail : l'app Group Folders exige
+        // elle aussi une confirmation de mot de passe récente pour TOUTE action de création/
+        // gestion de dossier — y compris la toute première (POST /folders), vérifié en conditions
+        // réelles — jamais posée par une connexion via mot de passe d'application.
+        if (!$ok && ($status === 403 || $statuscode === 403) && stripos($message, 'password confirmation') !== false) {
+            $message = 'Mot de passe de confirmation requis par Nextcloud : le mot de passe '
+                . "administrateur configuré est probablement un mot de passe d'application. "
+                . 'Utilisez le vrai mot de passe du compte (Nextcloud ne confirme jamais un mot '
+                . 'de passe d\'application pour la création/gestion des Group Folders).';
+        }
         return [
             'ok'     => $ok,
             'status' => $status,

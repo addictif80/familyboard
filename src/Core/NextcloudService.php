@@ -4,9 +4,22 @@ namespace App\Core;
 use App\Models\StorageSettings;
 
 /**
- * Client minimal pour l'API OCS Provisioning de Nextcloud (authentification Basic avec un
- * compte admin, ou de préférence un mot de passe d'application Nextcloud dédié) — utilisé
- * uniquement pour appliquer un quota par utilisateur, jamais pour gérer des fichiers.
+ * Client minimal pour l'API OCS Provisioning de Nextcloud (authentification Basic) — utilisé
+ * pour appliquer un quota par utilisateur, et (voir NextcloudGroupFolderService) pour créer et
+ * gérer les groupes/Group Folders famille.
+ *
+ * Le mot de passe du compte admin DOIT être son vrai mot de passe de connexion, PAS un mot de
+ * passe d'application : Nextcloud exige une "confirmation de mot de passe" récente (session
+ * `last-password-confirm`) pour toute action sensible (ajouter un utilisateur à un groupe, créer
+ * un Group Folder, lui assigner un groupe, déléguer sa gestion — voir
+ * #[PasswordConfirmationRequired] côté Nextcloud, provisioning_api et groupfolders) — et cette
+ * confirmation n'est JAMAIS posée par une connexion via mot de passe d'application
+ * (OC\User\Session::tryBasicAuthLogin ne l'enregistre que pour une connexion par le vrai mot de
+ * passe). Avec un mot de passe d'application, ces appels échouent silencieusement (capturés en
+ * best-effort ailleurs, voir StorageProvisioningRunner) avec "Password confirmation is required"
+ * — vérifié en conditions réelles (instance de test dédiée) : le Group Folder d'une famille n'est
+ * alors JAMAIS créé. Voir self::request() qui détecte ce cas précis et retourne un message
+ * explicite plutôt que l'erreur générique.
  *
  * Le compte Nextcloud lui-même n'est jamais créé par FamilyBoard : si Nextcloud est configuré
  * (côté NAS, hors de cette appli) pour s'authentifier contre le même Serveur LDAP Synology (voir
@@ -73,6 +86,17 @@ class NextcloudService
         // "message" existe parfois mais vide (ex. un rejet par une politique de mot de passe
         // sans message dédié) — ?? ne couvre que la clé absente/null, jamais une chaîne vide.
         $message = trim($body['ocs']['meta']['message'] ?? '');
+        // Cas précis et fréquent (voir docblock de classe) : le mot de passe admin configuré est
+        // un mot de passe d'application plutôt que le vrai mot de passe du compte — Nextcloud le
+        // refuse pour toute action sensible avec ce message exact, quel que soit l'appel. Un
+        // message explicite ici évite qu'un admin cherche la cause ailleurs (droits, réseau...).
+        if (!$ok && ($status === 403 || $statuscode === 403) && stripos($message, 'password confirmation') !== false) {
+            $message = 'Mot de passe de confirmation requis par Nextcloud : le mot de passe '
+                . "administrateur configuré est probablement un mot de passe d'application. "
+                . 'Utilisez le vrai mot de passe du compte (Nextcloud ne confirme jamais un mot '
+                . 'de passe d\'application pour les actions sensibles — création/gestion de '
+                . 'groupes et de Group Folders).';
+        }
         return [
             'ok'     => $ok,
             'status' => $status,

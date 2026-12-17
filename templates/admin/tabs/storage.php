@@ -509,7 +509,13 @@
                 <input type="text" name="nextcloud_admin_user" value="<?= htmlspecialchars($storageSettings['nextcloud_admin_user'] ?? '') ?>" autocomplete="off">
             </div>
             <div class="form-group">
-                <label>Mot de passe (de préférence un mot de passe d'application Nextcloud dédié)</label>
+                <label>Mot de passe</label>
+                <small style="color:var(--text-muted);display:block;margin-bottom:.3rem">
+                    Le <strong>vrai</strong> mot de passe du compte, PAS un mot de passe d'application : Nextcloud exige
+                    une confirmation de mot de passe récente pour créer/gérer les groupes et les Group Folders
+                    familiaux, confirmation qu'un mot de passe d'application ne peut jamais fournir (toutes ces
+                    actions échoueraient silencieusement avec "Password confirmation is required").
+                </small>
                 <?php if (!empty($storageSettings['nextcloud_admin_password'])): ?>
                     <input type="text" value="•••••••••••••• (enregistré)" disabled>
                     <details style="margin-top:.4rem">
