@@ -3,50 +3,53 @@ $pageTitle = 'Repas';
 $extraJs   = ['meals.js'];
 ob_start();
 ?>
-<div class="content-header">
-    <h2>🍽️ Planification des repas</h2>
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-        <button class="btn btn-secondary btn-sm" onclick="addWeekIngredientsToShoppingList('<?= $start ?>')">🛒 Ajouter les ingrédients à la liste de courses</button>
-        <a href="<?= BASE_URL ?>/meals?start=<?= $prevWeek ?>" class="btn btn-secondary btn-sm">← Semaine préc.</a>
-        <a href="<?= BASE_URL ?>/meals?start=<?= $nextWeek ?>" class="btn btn-secondary btn-sm">Semaine suiv. →</a>
+<div class="page-head">
+    <div class="page-head-main">
+        <span class="page-head-eyebrow">Semaine du <?= \App\Core\DateHelper::format($days[0], 'd/m') ?> au <?= \App\Core\DateHelper::format($days[6], 'd/m') ?></span>
+        <h1 class="page-head-title">🍽️ Repas de la semaine</h1>
+    </div>
+    <div class="page-head-actions">
+        <a href="<?= BASE_URL ?>/meals?start=<?= $prevWeek ?>" class="btn btn-ghost btn-sm" title="Semaine précédente">←</a>
+        <a href="<?= BASE_URL ?>/meals?start=<?= $nextWeek ?>" class="btn btn-ghost btn-sm" title="Semaine suivante">→</a>
+        <button class="btn btn-secondary btn-sm" onclick="addWeekIngredientsToShoppingList('<?= $start ?>')">🛒 Ajouter à la liste de courses</button>
+        <button class="btn btn-primary btn-sm" onclick="openRecipeModal()">+ Recette</button>
     </div>
 </div>
 
-<div class="table-scroll">
-<table class="admin-table" style="min-width:900px">
-    <thead>
-        <tr>
-            <th>Repas</th>
-            <?php foreach ($days as $d): ?>
-                <th><?= ucfirst(\App\Core\DateHelper::format($d, 'l d/m')) ?></th>
-            <?php endforeach; ?>
-        </tr>
-    </thead>
-    <tbody>
+<div class="card meal-planner">
+    <div class="meal-grid-scroll">
+    <div class="meal-grid" style="--meal-cols: <?= count($days) ?>">
+        <div class="meal-grid-corner"></div>
+        <?php $todayStr = date('Y-m-d'); ?>
+        <?php foreach ($days as $d): ?>
+            <div class="meal-day-head <?= $d === $todayStr ? 'is-today' : '' ?>">
+                <span class="dow"><?= ucfirst(\App\Core\DateHelper::format($d, 'D')) ?></span>
+                <span class="dom"><?= \App\Core\DateHelper::format($d, 'j') ?></span>
+            </div>
+        <?php endforeach; ?>
+
         <?php foreach (\App\Models\MealPlan::TYPES as $type => $label): ?>
-        <tr>
-            <td><strong><?= $label ?></strong></td>
+            <div class="meal-row-label"><?= $label ?></div>
             <?php foreach ($days as $d): ?>
                 <?php $meal = $week[$d . '_' . $type] ?? null; ?>
-                <td>
-                    <div class="meal-cell" onclick='openMealModal(<?= json_encode($d) ?>, <?= json_encode($type) ?>, <?= json_encode($label) ?>, <?= json_encode($meal) ?>)'>
-                        <?php if ($meal): ?>
-                            <?= htmlspecialchars($meal['recipe_title'] ?? $meal['custom_title'] ?? '') ?>
-                        <?php else: ?>
-                            <span style="color:var(--text-muted)">+</span>
-                        <?php endif; ?>
-                    </div>
-                </td>
+                <div class="meal-cell <?= $meal ? 'is-filled' : 'is-empty' ?> <?= $d === $todayStr ? 'is-today' : '' ?>"
+                     onclick='openMealModal(<?= json_encode($d) ?>, <?= json_encode($type) ?>, <?= json_encode($label) ?>, <?= json_encode($meal) ?>)'>
+                    <?php if ($meal): ?>
+                        <span class="meal-cell-title"><?= htmlspecialchars($meal['recipe_title'] ?? $meal['custom_title'] ?? '') ?></span>
+                    <?php else: ?>
+                        <span class="meal-cell-plus">+</span>
+                    <?php endif; ?>
+                </div>
             <?php endforeach; ?>
-        </tr>
         <?php endforeach; ?>
-    </tbody>
-</table>
+    </div>
+    </div>
 </div>
 
-<div class="content-header" style="margin-top:2rem">
-    <h2>📖 Recettes</h2>
-    <button class="btn btn-primary" onclick="openRecipeModal()">+ Nouvelle recette</button>
+<div class="page-head" style="margin-top:2rem">
+    <div class="page-head-main">
+        <h2 class="page-head-title" style="font-size:1.2rem">📖 Recettes</h2>
+    </div>
 </div>
 
 <?php if (empty($recipes)): ?>
@@ -56,15 +59,27 @@ ob_start();
     <p>Ajoutez vos recettes pour les planifier facilement dans la semaine.</p>
 </div>
 <?php else: ?>
-<div class="settings-container">
+<div class="recipe-grid">
     <?php foreach ($recipes as $r): ?>
-    <div class="card settings-section" data-recipe-id="<?= $r['id'] ?>">
-        <h3><?= htmlspecialchars($r['title']) ?> <small style="color:var(--text-muted);font-weight:400">(<?= (int)$r['servings'] ?> portions)</small></h3>
-        <pre style="white-space:pre-wrap;font-family:inherit;font-size:.85rem;color:var(--text-muted)"><?= htmlspecialchars($r['ingredients']) ?></pre>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <?php $lineCount = count(array_filter(preg_split('/\r\n|\r|\n/', trim((string)$r['ingredients'])))); ?>
+    <div class="card recipe-card" data-recipe-id="<?= $r['id'] ?>">
+        <div class="recipe-card-head">
+            <h3><?= htmlspecialchars($r['title']) ?></h3>
+            <div class="recipe-card-tags">
+                <span class="tag">🍽️ <?= (int)$r['servings'] ?> portions</span>
+                <span class="tag">🧾 <?= $lineCount ?> ingrédient<?= $lineCount > 1 ? 's' : '' ?></span>
+            </div>
+        </div>
+        <ul class="recipe-ingredients">
+            <?php foreach (array_slice(array_filter(preg_split('/\r\n|\r|\n/', (string)$r['ingredients'])), 0, 4) as $line): ?>
+                <li><?= htmlspecialchars($line) ?></li>
+            <?php endforeach; ?>
+            <?php if ($lineCount > 4): ?><li class="more">+ <?= $lineCount - 4 ?> autre(s)</li><?php endif; ?>
+        </ul>
+        <div class="recipe-card-actions">
             <button class="btn btn-secondary btn-sm" onclick='openRecipeModal(<?= json_encode($r) ?>)'>✏️ Modifier</button>
-            <button class="btn btn-secondary btn-sm" onclick="addIngredientsToShoppingList(<?= $r['id'] ?>)">🛒 Ajouter à la liste de courses</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteRecipe(<?= $r['id'] ?>)">Supprimer</button>
+            <button class="btn btn-secondary btn-sm" onclick="addIngredientsToShoppingList(<?= $r['id'] ?>)">🛒 Courses</button>
+            <button class="btn btn-icon-sm" onclick="deleteRecipe(<?= $r['id'] ?>)" title="Supprimer">🗑</button>
         </div>
     </div>
     <?php endforeach; ?>
@@ -143,9 +158,47 @@ ob_start();
 </div>
 
 <style>
-.meal-cell { min-height: 2.2rem; padding: .3rem .5rem; cursor: pointer; border-radius: 6px; font-size: .82rem; transition: background .15s, transform .15s cubic-bezier(.3,1.5,.5,1); }
-.meal-cell:hover { background: var(--bg); transform: scale(1.03); }
-.table-scroll { overflow-x: auto; }
+.meal-planner { padding: 1.1rem; }
+.meal-grid-scroll { overflow-x: auto; }
+.meal-grid {
+    display: grid;
+    grid-template-columns: 90px repeat(var(--meal-cols), minmax(118px, 1fr));
+    gap: 8px;
+    min-width: 760px;
+}
+.meal-grid-corner { }
+.meal-day-head {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding-bottom: 6px; color: var(--text-muted);
+}
+.meal-day-head .dow { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.meal-day-head .dom { font-family: var(--font-display); font-size: 1.1rem; color: var(--text); }
+.meal-day-head.is-today .dom {
+    display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; margin: 0 auto;
+}
+.meal-row-label {
+    display: flex; align-items: center; font-weight: 700; font-size: .85rem; color: var(--text-muted);
+    padding: 4px 2px;
+}
+.meal-cell {
+    min-height: 64px; padding: .5rem .6rem; cursor: pointer; border-radius: var(--radius-sm);
+    font-size: .82rem; transition: transform .15s cubic-bezier(.3,1.5,.5,1), border-color .15s, box-shadow .15s;
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.meal-cell:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: var(--primary-light); }
+.meal-cell.is-empty { border-style: dashed; color: var(--text-muted); }
+.meal-cell.is-empty .meal-cell-plus { font-size: 1.1rem; }
+.meal-cell.is-filled { background: var(--primary-soft); border-color: transparent; font-weight: 600; color: var(--primary-dark); line-height: 1.25; }
+.meal-cell.is-today { outline: 1.5px solid color-mix(in srgb, var(--primary) 35%, transparent); outline-offset: -1px; }
+
+.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.recipe-card { padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .7rem; }
+.recipe-card-head h3 { font-size: 1rem; margin: 0 0 .4rem; }
+.recipe-card-tags { display: flex; gap: .4rem; flex-wrap: wrap; }
+.recipe-ingredients { list-style: none; padding: 0; margin: 0; font-size: .82rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 3px; }
+.recipe-ingredients .more { font-style: italic; }
+.recipe-card-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: auto; padding-top: .3rem; }
 </style>
 
 <?php

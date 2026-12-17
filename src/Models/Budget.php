@@ -73,7 +73,7 @@ class Budget
     {
         return Database::insert(
             'INSERT INTO budget_transactions (family_id, user_id, category_id, account_id, title, amount, type, date, notes) VALUES (?,?,?,?,?,?,?,?,?)',
-            [$familyId, $userId, $data['category_id'] ?? null, $data['account_id'] ?? null, $data['title'], $data['amount'], $data['type'], $data['date'], $data['notes'] ?? null]
+            [$familyId, $userId, $data['category_id'] ?? null, $data['account_id'] ?? null, $data['title'], abs((float)$data['amount']), $data['type'], $data['date'], $data['notes'] ?? null]
         );
     }
 
@@ -81,7 +81,7 @@ class Budget
     {
         Database::execute(
             'UPDATE budget_transactions SET category_id=?, account_id=?, title=?, amount=?, type=?, date=?, notes=? WHERE id=?',
-            [$data['category_id'] ?? null, $data['account_id'] ?? null, $data['title'], $data['amount'], $data['type'], $data['date'], $data['notes'] ?? null, $id]
+            [$data['category_id'] ?? null, $data['account_id'] ?? null, $data['title'], abs((float)$data['amount']), $data['type'], $data['date'], $data['notes'] ?? null, $id]
         );
     }
 
