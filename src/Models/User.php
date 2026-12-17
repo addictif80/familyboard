@@ -153,6 +153,34 @@ class User
         Database::execute('UPDATE users SET ldap_username = ?, ldap_resolved_username = NULL WHERE id = ?', [$ldapUsername, $id]);
     }
 
+    /** Mot de passe d'application Nextcloud du membre (chiffré, voir App\Core\Crypto) — permet à
+     *  FamilyBoard d'agir dans Nextcloud avec l'identité réelle de ce membre plutôt qu'avec le
+     *  compte admin partagé (voir NextcloudService::mintAppPassword()). */
+    public static function setNextcloudAppPassword(int $id, ?string $plainAppPassword): void
+    {
+        Database::execute(
+            'UPDATE users SET nextcloud_app_password = ? WHERE id = ?',
+            [$plainAppPassword === null ? null : \App\Core\Crypto::encrypt($plainAppPassword), $id]
+        );
+    }
+
+    /** @return string|null Le mot de passe d'application en clair, ou null si jamais connecté
+     *  (voir setNextcloudAppPassword()) ou si déchiffrement impossible (clé applicative changée). */
+    public static function getNextcloudAppPassword(int $id): ?string
+    {
+        $row = Database::fetch('SELECT nextcloud_app_password FROM users WHERE id = ?', [$id]);
+        if (!$row || !$row['nextcloud_app_password']) return null;
+        return \App\Core\Crypto::decrypt($row['nextcloud_app_password']);
+    }
+
+    /** Coût nul (pas de déchiffrement) pour savoir si un module doit afficher l'écran "Connecter
+     *  mon espace de stockage" à la place de son contenu habituel. */
+    public static function hasNextcloudAppPassword(int $id): bool
+    {
+        $row = Database::fetch('SELECT nextcloud_app_password FROM users WHERE id = ?', [$id]);
+        return (bool)($row['nextcloud_app_password'] ?? null);
+    }
+
     /** Décision admin pour un conflit de uid LDAP détecté lors de la migration (voir
      *  AdminController::resolveStorageLdapMigration) — appliquée à la prochaine connexion. */
     public static function setLdapResolvedUsername(int $id, string $ldapUsername): void

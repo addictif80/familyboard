@@ -1,0 +1,11 @@
+-- Mot de passe d'application Nextcloud par membre (chiffré, voir App\Core\Crypto) : permet à
+-- FamilyBoard d'agir dans Nextcloud (documents, albums, calendrier, contacts) avec l'identité
+-- réelle du membre plutôt qu'avec le compte technique admin partagé — réduit la portée d'une
+-- éventuelle fuite des identifiants admin stockés (accès à toutes les familles) à seulement les
+-- membres n'ayant jamais connecté leur propre espace.
+--
+-- Obtenu via l'endpoint OCS "getapppassword" de Nextcloud, authentifié avec les identifiants
+-- réels du membre (jamais stockés en clair) — ce qui a aussi pour effet de déclencher une vraie
+-- authentification LDAP côté Nextcloud, donc la résolution normale du compte (voir
+-- App\Core\NextcloudService, docblock de classe, sur la résolution tardive des comptes LDAP).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS nextcloud_app_password TEXT NULL DEFAULT NULL;

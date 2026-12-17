@@ -241,4 +241,61 @@ class NextcloudService
     {
         self::request('PUT', '/cloud/users/' . rawurlencode($username) . '/disable');
     }
+
+    /**
+     * Authentifie une requête OCS avec les identifiants RÉELS d'un membre (jamais ceux du compte
+     * admin) pour obtenir un mot de passe d'application Nextcloud — à stocker chiffré (voir
+     * users.nextcloud_app_password) et réutiliser ensuite pour agir dans Nextcloud avec
+     * l'identité propre de ce membre plutôt qu'avec le compte technique partagé.
+     *
+     * Effet de bord important : cet appel authentifie réellement le compte contre le backend
+     * LDAP de Nextcloud, exactement comme une connexion normale — ce qui déclenche la résolution
+     * tardive du compte LDAP côté Nextcloud (voir docblock de classe) sans jamais avoir besoin
+     * d'ouvrir l'interface Nextcloud elle-même.
+     *
+     * $plainPassword n'est jamais journalisé ni conservé au-delà de cet appel.
+     */
+    public static function mintAppPassword(string $username, string $plainPassword, ?string &$error = null): ?string
+    {
+        $settings = StorageSettings::get();
+        if (!$settings['nextcloud_url']) {
+            $error = 'Nextcloud non configuré.';
+            return null;
+        }
+
+        $url = rtrim($settings['nextcloud_url'], '/') . '/ocs/v2.php/core/getapppassword?format=json';
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => self::TIMEOUT,
+            CURLOPT_USERPWD        => $username . ':' . $plainPassword,
+            CURLOPT_HTTPHEADER     => ['OCS-APIRequest: true', 'Accept: application/json'],
+            CURLOPT_USERAGENT      => 'FamilyBoard/1.0',
+            CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
+            CURLOPT_FORBID_REUSE   => true,
+            CURLOPT_FRESH_CONNECT  => true,
+        ]);
+        $response = curl_exec($ch);
+        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+
+        if ($response === false) {
+            $error = 'Connexion impossible : ' . $curlError;
+            return null;
+        }
+        $body = json_decode($response, true);
+        $statuscode = (int)($body['ocs']['meta']['statuscode'] ?? 0);
+        if ($status < 200 || $status >= 300 || !in_array($statuscode, [100, 200], true)) {
+            $message = trim($body['ocs']['meta']['message'] ?? '');
+            $error = $message !== '' ? $message : "Erreur API Nextcloud (HTTP $status, code OCS $statuscode).";
+            return null;
+        }
+        $appPassword = $body['ocs']['data']['apppassword'] ?? null;
+        if (!$appPassword) {
+            $error = 'Réponse Nextcloud inattendue (champ apppassword absent).';
+            return null;
+        }
+        return $appPassword;
+    }
 }
