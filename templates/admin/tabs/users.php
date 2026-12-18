@@ -101,6 +101,13 @@
                     <?php if ($u['storage_quota_unlimited']): ?>
                         <span class="badge" title="Quota de stockage perso illimité (Go/Synology/Nextcloud)">♾️ Stockage illimité</span>
                     <?php endif; ?>
+                    <?php if (!$u['ldap_username']): ?>
+                        <span class="badge" title="Pas encore de compte LDAP provisionné (se fait à la prochaine connexion)">⏳ LDAP non provisionné</span>
+                    <?php elseif ($u['nextcloud_storage_connected']): ?>
+                        <span class="badge badge-ok" title="Mot de passe d'application Nextcloud enregistré — Documents/Albums/Calendrier/Contacts écrivent sous sa propre identité">☁️ Espace connecté</span>
+                    <?php else: ?>
+                        <span class="badge badge-danger" title="N'a pas encore cliqué sur « Connecter mon espace de stockage » (Documents/Albums/Calendrier/Contacts) — son compte n'est pas non plus encore résolu côté Nextcloud (quota, synchro calendrier/contacts ignorés)">☁️ Espace non connecté</span>
+                    <?php endif; ?>
                 </td>
                 <td style="white-space:nowrap">
                     <?= $u['last_login_at'] ? date('d/m/Y H:i', strtotime($u['last_login_at'])) : '<span style="color:var(--text-muted)">Jamais</span>' ?>

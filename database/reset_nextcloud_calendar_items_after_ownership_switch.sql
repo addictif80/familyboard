@@ -1,0 +1,16 @@
+-- La bascule du calendrier Nextcloud vers l'identité propre de chaque membre (voir
+-- App\Core\NextcloudCalendarSync, calendrier "familyboard" possédé par le membre lui-même au
+-- lieu du compte technique partagé) a changé la CIBLE de la synchronisation (un calendrier
+-- Nextcloud flambant neuf par membre) sans que l'état de réconciliation déjà en base
+-- (nextcloud_calendar_items, indexé par user_id seulement, pas par calendrier cible) ne soit
+-- remis à zéro. Conséquence : un membre ayant déjà des événements synchronisés vers l'ancien
+-- calendrier partagé (compte technique) se retrouve avec un hash déjà "connu" en base — la
+-- réconciliation (comparaison de hash) croit alors que ces événements sont déjà présents dans
+-- son NOUVEAU calendrier (vide, car jamais écrit) et ne les y pousse jamais.
+--
+-- Vider cette table force une réconciliation complète au prochain passage : chaque événement
+-- désiré redevient "nouveau" pour la détection, donc repoussé vers le calendrier qui appartient
+-- réellement au membre. Aucune perte de données : la base FamilyBoard (events, garde partagée,
+-- congés...) reste la seule source de vérité, cette table ne fait que suivre ce qui a déjà été
+-- exporté vers Nextcloud.
+TRUNCATE TABLE nextcloud_calendar_items;
