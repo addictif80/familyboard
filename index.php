@@ -665,6 +665,7 @@ $router->get('/admin', [AdminController::class, 'index']);
 $router->post('/admin/users/:id/block', [AdminController::class, 'blockUser']);
 $router->post('/admin/users/:id/unblock', [AdminController::class, 'unblockUser']);
 $router->post('/admin/users/:id/storage-unlimited', [AdminController::class, 'setUserStorageUnlimited']);
+$router->post('/admin/users/:id/nextcloud-username', [AdminController::class, 'setUserNextcloudUsername']);
 $router->post('/admin/users/:id/delete', [AdminController::class, 'deleteUserAccount']);
 $router->post('/admin/deleted-users/:id/purge', [AdminController::class, 'purgeDeletedUser']);
 $router->post('/admin/deleted-users/:id/resend-report', [AdminController::class, 'resendDeletedUserReport']);

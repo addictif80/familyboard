@@ -108,6 +108,18 @@
                     <?php else: ?>
                         <span class="badge badge-danger" title="N'a pas encore cliqué sur « Connecter mon espace de stockage » (Documents/Albums/Calendrier/Contacts) — son compte n'est pas non plus encore résolu côté Nextcloud (quota, synchro calendrier/contacts ignorés)">☁️ Espace non connecté</span>
                     <?php endif; ?>
+                    <?php if ($u['ldap_username']): ?>
+                    <details style="margin-top:.3rem;font-size:.75rem">
+                        <summary style="cursor:pointer;color:var(--text-muted)" title="À renseigner uniquement si Nextcloud répond « Principal with name <uid> not found » malgré un espace connecté — voir occ ldap:check-user et la table oc_ldap_user_mapping côté Nextcloud">
+                            Nom Nextcloud<?= $u['nextcloud_username'] ? ' : ' . htmlspecialchars($u['nextcloud_username']) : '' ?>
+                        </summary>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/users/<?= $u['id'] ?>/nextcloud-username" style="display:flex;gap:.3rem;margin-top:.3rem">
+                            <?= \App\Core\Csrf::field() ?>
+                            <input type="text" name="nextcloud_username" value="<?= htmlspecialchars($u['nextcloud_username'] ?? '') ?>" placeholder="<?= htmlspecialchars($u['ldap_username']) ?> (= uid LDAP, cas normal)" style="font-size:.78rem;padding:.2rem .4rem;border:1px solid var(--border);border-radius:4px;width:160px">
+                            <button type="submit" class="btn btn-secondary btn-sm">OK</button>
+                        </form>
+                    </details>
+                    <?php endif; ?>
                 </td>
                 <td style="white-space:nowrap">
                     <?= $u['last_login_at'] ? date('d/m/Y H:i', strtotime($u['last_login_at'])) : '<span style="color:var(--text-muted)">Jamais</span>' ?>

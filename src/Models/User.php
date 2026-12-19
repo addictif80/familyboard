@@ -181,6 +181,24 @@ class User
         return (bool)($row['nextcloud_app_password'] ?? null);
     }
 
+    /** Identifiant Nextcloud RÉEL de ce membre pour toute action agissant sous sa propre identité
+     *  (WebDAV, CalDAV, CardDAV) — retombe sur users.ldap_username dans l'immense majorité des
+     *  cas, sauf si users.nextcloud_username est renseigné (voir
+     *  database/add_nextcloud_username_override.sql) : rare collision d'uid où Nextcloud a dû
+     *  renommer son compte interne avec un suffixe numérique. Se tromper ici fait échouer toute
+     *  action pour ce membre avec "Principal with name <uid LDAP> not found" côté Nextcloud,
+     *  puisque ce uid n'existe tout simplement pas sous ce nom-là en interne — observé en
+     *  conditions réelles. */
+    public static function nextcloudUsername(array $user): ?string
+    {
+        return $user['nextcloud_username'] ?: ($user['ldap_username'] ?? null);
+    }
+
+    public static function setNextcloudUsernameOverride(int $id, ?string $nextcloudUsername): void
+    {
+        Database::execute('UPDATE users SET nextcloud_username = ? WHERE id = ?', [$nextcloudUsername ?: null, $id]);
+    }
+
     /** Décision admin pour un conflit de uid LDAP détecté lors de la migration (voir
      *  AdminController::resolveStorageLdapMigration) — appliquée à la prochaine connexion. */
     public static function setLdapResolvedUsername(int $id, string $ldapUsername): void

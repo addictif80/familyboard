@@ -189,7 +189,7 @@ class AdminController extends BaseController
         // Colonnes explicites (jamais SELECT u.*) : évite qu'un futur ajout de colonne sensible
         // (mot de passe, secret TOTP...) ne se retrouve exposé sans y penser dans ce tableau.
         $users        = Database::fetchAll(
-            'SELECT u.id, u.family_id, u.name, u.email, u.role, u.blocked_at, u.blocked_reason, u.storage_quota_unlimited, u.created_at, u.last_login_at, u.ldap_username, (u.nextcloud_app_password IS NOT NULL) as nextcloud_storage_connected, f.name as family_name
+            'SELECT u.id, u.family_id, u.name, u.email, u.role, u.blocked_at, u.blocked_reason, u.storage_quota_unlimited, u.created_at, u.last_login_at, u.ldap_username, u.nextcloud_username, (u.nextcloud_app_password IS NOT NULL) as nextcloud_storage_connected, f.name as family_name
              FROM users u JOIN families f ON f.id=u.family_id ORDER BY u.blocked_at IS NULL DESC, u.created_at DESC'
         );
         $blockedIps   = Database::fetchAll('SELECT * FROM blocked_ips ORDER BY created_at DESC');
@@ -511,6 +511,22 @@ class AdminController extends BaseController
         $this->requireSuperAdmin();
         \App\Models\User::setStorageUnlimited((int)$params['id'], !empty($_POST['enabled']));
         $this->redirect('/admin?tab=users&msg=storage_unlimited_updated');
+    }
+
+    /**
+     * Rare cas de collision d'uid LDAP où Nextcloud a renommé son compte interne avec un
+     * suffixe numérique (voir users.nextcloud_username, database/add_nextcloud_username_override.sql)
+     * — sans ce réglage, toute action Documents/Albums/Calendrier/Contacts de ce membre échoue
+     * avec "Principal with name <uid LDAP> not found" côté Nextcloud (vérifié en conditions
+     * réelles). Se vérifie via `occ ldap:check-user` + la table oc_ldap_user_mapping côté
+     * Nextcloud — jamais devinable à l'avance depuis FamilyBoard.
+     */
+    public function setUserNextcloudUsername(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $value = trim($_POST['nextcloud_username'] ?? '');
+        \App\Models\User::setNextcloudUsernameOverride((int)$params['id'], $value !== '' ? $value : null);
+        $this->redirect('/admin?tab=users&msg=nextcloud_username_updated');
     }
 
     /**

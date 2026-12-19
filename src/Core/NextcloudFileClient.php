@@ -35,7 +35,10 @@ class NextcloudFileClient
     {
         $settings = StorageSettings::get();
         if (!$settings['nextcloud_url']) return null;
-        $username = $actAs['username'] ?? $settings['nextcloud_admin_user'] ?? null;
+        // 'pathUsername' (espace DAV réel, voir FileStore::actorFor()) si fourni, sinon 'username'
+        // (admin, ou appel historique sans la distinction) — jamais l'inverse : le chemin DAV
+        // doit utiliser le nom interne Nextcloud, pas forcément égal à l'identifiant de connexion.
+        $username = $actAs['pathUsername'] ?? $actAs['username'] ?? $settings['nextcloud_admin_user'] ?? null;
         if (!$username) return null;
         return rtrim($settings['nextcloud_url'], '/') . '/remote.php/dav/files/'
             . rawurlencode($username) . '/' . rawurlencode($mountPoint) . '/';

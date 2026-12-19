@@ -51,9 +51,10 @@ class NextcloudContactSync
             return $result;
         }
         $actAs = ['username' => $founder['ldap_username'], 'password' => $appPassword];
+        $davUsername = User::nextcloudUsername($founder); // espace DAV réel — distinct en cas de collision d'uid (voir User::nextcloudUsername())
 
         $addressBookError = null;
-        if (!NextcloudCardDavClient::ensureAddressBook($founder['ldap_username'], $actAs, $addressBookError)) {
+        if (!NextcloudCardDavClient::ensureAddressBook($davUsername, $actAs, $addressBookError)) {
             $result['error'] = 'Impossible de créer/joindre le carnet d\'adresses Nextcloud : ' . ($addressBookError ?: 'erreur inconnue') . '.';
             return $result;
         }
@@ -64,12 +65,12 @@ class NextcloudContactSync
         foreach ($desired as $uid => $vcard) {
             $hash = hash('sha256', $vcard);
             if (!isset($tracked[$uid])) {
-                if (NextcloudCardDavClient::putContact($founder['ldap_username'], $actAs, $uid, $vcard)) {
+                if (NextcloudCardDavClient::putContact($davUsername, $actAs, $uid, $vcard)) {
                     NextcloudContactItem::upsert($familyId, $uid, $hash);
                     $result['pushed']++;
                 }
             } elseif ($tracked[$uid] !== $hash) {
-                if (NextcloudCardDavClient::putContact($founder['ldap_username'], $actAs, $uid, $vcard)) {
+                if (NextcloudCardDavClient::putContact($davUsername, $actAs, $uid, $vcard)) {
                     NextcloudContactItem::upsert($familyId, $uid, $hash);
                     $result['updated']++;
                 }
@@ -78,7 +79,7 @@ class NextcloudContactSync
 
         foreach ($tracked as $uid => $hash) {
             if (!isset($desired[$uid])) {
-                if (NextcloudCardDavClient::deleteContact($founder['ldap_username'], $actAs, $uid)) {
+                if (NextcloudCardDavClient::deleteContact($davUsername, $actAs, $uid)) {
                     NextcloudContactItem::delete($familyId, $uid);
                     $result['deleted']++;
                 }
