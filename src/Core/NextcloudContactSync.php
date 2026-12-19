@@ -52,8 +52,9 @@ class NextcloudContactSync
         }
         $actAs = ['username' => $founder['ldap_username'], 'password' => $appPassword];
 
-        if (!NextcloudCardDavClient::ensureAddressBook($founder['ldap_username'], $actAs)) {
-            $result['error'] = 'Impossible de créer/joindre le carnet d\'adresses Nextcloud.';
+        $addressBookError = null;
+        if (!NextcloudCardDavClient::ensureAddressBook($founder['ldap_username'], $actAs, $addressBookError)) {
+            $result['error'] = 'Impossible de créer/joindre le carnet d\'adresses Nextcloud : ' . ($addressBookError ?: 'erreur inconnue') . '.';
             return $result;
         }
 
