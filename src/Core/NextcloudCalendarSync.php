@@ -37,7 +37,8 @@ class NextcloudCalendarSync
             $result['skipped'] = true;
             return $result;
         }
-        $username = $user['ldap_username'];
+        $username = $user['ldap_username']; // identifiant de connexion (toujours l'uid LDAP, le seul résolu via LDAP)
+        $davUsername = User::nextcloudUsername($user); // espace DAV réel — distinct en cas de collision d'uid (voir docblock de la méthode)
 
         $appPassword = User::getNextcloudAppPassword((int)$user['id']);
         if (!$appPassword) {
@@ -49,7 +50,7 @@ class NextcloudCalendarSync
         $actAs = ['username' => $username, 'password' => $appPassword];
 
         $calendarError = null;
-        if (!NextcloudCalDavClient::ensureCalendar($username, $actAs, $calendarError)) {
+        if (!NextcloudCalDavClient::ensureCalendar($davUsername, $actAs, $calendarError)) {
             $result['error'] = 'Impossible de créer/joindre le calendrier Nextcloud : ' . ($calendarError ?: 'erreur inconnue') . '.';
             return $result;
         }
@@ -60,12 +61,12 @@ class NextcloudCalendarSync
         foreach ($desired as $uid => $vevent) {
             $hash = hash('sha256', $vevent);
             if (!isset($tracked[$uid])) {
-                if (NextcloudCalDavClient::putEvent($username, $actAs, $uid, self::wrapVevent($vevent))) {
+                if (NextcloudCalDavClient::putEvent($davUsername, $actAs, $uid, self::wrapVevent($vevent))) {
                     \App\Models\NextcloudCalendarItem::upsert((int)$user['id'], $uid, $hash);
                     $result['pushed']++;
                 }
             } elseif ($tracked[$uid] !== $hash) {
-                if (NextcloudCalDavClient::putEvent($username, $actAs, $uid, self::wrapVevent($vevent))) {
+                if (NextcloudCalDavClient::putEvent($davUsername, $actAs, $uid, self::wrapVevent($vevent))) {
                     \App\Models\NextcloudCalendarItem::upsert((int)$user['id'], $uid, $hash);
                     $result['updated']++;
                 }
@@ -74,7 +75,7 @@ class NextcloudCalendarSync
 
         foreach ($tracked as $uid => $hash) {
             if (!isset($desired[$uid])) {
-                if (NextcloudCalDavClient::deleteEvent($username, $actAs, $uid)) {
+                if (NextcloudCalDavClient::deleteEvent($davUsername, $actAs, $uid)) {
                     \App\Models\NextcloudCalendarItem::delete((int)$user['id'], $uid);
                     $result['deleted']++;
                 }

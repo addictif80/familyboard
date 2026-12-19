@@ -149,9 +149,16 @@ class FileStore
         if (!$userId) return null;
         $appPassword = \App\Models\User::getNextcloudAppPassword($userId);
         if (!$appPassword) return null;
-        $ldapUsername = \App\Models\User::findById($userId)['ldap_username'] ?? null;
+        $user = \App\Models\User::findById($userId);
+        $ldapUsername = $user['ldap_username'] ?? null;
         if (!$ldapUsername) return null;
-        return ['username' => $ldapUsername, 'password' => $appPassword];
+        // 'username' authentifie (doit rester l'uid LDAP, le seul que Nextcloud sait résoudre via
+        // LDAP) ; 'pathUsername' adresse l'espace DAV réel du membre — distinct en cas de
+        // collision d'uid résolue par Nextcloud avec un suffixe numérique (voir
+        // User::nextcloudUsername(), rencontré en conditions réelles : sans cette distinction,
+        // Nextcloud répond "Principal with name <uid LDAP> not found", le vrai compte existant
+        // sous un autre nom en interne).
+        return ['username' => $ldapUsername, 'password' => $appPassword, 'pathUsername' => \App\Models\User::nextcloudUsername($user)];
     }
 
     private static function writeLocalCache(int $familyId, string $remotePath, string $content): void
