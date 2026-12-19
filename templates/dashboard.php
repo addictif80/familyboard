@@ -672,6 +672,7 @@ var _hasWeeklyDigest = <?= $weeklyDigest ? 'true' : 'false' ?>;
 var _quickAccessAll = <?= json_encode($quickAccess['available']) ?>;
 </script>
 <script src="<?= ASSETS_URL ?>/js/dashboard.js?v=<?= APP_VERSION ?>"></script>
+<?php require BASE_PATH . '/templates/partials/admin_modal.php'; ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/layout.php';

@@ -251,6 +251,10 @@ class AdminController extends BaseController
         $editingAnnouncement = ($tab === 'announcements' && !empty($_GET['edit']))
             ? \App\Models\Announcement::getById((int)$_GET['edit']) : null;
         $testimonials = \App\Models\Testimonial::getAll();
+        $adminModals = \App\Models\AdminModal::getAll();
+        $editingAdminModal = ($tab === 'modals' && !empty($_GET['edit']))
+            ? \App\Models\AdminModal::getById((int)$_GET['edit']) : null;
+        $editingAdminModalConditions = $editingAdminModal ? \App\Models\AdminModal::getConditions((int)$editingAdminModal['id']) : [];
 
         $storageBillingEnabled = \App\Core\StorageQuota::billingEnabled();
         $storageFreeQuotaGb = \App\Core\StorageQuota::freeQuotaGb();
@@ -1988,6 +1992,84 @@ class AdminController extends BaseController
             AbhdHighlight::delete($highlight['id']);
         }
         $this->redirect('/admin?tab=highlights&msg=highlight_deleted');
+    }
+
+    // ── Modales conditionnelles du tableau de bord ──────────────────────────────
+
+    private function readAdminModalPost(): array
+    {
+        $familyIds = array_filter(array_map('intval', (array)($_POST['target_family_ids'] ?? [])));
+        return [
+            'title'             => trim($_POST['title'] ?? ''),
+            'content'           => $_POST['content'] ?? '',
+            'icon'              => trim($_POST['icon'] ?? ''),
+            'accent_color'      => trim($_POST['accent_color'] ?? ''),
+            'button_label'      => trim($_POST['button_label'] ?? ''),
+            'button_url'        => trim($_POST['button_url'] ?? ''),
+            'match_mode'        => $_POST['match_mode'] ?? 'all',
+            'target_family_ids' => $familyIds,
+            'starts_at'         => trim($_POST['starts_at'] ?? ''),
+            'ends_at'           => trim($_POST['ends_at'] ?? ''),
+            'is_active'         => !empty($_POST['is_active']),
+        ];
+    }
+
+    public function createAdminModal(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $data = $this->readAdminModalPost();
+        if (!$data['title'] || !trim(strip_tags($data['content']))) {
+            $this->redirect('/admin?tab=modals&msg=modal_invalid');
+            return;
+        }
+        $id = \App\Models\AdminModal::create($data);
+        $this->saveAdminModalConditions($id);
+        $this->redirect('/admin?tab=modals&msg=modal_saved');
+    }
+
+    public function updateAdminModal(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $id = (int)($params['id'] ?? 0);
+        if (!\App\Models\AdminModal::getById($id)) { $this->redirect('/admin?tab=modals'); return; }
+        $data = $this->readAdminModalPost();
+        if (!$data['title'] || !trim(strip_tags($data['content']))) {
+            $this->redirect('/admin?tab=modals&msg=modal_invalid');
+            return;
+        }
+        \App\Models\AdminModal::update($id, $data);
+        Database::execute('DELETE FROM admin_modal_conditions WHERE modal_id=?', [$id]);
+        $this->saveAdminModalConditions($id);
+        $this->redirect('/admin?tab=modals&msg=modal_saved');
+    }
+
+    /** Lignes condition_type[]/condition_operator[]/condition_value[] (index parallèles),
+     *  voir le constructeur de formulaire dans templates/admin/tabs/modals.php. */
+    private function saveAdminModalConditions(int $modalId): void
+    {
+        $types = (array)($_POST['condition_type'] ?? []);
+        $operators = (array)($_POST['condition_operator'] ?? []);
+        $values = (array)($_POST['condition_value'] ?? []);
+        foreach ($types as $i => $type) {
+            $type = trim((string)$type);
+            if (!$type || !isset(\App\Models\AdminModal::CONDITION_TYPES[$type])) continue;
+            \App\Models\AdminModal::addCondition($modalId, $type, (string)($operators[$i] ?? 'is'), trim((string)($values[$i] ?? '')) ?: null);
+        }
+    }
+
+    public function toggleAdminModal(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $modal = \App\Models\AdminModal::getById((int)($params['id'] ?? 0));
+        if ($modal) \App\Models\AdminModal::setActive((int)$modal['id'], !$modal['is_active']);
+        $this->redirect('/admin?tab=modals');
+    }
+
+    public function deleteAdminModal(array $params): void
+    {
+        $this->requireSuperAdmin();
+        \App\Models\AdminModal::delete((int)($params['id'] ?? 0));
+        $this->redirect('/admin?tab=modals&msg=modal_deleted');
     }
 
     // ── Liens certifiés (portail de liens de TOUTES les familles) ──────────────
