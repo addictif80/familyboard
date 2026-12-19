@@ -104,6 +104,9 @@ class Session
         // templates/layout.php) — jamais réaffiché ensuite tant qu'une nouvelle connexion
         // n'a pas eu lieu.
         $_SESSION['highlight_modal_pending'] = true;
+        // Même principe, mais consommé uniquement à l'arrivée sur le tableau de bord (voir
+        // templates/partials/admin_modal.php) — pas sur n'importe quelle page.
+        $_SESSION['admin_modal_pending'] = true;
     }
 
     /**

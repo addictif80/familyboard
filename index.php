@@ -762,6 +762,10 @@ $router->get('/admin/premium-purges/:id/export', [AdminController::class, 'viewP
 $router->post('/admin/highlights', [AdminController::class, 'createHighlight']);
 $router->post('/admin/highlights/:id', [AdminController::class, 'updateHighlight']);
 $router->post('/admin/highlights/:id/delete', [AdminController::class, 'deleteHighlight']);
+$router->post('/admin/modals', [AdminController::class, 'createAdminModal']);
+$router->post('/admin/modals/:id', [AdminController::class, 'updateAdminModal']);
+$router->post('/admin/modals/:id/toggle', [AdminController::class, 'toggleAdminModal']);
+$router->post('/admin/modals/:id/delete', [AdminController::class, 'deleteAdminModal']);
 $router->post('/admin/links', [AdminController::class, 'createCertifiedLink']);
 $router->post('/admin/links/:id', [AdminController::class, 'updateCertifiedLink']);
 $router->post('/admin/links/:id/delete', [AdminController::class, 'deleteCertifiedLink']);
