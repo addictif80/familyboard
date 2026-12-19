@@ -958,6 +958,49 @@ ob_start();
                 <a href="<?= htmlspecialchars($storageNextcloudUrl) ?>" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">☁️ Accéder à mon espace Nextcloud</a>
                 <br><span style="color:var(--text-muted);font-size:.78rem">Connectez-vous avec le même identifiant/mot de passe que FamilyBoard — vous y retrouvez vos fichiers personnels ainsi que l'espace partagé de votre famille.</span>
             </p>
+            <?php if ($myNextcloudStorageConnected): ?>
+            <p style="font-size:.82rem"><span class="badge badge-ok">☁️ Espace connecté</span> <span style="color:var(--text-muted)">— Documents, Albums, Calendrier et Contacts écrivent sous votre propre identité.</span></p>
+            <?php else: ?>
+            <div class="card" style="padding:1rem;margin-top:.75rem;border-left:3px solid var(--warning,#E67E22)">
+                <p style="margin-top:0;font-size:.85rem">
+                    <strong>⚠️ Ce lien ouvre juste Nextcloud dans un nouvel onglet</strong> — s'y connecter directement
+                    ne suffit pas pour Documents, Albums, Calendrier et Contacts : ces modules ont besoin d'une
+                    connexion séparée, ci-dessous (une seule fois).
+                </p>
+                <div class="form-group" style="text-align:left;max-width:320px">
+                    <label>Mot de passe FamilyBoard</label>
+                    <input type="password" id="settings-connect-storage-password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')settingsConnectNextcloudStorage()">
+                </div>
+                <p id="settings-connect-storage-error" style="color:var(--danger,#E74C3C);font-size:.85rem;display:none"></p>
+                <button class="btn btn-primary btn-sm" id="settings-connect-storage-btn" onclick="settingsConnectNextcloudStorage()">Connecter mon espace de stockage</button>
+            </div>
+            <script>
+            async function settingsConnectNextcloudStorage() {
+                const input = document.getElementById('settings-connect-storage-password');
+                const errorEl = document.getElementById('settings-connect-storage-error');
+                const btn = document.getElementById('settings-connect-storage-btn');
+                const password = input.value;
+                if (!password) {
+                    errorEl.textContent = 'Mot de passe requis.';
+                    errorEl.style.display = 'block';
+                    return;
+                }
+                btn.disabled = true;
+                errorEl.style.display = 'none';
+                const result = await apiFetch(BASE_URL + '/api/settings/connect-nextcloud-storage', {
+                    method: 'POST',
+                    body: JSON.stringify({ password }),
+                });
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    errorEl.textContent = result.error || 'Connexion impossible.';
+                    errorEl.style.display = 'block';
+                    btn.disabled = false;
+                }
+            }
+            </script>
+            <?php endif; ?>
             <?php endif; ?>
 
             <?php if (!empty($myStorageSubscriptions)): ?>
