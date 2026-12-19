@@ -65,14 +65,27 @@ class NextcloudCalDavClient
         return ['ok' => $status >= 200 && $status < 300, 'status' => $status, 'body' => $response, 'error' => $status >= 300 ? "HTTP $status" : ''];
     }
 
+    /** Extrait le message d'erreur SabreDAV (`<s:exception>`/`<s:message>`) d'une réponse DAV en
+     *  échec, bien plus exploitable que le code HTTP seul (ex. "OC\ServerNotAvailableException:
+     *  Lost connection to LDAP server", déjà rencontré en conditions réelles) — jamais remonté
+     *  jusqu'ici, où seul un message générique arrivait à l'admin. */
+    private static function describeFailure(array $r): string
+    {
+        if ($r['error'] && str_starts_with($r['error'], 'Connexion impossible')) return $r['error'];
+        if (preg_match('/<s:message>(.*?)<\/s:message>/s', (string)$r['body'], $m)) {
+            return trim($m[1]) . ' (HTTP ' . $r['status'] . ')';
+        }
+        return $r['error'] ?: "HTTP {$r['status']}";
+    }
+
     /** Crée le calendrier dédié de ce membre s'il n'existe pas déjà (idempotent : un calendrier
      *  déjà présent répond 405, traité comme un succès). Possédé par le membre lui-même : pas
      *  besoin de PROPPATCH de contournement ni de partage, contrairement à l'ancien modèle où le
      *  compte admin le possédait et le partageait en lecture seule. */
-    public static function ensureCalendar(string $memberUsername, array $actAs): bool
+    public static function ensureCalendar(string $memberUsername, array $actAs, ?string &$error = null): bool
     {
         $url = self::calendarUrl($memberUsername);
-        if (!$url) return false;
+        if (!$url) { $error = 'Nextcloud non configuré.'; return false; }
 
         $r = self::request('MKCALENDAR', $url, $actAs, '<?xml version="1.0" encoding="utf-8" ?>
 <mkcalendar xmlns="urn:ietf:params:xml:ns:caldav">
@@ -80,7 +93,9 @@ class NextcloudCalDavClient
     <displayname xmlns="DAV:">Calendrier familial</displayname>
   </prop></set>
 </mkcalendar>');
-        return $r['ok'] || $r['status'] === 405; // 405 = déjà existant
+        if ($r['ok'] || $r['status'] === 405) return true; // 405 = déjà existant
+        $error = self::describeFailure($r);
+        return false;
     }
 
     public static function putEvent(string $memberUsername, array $actAs, string $uid, string $icsContent): bool

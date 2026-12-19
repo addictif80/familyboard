@@ -48,8 +48,9 @@ class NextcloudCalendarSync
         }
         $actAs = ['username' => $username, 'password' => $appPassword];
 
-        if (!NextcloudCalDavClient::ensureCalendar($username, $actAs)) {
-            $result['error'] = 'Impossible de créer/joindre le calendrier Nextcloud.';
+        $calendarError = null;
+        if (!NextcloudCalDavClient::ensureCalendar($username, $actAs, $calendarError)) {
+            $result['error'] = 'Impossible de créer/joindre le calendrier Nextcloud : ' . ($calendarError ?: 'erreur inconnue') . '.';
             return $result;
         }
 
