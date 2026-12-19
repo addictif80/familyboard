@@ -58,14 +58,25 @@ class NextcloudCardDavClient
         return ['ok' => $status >= 200 && $status < 300, 'status' => $status, 'body' => $response, 'error' => $status >= 300 ? "HTTP $status" : ''];
     }
 
+    /** Extrait le message d'erreur SabreDAV (`<s:exception>`/`<s:message>`) d'une réponse DAV en
+     *  échec — voir NextcloudCalDavClient::describeFailure(), même raisonnement. */
+    private static function describeFailure(array $r): string
+    {
+        if ($r['error'] && str_starts_with($r['error'], 'Connexion impossible')) return $r['error'];
+        if (preg_match('/<s:message>(.*?)<\/s:message>/s', (string)$r['body'], $m)) {
+            return trim($m[1]) . ' (HTTP ' . $r['status'] . ')';
+        }
+        return $r['error'] ?: "HTTP {$r['status']}";
+    }
+
     /** Crée le carnet d'adresses "familyboard" s'il n'existe pas déjà (idempotent — 405 = déjà
      *  existant). Extended MKCOL (RFC 5689) avec le resourcetype CardDAV, seule façon standard de
      *  créer un carnet d'adresses (contrairement au calendrier, qui a sa propre méthode MKCALENDAR
      *  dédiée). */
-    public static function ensureAddressBook(string $ownerUsername, array $actAs): bool
+    public static function ensureAddressBook(string $ownerUsername, array $actAs, ?string &$error = null): bool
     {
         $url = self::addressBookUrl($ownerUsername);
-        if (!$url) return false;
+        if (!$url) { $error = 'Nextcloud non configuré.'; return false; }
 
         $r = self::request('MKCOL', $url, $actAs, '<?xml version="1.0" encoding="utf-8" ?>
 <mkcol xmlns="DAV:" xmlns:card="urn:ietf:params:xml:ns:carddav">
@@ -74,7 +85,9 @@ class NextcloudCardDavClient
     <displayname xmlns="DAV:">Carnet d\'adresses familial</displayname>
   </prop></set>
 </mkcol>');
-        return $r['ok'] || $r['status'] === 405; // 405 = déjà existant
+        if ($r['ok'] || $r['status'] === 405) return true; // 405 = déjà existant
+        $error = self::describeFailure($r);
+        return false;
     }
 
     public static function putContact(string $ownerUsername, array $actAs, string $uid, string $vcardContent): bool
