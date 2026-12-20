@@ -106,7 +106,7 @@
                     </div>
                     <button type="button" class="btn btn-secondary btn-sm" style="margin-top:.5rem" onclick="addAdminModalConditionRow()">+ Ajouter une condition</button>
                     <small style="color:var(--text-muted);display:block;margin-top:.4rem">
-                        Rôle : <code>admin</code> ou <code>member</code>. Abonnement : <code>none</code>, <code>trialing</code>, <code>active</code>, <code>past_due</code> ou <code>canceled</code>.
+                        Rôle : <code>admin</code>, <code>member</code>, <code>coparent</code> ou <code>ado</code> (note : un co-parent ne voit jamais ces modales, affichées uniquement dans l'application principale). Abonnement : <code>none</code>, <code>trialing</code>, <code>active</code>, <code>past_due</code> ou <code>canceled</code>.
                         Nextcloud connecté : laisser la valeur vide. Module activé : le slug du module (ex. <code>budget</code>). Réglage applicatif : <code>cle=valeur_attendue</code>.
                     </small>
                 </div>

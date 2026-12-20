@@ -20,7 +20,7 @@ use App\Core\Database;
 class AdminModal
 {
     public const CONDITION_TYPES = [
-        'role'                => "Rôle de l'utilisateur (admin / member)",
+        'role'                => "Rôle de l'utilisateur (admin / member / coparent / ado)",
         'subscription_status' => "Statut d'abonnement (none / trialing / active / past_due / canceled)",
         'nextcloud_connected' => "Espace de stockage Nextcloud connecté (membre courant)",
         'module_enabled'      => "Module activé pour la famille (slug)",
