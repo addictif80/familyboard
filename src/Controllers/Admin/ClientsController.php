@@ -209,7 +209,7 @@ class ClientsController extends AdminBaseController
         if (\App\Models\FamilyNextcloudFolder::findByFamily($familyId)) {
             \App\Core\NextcloudGroupFolderService::applyFamilyQuota($familyId);
         }
-        $this->redirect('/admin?tab=families&msg=family_storage_unlimited_updated');
+        $this->redirect('/admin/clients/fiche-famille?id=' . (int)$params['id'] . '&msg=family_storage_unlimited_updated');
     }
 
     /** Offre gratuite personnalisée pour UNE famille : modules autorisés en plus de la liste
@@ -236,7 +236,7 @@ class ClientsController extends AdminBaseController
         if (\App\Models\FamilyNextcloudFolder::findByFamily($familyId)) {
             \App\Core\NextcloudGroupFolderService::applyFamilyQuota($familyId);
         }
-        $this->redirect('/admin?tab=families&msg=family_free_tier_updated');
+        $this->redirect('/admin/clients/fiche-famille?id=' . (int)$params['id'] . '&msg=family_free_tier_updated');
     }
 
     /** Instantané HTML des données premium collecté juste avant leur suppression définitive
@@ -251,5 +251,26 @@ class ClientsController extends AdminBaseController
         \App\Core\AdminAudit::record('export.premium_purge', 'Consultation de l\'export d\'une purge Premium', 'premium_purge', (string)(int)$params['id']);
         header('Content-Type: text/html; charset=UTF-8');
         echo $row['export_html'];
+    }
+
+    /** Export RGPD complet d'une famille (archive ZIP : données + fichiers), réservé à la permission « gdpr ». */
+    public function exportFamilyData(array $params): void
+    {
+        $this->requireSuperAdmin('gdpr');
+        $familyId = (int)$params['id'];
+        $family = Database::fetch('SELECT id, name FROM families WHERE id = ?', [$familyId]);
+        if (!$family) { http_response_code(404); echo 'Famille introuvable.'; return; }
+        // L'export est établi au nom du fondateur de la famille (ses données + celles partagées de la famille).
+        $owner = Database::fetch("SELECT id FROM users WHERE family_id = ? ORDER BY is_founder DESC, role = 'admin' DESC, id LIMIT 1", [$familyId]);
+        if (!$owner) { $this->redirect('/admin/clients/fiche-famille?id=' . $familyId . '&error=not_found'); return; }
+
+        $zip = \App\Models\DataExport::build((int)$owner['id'], $familyId, true);
+        \App\Core\AdminAudit::record('export.family_data', "Export RGPD complet de la famille « {$family['name']} »", 'families', (string)$familyId, ['bytes' => (int)@filesize($zip)]);
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="famille-' . $familyId . '-' . gmdate('Y-m-d') . '.zip"');
+        header('Content-Length: ' . filesize($zip));
+        readfile($zip);
+        @unlink($zip);
+        exit;
     }
 }

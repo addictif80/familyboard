@@ -48,6 +48,67 @@ class AdminPageData
         return $v;
     }
 
+    // ── Plateforme : tâches planifiées, maintenance, configuration ──
+
+    private function cronJobs(): array
+    {
+        $jobs = CronJobs::overview();
+        $detailKey = (string)($_GET['job'] ?? '');
+        return [
+            'cronJobsList'   => $jobs,
+            'cronStatus'     => PlatformHealth::cronStatus(),
+            'cronDetailKey'  => isset(CronJobs::JOBS[$detailKey]) ? $detailKey : null,
+            'cronDetailRuns' => isset(CronJobs::JOBS[$detailKey]) ? CronJobs::recent($detailKey, 25) : [],
+        ];
+    }
+
+    private function maintenanceMode(): array
+    {
+        return ['maintenanceState' => MaintenanceMode::state()];
+    }
+
+    private function configCheck(): array
+    {
+        $rows = ConfigCheck::run();
+        return ['configRows' => $rows, 'configCounts' => ConfigCheck::counts($rows)];
+    }
+
+    // ── Clients : fiche famille et demandes RGPD ───────────────
+
+    private function familySheet(): array
+    {
+        $id = (int)($_GET['id'] ?? 0);
+        $family = $id ? Database::fetch('SELECT * FROM families WHERE id = ?', [$id]) : null;
+        if (!$family) return ['sheet' => null];
+
+        $excluded = FileStore::excludedModules();
+        $used = \App\Models\StoredFile::totalBytesForFamily($id, $excluded);
+        $unlimited = StorageQuota::familyQuotaUnlimited($id);
+        $act = Database::fetch('SELECT COUNT(DISTINCT day) d, COUNT(DISTINCT user_id) u FROM user_activity_daily WHERE family_id = ? AND day > UTC_DATE() - INTERVAL 30 DAY', [$id]);
+        return ['sheet' => [
+            'family'   => $family,
+            'members'  => Database::fetchAll('SELECT id, name, email, role, created_at, last_login_at, blocked_at, two_factor_method FROM users WHERE family_id = ? ORDER BY role = \'admin\' DESC, name', [$id]),
+            'sub'      => Database::fetch('SELECT fs.*, p.name plan_name, p.code plan_code FROM family_subscriptions fs LEFT JOIN plans p ON p.id = fs.plan_id WHERE fs.family_id = ?', [$id]),
+            'storage'  => [
+                'used' => $used, 'unlimited' => $unlimited, 'quota_gb' => StorageQuota::familyQuotaGb($id),
+                'by_module' => \App\Models\StoredFile::breakdownByModuleForFamily($id),
+            ],
+            'activity' => ['days' => (int)($act['d'] ?? 0), 'users' => (int)($act['u'] ?? 0)],
+            'tickets'  => Database::fetchAll('SELECT id, subject, status, source, created_at FROM support_tickets WHERE family_id = ? ORDER BY id DESC LIMIT 8', [$id]),
+            'emails'   => Database::fetchAll('SELECT subject, type, status, created_at FROM email_logs WHERE family_id = ? ORDER BY id DESC LIMIT 8', [$id]),
+            'gdpr'     => Database::fetchAll('SELECT * FROM gdpr_requests WHERE family_id = ? ORDER BY id DESC LIMIT 5', [$id]),
+            'audit'    => AdminAuth::can('audit') ? Database::fetchAll("SELECT created_at, admin_username, summary, result FROM admin_audit_log WHERE target_type = 'families' AND target_id = ? ORDER BY id DESC LIMIT 10", [(string)$id]) : [],
+        ]];
+    }
+
+    private function gdprRequests(): array
+    {
+        return [
+            'gdprList'     => Database::fetchAll('SELECT * FROM gdpr_requests ORDER BY handled_at IS NOT NULL, due_at, id DESC LIMIT 300'),
+            'gdprFamilies' => Database::fetchAll('SELECT id, name FROM families ORDER BY name'),
+        ];
+    }
+
     // ── Sécurité : comptes administrateurs et journal d'audit ──
 
     private function adminAccounts(): array
@@ -179,23 +240,10 @@ class AdminPageData
         return ['alerts' => AdminAlerts::all()];
     }
 
-    /** Une carte par intégration : configurée ou non (sans appel réseau — les tests actifs viendront avec la page de connectivité). */
+    /** Centre de connectivité : configuration + dernier test réel de chaque intégration. */
     private function integrationsOverview(): array
     {
-        $has = fn(string $k) => (string)(AppSetting::get($k) ?? '') !== '';
-        $smtp = SmtpSettings::get();
-        $vw = VaultwardenSettings::get();
-        $status = fn(bool $ok) => $ok ? 'ok' : 'off';
-        $items = [
-            ['E-mail (SMTP)', 'integrations/smtp', $status($smtp !== null), "Envoi des e-mails de la plateforme"],
-            ['Stripe', 'integrations/stripe', $status($has('stripe_secret_key')), 'Paiements et abonnements'],
-            ['LDAP, Synology, Nextcloud', 'integrations/stockage-infra', $status(StorageProvisionerFactory::ldapEnabled() || FileStore::nextcloudFilesEnabled()), 'Identité et stockage des familles'],
-            ['Météo-France Vigilance', 'integrations/meteo-france', $status($has('meteofrance_api_key')), 'Alertes météo'],
-            ['Vaultwarden', 'integrations/vaultwarden', $status($vw !== null), 'Coffre-fort de mots de passe'],
-            ['Assistant IA', 'integrations/ia', $status(\App\Models\OllamaSettings::get() !== null || \App\Models\OneMinAiSettings::get() !== null), 'Ollama / 1min.ai, recherche web Tavily'],
-            ['GitHub', 'integrations/github', $status(GitHubPublisher::isConfigured()), 'Correction de bugs par l\'IA'],
-        ];
-        return ['integrationsOverview' => $items];
+        return ['integrationsOverview' => IntegrationChecks::status()];
     }
 
     private function families(): array
@@ -508,6 +556,7 @@ class AdminPageData
     private function maintenance(): array
     {
         return [
+            'operationRuns'                => OperationRuns::recent(40),
             'storageSettings'              => \App\Models\StorageSettings::get(),
             'storageLdapEnabled'           => StorageProvisionerFactory::ldapEnabled(),
             'storageOutstandingJobs'       => \App\Models\ProvisioningJob::getOutstanding(100),

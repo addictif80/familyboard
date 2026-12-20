@@ -32,6 +32,13 @@ class PlatformController extends AdminBaseController
 {
     protected string $perm = 'platform';
 
+    /** Garde le rapport d'une opération : flash de session (affiché tout de suite) + historique persistant. */
+    private function keepReport(string $sessionKey, array $report): void
+    {
+        \App\Core\Session::set($sessionKey, $report);
+        \App\Core\OperationRuns::record($sessionKey, $report);
+    }
+
     public function platformUpdateStatus(array $params): void
     {
         $this->requireSuperAdmin();
@@ -41,7 +48,11 @@ class PlatformController extends AdminBaseController
     public function platformUpdate(array $params): void
     {
         $this->requireSuperAdmin();
-        $this->json(fn() => \App\Core\GitUpdater::pull());
+        $this->json(function () {
+            $result = \App\Core\GitUpdater::pull();
+            if (is_array($result)) \App\Core\OperationRuns::record('platform_update', $result);
+            return $result;
+        });
     }
 
     public function updateStorageSettings(array $params): void
@@ -71,7 +82,7 @@ class PlatformController extends AdminBaseController
     {
         $this->requireSuperAdmin();
         $totals = \App\Core\NextcloudCalendarSync::syncAllMembers();
-        \App\Core\Session::set('admin_nextcloud_calendar_sync_report', $totals);
+        $this->keepReport('admin_nextcloud_calendar_sync_report', $totals);
         $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_calendar_sync_done');
     }
 
@@ -82,7 +93,7 @@ class PlatformController extends AdminBaseController
     {
         $this->requireSuperAdmin();
         $totals = \App\Core\NextcloudContactSync::syncAllFamilies();
-        \App\Core\Session::set('admin_nextcloud_contacts_sync_report', $totals);
+        $this->keepReport('admin_nextcloud_contacts_sync_report', $totals);
         $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_contacts_sync_done');
     }
 
@@ -101,7 +112,7 @@ class PlatformController extends AdminBaseController
             $analysis = \App\Core\LdapService::analyzeExistingAccount($user['email']);
             $report[] = array_merge($user, $analysis);
         }
-        \App\Core\Session::set('admin_storage_ldap_migration_report', $report);
+        $this->keepReport('admin_storage_ldap_migration_report', $report);
         $this->redirect('/admin/plateforme/maintenance?msg=storage_ldap_migration_analyzed');
     }
 
@@ -128,7 +139,7 @@ class PlatformController extends AdminBaseController
     {
         $this->requireSuperAdmin();
         $stats = \App\Core\StorageProvisioningRunner::processOutstanding();
-        \App\Core\Session::set('admin_storage_provisioning_report', $stats);
+        $this->keepReport('admin_storage_provisioning_report', $stats);
         $this->redirect('/admin/plateforme/maintenance?msg=storage_provisioning_done');
     }
 
@@ -140,7 +151,7 @@ class PlatformController extends AdminBaseController
         $this->requireSuperAdmin();
         \App\Models\ProvisioningJob::resetForRetry((int)$params['id']);
         $stats = \App\Core\StorageProvisioningRunner::processOutstanding();
-        \App\Core\Session::set('admin_storage_provisioning_report', $stats);
+        $this->keepReport('admin_storage_provisioning_report', $stats);
         $this->redirect('/admin/plateforme/maintenance?msg=storage_provisioning_retried');
     }
 
@@ -154,7 +165,7 @@ class PlatformController extends AdminBaseController
         @set_time_limit(300);
         $apply = !empty($_POST['apply']);
         $result = (new \App\Core\StorageBackfill($apply))->run();
-        \App\Core\Session::set('admin_storage_backfill_report', $result);
+        $this->keepReport('admin_storage_backfill_report', $result);
         $this->redirect('/admin/plateforme/maintenance?msg=storage_backfill_done');
     }
 
@@ -167,7 +178,7 @@ class PlatformController extends AdminBaseController
         @set_time_limit(600);
         $apply = !empty($_POST['apply']);
         $result = (new \App\Core\NextcloudFileMigration($apply))->run();
-        \App\Core\Session::set('admin_nextcloud_file_migration_report', $result);
+        $this->keepReport('admin_nextcloud_file_migration_report', $result);
         $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_file_migration_done');
     }
 
@@ -181,7 +192,7 @@ class PlatformController extends AdminBaseController
         @set_time_limit(600);
         $apply = !empty($_POST['apply']);
         $result = (new \App\Core\NextcloudFileRename($apply))->run();
-        \App\Core\Session::set('admin_nextcloud_file_rename_report', $result);
+        $this->keepReport('admin_nextcloud_file_rename_report', $result);
         $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_file_rename_done');
     }
 
@@ -204,7 +215,7 @@ class PlatformController extends AdminBaseController
                 $errors[] = "famille #{$fam['id']} : $error";
             }
         }
-        \App\Core\Session::set('admin_nextcloud_group_resync_report', ['count' => $count, 'errors' => $errors]);
+        $this->keepReport('admin_nextcloud_group_resync_report', ['count' => $count, 'errors' => $errors]);
         $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_group_resync_done');
     }
 
@@ -250,7 +261,7 @@ class PlatformController extends AdminBaseController
             }
         }
 
-        Session::set('admin_ldap_migration_report', ['sent' => $sent, 'failed' => $failed]);
+        $this->keepReport('admin_ldap_migration_report', ['sent' => $sent, 'failed' => $failed]);
         $this->redirect('/admin/plateforme/maintenance?msg=ldap_migration_done');
     }
 
@@ -290,7 +301,7 @@ class PlatformController extends AdminBaseController
             }
         }
 
-        Session::set('admin_ldap_role_resync_report', ['count' => $count, 'errors' => $errors]);
+        $this->keepReport('admin_ldap_role_resync_report', ['count' => $count, 'errors' => $errors]);
         $this->redirect('/admin/plateforme/maintenance?msg=ldap_role_resync_done');
     }
 
@@ -319,7 +330,7 @@ class PlatformController extends AdminBaseController
             }
         }
 
-        Session::set('admin_nextcloud_visibility_resync_report', ['count' => $count, 'errors' => $errors]);
+        $this->keepReport('admin_nextcloud_visibility_resync_report', ['count' => $count, 'errors' => $errors]);
         $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_visibility_resync_done');
     }
 
@@ -376,7 +387,46 @@ class PlatformController extends AdminBaseController
             }
         }
 
-        Session::set('admin_ldap_audit_report', ['checked' => $checked, 'issues' => $issues]);
+        $this->keepReport('admin_ldap_audit_report', ['checked' => $checked, 'issues' => $issues]);
         $this->redirect('/admin/plateforme/maintenance?msg=ldap_audit_done');
+    }
+
+    /** Rapport complet d'une exécution de l'historique des opérations. */
+    public function viewOperation(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $run = \App\Core\OperationRuns::find((int)($params['id'] ?? 0));
+        if (!$run) { http_response_code(404); require BASE_PATH . '/templates/404.php'; return; }
+        $adminShell = ['title' => $run['label'], 'desc' => 'Exécution du ' . \App\Core\DateHelper::fromUtc($run['created_at'], 'd/m/Y H:i') . ' par ' . $run['admin_username'],
+            'active' => 'plateforme/maintenance', 'crumbs' => [['Plateforme', null], ['Maintenance', \App\Core\AdminPages::url('plateforme/maintenance')], [$run['label'], null]]];
+        require BASE_PATH . '/templates/admin/operation.php';
+    }
+
+    /** Active / désactive le mode maintenance (voir App\Core\MaintenanceMode). */
+    public function updateMaintenanceMode(array $params): void
+    {
+        $this->requireSuperAdmin();
+        if (!empty($_POST['enable'])) {
+            $until = null;
+            $raw = trim($_POST['until'] ?? '');
+            if ($raw !== '') {
+                // Saisi à l'heure du serveur (datetime-local), stocké en UTC.
+                $ts = strtotime($raw);
+                if ($ts === false || $ts <= time()) { $this->redirect('/admin/plateforme/mode-maintenance?error=maintenance_until_invalid'); return; }
+                $until = gmdate('Y-m-d H:i:s', $ts);
+            }
+            try {
+                \App\Core\MaintenanceMode::enable((string)($_POST['message'] ?? ''), $until, \App\Core\AdminAuth::username());
+            } catch (\RuntimeException $e) {
+                $this->redirect('/admin/plateforme/mode-maintenance?error=maintenance_write_failed');
+                return;
+            }
+            \App\Core\AdminAudit::record('maintenance.enabled', 'Mode maintenance activé' . ($until ? " jusqu'au $until UTC" : ''), 'platform', null, ['message' => mb_substr((string)($_POST['message'] ?? ''), 0, 200)]);
+            $this->redirect('/admin/plateforme/mode-maintenance?msg=maintenance_enabled');
+            return;
+        }
+        \App\Core\MaintenanceMode::disable();
+        \App\Core\AdminAudit::record('maintenance.disabled', 'Mode maintenance désactivé', 'platform');
+        $this->redirect('/admin/plateforme/mode-maintenance?msg=maintenance_disabled');
     }
 }

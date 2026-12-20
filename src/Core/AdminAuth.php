@@ -29,7 +29,7 @@ class AdminAuth
     /** Permissions connues (pour valider le registre des pages). */
     public const PERMISSIONS = [
         'view', 'stats', 'clients.read', 'clients.write', 'clients.delete', 'impersonate', 'billing', 'support',
-        'communication', 'content', 'platform', 'integrations', 'security', 'accounts', 'audit',
+        'communication', 'content', 'platform', 'integrations', 'security', 'accounts', 'audit', 'gdpr',
     ];
 
     private static ?array $account = null;

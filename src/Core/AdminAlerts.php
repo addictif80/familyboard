@@ -50,6 +50,27 @@ class AdminAlerts
             $add(self::CRITICAL, count($migrations['pending']) . ' migration(s) SQL en échec', implode(', ', $migrations['pending']), 'plateforme/sante');
         }
 
+        if (MaintenanceMode::state() !== null) {
+            $add(self::WARNING, 'Le mode maintenance est actif', 'Les visiteurs voient la page de maintenance.', 'plateforme/mode-maintenance');
+        }
+
+        foreach (IntegrationChecks::failing() as $i) {
+            $add(self::WARNING, 'Intégration en échec : ' . $i['label'], (string)($i['last']['detail'] ?? 'Le dernier test a échoué.'), 'integrations/apercu');
+        }
+
+        $badJobs = array_filter(CronJobs::overview(), fn($j) => in_array($j['state'], ['error', 'late'], true));
+        if ($badJobs) {
+            $names = implode(', ', array_map(fn($j) => $j['label'], array_slice($badJobs, 0, 3)));
+            $add(self::WARNING, count($badJobs) . ' tâche(s) planifiée(s) en erreur ou en retard', $names . (count($badJobs) > 3 ? '…' : ''), 'plateforme/taches-planifiees');
+        }
+
+        if (AdminAuth::can('gdpr')) {
+            $over = (int)(Database::fetch('SELECT COUNT(*) c FROM gdpr_requests WHERE handled_at IS NULL AND due_at < UTC_DATE()')['c'] ?? 0);
+            $soon = (int)(Database::fetch('SELECT COUNT(*) c FROM gdpr_requests WHERE handled_at IS NULL AND due_at >= UTC_DATE() AND due_at <= UTC_DATE() + INTERVAL 7 DAY')['c'] ?? 0);
+            if ($over > 0) $add(self::CRITICAL, "$over demande(s) RGPD en retard", 'Le délai légal de réponse (un mois) est dépassé.', 'clients/demandes-rgpd');
+            elseif ($soon > 0) $add(self::WARNING, "$soon demande(s) RGPD à traiter sous 7 jours", 'Échéance légale proche.', 'clients/demandes-rgpd');
+        }
+
         $jobs = ProvisioningJob::countPermanentlyFailed();
         if ($jobs > 0) {
             $add(self::CRITICAL, "$jobs job(s) de provisioning bloqué(s)", 'Les tentatives sont épuisées : intervention manuelle nécessaire (LDAP / Synology / Nextcloud).', 'plateforme/maintenance');

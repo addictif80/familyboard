@@ -19,6 +19,7 @@ spl_autoload_register(function (string $class) {
     if (file_exists($file)) require $file;
 });
 
+use App\Core\CronJobs;
 use App\Core\Database;
 use App\Core\Mail;
 use App\Core\DateHelper;
@@ -73,181 +74,177 @@ try {
     // Jamais bloquant : mieux vaut un heartbeat manquant qu'un cron qui échoue à cause de lui.
 }
 
+$appUrl = (getenv('APP_URL') ?: 'https://board.abhd.fr') . BASE_URL;
+
+// Chaque tâche passe par CronJobs::run() : erreurs isolées (une tâche en échec n'arrête pas les
+// suivantes) et durée/statut enregistrés pour Plateforme › Tâches planifiées. Une closure qui
+// retourne false signale « ignorée » (throttle) : rien n'est enregistré dans ce cas.
 // Instantané quotidien des statistiques de la plateforme (MRR, familles payantes, essais…) — ce
 // qu'on ne peut pas reconstituer après coup. Idempotent (met à jour la ligne du jour) et throttlé :
 // pas besoin de le recalculer à chaque passage du cron.
-try {
-    $lastSnapshot = AppSetting::get('admin_stats_last_snapshot');
-    if (!$lastSnapshot || strtotime($lastSnapshot . ' UTC') <= time() - 30 * 60) {
-        \App\Core\AdminStats::snapshot();
-        AppSetting::set('admin_stats_last_snapshot', gmdate('Y-m-d H:i:s'));
-    }
-} catch (\Throwable $e) {
-    error_log('AdminStats snapshot error: ' . $e->getMessage());
-}
+CronJobs::run('stats_snapshot', function () {
+    $last = AppSetting::get('admin_stats_last_snapshot');
+    if ($last && strtotime($last . ' UTC') > time() - 30 * 60) return false;
+    \App\Core\AdminStats::snapshot();
+    AppSetting::set('admin_stats_last_snapshot', gmdate('Y-m-d H:i:s'));
+});
 
-// Purge du journal d'audit admin (24 mois) et des anciennes sessions administrateur révoquées/expirées.
-try {
-    $lastAuditPurge = AppSetting::get('admin_audit_last_purge');
-    if (!$lastAuditPurge || strtotime($lastAuditPurge . ' UTC') <= time() - 24 * 3600) {
-        \App\Core\AdminAudit::purgeOld();
-        AppSetting::set('admin_audit_last_purge', gmdate('Y-m-d H:i:s'));
-    }
-} catch (\Throwable $e) {
-    error_log('AdminAudit purge error: ' . $e->getMessage());
-}
+// Purge du journal d'audit admin (24 mois), des anciennes sessions administrateur et de l'historique
+// des tâches de cron (30 jours).
+CronJobs::run('audit_purge', function () {
+    $last = AppSetting::get('admin_audit_last_purge');
+    if ($last && strtotime($last . ' UTC') > time() - 24 * 3600) return false;
+    $n = \App\Core\AdminAudit::purgeOld() + CronJobs::purgeOld();
+    AppSetting::set('admin_audit_last_purge', gmdate('Y-m-d H:i:s'));
+    return "$n ligne(s) purgée(s)";
+});
 
-$appUrl = (getenv('APP_URL') ?: 'https://board.abhd.fr') . BASE_URL;
+// Test quotidien de chaque intégration configurée (centre de connectivité) : un échec remonte dans
+// le centre d'alertes sans attendre qu'un utilisateur s'en plaigne.
+CronJobs::run('integration_checks', function () {
+    $last = AppSetting::get('integration_checks_last_run');
+    if ($last && strtotime($last . ' UTC') > time() - 24 * 3600) return false;
+    AppSetting::set('integration_checks_last_run', gmdate('Y-m-d H:i:s'));
+    $res = \App\Core\IntegrationChecks::runAll('cron');
+    $bad = count(array_filter($res, fn($r) => !$r['ok']));
+    return count($res) . ' testée(s), ' . $bad . ' en échec';
+});
 
 // Veille informationnelle (alertes enlèvement/canicule/inondation/feu de forêt/climatique/
 // industrielle) : le contenu de ces flux ne change pas à la minute près, donc on ne les
 // interroge qu'au maximum une fois toutes les 15 minutes malgré la fréquence du cron, pour ne
 // pas marteler ces services externes.
-try {
+CronJobs::run('official_alerts', function () {
     $lastPoll = AppSetting::get('official_alert_feed_last_poll');
-    if (!$lastPoll || strtotime($lastPoll) <= time() - 15 * 60) {
-        \App\Core\OfficialAlertFeed::poll();
-        AppSetting::set('official_alert_feed_last_poll', date('Y-m-d H:i:s'));
-    }
-} catch (\Throwable $e) {
-    error_log('OfficialAlertFeed poll error: ' . $e->getMessage());
-}
+    if ($lastPoll && strtotime($lastPoll) > time() - 15 * 60) return false;
+    \App\Core\OfficialAlertFeed::poll();
+    AppSetting::set('official_alert_feed_last_poll', date('Y-m-d H:i:s'));
+});
 
 // Auto-sync CalDAV sources for families that have configured an interval
-syncCalDAVSources();
+CronJobs::run('caldav_sync', function () {
+    syncCalDAVSources();
+});
 
 // SMTP is a single, global configuration (not per-family) — Mail::send()
 // already no-ops gracefully when it isn't set up, so every family is processed
 // the same way regardless of whether the system administrator configured it.
-$families = Database::fetchAll('SELECT * FROM families');
+CronJobs::run('family_reminders', function () use ($appUrl) {
+    $families = Database::fetchAll('SELECT * FROM families');
 
-foreach ($families as $family) {
-    $familyId = (int)$family['id'];
-    $members  = User::getByFamily($familyId);
-    // Ces rappels (calendrier générique, courses, tâches non assignées) ne concernent jamais un
-    // enfant en garde partagée précis — un compte à accès restreint (role=coparent) ne doit donc
-    // pas les recevoir, contrairement à une tâche qui lui a été explicitement assignée.
-    $membersExcludingCoparent = array_values(array_filter($members, fn ($m) => $m['role'] !== 'coparent'));
+    foreach ($families as $family) {
+        $familyId = (int)$family['id'];
+        $members  = User::getByFamily($familyId);
+        // Ces rappels (calendrier générique, courses, tâches non assignées) ne concernent jamais un
+        // enfant en garde partagée précis — un compte à accès restreint (role=coparent) ne doit donc
+        // pas les recevoir, contrairement à une tâche qui lui a été explicitement assignée.
+        $membersExcludingCoparent = array_values(array_filter($members, fn ($m) => $m['role'] !== 'coparent'));
 
-    // Apply family timezone for date calculations
-    $tz = $family['timezone'] ?? 'Europe/Paris';
-    date_default_timezone_set($tz);
+        // Apply family timezone for date calculations
+        $tz = $family['timezone'] ?? 'Europe/Paris';
+        date_default_timezone_set($tz);
 
-    sendEventReminders($familyId, $membersExcludingCoparent, $appUrl);
-    sendBirthdayReminders($familyId, $membersExcludingCoparent, $appUrl);
-    sendTomorrowEventDigest($familyId, $membersExcludingCoparent, $appUrl);
-    sendTaskReminders($familyId, $members, $appUrl);
-    sendShoppingReminders($familyId, $membersExcludingCoparent, $appUrl);
-    sendRecurringAlerts($familyId, $appUrl);
-    sendWeeklyDigest($familyId, $family, $membersExcludingCoparent, $appUrl);
-    sendExpiryReminders($familyId, $membersExcludingCoparent, $appUrl);
-    sendStockExpiryReminders($familyId, $membersExcludingCoparent, $appUrl);
+        sendEventReminders($familyId, $membersExcludingCoparent, $appUrl);
+        sendBirthdayReminders($familyId, $membersExcludingCoparent, $appUrl);
+        sendTomorrowEventDigest($familyId, $membersExcludingCoparent, $appUrl);
+        sendTaskReminders($familyId, $members, $appUrl);
+        sendShoppingReminders($familyId, $membersExcludingCoparent, $appUrl);
+        sendRecurringAlerts($familyId, $appUrl);
+        sendWeeklyDigest($familyId, $family, $membersExcludingCoparent, $appUrl);
+        sendExpiryReminders($familyId, $membersExcludingCoparent, $appUrl);
+        sendStockExpiryReminders($familyId, $membersExcludingCoparent, $appUrl);
 
-    try {
-        generateAiWeeklyDigest($familyId);
-    } catch (\Throwable $e) {
-        error_log('generateAiWeeklyDigest error: ' . $e->getMessage());
+        try {
+            generateAiWeeklyDigest($familyId);
+        } catch (\Throwable $e) {
+            error_log('generateAiWeeklyDigest error: ' . $e->getMessage());
+        }
+
+        try {
+            checkTimerAlerts($familyId, $membersExcludingCoparent);
+        } catch (\Throwable $e) {
+            error_log('checkTimerAlerts error: ' . $e->getMessage());
+        }
+
+        try {
+            sendMedicalTreatmentReminders($familyId);
+        } catch (\Throwable $e) {
+            error_log('sendMedicalTreatmentReminders error: ' . $e->getMessage());
+        }
     }
-
-    try {
-        checkTimerAlerts($familyId, $membersExcludingCoparent);
-    } catch (\Throwable $e) {
-        error_log('checkTimerAlerts error: ' . $e->getMessage());
-    }
-
-    try {
-        sendMedicalTreatmentReminders($familyId);
-    } catch (\Throwable $e) {
-        error_log('sendMedicalTreatmentReminders error: ' . $e->getMessage());
-    }
-}
+    return count($families) . ' famille(s) traitée(s)';
+});
 
 // Résumé hebdomadaire des accès de garde partagée (co-parent) — transverse à toutes les
 // familles puisqu'un accès custody_access peut porter sur une famille différente de celle
 // du compte qui le reçoit ; traité une seule fois, hors de la boucle par famille ci-dessus.
-sendCoparentWeeklyDigests($appUrl);
+CronJobs::run('coparent_digest', function () use ($appUrl) {
+    sendCoparentWeeklyDigests($appUrl);
+});
 
 // Purges RGPD (minimisation / durée de conservation) — voir LocationCheckin::purgeExpired()
 // et SupportTicket::purgeClosedOlderThan() pour le raisonnement.
-try {
+CronJobs::run('gdpr_purge', function () {
     $purgedLocations = LocationCheckin::purgeExpired();
     $purgedTickets = SupportTicket::purgeClosedOlderThan();
     echo "  → Purge RGPD : $purgedLocations check-in(s) position, $purgedTickets ticket(s) support clos anciens" . PHP_EOL;
-} catch (\Throwable $e) {
-    error_log('Purge RGPD error: ' . $e->getMessage());
-}
+    return "$purgedLocations position(s), $purgedTickets ticket(s) clos";
+});
 
 // Rappel "votre essai se termine bientôt" — avant même la bascule en offre Gratuite.
-try {
+CronJobs::run('trial_reminders', function () use ($appUrl) {
     processTrialEndingSoon($appUrl);
-} catch (\Throwable $e) {
-    error_log('Trial ending soon reminder error: ' . $e->getMessage());
-}
+});
 
 // Relances + suppression définitive des données Premium après un impayé/essai non converti —
 // transverse (une famille en défaut n'a pas de raison de coïncider avec l'itération ci-dessus).
-try {
+CronJobs::run('subscription_lapses', function () use ($appUrl) {
     processSubscriptionLapses($appUrl);
-} catch (\Throwable $e) {
-    error_log('Subscription lapse processing error: ' . $e->getMessage());
-}
+});
 
 // Rapport mensuel de chiffre d'affaires (déclaration URSSAF) — transverse, pas lié à une
 // famille en particulier : le chiffre d'affaires est celui de la plateforme elle-même.
-try {
+CronJobs::run('urssaf_report', function () {
     sendUrssafReport();
-} catch (\Throwable $e) {
-    error_log('URSSAF report error: ' . $e->getMessage());
-}
+});
 
 // Provisioning stockage perso (compte LDAP + quota Synology, voir
 // App\Core\StorageProvisioningRunner) — sans effet tant qu'aucun backend n'est activé par
 // l'admin (storage_provisioner_backend). Déclenchable aussi à la demande depuis /admin.
-try {
+CronJobs::run('storage_provisioning', function () {
     \App\Core\StorageProvisioningRunner::processOutstanding();
-} catch (\Throwable $e) {
-    error_log('Storage provisioning error: ' . $e->getMessage());
-}
+});
 
 // Synchronisation calendrier → Nextcloud (voir App\Core\NextcloudCalendarSync) — sans effet
 // tant que nextcloud_calendar_sync_enabled=0. Throttlée (toutes les 15 min) : une
 // réconciliation complète par membre à chaque passage serait inutilement coûteuse vu la
 // fréquence du cron ; déclenchable aussi immédiatement depuis /admin.
-try {
+CronJobs::run('nextcloud_calendar', function () {
     $lastSync = AppSetting::get('nextcloud_calendar_sync_last_run');
-    if (!$lastSync || strtotime($lastSync) <= time() - 15 * 60) {
-        \App\Core\NextcloudCalendarSync::syncAllMembers();
-        AppSetting::set('nextcloud_calendar_sync_last_run', date('Y-m-d H:i:s'));
-    }
-} catch (\Throwable $e) {
-    error_log('Nextcloud calendar sync error: ' . $e->getMessage());
-}
+    if ($lastSync && strtotime($lastSync) > time() - 15 * 60) return false;
+    \App\Core\NextcloudCalendarSync::syncAllMembers();
+    AppSetting::set('nextcloud_calendar_sync_last_run', date('Y-m-d H:i:s'));
+});
 
 // Synchronisation contacts → Nextcloud (voir App\Core\NextcloudContactSync) — même principe que
 // la synchro calendrier ci-dessus, à l'échelle de la famille (un seul carnet partagé, pas un par
 // membre). Sans effet tant que nextcloud_contacts_sync_enabled=0.
-try {
+CronJobs::run('nextcloud_contacts', function () {
     $lastContactSync = AppSetting::get('nextcloud_contacts_sync_last_run');
-    if (!$lastContactSync || strtotime($lastContactSync) <= time() - 15 * 60) {
-        \App\Core\NextcloudContactSync::syncAllFamilies();
-        AppSetting::set('nextcloud_contacts_sync_last_run', date('Y-m-d H:i:s'));
-    }
-} catch (\Throwable $e) {
-    error_log('Nextcloud contact sync error: ' . $e->getMessage());
-}
+    if ($lastContactSync && strtotime($lastContactSync) > time() - 15 * 60) return false;
+    \App\Core\NextcloudContactSync::syncAllFamilies();
+    AppSetting::set('nextcloud_contacts_sync_last_run', date('Y-m-d H:i:s'));
+});
 
 // Détection des fichiers déposés directement dans Nextcloud, hors FamilyBoard (voir
 // App\Core\NextcloudInboxSync) — throttlée (toutes les 3 min, plus serré que les autres synchros
 // Nextcloud car c'est ce qui se rapproche le plus d'un délai "instantané" sans webhook).
-try {
+CronJobs::run('nextcloud_inbox', function () {
     $lastInboxSync = AppSetting::get('nextcloud_inbox_sync_last_run');
-    if (!$lastInboxSync || strtotime($lastInboxSync) <= time() - 3 * 60) {
-        \App\Core\NextcloudInboxSync::syncAllFamilies();
-        AppSetting::set('nextcloud_inbox_sync_last_run', date('Y-m-d H:i:s'));
-    }
-} catch (\Throwable $e) {
-    error_log('Nextcloud inbox sync error: ' . $e->getMessage());
-}
+    if ($lastInboxSync && strtotime($lastInboxSync) > time() - 3 * 60) return false;
+    \App\Core\NextcloudInboxSync::syncAllFamilies();
+    AppSetting::set('nextcloud_inbox_sync_last_run', date('Y-m-d H:i:s'));
+});
 
 echo '[' . date('Y-m-d H:i:s') . '] Cron complete.' . PHP_EOL;
 

@@ -224,6 +224,11 @@ date_default_timezone_set($_appTz);
 define('APP_TIMEZONE', $_appTz);
 unset($_appTz);
 
+// Mode maintenance (voir App\Core\MaintenanceMode) : page 503 pour tous sauf /admin et les administrateurs connectés.
+if (\App\Core\MaintenanceMode::blocksCurrentRequest()) {
+    \App\Core\MaintenanceMode::respond();
+}
+
 $router = new Router();
 
 // Auth
@@ -724,6 +729,12 @@ $router->post('/admin/ollama/test', [\App\Controllers\Admin\IntegrationsControll
 $router->post('/admin/ai-provider', [\App\Controllers\Admin\IntegrationsController::class, 'updateAiProvider']);
 $router->post('/admin/onemin', [\App\Controllers\Admin\IntegrationsController::class, 'updateOneMinSettings']);
 $router->post('/admin/onemin/test', [\App\Controllers\Admin\IntegrationsController::class, 'testOneMinConnection']);
+$router->get('/admin/platform/operations/:id', [\App\Controllers\Admin\PlatformController::class, 'viewOperation']);
+$router->post('/admin/integrations/check/:key', [\App\Controllers\Admin\IntegrationsController::class, 'runCheck']);
+$router->post('/admin/maintenance-mode', [\App\Controllers\Admin\PlatformController::class, 'updateMaintenanceMode']);
+$router->post('/admin/families/:id/export', [\App\Controllers\Admin\ClientsController::class, 'exportFamilyData']);
+$router->post('/admin/gdpr', [\App\Controllers\Admin\GdprController::class, 'create']);
+$router->post('/admin/gdpr/:id/handled', [\App\Controllers\Admin\GdprController::class, 'handled']);
 $router->post('/admin/platform/update-status', [\App\Controllers\Admin\PlatformController::class, 'platformUpdateStatus']);
 $router->post('/admin/platform/update', [\App\Controllers\Admin\PlatformController::class, 'platformUpdate']);
 $router->post('/admin/subscriptions/settings', [\App\Controllers\Admin\BillingController::class, 'updateSubscriptionSettings']);

@@ -44,7 +44,7 @@ class AdminUi
         'urssaf_no_admin_email', 'urssaf_stripe_not_configured', 'announcement_invalid', 'modal_invalid',
         'newsletter_invalid', 'testimonial_invalid', 'blocked_user', 'not_found', 'wrong_password',
         'password_mismatch', 'password_short', 'invalid_email', 'invalid_code', 'username_taken', 'invalid_username', 'password_weak',
-        'password_same', 'two_factor_policy', 'invalid_role', 'last_super', 'self_action', 'policy_needs_own_2fa',
+        'password_same', 'two_factor_policy', 'invalid_role', 'last_super', 'maintenance_until_invalid', 'maintenance_write_failed', 'gdpr_invalid', 'self_action', 'policy_needs_own_2fa',
     ];
 
     private const TEXTS = [
@@ -150,6 +150,13 @@ class AdminUi
         'two_factor_reset' => 'Double authentification retirée de ce compte.',
         'policy_saved' => 'Politique enregistrée.',
         'invalid_code' => 'Code incorrect.',
+        'maintenance_enabled' => 'Mode maintenance activé : les visiteurs voient la page de maintenance.',
+        'maintenance_disabled' => 'Mode maintenance désactivé.',
+        'maintenance_until_invalid' => 'Fin prévue invalide (doit être dans le futur).',
+        'maintenance_write_failed' => "Impossible d'écrire storage/maintenance.json : vérifiez les droits du dossier storage/.",
+        'gdpr_created' => 'Demande enregistrée (échéance : un mois).',
+        'gdpr_handled' => 'Demande marquée comme traitée.',
+        'gdpr_invalid' => 'Demandeur et date de réception requis.',
         'username_taken' => 'Cet identifiant est déjà utilisé.',
         'invalid_username' => 'Identifiant invalide (3 à 50 caractères : lettres, chiffres, . _ -).',
         'password_weak' => 'Mot de passe trop faible : 10 caractères minimum, avec au moins une lettre et un chiffre.',

@@ -60,7 +60,7 @@ $adminAlertCount = \App\Core\AdminAlerts::actionableCount();
                     <?= AdminUi::icon('chevron-down', 14) ?>
                 </summary>
                 <ul>
-                    <?php foreach ($section['pages'] as $slug => $page): $pid = "$sKey/$slug"; ?>
+                    <?php foreach ($section['pages'] as $slug => $page): $pid = "$sKey/$slug"; if (!empty($page['hidden'])) continue; ?>
                     <li>
                         <a href="<?= AdminPages::url($pid) ?>"<?= $pid === $adminShell['active'] ? ' class="active" aria-current="page"' : '' ?>>
                             <?= htmlspecialchars($page['title']) ?>
@@ -107,6 +107,9 @@ $adminAlertCount = \App\Core\AdminAlerts::actionableCount();
         </header>
 
         <main class="admin-content" id="admin-main" tabindex="-1">
+<?php if (\App\Core\MaintenanceMode::state() !== null): ?>
+            <div class="admin-banner admin-banner-danger" role="status"><?= AdminUi::icon('alert', 16) ?> Mode maintenance actif : les visiteurs voient la page de maintenance. <a href="<?= AdminPages::url('plateforme/mode-maintenance') ?>">Gérer</a></div>
+<?php endif; ?>
 <?php if (($flash = \App\Core\AdminUi::flash($_GET['msg'] ?? ($_GET['error'] ?? null)))): ?>
             <div id="admin-flash" data-kind="<?= $flash['kind'] ?>" data-text="<?= htmlspecialchars($flash['text']) ?>" hidden></div>
 <?php endif; ?>

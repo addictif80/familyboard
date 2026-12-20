@@ -47,7 +47,7 @@ class DataExport
         'modeles_courriers'          => 'letter_templates',
         'dossiers_litige'            => 'dispute_cases',
         'eleves_suivi_scolaire'      => 'school_students',
-        'enfants_nounou'             => 'nanny_children',
+        'enfants_famille'            => 'family_children',   // registre central (remplace nanny_children, supprimée par add_shared_children_registry_cleanup.sql)
         'heures_nounou'              => 'nanny_hours_entries',
         'bons_plans'                 => 'deals',
         'entrees_sante'              => 'health_entries',
@@ -115,7 +115,6 @@ class DataExport
         'options_sondages'    => ['poll_options', 'polls', 'poll_id'],
         'votes_sondages'      => ['poll_votes', 'polls', 'poll_id'],
         'photos_albums'            => ['album_photos', 'albums', 'album_id'],
-        'envois_courriers'         => ['letter_sends', 'letters', 'letter_id'],
         'documents_litige'         => ['dispute_documents', 'dispute_cases', 'dispute_id'],
         'echanges_litige'          => ['dispute_exchanges', 'dispute_cases', 'dispute_id'],
         'matieres_scolaires'       => ['school_subjects', 'school_students', 'student_id'],

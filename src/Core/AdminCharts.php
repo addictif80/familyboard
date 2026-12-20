@@ -19,9 +19,10 @@ class AdminCharts
 
     // ── Formats ────────────────────────────────────────────────
 
-    public static function fmt(float|int|null $v, string $kind = 'int'): string
+    public static function fmt(float|int|string|null $v, string $kind = 'int'): string
     {
         if ($v === null) return '—';
+        if ($kind === 'text') return (string)$v;
         $n = fn(float $x, int $d = 0) => number_format($x, $d, ',', "\u{202F}");
         switch ($kind) {
             case 'dec': return $n((float)$v, 1);

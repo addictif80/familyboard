@@ -41,6 +41,8 @@ class AdminPages
                 'familles'         => ['title' => 'Familles', 'desc' => 'Comptes famille, abonnements et offre gratuite', 'template' => 'families', 'data' => ['families', 'billingLists']],
                 'utilisateurs'     => ['title' => 'Utilisateurs', 'desc' => 'Membres de toutes les familles', 'template' => 'users', 'data' => ['users']],
                 'comptes-supprimes'=> ['title' => 'Comptes supprimés', 'desc' => 'Comptes supprimés par un administrateur et rapports envoyés', 'template' => 'deleted-accounts', 'data' => ['deletedUsers']],
+                'fiche-famille'    => ['title' => 'Fiche famille', 'desc' => 'Vue complète d\'une famille : membres, offre, stockage, support, journal', 'template' => 'family-sheet', 'data' => ['familySheet', 'billingLists'], 'hidden' => true],
+                'demandes-rgpd'    => ['title' => 'Demandes RGPD', 'desc' => 'Registre des demandes d\'accès et d\'effacement, délai légal d\'un mois', 'template' => 'gdpr', 'data' => ['gdprRequests'], 'perm' => 'gdpr'],
                 'purges-premium'   => ['title' => 'Purges Premium', 'desc' => 'Données Premium supprimées après un impayé ou un essai non converti', 'template' => 'premium-purges', 'data' => ['premiumPurges']],
                 'parrainages'      => ['title' => 'Parrainages', 'desc' => 'Programme de parrainage et récompenses', 'template' => 'referrals', 'data' => ['referrals']],
             ]],
@@ -78,6 +80,9 @@ class AdminPages
                 'stockage-reglages'=> ['title' => 'Réglages du stockage', 'desc' => 'Quotas, facturation du stockage et dossiers Nextcloud', 'template' => 'storage-settings', 'data' => ['storageSettings']],
                 'annuaire-ldap'    => ['title' => 'Annuaire LDAP', 'desc' => 'Groupes et membres de l\'annuaire', 'template' => 'ldap-directory', 'data' => ['ldapDirectory']],
                 'maintenance'      => ['title' => 'Maintenance', 'desc' => 'Opérations ponctuelles : rattrapage, migrations, resynchronisations', 'template' => 'maintenance', 'data' => ['maintenance']],
+                'taches-planifiees'=> ['title' => 'Tâches planifiées', 'desc' => 'Ce que cron.php a fait, quand, en combien de temps, avec quelles erreurs', 'template' => 'cron-jobs', 'data' => ['cronJobs']],
+                'mode-maintenance' => ['title' => 'Mode maintenance', 'desc' => 'Fermer temporairement le site aux visiteurs', 'template' => 'maintenance-mode', 'data' => ['maintenanceMode']],
+                'verification'     => ['title' => 'Vérification de configuration', 'desc' => 'Réglages manquants ou dangereux, avec la marche à suivre', 'template' => 'config-check', 'data' => ['configCheck']],
                 'mises-a-jour'     => ['title' => 'Mises à jour', 'desc' => 'Déployer les derniers commits du dépôt', 'template' => 'updates', 'data' => []],
             ]],
             'integrations' => ['label' => 'Intégrations', 'icon' => 'plug', 'pages' => [
@@ -157,7 +162,7 @@ class AdminPages
             $pages = [];
             foreach ($section['pages'] as $slug => $page) {
                 $perm = $page['perm'] ?? self::SECTION_PERMS[$sKey] ?? 'platform';
-                if (AdminAuth::can($perm)) $pages[$slug] = $page;
+                if (AdminAuth::can($perm)) $pages[$slug] = $page;   // les pages « hidden » restent routables mais hors menu (voir searchIndex)
             }
             if ($pages) $out[$sKey] = ['pages' => $pages] + $section;
         }
@@ -214,6 +219,7 @@ class AdminPages
         $out = [];
         foreach (self::visibleSections() as $sKey => $s) {
             foreach ($s['pages'] as $slug => $p) {
+                if (!empty($p['hidden'])) continue;
                 $out[] = ['t' => $p['title'], 's' => $s['label'], 'u' => self::url("$sKey/$slug"), 'd' => $p['desc']];
             }
         }

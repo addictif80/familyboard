@@ -297,4 +297,21 @@ class IntegrationsController extends AdminBaseController
         $this->requireSuperAdmin();
         $this->json(fn() => \App\Core\SynologyService::testConnection());
     }
+
+    /** Centre de connectivité : lance le test réel d'une intégration (voir App\Core\IntegrationChecks). */
+    public function runCheck(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $key = (string)($params['key'] ?? '');
+        $this->json(function () use ($key) {
+            if (!isset(\App\Core\IntegrationChecks::definitions()[$key])) {
+                http_response_code(404);
+                return ['ok' => false, 'detail' => 'Intégration inconnue.'];
+            }
+            if (!\App\Core\IntegrationChecks::configured($key)) {
+                return ['ok' => false, 'detail' => "Non configurée : rien à tester.", 'not_configured' => true];
+            }
+            return \App\Core\IntegrationChecks::runOne($key, \App\Core\AdminAuth::username());
+        });
+    }
 }

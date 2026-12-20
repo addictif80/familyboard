@@ -23,3 +23,23 @@ $maintenanceSections = [
     ?>
 </section>
 <?php endforeach; ?>
+
+<section class="admin-section" id="historique">
+    <h3>Historique des exécutions</h3>
+    <table class="admin-table">
+        <thead><tr><th>Date</th><th>Opération</th><th>Mode</th><th>Par</th><th>Résultat</th><th></th></tr></thead>
+        <tbody>
+        <?php foreach ($operationRuns as $run): ?>
+            <tr class="<?= $run['has_errors'] ? 'row-blocked' : '' ?>">
+                <td style="white-space:nowrap"><?= \App\Core\DateHelper::fromUtc($run['created_at'], 'd/m/Y H:i') ?></td>
+                <td><?= htmlspecialchars($run['label']) ?></td>
+                <td><span class="admin-badge <?= $run['mode'] === 'apply' ? 'admin-badge-warn' : '' ?>"><?= ['apply' => 'Appliqué', 'simulation' => 'Simulation', 'run' => 'Exécuté'][$run['mode']] ?? htmlspecialchars($run['mode']) ?></span></td>
+                <td><?= htmlspecialchars($run['admin_username']) ?></td>
+                <td><?= htmlspecialchars($run['summary']) ?><?= $run['has_errors'] ? ' <span class="admin-badge admin-badge-danger">erreurs</span>' : '' ?></td>
+                <td><a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/admin/platform/operations/<?= (int)$run['id'] ?>">Rapport</a></td>
+            </tr>
+        <?php endforeach; ?>
+        <?php if (!$operationRuns): ?><tr><td colspan="6" class="empty-state">Aucune opération lancée depuis la mise en place de l'historique.</td></tr><?php endif; ?>
+        </tbody>
+    </table>
+</section>

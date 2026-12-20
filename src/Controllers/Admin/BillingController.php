@@ -175,7 +175,7 @@ class BillingController extends AdminBaseController
         if ($plan) {
             FamilySubscription::grantManual($familyId, $planId, $until !== '' ? $until . ' 23:59:59' : null);
         }
-        $this->redirect('/admin?tab=families&family=' . $familyId);
+        $this->redirect('/admin/clients/fiche-famille?id=' . $familyId . '&msg=account_updated');
     }
 
     public function revokeManualSubscription(array $params): void
@@ -183,7 +183,7 @@ class BillingController extends AdminBaseController
         $this->requireSuperAdmin();
         $familyId = (int)$params['id'];
         FamilySubscription::revokeManual($familyId);
-        $this->redirect('/admin?tab=families&family=' . $familyId);
+        $this->redirect('/admin/clients/fiche-famille?id=' . $familyId . '&msg=account_updated');
     }
 
     /** Geste commercial/support : fait repasser une famille en offre gratuite dans une nouvelle
@@ -194,7 +194,7 @@ class BillingController extends AdminBaseController
         $familyId = (int)$params['id'];
         $days = max(1, (int)($_POST['days'] ?? (int)(AppSetting::get('sub_trial_days') ?? '14')));
         FamilySubscription::restartTrial($familyId, $days);
-        $this->redirect('/admin?tab=families&msg=trial_restarted');
+        $this->redirect('/admin/clients/fiche-famille?id=' . $familyId . '&msg=trial_restarted');
     }
 
     /** Derniers paiements Stripe d'une famille (geste commercial : remboursement) — Stripe reste
