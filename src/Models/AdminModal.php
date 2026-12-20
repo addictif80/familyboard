@@ -4,11 +4,18 @@ namespace App\Models;
 use App\Core\Database;
 
 /**
- * Modales conditionnelles affichées sur le tableau de bord — voir
- * database/add_admin_conditional_modals.sql pour le schéma et la liste des types de condition
- * reconnus. Jamais affichée deux fois dans la même session (voir App\Core\Session::login() +
- * templates/partials/admin_modal.php), réapparaît à la connexion suivante tant qu'elle reste
- * active et que ses conditions tiennent toujours.
+ * Modales conditionnelles — voir database/add_admin_conditional_modals.sql et
+ * database/add_admin_modal_blocking.sql pour le schéma et la liste des types de condition
+ * reconnus. Deux circuits distincts :
+ * - Classique (is_blocking=0) : affichée une seule fois par connexion, sur le tableau de bord
+ *   uniquement (voir App\Core\Session::login() + templates/partials/admin_modal.php), toujours
+ *   fermable. Réapparaît à la connexion suivante tant qu'elle reste active et que ses conditions
+ *   tiennent toujours.
+ * - Bloquante (is_blocking=1) : réévaluée à chaque page de l'application (voir
+ *   templates/partials/admin_modal_blocking.php, inclus depuis layout.php), sans bouton de
+ *   fermeture — reste affichée tant que ses conditions tiennent, quelle que soit la navigation.
+ *   show_logout_button permet d'y ajouter malgré tout un bouton de déconnexion, pour éviter
+ *   qu'une condition mal réglée n'enferme totalement un utilisateur.
  */
 class AdminModal
 {
@@ -33,8 +40,8 @@ class AdminModal
     public static function create(array $data): int
     {
         return Database::insert(
-            'INSERT INTO admin_modals (title, content, icon, accent_color, button_label, button_url, match_mode, target_family_ids, starts_at, ends_at, is_active)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO admin_modals (title, content, icon, accent_color, button_label, button_url, match_mode, target_family_ids, starts_at, ends_at, is_active, is_blocking, show_logout_button)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
             [
                 $data['title'],
                 $data['content'],
@@ -47,6 +54,8 @@ class AdminModal
                 $data['starts_at'] ?: null,
                 $data['ends_at'] ?: null,
                 !empty($data['is_active']) ? 1 : 0,
+                !empty($data['is_blocking']) ? 1 : 0,
+                !empty($data['show_logout_button']) ? 1 : 0,
             ]
         );
     }
@@ -54,7 +63,7 @@ class AdminModal
     public static function update(int $id, array $data): void
     {
         Database::execute(
-            'UPDATE admin_modals SET title=?, content=?, icon=?, accent_color=?, button_label=?, button_url=?, match_mode=?, target_family_ids=?, starts_at=?, ends_at=?, is_active=? WHERE id=?',
+            'UPDATE admin_modals SET title=?, content=?, icon=?, accent_color=?, button_label=?, button_url=?, match_mode=?, target_family_ids=?, starts_at=?, ends_at=?, is_active=?, is_blocking=?, show_logout_button=? WHERE id=?',
             [
                 $data['title'],
                 $data['content'],
@@ -67,6 +76,8 @@ class AdminModal
                 $data['starts_at'] ?: null,
                 $data['ends_at'] ?: null,
                 !empty($data['is_active']) ? 1 : 0,
+                !empty($data['is_blocking']) ? 1 : 0,
+                !empty($data['show_logout_button']) ? 1 : 0,
                 $id,
             ]
         );
@@ -129,18 +140,37 @@ class AdminModal
         return $condition['operator'] === 'is_not' ? !$truth : $truth;
     }
 
-    /** Première modale active, dans la fenêtre de dates, ciblant cette famille (si ciblage
-     *  renseigné) et dont les conditions tiennent pour cet utilisateur — ou null. Les modales les
-     *  plus récentes sont prioritaires (une seule affichée à la fois, pour ne jamais empiler). */
+    /** Première modale active (non bloquante), dans la fenêtre de dates, ciblant cette famille
+     *  (si ciblage renseigné) et dont les conditions tiennent pour cet utilisateur — ou null.
+     *  Affichée une seule fois par connexion sur le tableau de bord (voir Session::login() +
+     *  templates/partials/admin_modal.php) : les modales bloquantes (is_blocking) en sont
+     *  exclues, elles suivent leur propre circuit (voir blockingModalForUser()). */
     public static function eligibleModalForUser(array $user, array $family): ?array
+    {
+        return self::firstMatching($user, $family, false);
+    }
+
+    /** Première modale BLOQUANTE dont les conditions tiennent pour cet utilisateur — ou null.
+     *  Contrairement à eligibleModalForUser(), réévaluée à chaque page (voir
+     *  templates/partials/admin_modal_blocking.php, inclus depuis layout.php pour tout
+     *  utilisateur connecté, pas seulement à l'arrivée sur le tableau de bord) : la modale reste
+     *  affichée, sans bouton de fermeture, tant que ses conditions tiennent toujours — c'est
+     *  l'admin qui la désactive, ou la condition elle-même qui cesse d'être vraie, qui y met fin,
+     *  jamais une simple navigation. */
+    public static function blockingModalForUser(array $user, array $family): ?array
+    {
+        return self::firstMatching($user, $family, true);
+    }
+
+    private static function firstMatching(array $user, array $family, bool $blocking): ?array
     {
         $now = date('Y-m-d H:i:s');
         $modals = Database::fetchAll(
-            'SELECT * FROM admin_modals WHERE is_active = 1
+            'SELECT * FROM admin_modals WHERE is_active = 1 AND is_blocking = ?
                AND (starts_at IS NULL OR starts_at <= ?)
                AND (ends_at IS NULL OR ends_at >= ?)
              ORDER BY created_at DESC',
-            [$now, $now]
+            [$blocking ? 1 : 0, $now, $now]
         );
         foreach ($modals as $modal) {
             if ($modal['target_family_ids']) {
