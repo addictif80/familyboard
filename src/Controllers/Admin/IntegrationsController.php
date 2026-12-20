@@ -30,6 +30,8 @@ use App\Models\StorageSettings;
 
 class IntegrationsController extends AdminBaseController
 {
+    protected string $perm = 'integrations';
+
     public function updateSmtp(array $params): void
     {
         $this->requireSuperAdmin();

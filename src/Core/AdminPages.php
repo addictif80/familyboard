@@ -14,6 +14,13 @@ class AdminPages
 {
     public const DEFAULT_PAGE = 'pilotage/tableau-de-bord';
 
+    /** Permission requise par défaut pour les pages de chaque section (surchargée par la clé « perm » d'une page). */
+    public const SECTION_PERMS = [
+        'pilotage' => 'view', 'statistiques' => 'stats', 'clients' => 'clients.read', 'facturation' => 'billing',
+        'support' => 'support', 'communication' => 'communication', 'contenu' => 'content', 'plateforme' => 'platform',
+        'integrations' => 'integrations', 'securite' => 'security',
+    ];
+
     /** @return array<string,array{label:string,icon:string,pages:array<string,array>}> */
     public static function sections(): array
     {
@@ -26,7 +33,7 @@ class AdminPages
                 'croissance' => ['title' => 'Croissance', 'desc' => 'Inscriptions, ancienneté des comptes et cohortes', 'template' => 'stats-growth', 'data' => ['statsGrowth'], 'csv' => true],
                 'engagement' => ['title' => 'Engagement', 'desc' => 'Utilisateurs actifs, adoption de la 2FA et des notifications', 'template' => 'stats-engagement', 'data' => ['statsEngagement'], 'csv' => true],
                 'modules'    => ['title' => 'Modules', 'desc' => 'Quelles fonctionnalités les familles utilisent vraiment', 'template' => 'stats-modules', 'data' => ['statsModules'], 'csv' => true],
-                'revenus'    => ['title' => 'Revenus', 'desc' => 'MRR, abonnements, essais et résiliations', 'template' => 'stats-revenue', 'data' => ['statsRevenue'], 'csv' => true],
+                'revenus'    => ['title' => 'Revenus', 'desc' => 'MRR, abonnements, essais et résiliations', 'template' => 'stats-revenue', 'data' => ['statsRevenue'], 'csv' => true, 'perm' => 'billing'],
                 'stockage'   => ['title' => 'Stockage', 'desc' => 'Volume de fichiers, répartition et prévision de saturation', 'template' => 'stats-storage', 'data' => ['statsStorage'], 'csv' => true],
                 'technique'  => ['title' => 'Technique et support', 'desc' => 'E-mails, erreurs, tickets et délais de réponse', 'template' => 'stats-tech', 'data' => ['statsTech'], 'csv' => true],
             ]],
@@ -86,7 +93,9 @@ class AdminPages
             'securite' => ['label' => 'Sécurité', 'icon' => 'shield', 'pages' => [
                 'double-authentification' => ['title' => 'Double authentification', 'desc' => 'Politique 2FA appliquée aux comptes', 'template' => 'sec-2fa', 'data' => ['integrations']],
                 'ips-bloquees'            => ['title' => 'IP bloquées', 'desc' => 'Adresses refusées sur toute la plateforme', 'template' => 'ips', 'data' => ['blockedIps']],
-                'impersonation'           => ['title' => "Journal d'impersonation", 'desc' => 'Connexions administrateur en tant qu\'un membre', 'template' => 'impersonation', 'data' => []],
+                'impersonation'           => ['title' => "Journal d'impersonation", 'desc' => 'Connexions administrateur en tant qu\'un membre', 'template' => 'impersonation', 'data' => [], 'perm' => 'impersonate'],
+                'comptes-admin'           => ['title' => 'Comptes administrateurs', 'desc' => 'Qui peut administrer la plateforme, avec quel rôle', 'template' => 'admin-accounts', 'data' => ['adminAccounts'], 'perm' => 'accounts'],
+                'journal-audit'           => ['title' => "Journal d'audit", 'desc' => 'Toutes les actions des administrateurs, connexions comprises', 'template' => 'audit-log', 'data' => ['auditLog'], 'perm' => 'audit', 'csv' => true],
             ]],
         ];
     }
@@ -134,6 +143,26 @@ class AdminPages
         'legal' => 'contenu/textes-legaux',
         'roadmap' => 'contenu/roadmap',
     ];
+
+    public static function permFor(array $page): string
+    {
+        return $page['perm'] ?? self::SECTION_PERMS[$page['section'] ?? ''] ?? 'platform';
+    }
+
+    /** Sections et pages que le compte connecté a le droit d'ouvrir (menu, recherche). */
+    public static function visibleSections(): array
+    {
+        $out = [];
+        foreach (self::sections() as $sKey => $section) {
+            $pages = [];
+            foreach ($section['pages'] as $slug => $page) {
+                $perm = $page['perm'] ?? self::SECTION_PERMS[$sKey] ?? 'platform';
+                if (AdminAuth::can($perm)) $pages[$slug] = $page;
+            }
+            if ($pages) $out[$sKey] = ['pages' => $pages] + $section;
+        }
+        return $out;
+    }
 
     /** @return array|null définition de la page « section/page », enrichie de 'id', 'section', 'slug' */
     public static function find(string $id): ?array
@@ -183,7 +212,7 @@ class AdminPages
     public static function searchIndex(): array
     {
         $out = [];
-        foreach (self::sections() as $sKey => $s) {
+        foreach (self::visibleSections() as $sKey => $s) {
             foreach ($s['pages'] as $slug => $p) {
                 $out[] = ['t' => $p['title'], 's' => $s['label'], 'u' => self::url("$sKey/$slug"), 'd' => $p['desc']];
             }

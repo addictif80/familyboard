@@ -427,3 +427,9 @@ kbd { font: 500 .68rem var(--adm-mono); background: var(--adm-surface); border: 
 .viz-cohorts td, .viz-cohorts th { white-space: nowrap; }
 @media (max-width: 600px) { .viz-grid { grid-template-columns: 1fr; } .viz-row { grid-template-columns: minmax(90px, 40%) 1fr auto; } .viz-export { margin-left: 0; } }
 @media (forced-colors: active) { .viz-bar, .viz-seg-part, .viz-mark { forced-color-adjust: none; outline: 1px solid CanvasText; } }
+
+/* Comptes administrateurs */
+.admin-codes { background: var(--adm-surface-2); border: 1px solid var(--adm-border); border-radius: var(--adm-radius); padding: .75rem 1rem; font: 500 .95rem/1.7 var(--adm-mono); letter-spacing: .06em; columns: 2; margin: .5rem 0 0; user-select: all; }
+.admin-secret { font: 600 .95rem var(--adm-mono); letter-spacing: .05em; word-break: break-all; user-select: all; }
+
+.admin-body .admin-table select { min-width: 150px; }

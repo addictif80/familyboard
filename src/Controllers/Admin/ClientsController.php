@@ -30,6 +30,8 @@ use App\Models\StorageSettings;
 
 class ClientsController extends AdminBaseController
 {
+    protected string $perm = 'clients.write';
+
     public function blockUser(array $params): void
     {
         $this->requireSuperAdmin();
@@ -53,7 +55,7 @@ class ClientsController extends AdminBaseController
      *  App\Models\User::setStorageUnlimited, qui repousse aussi le quota aux backends actifs. */
     public function setUserStorageUnlimited(array $params): void
     {
-        $this->requireSuperAdmin();
+        $this->requireSuperAdmin('clients.write');
         \App\Models\User::setStorageUnlimited((int)$params['id'], !empty($_POST['enabled']));
         $this->redirect('/admin?tab=users&msg=storage_unlimited_updated');
     }
@@ -87,7 +89,7 @@ class ClientsController extends AdminBaseController
      */
     public function deleteUserAccount(array $params): void
     {
-        $this->requireSuperAdmin();
+        $this->requireSuperAdmin('clients.delete');
         $id = (int)$params['id'];
         $reason = trim($_POST['reason'] ?? '');
         $purgeAll = !empty($_POST['purge_all']);
@@ -121,7 +123,7 @@ class ClientsController extends AdminBaseController
      *  compte déjà supprimé — fonctionne même après une purge définitive du contenu. */
     public function resendDeletedUserReport(array $params): void
     {
-        $this->requireSuperAdmin();
+        $this->requireSuperAdmin('clients.delete');
         $id = (int)$params['id'];
         $row = Database::fetch('SELECT * FROM deleted_users WHERE id=?', [$id]);
         $ok = $row && AccountDeletion::resendDeletionReport($row);
@@ -134,7 +136,7 @@ class ClientsController extends AdminBaseController
      */
     public function purgeDeletedUser(array $params): void
     {
-        $this->requireSuperAdmin();
+        $this->requireSuperAdmin('clients.delete');
         AccountDeletion::purgeDeletedUserData((int)$params['id']);
         $this->redirect('/admin?tab=deleted-accounts&msg=purged');
     }
@@ -149,7 +151,7 @@ class ClientsController extends AdminBaseController
      */
     public function impersonate(array $params): void
     {
-        $this->requireSuperAdmin();
+        $this->requireSuperAdmin('impersonate');
         $id     = (int)$params['id'];
         $target = User::findById($id);
 
@@ -162,7 +164,7 @@ class ClientsController extends AdminBaseController
             $_SESSION['impersonation'] = ['original_user_id' => Session::userId()];
         }
 
-        $adminUsername = AppSetting::get('admin_username') ?? ADMIN_USER;
+        $adminUsername = \App\Core\AdminAuth::username();
         $logId = ImpersonationLog::create($id, (int)$target['family_id'], $adminUsername, \App\Core\ClientIp::resolve());
         $_SESSION['impersonation']['log_id'] = $logId;
 
@@ -173,7 +175,7 @@ class ClientsController extends AdminBaseController
 
     public function stopImpersonating(array $params): void
     {
-        $this->requireSuperAdmin();
+        $this->requireSuperAdmin('impersonate');
         $imp = $_SESSION['impersonation'] ?? null;
         unset($_SESSION['impersonation']);
 
@@ -242,9 +244,11 @@ class ClientsController extends AdminBaseController
      *  réclamation, jamais accessible à la famille elle-même. */
     public function viewPremiumPurgeExport(array $params): void
     {
-        $this->requireSuperAdmin();
+        $this->requireSuperAdmin('billing');
         $row = Database::fetch('SELECT export_html FROM premium_data_purges WHERE id=?', [(int)$params['id']]);
         if (!$row || !$row['export_html']) { http_response_code(404); echo 'Introuvable.'; return; }
+        // Lecture d'un export de données personnelles (GET : pas couvert par l'audit automatique des POST).
+        \App\Core\AdminAudit::record('export.premium_purge', 'Consultation de l\'export d\'une purge Premium', 'premium_purge', (string)(int)$params['id']);
         header('Content-Type: text/html; charset=UTF-8');
         echo $row['export_html'];
     }

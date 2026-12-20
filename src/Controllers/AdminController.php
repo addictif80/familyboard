@@ -30,111 +30,120 @@ use App\Models\StorageSettings;
 
 class AdminController extends Admin\AdminBaseController
 {
+    // ── Connexion ───────────────────────────────────────────────
+
     public function showLogin(array $params): void
     {
-        if ($_SESSION['admin_logged_in'] ?? false) {
+        if (\App\Core\AdminAuth::check()) {
             header('Location: ' . \App\Core\AdminPages::url(\App\Core\AdminPages::DEFAULT_PAGE));
             exit;
         }
         require BASE_PATH . '/templates/admin/login.php';
     }
 
+    /** Verrouillage par IP ET par identifiant (un attaquant distribué garde sinon un budget illimité sur un compte). */
+    private function loginLocked(string $scope, string $ip, string $username): bool
+    {
+        return \App\Models\LoginAttempt::isLocked($scope, $ip)
+            || \App\Models\LoginAttempt::isLocked($scope, \App\Models\LoginAttempt::accountKey($username));
+    }
+
+    private function loginFailed(string $scope, string $ip, string $username, string $why): void
+    {
+        \App\Models\LoginAttempt::record($scope, $ip);
+        \App\Models\LoginAttempt::record($scope, \App\Models\LoginAttempt::accountKey($username));
+        \App\Core\AdminAudit::record($scope === 'admin' ? 'login.failed' : 'login.2fa_failed', $why, 'admin_account', null, ['username' => mb_substr($username, 0, 100)], 'failed', []);
+    }
+
     public function login(array $params): void
     {
         $ip = \App\Core\ClientIp::resolve() ?? 'unknown';
-        if (\App\Models\LoginAttempt::isLocked('admin', $ip)) {
+        $user = trim($_POST['username'] ?? '');
+        $pass = $_POST['password'] ?? '';
+
+        if ($this->loginLocked('admin', $ip, $user)) {
+            \App\Core\AdminAudit::record('login.locked', 'Connexion refusée : trop de tentatives', 'admin_account', null, ['username' => mb_substr($user, 0, 100)], 'denied', []);
             $_SESSION['admin_error'] = 'Trop de tentatives. Réessayez dans ' . \App\Models\LoginAttempt::minutesUntilUnlock() . ' minutes.';
             header('Location: ' . BASE_URL . '/admin/login');
             exit;
         }
 
-        $user = trim($_POST['username'] ?? '');
-        $pass = $_POST['password'] ?? '';
-
-        // Each credential checked independently against db value or config fallback
-        $storedUser = AppSetting::get('admin_username');
-        $storedHash = AppSetting::get('admin_password_hash');
-
-        $expectedUser = $storedUser ?? ADMIN_USER;
-        $validUser    = hash_equals($expectedUser, $user);
-        $validPass    = $storedHash !== null
-            ? password_verify($pass, $storedHash)
-            : hash_equals(ADMIN_PASS, $pass);
-        $ok = $validUser && $validPass;
-
-        if ($ok) {
-            \App\Models\LoginAttempt::clear('admin', $ip);
-            session_regenerate_id(true); // anti-fixation, cf. App\Core\Session::login()
-            $_SESSION['admin_logged_in'] = true;
-            header('Location: ' . \App\Core\AdminPages::url(\App\Core\AdminPages::DEFAULT_PAGE));
-        } else {
-            \App\Models\LoginAttempt::record('admin', $ip);
+        $account = \App\Core\AdminAuth::verifyPassword($user, $pass);
+        if ($account === null) {
+            $this->loginFailed('admin', $ip, $user, 'Identifiants incorrects');
             $_SESSION['admin_error'] = 'Identifiants incorrects.';
             header('Location: ' . BASE_URL . '/admin/login');
+            exit;
         }
+
+        if ((int)$account['totp_enabled'] === 1) {
+            session_regenerate_id(true);
+            $_SESSION['admin_2fa_pending'] = (int)$account['id'];
+            $_SESSION['admin_2fa_since'] = time();
+            header('Location: ' . BASE_URL . '/admin/login/2fa');
+            exit;
+        }
+        $this->completeLogin($account, $ip, $user);
+    }
+
+    private function completeLogin(array $account, string $ip, string $typedUser): void
+    {
+        \App\Core\AdminAuth::startSession($account);
+        \App\Models\LoginAttempt::clear('admin', $ip);
+        \App\Models\LoginAttempt::clear('admin', \App\Models\LoginAttempt::accountKey($typedUser));
+        \App\Models\LoginAttempt::clear('admin2fa', $ip);
+        \App\Core\AdminAudit::record('login.ok', 'Connexion', 'admin_account', (string)$account['id'], [], 'ok', $account);
+        header('Location: ' . \App\Core\AdminPages::url(\App\Core\AdminPages::DEFAULT_PAGE));
         exit;
     }
 
-    public function showProfile(array $params): void
+    /** Compte en attente de son 2e facteur (mot de passe déjà validé il y a moins de 5 minutes). */
+    private function pendingTwoFactorAccount(): ?array
     {
-        $this->requireSuperAdmin();
-        $adminUsername = AppSetting::get('admin_username') ?? ADMIN_USER;
-        $adminEmail    = AppSetting::get('admin_email') ?? '';
-        require BASE_PATH . '/templates/admin/profile.php';
+        $id = (int)($_SESSION['admin_2fa_pending'] ?? 0);
+        if (!$id || (int)($_SESSION['admin_2fa_since'] ?? 0) < time() - 300) return null;
+        return Database::fetch('SELECT * FROM admin_accounts WHERE id = ? AND active = 1 AND totp_enabled = 1', [$id]);
     }
 
-    public function updateProfile(array $params): void
+    public function showTwoFactor(array $params): void
     {
-        $this->requireSuperAdmin();
-
-        $currentPass = $_POST['current_password'] ?? '';
-        $newUser     = trim($_POST['username'] ?? '');
-        $newEmail    = trim($_POST['email'] ?? '');
-        $newPass     = $_POST['new_password'] ?? '';
-        $confirmPass = $_POST['confirm_password'] ?? '';
-
-        // Verify current password
-        $storedUser = AppSetting::get('admin_username');
-        $storedHash = AppSetting::get('admin_password_hash');
-        $currentUser = $storedUser ?? ADMIN_USER;
-
-        $validCurrent = $storedHash !== null
-            ? password_verify($currentPass, $storedHash)
-            : hash_equals(ADMIN_PASS, $currentPass);
-
-        if (!$validCurrent) {
-            $this->redirect('/admin/profile?error=wrong_password');
-            return;
+        if ($this->pendingTwoFactorAccount() === null) {
+            header('Location: ' . BASE_URL . '/admin/login');
+            exit;
         }
+        require BASE_PATH . '/templates/admin/login_2fa.php';
+    }
 
-        if ($newUser !== '') {
-            AppSetting::set('admin_username', $newUser);
+    public function verifyTwoFactor(array $params): void
+    {
+        $account = $this->pendingTwoFactorAccount();
+        if ($account === null) {
+            $_SESSION['admin_error'] = 'Session de connexion expirée, recommencez.';
+            header('Location: ' . BASE_URL . '/admin/login');
+            exit;
         }
-
-        if ($newEmail !== '' && !filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
-            $this->redirect('/admin/profile?error=invalid_email');
-            return;
+        $ip = \App\Core\ClientIp::resolve() ?? 'unknown';
+        if ($this->loginLocked('admin2fa', $ip, $account['username'])) {
+            $_SESSION['admin_error'] = 'Trop de tentatives. Réessayez dans ' . \App\Models\LoginAttempt::minutesUntilUnlock() . ' minutes.';
+            unset($_SESSION['admin_2fa_pending']);
+            header('Location: ' . BASE_URL . '/admin/login');
+            exit;
         }
-        AppSetting::set('admin_email', $newEmail);
-
-        if ($newPass !== '') {
-            if ($newPass !== $confirmPass) {
-                $this->redirect('/admin/profile?error=password_mismatch');
-                return;
-            }
-            if (strlen($newPass) < 8) {
-                $this->redirect('/admin/profile?error=password_short');
-                return;
-            }
-            AppSetting::set('admin_password_hash', password_hash($newPass, PASSWORD_BCRYPT));
+        if (!\App\Core\AdminAuth::verifySecondFactor($account, (string)($_POST['code'] ?? ''))) {
+            $this->loginFailed('admin2fa', $ip, $account['username'], 'Code de double authentification incorrect');
+            $_SESSION['admin_error'] = 'Code incorrect.';
+            header('Location: ' . BASE_URL . '/admin/login/2fa');
+            exit;
         }
-
-        $this->redirect('/admin/profile?msg=saved');
+        $this->completeLogin($account, $ip, $account['username']);
     }
 
     public function logout(array $params): void
     {
-        unset($_SESSION['admin_logged_in']);
+        if (\App\Core\AdminAuth::check()) {
+            \App\Core\AdminAudit::record('logout', 'Déconnexion', 'admin_account', (string)\App\Core\AdminAuth::id());
+        }
+        \App\Core\AdminAuth::endSession();
         header('Location: ' . BASE_URL . '/admin/login');
         exit;
     }
@@ -163,10 +172,22 @@ class AdminController extends Admin\AdminBaseController
             require BASE_PATH . '/templates/404.php';
             return;
         }
+        $perm = \App\Core\AdminPages::permFor($adminPage);
+        if (!\App\Core\AdminAuth::can($perm)) {
+            \App\Core\AdminAudit::record('page.denied', 'Accès refusé à la page « ' . $adminPage['title'] . ' »', 'page', $adminPage['id'], [], 'denied');
+            $this->forbidden($perm);
+        }
         $pageData = \App\Core\AdminPageData::forPage($adminPage);
-        if (($_GET['export'] ?? '') === 'csv' && !empty($adminPage['csv']) && isset($pageData['statsData']['csv'])) {
-            $this->exportCsv($pageData['statsData']['csv'], $pageData['statsPeriod']['key']);
-            return;
+        if (($_GET['export'] ?? '') === 'csv' && !empty($adminPage['csv'])) {
+            if (isset($pageData['statsData']['csv'])) {
+                $this->exportCsv($pageData['statsData']['csv'], $pageData['statsPeriod']['key']);
+                return;
+            }
+            if (isset($pageData['auditCsv'])) {
+                \App\Core\AdminAudit::record('export.audit', "Export CSV du journal d'audit", 'page', $adminPage['id'], \App\Core\AdminAudit::redact($_GET));
+                $this->exportCsv($pageData['auditCsv'], 'audit');
+                return;
+            }
         }
         extract($pageData, EXTR_SKIP);
         require BASE_PATH . '/templates/admin/page.php';
@@ -197,13 +218,13 @@ class AdminController extends Admin\AdminBaseController
         $like = '%' . addcslashes($q, '%_\\') . '%';
         $groups = [];
 
-        $fams = Database::fetchAll('SELECT id, name FROM families WHERE name LIKE ? ORDER BY name LIMIT 6', [$like]);
+        $fams = \App\Core\AdminAuth::can('clients.read') ? Database::fetchAll('SELECT id, name FROM families WHERE name LIKE ? ORDER BY name LIMIT 6', [$like]) : [];
         $groups[] = ['label' => 'Familles', 'items' => array_map(fn($f) => [
             't' => $f['name'], 's' => 'Famille #' . $f['id'],
             'u' => \App\Core\AdminPages::url('clients/utilisateurs') . '?family=' . (int)$f['id'],
         ], $fams)];
 
-        $users = Database::fetchAll(
+        $users = !\App\Core\AdminAuth::can('clients.read') ? [] : Database::fetchAll(
             'SELECT u.id, u.family_id, u.name, u.email, f.name AS family_name FROM users u JOIN families f ON f.id = u.family_id
              WHERE u.name LIKE ? OR u.email LIKE ? ORDER BY u.name LIMIT 6', [$like, $like]);
         $groups[] = ['label' => 'Utilisateurs', 'items' => array_map(fn($u) => [
@@ -211,7 +232,7 @@ class AdminController extends Admin\AdminBaseController
             'u' => \App\Core\AdminPages::url('clients/utilisateurs') . '?family=' . (int)$u['family_id'],
         ], $users)];
 
-        $tickets = Database::fetchAll(
+        $tickets = !\App\Core\AdminAuth::can('support') ? [] : Database::fetchAll(
             'SELECT id, subject, status FROM support_tickets WHERE subject LIKE ?' . (ctype_digit($q) ? ' OR id = ' . (int)$q : '') . ' ORDER BY id DESC LIMIT 6', [$like]);
         $groups[] = ['label' => 'Tickets', 'items' => array_map(fn($t) => [
             't' => '#' . $t['id'] . ' ' . $t['subject'], 's' => $t['status'], 'u' => BASE_URL . '/admin/tickets/' . (int)$t['id'],

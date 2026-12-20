@@ -25,13 +25,18 @@ class AdminAlerts
     {
         if (self::$cache !== null) return self::$cache;
         $a = [];
+        // Une alerte n'est montrée qu'aux comptes qui ont le droit d'ouvrir la page vers laquelle elle pointe.
         $add = function (string $level, string $title, string $detail, string $id) use (&$a) {
+            $page = AdminPages::find($id);
+            if ($page && !AdminAuth::can(AdminPages::permFor($page))) return;
             $a[] = ['level' => $level, 'title' => $title, 'detail' => $detail, 'url' => AdminPages::url($id)];
         };
 
-        if (AppSetting::get('admin_password_hash') === null && ADMIN_PASS === 'changeme') {
-            $add(self::CRITICAL, 'Mot de passe administrateur par défaut', "Le mot de passe est encore la valeur par défaut (changeme) : changez-le immédiatement.", 'pilotage/tableau-de-bord');
-            $a[count($a) - 1]['url'] = BASE_URL . '/admin/profile';
+        if (AdminAuth::can('accounts')) {
+            $pending = (int)(Database::fetch('SELECT COUNT(*) c FROM admin_accounts WHERE active = 1 AND must_change_password = 1')['c'] ?? 0);
+            if ($pending > 0) {
+                $add(self::WARNING, "$pending compte(s) administrateur(s) doivent changer leur mot de passe", "Mot de passe temporaire ou par défaut jamais remplacé.", 'securite/comptes-admin');
+            }
         }
 
         $cron = PlatformHealth::cronStatus();

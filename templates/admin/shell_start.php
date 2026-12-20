@@ -14,7 +14,7 @@ use App\Core\AdminPages;
 use App\Core\AdminUi;
 
 $adminShell += ['desc' => '', 'active' => null, 'crumbs' => [], 'head' => true];
-$adminSections = AdminPages::sections();
+$adminSections = AdminPages::visibleSections();
 $adminActiveSection = $adminShell['active'] ? explode('/', $adminShell['active'], 2)[0] : null;
 $adminAlertCount = \App\Core\AdminAlerts::actionableCount();
 ?><!DOCTYPE html>

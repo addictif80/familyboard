@@ -30,6 +30,8 @@ use App\Models\StorageSettings;
 
 class ContentController extends AdminBaseController
 {
+    protected string $perm = 'content';
+
     public function createTestimonial(array $params): void
     {
         $this->requireSuperAdmin();

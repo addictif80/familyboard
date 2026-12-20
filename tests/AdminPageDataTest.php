@@ -39,6 +39,7 @@ foreach (\App\Core\AdminPages::sections() as $sKey => $section) {
         $id = "$sKey/$slug";
         if (!preg_match('/^[a-z0-9-]+$/', $slug)) $err("$id : slug invalide");
         foreach (['title', 'desc', 'template', 'data'] as $req) if (!isset($page[$req])) $err("$id : clé « $req » manquante");
+        if (!in_array(\App\Core\AdminPages::permFor($page + ['section' => $sKey]), \App\Core\AdminAuth::PERMISSIONS, true)) $err("$id : permission inconnue");
         $tplFile = "$root/templates/admin/pages/{$page['template']}.php";
         if (!is_file($tplFile)) { $err("$id : template {$page['template']}.php introuvable"); continue; }
         $seenTemplates[$page['template']] = true;

@@ -29,6 +29,23 @@ foreach ($routes as [, $verb, $path, $class, $method]) {
         echo "✗ $verb $path : $fqcn::$method() absente ou non publique\n"; $fail++;
     }
 }
+// Garde de sécurité : toute action publique d'un contrôleur /admin appelle requireSuperAdmin() (session,
+// permission, CSRF, audit) — sauf le parcours de connexion, qui s'authentifie lui-même.
+$open = ['AdminController' => ['showLogin', 'login', 'showTwoFactor', 'verifyTwoFactor', 'logout']];
+$classes = array_map(fn($f) => 'App\\Controllers\\Admin\\' . basename($f, '.php'), glob(__DIR__ . '/../src/Controllers/Admin/*Controller.php'));
+$classes[] = 'App\\Controllers\\AdminController';
+$guarded = 0;
+foreach ($classes as $cls) {
+    $rc = new ReflectionClass($cls);
+    foreach ($rc->getMethods(ReflectionMethod::IS_PUBLIC) as $m) {
+        if ($m->getDeclaringClass()->getName() !== $cls) continue;
+        if (in_array($m->getName(), $open[$rc->getShortName()] ?? [], true)) continue;
+        $body = implode('', array_slice(file($m->getFileName()), $m->getStartLine() - 1, $m->getEndLine() - $m->getStartLine() + 1));
+        if (!str_contains($body, 'requireSuperAdmin(')) { echo "✗ {$rc->getShortName()}::{$m->getName()}() n'appelle pas requireSuperAdmin()\n"; $fail++; }
+        $guarded++;
+    }
+}
+printf("%d action(s) de contrôleur vérifiée(s) pour requireSuperAdmin()\n", $guarded);
 printf("%d route(s) /admin vérifiée(s), %d échec(s)\n", count($routes), $fail);
 if (count($routes) < 100) { echo "✗ moins de routes que prévu : regex à revoir\n"; $fail++; }
 exit($fail ? 1 : 0);

@@ -86,6 +86,17 @@ try {
     error_log('AdminStats snapshot error: ' . $e->getMessage());
 }
 
+// Purge du journal d'audit admin (24 mois) et des anciennes sessions administrateur révoquées/expirées.
+try {
+    $lastAuditPurge = AppSetting::get('admin_audit_last_purge');
+    if (!$lastAuditPurge || strtotime($lastAuditPurge . ' UTC') <= time() - 24 * 3600) {
+        \App\Core\AdminAudit::purgeOld();
+        AppSetting::set('admin_audit_last_purge', gmdate('Y-m-d H:i:s'));
+    }
+} catch (\Throwable $e) {
+    error_log('AdminAudit purge error: ' . $e->getMessage());
+}
+
 $appUrl = (getenv('APP_URL') ?: 'https://board.abhd.fr') . BASE_URL;
 
 // Veille informationnelle (alertes enlèvement/canicule/inondation/feu de forêt/climatique/

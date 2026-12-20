@@ -30,6 +30,8 @@ use App\Models\StorageSettings;
 
 class SecurityController extends AdminBaseController
 {
+    protected string $perm = 'security';
+
     public function updateTwoFactorPolicy(array $params): void
     {
         $this->requireSuperAdmin();

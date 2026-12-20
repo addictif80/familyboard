@@ -30,6 +30,8 @@ use App\Models\StorageSettings;
 
 class SupportController extends AdminBaseController
 {
+    protected string $perm = 'support';
+
     public function viewTicket(array $params): void
     {
         $this->requireSuperAdmin();

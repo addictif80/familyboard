@@ -30,6 +30,8 @@ use App\Models\StorageSettings;
 
 class PlatformController extends AdminBaseController
 {
+    protected string $perm = 'platform';
+
     public function platformUpdateStatus(array $params): void
     {
         $this->requireSuperAdmin();

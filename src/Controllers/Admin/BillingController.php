@@ -30,6 +30,8 @@ use App\Models\StorageSettings;
 
 class BillingController extends AdminBaseController
 {
+    protected string $perm = 'billing';
+
     public function updateSubscriptionSettings(array $params): void
     {
         $this->requireSuperAdmin();
@@ -48,7 +50,7 @@ class BillingController extends AdminBaseController
 
     public function updateStripeSettings(array $params): void
     {
-        $this->requireSuperAdmin();
+        $this->requireSuperAdmin('integrations');
         $publishable = trim($_POST['stripe_publishable_key'] ?? '');
         $newSecret = trim($_POST['stripe_secret_key'] ?? '');
         $newWebhookSecret = trim($_POST['stripe_webhook_secret'] ?? '');

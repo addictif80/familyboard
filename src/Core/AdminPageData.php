@@ -48,6 +48,54 @@ class AdminPageData
         return $v;
     }
 
+    // ── Sécurité : comptes administrateurs et journal d'audit ──
+
+    private function adminAccounts(): array
+    {
+        $creds = $_SESSION['admin_new_credentials'] ?? null;
+        unset($_SESSION['admin_new_credentials']); // affiché une seule fois
+        return [
+            'adminAccountsList' => Database::fetchAll(
+                "SELECT a.id, a.username, a.email, a.role, a.active, a.totp_enabled, a.must_change_password, a.last_login_at, a.last_login_ip, a.created_at,
+                        (SELECT COUNT(*) FROM admin_sessions s WHERE s.admin_id = a.id AND s.revoked_at IS NULL AND s.last_seen_at > UTC_TIMESTAMP() - INTERVAL " . AdminAuth::IDLE_TIMEOUT_HOURS . " HOUR) AS sessions
+                 FROM admin_accounts a ORDER BY a.active DESC, a.role = 'super' DESC, a.username"
+            ),
+            'adminNewCredentials' => $creds,
+            'adminRequire2fa'     => AdminAuth::twoFactorRequired(),
+        ];
+    }
+
+    private function auditLog(): array
+    {
+        $filters = array_filter([
+            'admin_id' => (int)($_GET['admin'] ?? 0),
+            'result'   => trim($_GET['result'] ?? ''),
+            'q'        => trim($_GET['q'] ?? ''),
+            'from'     => trim($_GET['from'] ?? ''),
+            'to'       => trim($_GET['to'] ?? ''),
+        ]);
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $limit = 50;
+        $out = [
+            'auditFilters' => $filters,
+            'auditPage'    => $page,
+            'auditLimit'   => $limit,
+            'auditTotal'   => AdminAudit::count($filters),
+            'auditEntries' => AdminAudit::search($filters, $limit, ($page - 1) * $limit),
+            'auditAdmins'  => Database::fetchAll("SELECT DISTINCT admin_id, admin_username FROM admin_audit_log WHERE admin_id IS NOT NULL ORDER BY admin_username"),
+        ];
+        if (($_GET['export'] ?? '') === 'csv') {
+            $rows = AdminAudit::search($filters, 20000, 0);
+            $out['auditCsv'] = [
+                'name' => 'journal-audit',
+                'header' => ['date_utc', 'administrateur', 'role', 'action', 'resume', 'resultat', 'cible', 'ip', 'details'],
+                'rows' => array_map(fn($r) => [$r['created_at'], $r['admin_username'], $r['role'], $r['action'], $r['summary'], $r['result'],
+                    trim(($r['target_type'] ?? '') . ' ' . ($r['target_id'] ?? '')), $r['ip'], $r['details']], $rows),
+            ];
+        }
+        return $out;
+    }
+
     // ── Statistiques (voir App\Core\AdminStats) ──────────────
 
     private function statsPeriod(): array

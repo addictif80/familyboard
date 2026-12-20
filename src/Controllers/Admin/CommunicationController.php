@@ -30,6 +30,8 @@ use App\Models\StorageSettings;
 
 class CommunicationController extends AdminBaseController
 {
+    protected string $perm = 'communication';
+
     public function sendSystemNotification(array $params): void
     {
         $this->requireSuperAdmin();
