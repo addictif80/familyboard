@@ -22,6 +22,14 @@ class AdminPages
                 'tableau-de-bord' => ['title' => 'Tableau de bord', 'desc' => "Vue d'ensemble de la plateforme", 'template' => 'dashboard', 'data' => ['dashboard', 'alerts']],
                 'alertes'         => ['title' => "Centre d'alertes", 'desc' => 'Tout ce qui demande une action de votre part', 'template' => 'alerts', 'data' => ['alerts']],
             ]],
+            'statistiques' => ['label' => 'Statistiques', 'icon' => 'chart', 'pages' => [
+                'croissance' => ['title' => 'Croissance', 'desc' => 'Inscriptions, ancienneté des comptes et cohortes', 'template' => 'stats-growth', 'data' => ['statsGrowth'], 'csv' => true],
+                'engagement' => ['title' => 'Engagement', 'desc' => 'Utilisateurs actifs, adoption de la 2FA et des notifications', 'template' => 'stats-engagement', 'data' => ['statsEngagement'], 'csv' => true],
+                'modules'    => ['title' => 'Modules', 'desc' => 'Quelles fonctionnalités les familles utilisent vraiment', 'template' => 'stats-modules', 'data' => ['statsModules'], 'csv' => true],
+                'revenus'    => ['title' => 'Revenus', 'desc' => 'MRR, abonnements, essais et résiliations', 'template' => 'stats-revenue', 'data' => ['statsRevenue'], 'csv' => true],
+                'stockage'   => ['title' => 'Stockage', 'desc' => 'Volume de fichiers, répartition et prévision de saturation', 'template' => 'stats-storage', 'data' => ['statsStorage'], 'csv' => true],
+                'technique'  => ['title' => 'Technique et support', 'desc' => 'E-mails, erreurs, tickets et délais de réponse', 'template' => 'stats-tech', 'data' => ['statsTech'], 'csv' => true],
+            ]],
             'clients' => ['label' => 'Clients', 'icon' => 'users', 'pages' => [
                 'familles'         => ['title' => 'Familles', 'desc' => 'Comptes famille, abonnements et offre gratuite', 'template' => 'families', 'data' => ['families', 'billingLists']],
                 'utilisateurs'     => ['title' => 'Utilisateurs', 'desc' => 'Membres de toutes les familles', 'template' => 'users', 'data' => ['users']],

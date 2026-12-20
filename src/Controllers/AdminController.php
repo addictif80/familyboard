@@ -163,8 +163,28 @@ class AdminController extends Admin\AdminBaseController
             require BASE_PATH . '/templates/404.php';
             return;
         }
-        extract(\App\Core\AdminPageData::forPage($adminPage), EXTR_SKIP);
+        $pageData = \App\Core\AdminPageData::forPage($adminPage);
+        if (($_GET['export'] ?? '') === 'csv' && !empty($adminPage['csv']) && isset($pageData['statsData']['csv'])) {
+            $this->exportCsv($pageData['statsData']['csv'], $pageData['statsPeriod']['key']);
+            return;
+        }
+        extract($pageData, EXTR_SKIP);
         require BASE_PATH . '/templates/admin/page.php';
+    }
+
+    /** Export CSV d'une page de statistiques (UTF-8 avec BOM, séparateur « ; » : ouvre bien dans Excel FR). */
+    private function exportCsv(array $csv, string $period): void
+    {
+        $name = preg_replace('/[^a-z0-9_-]/', '', strtolower($csv['name'])) . '_' . $period . '_' . gmdate('Ymd') . '.csv';
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $name . '"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        // Neutralise l'injection de formule (=, +, -, @) dans les cellules texte ouvertes par un tableur.
+        $safe = fn($v) => is_string($v) && $v !== '' && strpbrk($v[0], "=+-@\t\r") !== false ? "'" . $v : $v;
+        fputcsv($out, $csv['header'], ';');
+        foreach ($csv['rows'] as $row) fputcsv($out, array_map($safe, $row), ';');
+        fclose($out);
     }
 
     /** Recherche globale de la palette (Ctrl+K) : familles, utilisateurs, tickets. */

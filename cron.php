@@ -73,6 +73,19 @@ try {
     // Jamais bloquant : mieux vaut un heartbeat manquant qu'un cron qui échoue à cause de lui.
 }
 
+// Instantané quotidien des statistiques de la plateforme (MRR, familles payantes, essais…) — ce
+// qu'on ne peut pas reconstituer après coup. Idempotent (met à jour la ligne du jour) et throttlé :
+// pas besoin de le recalculer à chaque passage du cron.
+try {
+    $lastSnapshot = AppSetting::get('admin_stats_last_snapshot');
+    if (!$lastSnapshot || strtotime($lastSnapshot . ' UTC') <= time() - 30 * 60) {
+        \App\Core\AdminStats::snapshot();
+        AppSetting::set('admin_stats_last_snapshot', gmdate('Y-m-d H:i:s'));
+    }
+} catch (\Throwable $e) {
+    error_log('AdminStats snapshot error: ' . $e->getMessage());
+}
+
 $appUrl = (getenv('APP_URL') ?: 'https://board.abhd.fr') . BASE_URL;
 
 // Veille informationnelle (alertes enlèvement/canicule/inondation/feu de forêt/climatique/

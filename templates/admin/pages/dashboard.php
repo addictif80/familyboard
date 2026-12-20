@@ -46,3 +46,4 @@
             </div>
             <?php endif; ?>
         </div>
+        <p class="admin-page-sub" style="margin-top:1rem">Évolution, engagement, revenus et usage des modules : <a href="<?= \App\Core\AdminPages::url('statistiques/croissance') ?>">Statistiques détaillées →</a></p>

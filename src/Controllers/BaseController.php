@@ -76,6 +76,8 @@ class BaseController
             exit;
         }
 
+        \App\Core\AdminStats::recordActivity($user);
+
         // Les appels fetch() JS envoient X-Requested-With/Accept (vérifié par isAjax()), ce qui
         // bloque déjà les soumissions de <form> cross-origin classiques vers ces endpoints ; le
         // jeton CSRF protège en plus les formulaires HTML POST natifs (listes, profil, mur...).

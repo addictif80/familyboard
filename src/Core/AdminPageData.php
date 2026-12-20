@@ -48,6 +48,44 @@ class AdminPageData
         return $v;
     }
 
+    // ── Statistiques (voir App\Core\AdminStats) ──────────────
+
+    private function statsPeriod(): array
+    {
+        return AdminStats::period($_GET['period'] ?? null);
+    }
+
+    private function statsGrowth(): array
+    {
+        $p = $this->statsPeriod();
+        return ['statsPeriod' => $p, 'statsData' => AdminStats::growth($p)];
+    }
+    private function statsEngagement(): array
+    {
+        $p = $this->statsPeriod();
+        return ['statsPeriod' => $p, 'statsData' => AdminStats::engagement($p)];
+    }
+    private function statsModules(): array
+    {
+        $p = $this->statsPeriod();
+        return ['statsPeriod' => $p, 'statsData' => AdminStats::modules($p)];
+    }
+    private function statsRevenue(): array
+    {
+        $p = $this->statsPeriod();
+        return ['statsPeriod' => $p, 'statsData' => AdminStats::revenue($p)];
+    }
+    private function statsStorage(): array
+    {
+        $p = $this->statsPeriod();
+        return ['statsPeriod' => $p, 'statsData' => AdminStats::storage($p)];
+    }
+    private function statsTech(): array
+    {
+        $p = $this->statsPeriod();
+        return ['statsPeriod' => $p, 'statsData' => AdminStats::tech($p)];
+    }
+
     private function dashboard(): array
     {
         return [
