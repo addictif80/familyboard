@@ -7,10 +7,10 @@ use App\Core\Database;
  * Modales conditionnelles — voir database/add_admin_conditional_modals.sql et
  * database/add_admin_modal_blocking.sql pour le schéma et la liste des types de condition
  * reconnus. Deux circuits distincts :
- * - Classique (is_blocking=0) : affichée une seule fois par connexion, sur le tableau de bord
- *   uniquement (voir App\Core\Session::login() + templates/partials/admin_modal.php), toujours
- *   fermable. Réapparaît à la connexion suivante tant qu'elle reste active et que ses conditions
- *   tiennent toujours.
+ * - Classique (is_blocking=0) : réévaluée à chaque visite du tableau de bord (voir
+ *   templates/partials/admin_modal.php), indépendamment de la connexion — toujours fermable
+ *   (bouton ✕), mais réapparaît dès qu'on revient sur le tableau de bord tant que ses conditions
+ *   tiennent toujours, sans jamais attendre une reconnexion.
  * - Bloquante (is_blocking=1) : réévaluée à chaque page de l'application (voir
  *   templates/partials/admin_modal_blocking.php, inclus depuis layout.php), sans bouton de
  *   fermeture — reste affichée tant que ses conditions tiennent, quelle que soit la navigation.
@@ -142,9 +142,9 @@ class AdminModal
 
     /** Première modale active (non bloquante), dans la fenêtre de dates, ciblant cette famille
      *  (si ciblage renseigné) et dont les conditions tiennent pour cet utilisateur — ou null.
-     *  Affichée une seule fois par connexion sur le tableau de bord (voir Session::login() +
-     *  templates/partials/admin_modal.php) : les modales bloquantes (is_blocking) en sont
-     *  exclues, elles suivent leur propre circuit (voir blockingModalForUser()). */
+     *  Appelée à chaque visite du tableau de bord (voir templates/partials/admin_modal.php),
+     *  indépendamment de la connexion : les modales bloquantes (is_blocking) en sont exclues,
+     *  elles suivent leur propre circuit (voir blockingModalForUser()). */
     public static function eligibleModalForUser(array $user, array $family): ?array
     {
         return self::firstMatching($user, $family, false);
