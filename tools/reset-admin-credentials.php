@@ -19,7 +19,7 @@ if (PHP_SAPI !== 'cli') {
     exit('Accès refusé : ce script ne peut être exécuté qu\'en ligne de commande.');
 }
 
-define('BASE_PATH', dirname(__DIR__));
+if (!defined('BASE_PATH')) define('BASE_PATH', dirname(__DIR__));
 require BASE_PATH . '/config/config.php';
 
 $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', DB_HOST, DB_PORT, DB_NAME);
