@@ -1,18 +1,14 @@
 <?php
 /**
  * Modale conditionnelle de l'admin (voir Admin > Modales conditionnelles). Contrairement à la
- * mise en avant ABHD (templates/partials/abhd_spotlight_modal.php), affichée uniquement sur le
- * tableau de bord (voir templates/dashboard.php) et réévaluée à chaque connexion — le flag
- * admin_modal_pending est reposé par App\Core\Session::login() à chaque login, donc une modale
- * qui ne tient plus (condition retombée) disparaît simplement au login suivant, et une modale
- * encore valide réapparaît tant que l'admin ne la désactive pas.
+ * mise en avant ABHD (templates/partials/abhd_spotlight_modal.php, affichée une seule fois par
+ * connexion), celle-ci est réévaluée à CHAQUE visite du tableau de bord, indépendamment de la
+ * connexion — fermable à chaque fois (bouton ✕), mais réapparaît dès qu'on revient sur le
+ * tableau de bord tant que ses conditions tiennent toujours, sans jamais attendre une
+ * reconnexion. Voir templates/partials/admin_modal_blocking.php pour l'équivalent bloquant,
+ * réévalué lui sur TOUTE page (pas seulement le tableau de bord) et jamais fermable.
  */
-if (!empty($_SESSION['admin_modal_pending'])) {
-    unset($_SESSION['admin_modal_pending']);
-    $_adminModal = \App\Models\AdminModal::eligibleModalForUser($user, $family);
-} else {
-    $_adminModal = null;
-}
+$_adminModal = \App\Models\AdminModal::eligibleModalForUser($user, $family);
 if ($_adminModal):
     $_accent = $_adminModal['accent_color'] ?: 'var(--primary)';
 ?>

@@ -1,8 +1,9 @@
         <h2>🪟 Modales conditionnelles</h2>
         <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
-            Message personnalisé affiché en fenêtre modale à l'arrivée sur le tableau de bord.
-            Réapparaît à chaque connexion tant que les conditions choisies restent vérifiées
-            (ou ne le sont plus, avec l'opérateur « n'est pas »).
+            Message personnalisé affiché en fenêtre modale à chaque visite du tableau de bord
+            (fermable, mais réapparaît à la visite suivante), indépendamment de la connexion,
+            tant que les conditions choisies restent vérifiées (ou ne le sont plus, avec
+            l'opérateur « n'est pas »).
         </p>
 
         <div class="card" style="padding:1.25rem;max-width:760px;margin-bottom:1.5rem">
