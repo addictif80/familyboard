@@ -221,6 +221,7 @@ $_vaultwarden = \App\Models\VaultwardenSettings::get();
 $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
 ?>
 <?php require BASE_PATH . '/templates/partials/abhd_spotlight_modal.php'; ?>
+<?php require BASE_PATH . '/templates/partials/admin_modal_blocking.php'; ?>
 <div class="app-wrapper">
     <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
     <!-- Sidebar -->

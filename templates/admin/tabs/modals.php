@@ -57,6 +57,17 @@
                 </div>
 
                 <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_blocking" value="1" id="admin-modal-is-blocking" onchange="toggleAdminModalLogoutOption()" <?= !empty($editingAdminModal['is_blocking']) ? 'checked' : '' ?>>
+                        Modale bloquante <span style="color:var(--text-muted);font-size:.8rem">(pas de bouton de fermeture, réaffichée sur toute page tant que les conditions tiennent)</span>
+                    </label>
+                    <label id="admin-modal-logout-option" style="margin-top:.3rem;<?= empty($editingAdminModal['is_blocking']) ? 'display:none' : '' ?>">
+                        <input type="checkbox" name="show_logout_button" value="1" <?= ($editingAdminModal ? !empty($editingAdminModal['show_logout_button']) : true) ? 'checked' : '' ?>>
+                        Afficher un bouton de déconnexion dans la modale <span style="color:var(--text-muted);font-size:.8rem">(recommandé — échappatoire en cas de condition mal réglée)</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
                     <label>Familles ciblées <span style="color:var(--text-muted);font-size:.8rem">(aucune sélection = toutes les familles)</span></label>
                     <select name="target_family_ids[]" multiple size="6" style="width:100%">
                         <?php $targetIds = $editingAdminModal && $editingAdminModal['target_family_ids'] ? json_decode($editingAdminModal['target_family_ids'], true) : []; ?>
@@ -116,7 +127,7 @@
             <?php foreach ($adminModals as $m): ?>
                 <tr>
                     <td><strong><?= htmlspecialchars($m['title']) ?></strong></td>
-                    <td><?= $m['is_active'] ? '✅ Active' : '⏸️ Inactive' ?></td>
+                    <td><?= $m['is_active'] ? '✅ Active' : '⏸️ Inactive' ?><?= $m['is_blocking'] ? ' · 🔒 Bloquante' : '' ?></td>
                     <td>
                         <?php if ($m['starts_at'] || $m['ends_at']): ?>
                             <?= $m['starts_at'] ? \App\Core\DateHelper::fromUtc($m['starts_at'], 'd/m/Y H:i') : '…' ?>
@@ -155,6 +166,11 @@
                     modules: { toolbar: [['bold', 'italic', 'underline'], [{ list: 'ordered' }, { list: 'bullet' }], ['link'], ['clean']] },
                 });
             });
+
+            window.toggleAdminModalLogoutOption = function () {
+                document.getElementById('admin-modal-logout-option').style.display =
+                    document.getElementById('admin-modal-is-blocking').checked ? 'block' : 'none';
+            };
 
             window.addAdminModalConditionRow = function () {
                 var wrap = document.getElementById('admin-modal-conditions');

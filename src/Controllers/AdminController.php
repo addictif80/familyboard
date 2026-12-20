@@ -2011,6 +2011,8 @@ class AdminController extends BaseController
             'starts_at'         => trim($_POST['starts_at'] ?? ''),
             'ends_at'           => trim($_POST['ends_at'] ?? ''),
             'is_active'         => !empty($_POST['is_active']),
+            'is_blocking'       => !empty($_POST['is_blocking']),
+            'show_logout_button' => !empty($_POST['show_logout_button']),
         ];
     }
 

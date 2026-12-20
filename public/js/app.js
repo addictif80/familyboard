@@ -243,18 +243,20 @@ function copyCode(text) {
     );
 }
 
-// Close modal on overlay click
+// Close modal on overlay click — sauf la modale bloquante de l'admin (modal-overlay-blocking),
+// qui ne doit jamais se fermer autrement qu'en cessant de matcher ses conditions (voir
+// templates/partials/admin_modal_blocking.php).
 document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('modal-overlay')) {
+    if (e.target.classList.contains('modal-overlay') && !e.target.classList.contains('modal-overlay-blocking')) {
         e.target.style.display = 'none';
         document.body.style.overflow = '';
     }
 });
 
-// Close modal on Escape
+// Close modal on Escape — même exception que ci-dessus.
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-        document.querySelectorAll('.modal-overlay').forEach(m => {
+        document.querySelectorAll('.modal-overlay:not(.modal-overlay-blocking)').forEach(m => {
             if (m.style.display !== 'none') {
                 m.style.display = 'none';
                 document.body.style.overflow = '';
