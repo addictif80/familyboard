@@ -47,7 +47,7 @@ class CommunicationController extends AdminBaseController
                 Notification::broadcastToAll($title, $shortText, $contentHtml);
             }
         }
-        $this->redirect('/admin?tab=notifications&msg=notification_sent');
+        $this->redirect('/admin/communication/envoyer?msg=notification_sent');
     }
 
     public function saveEmailContent(array $params): void

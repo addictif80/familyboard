@@ -662,6 +662,7 @@ $router->get('/admin/login', [AdminController::class, 'showLogin']);
 $router->post('/admin/login', [AdminController::class, 'login']);
 $router->get('/admin/logout', [AdminController::class, 'logout']);
 $router->get('/admin', [AdminController::class, 'index']);
+$router->get('/admin/search', [AdminController::class, 'search']);
 $router->post('/admin/users/:id/block', [\App\Controllers\Admin\ClientsController::class, 'blockUser']);
 $router->post('/admin/users/:id/unblock', [\App\Controllers\Admin\ClientsController::class, 'unblockUser']);
 $router->post('/admin/users/:id/storage-unlimited', [\App\Controllers\Admin\ClientsController::class, 'setUserStorageUnlimited']);
@@ -777,6 +778,9 @@ $router->post('/admin/legal/:type/reset', [\App\Controllers\Admin\ContentControl
 $router->post('/admin/roadmap', [\App\Controllers\Admin\ContentController::class, 'createRoadmapItem']);
 $router->post('/admin/roadmap/:id', [\App\Controllers\Admin\ContentController::class, 'updateRoadmapItem']);
 $router->post('/admin/roadmap/:id/delete', [\App\Controllers\Admin\ContentController::class, 'deleteRoadmapItem']);
+// Pages de l'admin : /admin/<section>/<page> (registre App\Core\AdminPages). Déclaré en dernier :
+// les routes à motif sont testées dans l'ordre, les routes plus précises ci-dessus passent d'abord.
+$router->get('/admin/:section/:page', [AdminController::class, 'page']);
 
 // Support (user-facing)
 $router->get('/nextcloud-inbox', [NextcloudInboxController::class, 'index']);

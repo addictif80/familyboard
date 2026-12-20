@@ -86,11 +86,11 @@ class IntegrationsController extends AdminBaseController
         // Le champ vide + keep_existing=1 signifie "le panneau de modification n'a pas été
         // ouvert", pas "désactiver la clé" — sinon recharger la page suffirait à l'effacer.
         if ($newKey === '' && !empty($_POST['keep_existing'])) {
-            $this->redirect('/admin?tab=notifications&msg=meteofrance_saved');
+            $this->redirect('/admin/integrations/meteo-france?msg=meteofrance_saved');
             return;
         }
         AppSetting::set('meteofrance_api_key', $newKey);
-        $this->redirect('/admin?tab=notifications&msg=meteofrance_saved');
+        $this->redirect('/admin/integrations/meteo-france?msg=meteofrance_saved');
     }
 
     public function testMeteoFranceKey(array $params): void
@@ -114,11 +114,11 @@ class IntegrationsController extends AdminBaseController
         $this->requireSuperAdmin();
         $newKey = trim($_POST['api_key'] ?? '');
         if ($newKey === '' && !empty($_POST['keep_existing'])) {
-            $this->redirect('/admin?tab=notifications&msg=tavily_saved');
+            $this->redirect('/admin/integrations/ia?msg=tavily_saved');
             return;
         }
         AppSetting::set('tavily_api_key', $newKey);
-        $this->redirect('/admin?tab=notifications&msg=tavily_saved');
+        $this->redirect('/admin/integrations/ia?msg=tavily_saved');
     }
 
     public function testTavilyKey(array $params): void
@@ -144,7 +144,7 @@ class IntegrationsController extends AdminBaseController
             AppSetting::set('vaultwarden_url', '');
             AppSetting::set('vaultwarden_admin_token', '');
         }
-        $this->redirect('/admin?tab=notifications&msg=vaultwarden_saved');
+        $this->redirect('/admin/integrations/vaultwarden?msg=vaultwarden_saved');
     }
 
     public function testVaultwardenConnection(array $params): void
@@ -164,7 +164,7 @@ class IntegrationsController extends AdminBaseController
             AppSetting::set('ollama_url', '');
             AppSetting::set('ollama_model', '');
         }
-        $this->redirect('/admin?tab=notifications&msg=ollama_saved');
+        $this->redirect('/admin/integrations/ia?msg=ollama_saved');
     }
 
     public function testOllamaConnection(array $params): void
@@ -177,7 +177,7 @@ class IntegrationsController extends AdminBaseController
     {
         $this->requireSuperAdmin();
         \App\Core\AiProvider::set(trim($_POST['provider'] ?? ''));
-        $this->redirect('/admin?tab=notifications&msg=ollama_saved');
+        $this->redirect('/admin/integrations/ia?msg=ollama_saved');
     }
 
     public function updateOneMinSettings(array $params): void
@@ -191,7 +191,7 @@ class IntegrationsController extends AdminBaseController
             AppSetting::set('onemin_api_key', '');
             AppSetting::set('onemin_model', '');
         }
-        $this->redirect('/admin?tab=notifications&msg=ollama_saved');
+        $this->redirect('/admin/integrations/ia?msg=ollama_saved');
     }
 
     public function testOneMinConnection(array $params): void
@@ -207,7 +207,7 @@ class IntegrationsController extends AdminBaseController
         $this->requireSuperAdmin();
         $token = trim($_POST['github_pat'] ?? '');
         if ($token !== '') AppSetting::set('github_pat', $token);
-        $this->redirect('/admin?tab=notifications&msg=ollama_saved');
+        $this->redirect('/admin/integrations/github?msg=ollama_saved');
     }
 
     public function testGithubConnection(array $params): void
@@ -248,7 +248,7 @@ class IntegrationsController extends AdminBaseController
         AppSetting::set('storage_quota_backends', implode(',', $quotaBackends));
         AppSetting::set('nextcloud_calendar_sync_enabled', !empty($_POST['nextcloud_calendar_sync_enabled']) ? '1' : '0');
         AppSetting::set('nextcloud_contacts_sync_enabled', !empty($_POST['nextcloud_contacts_sync_enabled']) ? '1' : '0');
-        $this->redirect('/admin?tab=storage&msg=storage_infra_saved');
+        $this->redirect('/admin/integrations/stockage-infra?msg=storage_infra_saved');
     }
 
     public function testStorageLdapConnection(array $params): void

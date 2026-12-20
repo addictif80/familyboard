@@ -33,7 +33,7 @@ class AdminController extends Admin\AdminBaseController
     public function showLogin(array $params): void
     {
         if ($_SESSION['admin_logged_in'] ?? false) {
-            header('Location: ' . BASE_URL . '/admin');
+            header('Location: ' . \App\Core\AdminPages::url(\App\Core\AdminPages::DEFAULT_PAGE));
             exit;
         }
         require BASE_PATH . '/templates/admin/login.php';
@@ -66,7 +66,7 @@ class AdminController extends Admin\AdminBaseController
             \App\Models\LoginAttempt::clear('admin', $ip);
             session_regenerate_id(true); // anti-fixation, cf. App\Core\Session::login()
             $_SESSION['admin_logged_in'] = true;
-            header('Location: ' . BASE_URL . '/admin');
+            header('Location: ' . \App\Core\AdminPages::url(\App\Core\AdminPages::DEFAULT_PAGE));
         } else {
             \App\Models\LoginAttempt::record('admin', $ip);
             $_SESSION['admin_error'] = 'Identifiants incorrects.';
@@ -139,18 +139,64 @@ class AdminController extends Admin\AdminBaseController
         exit;
     }
 
+    /** /admin : anciennes URL ?tab=…&sub=… redirigées vers la nouvelle arborescence (les signets
+     *  et les liens externes continuent de fonctionner), sinon page d'accueil par défaut. */
     public function index(array $params): void
     {
         $this->requireSuperAdmin();
-        $tab = (string)($_GET['tab'] ?? 'dashboard');
-        // Onglet inconnu → tableau de bord (même repli que la mise en page avant ce découpage).
-        if (!\App\Core\AdminPageData::isTab($tab)) {
-            $tab = 'dashboard';
+        $query = $_GET;
+        $tab = (string)($query['tab'] ?? '');
+        $target = $tab !== '' ? \App\Core\AdminPages::fromLegacy($tab, (string)($query['sub'] ?? '')) : null;
+        $id = $target ?? \App\Core\AdminPages::DEFAULT_PAGE;
+        unset($query['tab']);
+        if ($id !== 'communication/historique') unset($query['sub']);
+        $this->redirect('/admin/' . $id . ($query ? '?' . http_build_query($query) : ''));
+    }
+
+    /** /admin/<section>/<page> : page du registre (voir App\Core\AdminPages). */
+    public function page(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $adminPage = \App\Core\AdminPages::find(($params['section'] ?? '') . '/' . ($params['page'] ?? ''));
+        if ($adminPage === null) {
+            http_response_code(404);
+            require BASE_PATH . '/templates/404.php';
+            return;
         }
+        extract(\App\Core\AdminPageData::forPage($adminPage), EXTR_SKIP);
+        require BASE_PATH . '/templates/admin/page.php';
+    }
 
-        // Chaque onglet ne charge que ses propres données (voir AdminPageData::PROVIDERS).
-        extract(\App\Core\AdminPageData::forTab($tab), EXTR_SKIP);
+    /** Recherche globale de la palette (Ctrl+K) : familles, utilisateurs, tickets. */
+    public function search(array $params): void
+    {
+        $this->requireSuperAdmin();
+        header('Content-Type: application/json');
+        $q = trim((string)($_GET['q'] ?? ''));
+        if (mb_strlen($q) < 2) { echo json_encode(['groups' => []]); return; }
+        $like = '%' . addcslashes($q, '%_\\') . '%';
+        $groups = [];
 
-        require BASE_PATH . '/templates/admin/index.php';
+        $fams = Database::fetchAll('SELECT id, name FROM families WHERE name LIKE ? ORDER BY name LIMIT 6', [$like]);
+        $groups[] = ['label' => 'Familles', 'items' => array_map(fn($f) => [
+            't' => $f['name'], 's' => 'Famille #' . $f['id'],
+            'u' => \App\Core\AdminPages::url('clients/utilisateurs') . '?family=' . (int)$f['id'],
+        ], $fams)];
+
+        $users = Database::fetchAll(
+            'SELECT u.id, u.family_id, u.name, u.email, f.name AS family_name FROM users u JOIN families f ON f.id = u.family_id
+             WHERE u.name LIKE ? OR u.email LIKE ? ORDER BY u.name LIMIT 6', [$like, $like]);
+        $groups[] = ['label' => 'Utilisateurs', 'items' => array_map(fn($u) => [
+            't' => $u['name'] . ' — ' . $u['email'], 's' => $u['family_name'],
+            'u' => \App\Core\AdminPages::url('clients/utilisateurs') . '?family=' . (int)$u['family_id'],
+        ], $users)];
+
+        $tickets = Database::fetchAll(
+            'SELECT id, subject, status FROM support_tickets WHERE subject LIKE ?' . (ctype_digit($q) ? ' OR id = ' . (int)$q : '') . ' ORDER BY id DESC LIMIT 6', [$like]);
+        $groups[] = ['label' => 'Tickets', 'items' => array_map(fn($t) => [
+            't' => '#' . $t['id'] . ' ' . $t['subject'], 's' => $t['status'], 'u' => BASE_URL . '/admin/tickets/' . (int)$t['id'],
+        ], $tickets)];
+
+        echo json_encode(['groups' => $groups], JSON_UNESCAPED_UNICODE);
     }
 }

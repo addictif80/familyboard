@@ -18,60 +18,25 @@ use App\Models\VaultwardenSettings;
 /**
  * Données de chaque page de /admin. Avant ce découpage, AdminController::index() calculait
  * ~100 variables (tous les utilisateurs, toutes les familles, les tickets, les réglages Stripe,
- * IA, stockage…) à CHAQUE chargement, quel que soit l'onglet affiché. Désormais chaque onglet ne
- * charge que ce que son template utilise (voir forTab() et PROVIDERS) ; la correspondance
- * onglet → variables est vérifiée par tests/AdminPageDataTest.php.
+ * IA, stockage…) à CHAQUE chargement, quelle que soit la page affichée. Désormais chaque page ne
+ * charge que ce que son template utilise : ses fournisseurs sont déclarés dans le registre
+ * (AdminPages::sections(), clé « data ») et la correspondance page → variables est vérifiée par
+ * tests/AdminPageDataTest.php.
  *
  * Les rapports d'opérations passés en « flash » de session (migration, resync, audit…) ne sont
  * consommés que par la page qui les affiche — plus par n'importe quelle page visitée entre-temps.
  */
 class AdminPageData
 {
-    /** Onglet → fournisseurs de données (méthodes ci-dessous). Un onglet absent n'a besoin de rien. */
-    public const PROVIDERS = [
-        'dashboard'        => ['dashboard'],
-        'health'           => ['health'],
-        'families'         => ['families', 'billingLists'],
-        'users'            => ['users', 'ldapReports'],
-        'ldap-directory'   => ['ldapDirectory'],
-        'deleted-accounts' => ['deletedUsers'],
-        'subscriptions'    => ['billingLists', 'billingSettings', 'stripeKeys', 'urssaf', 'premiumPurges'],
-        'referrals'        => ['referrals'],
-        'disputes'         => ['disputes'],
-        'storage'          => ['storage', 'stripePublic'],
-        'tickets'          => ['tickets'],
-        'ips'              => ['blockedIps'],
-        'notifications'    => ['users', 'integrations'],
-        'newsletter'       => ['newsletter'],
-        'smtp'             => ['smtp'],
-        'email'            => ['emailContents'],
-        'history'          => ['families', 'history'],
-        'announcements'    => ['announcements'],
-        'modals'           => ['families', 'modals'],
-        'testimonials'     => ['testimonials'],
-        'namedays'         => ['namedays'],
-        'highlights'       => ['highlights'],
-        'links'            => ['links'],
-        'legal'            => ['legal'],
-        'roadmap'          => ['roadmap'],
-    ];
-
-    public static function isTab(string $tab): bool
-    {
-        return $tab === 'impersonation' || isset(self::PROVIDERS[$tab]);
-    }
-
-    /** Variables pour la mise en page commune (bandeaux d'alerte) + celles de l'onglet. */
-    public static function forTab(string $tab): array
+    /** Variables pour la mise en page commune + celles de la page (voir AdminPages::sections()). */
+    public static function forPage(array $page): array
     {
         // Calculé sur chaque page admin : un job bloqué doit être visible dès l'arrivée sur
         // /admin, pas seulement si l'admin pense à aller le chercher.
         $data = ['provisioningPermanentlyFailed' => \App\Models\ProvisioningJob::countPermanentlyFailed()];
-        $done = [];
-        foreach (self::PROVIDERS[$tab] ?? [] as $provider) {
-            if (isset($done[$provider])) continue;
-            $done[$provider] = true;
-            $data += (new self())->$provider($tab);
+        $self = new self();
+        foreach (array_unique($page['data'] ?? []) as $provider) {
+            $data += $self->$provider();
         }
         return $data;
     }
@@ -116,6 +81,35 @@ class AdminPageData
             'storageSizeBytes'  => PlatformHealth::storageSizeBytes(),
             'migrationStatus'   => PlatformHealth::migrationStatus(),
         ];
+    }
+
+    private function errors(): array
+    {
+        return ['errorStats' => PlatformHealth::errorStats()];
+    }
+
+    private function alerts(): array
+    {
+        return ['alerts' => AdminAlerts::all()];
+    }
+
+    /** Une carte par intégration : configurée ou non (sans appel réseau — les tests actifs viendront avec la page de connectivité). */
+    private function integrationsOverview(): array
+    {
+        $has = fn(string $k) => (string)(AppSetting::get($k) ?? '') !== '';
+        $smtp = SmtpSettings::get();
+        $vw = VaultwardenSettings::get();
+        $status = fn(bool $ok) => $ok ? 'ok' : 'off';
+        $items = [
+            ['E-mail (SMTP)', 'integrations/smtp', $status($smtp !== null), "Envoi des e-mails de la plateforme"],
+            ['Stripe', 'integrations/stripe', $status($has('stripe_secret_key')), 'Paiements et abonnements'],
+            ['LDAP, Synology, Nextcloud', 'integrations/stockage-infra', $status(StorageProvisionerFactory::ldapEnabled() || FileStore::nextcloudFilesEnabled()), 'Identité et stockage des familles'],
+            ['Météo-France Vigilance', 'integrations/meteo-france', $status($has('meteofrance_api_key')), 'Alertes météo'],
+            ['Vaultwarden', 'integrations/vaultwarden', $status($vw !== null), 'Coffre-fort de mots de passe'],
+            ['Assistant IA', 'integrations/ia', $status(\App\Models\OllamaSettings::get() !== null || \App\Models\OneMinAiSettings::get() !== null), 'Ollama / 1min.ai, recherche web Tavily'],
+            ['GitHub', 'integrations/github', $status(GitHubPublisher::isConfigured()), 'Correction de bugs par l\'IA'],
+        ];
+        return ['integrationsOverview' => $items];
     }
 
     private function families(): array
@@ -246,7 +240,7 @@ class AdminPageData
         ];
     }
 
-    private function newsletter(string $tab): array
+    private function newsletter(): array
     {
         return [
             'newsletterStats' => [
@@ -356,10 +350,9 @@ class AdminPageData
         return ['roadmapItems' => RoadmapItem::getAll()];
     }
 
-    /** Onglet Stockage : réglages, rapports d'opérations (flash) et consommation par famille. */
-    private function storage(): array
+    /** Consommation par famille — coûteux (agrégat sur toutes les familles). */
+    private function storageUsage(): array
     {
-        // Consommation par famille — coûteux (agrégat sur toutes les familles).
         $familyStorageUsage = [];
         $excluded = FileStore::excludedModules();
         foreach (Database::fetchAll('SELECT id, name FROM families ORDER BY name') as $fam) {
@@ -380,7 +373,16 @@ class AdminPageData
             ];
         }
         usort($familyStorageUsage, fn($a, $b) => $b['used_bytes'] <=> $a['used_bytes']);
+        return [
+            'familyStorageUsage'          => $familyStorageUsage,
+            'storageFamilyQuotaUnlimited' => StorageQuota::familyQuotaUnlimited(),
+            'storageFamilyQuotaGb'        => StorageQuota::familyQuotaGb(),
+            'storageCapacityThresholdPct' => StorageQuota::capacityAlertThresholdPct(),
+        ];
+    }
 
+    private function storageSettings(): array
+    {
         return [
             'storageBillingEnabled'        => StorageQuota::billingEnabled(),
             'storageFreeQuotaGb'           => StorageQuota::freeQuotaGb(),
@@ -392,19 +394,39 @@ class AdminPageData
             'storageMemberAddonCapGb'      => (int)(AppSetting::get('storage_member_addon_cap_gb') ?? '1024'),
             'storageGraceDays'             => StorageQuota::gracePeriodDays(),
             'storageCapacityThresholdPct'  => StorageQuota::capacityAlertThresholdPct(),
-            'storageProducts'              => \App\Models\StorageProduct::getAll(),
-            'storageSettings'              => \App\Models\StorageSettings::get(),
             'storageExcludedModules'       => implode(', ', FileStore::excludedModules()),
+        ];
+    }
+
+    private function storageProducts(): array
+    {
+        return ['storageProducts' => \App\Models\StorageProduct::getAll()];
+    }
+
+    /** Connexions LDAP / Synology / Nextcloud (réglages, pas les opérations de maintenance). */
+    private function storageInfra(): array
+    {
+        return [
+            'storageSettings'      => \App\Models\StorageSettings::get(),
+            'storageLdapEnabled'   => StorageProvisionerFactory::ldapEnabled(),
+            'storageLdapGroup'     => AppSetting::get('storage_ldap_group', 'familyboard'),
+            'storageLdapPeopleDn'  => AppSetting::get('storage_ldap_people_dn', '') ?? '',
+            'storageLdapGroupsDn'  => AppSetting::get('storage_ldap_groups_dn', '') ?? '',
+            'storageQuotaBackends' => array_filter(array_map('trim', explode(',', AppSetting::get('storage_quota_backends', '') ?: ''))),
+            'nextcloudCalendarSyncEnabled' => NextcloudCalendarSync::isEnabled(),
+            'nextcloudContactsSyncEnabled' => NextcloudContactSync::isEnabled(),
+        ];
+    }
+
+    /** Opérations ponctuelles : leurs rapports (flash de session) ne sont consommés qu'ici. */
+    private function maintenance(): array
+    {
+        return [
+            'storageSettings'              => \App\Models\StorageSettings::get(),
             'storageLdapEnabled'           => StorageProvisionerFactory::ldapEnabled(),
-            'storageLdapGroup'             => AppSetting::get('storage_ldap_group', 'familyboard'),
-            'storageLdapPeopleDn'          => AppSetting::get('storage_ldap_people_dn', '') ?? '',
-            'storageLdapGroupsDn'          => AppSetting::get('storage_ldap_groups_dn', '') ?? '',
-            'storageQuotaBackends'         => array_filter(array_map('trim', explode(',', AppSetting::get('storage_quota_backends', '') ?: ''))),
             'storageOutstandingJobs'       => \App\Models\ProvisioningJob::getOutstanding(100),
             'nextcloudCalendarSyncEnabled' => NextcloudCalendarSync::isEnabled(),
             'nextcloudContactsSyncEnabled' => NextcloudContactSync::isEnabled(),
-            'familyStorageUsage'           => $familyStorageUsage,
-            // Rapports flash : affichés une seule fois, consommés à la lecture.
             'storageBackfillReport'          => self::flash('admin_storage_backfill_report'),
             'storageProvisioningReport'      => self::flash('admin_storage_provisioning_report'),
             'storageLdapMigrationReport'     => self::flash('admin_storage_ldap_migration_report'),
@@ -413,7 +435,7 @@ class AdminPageData
             'nextcloudFileRenameReport'      => self::flash('admin_nextcloud_file_rename_report'),
             'nextcloudCalendarSyncReport'    => self::flash('admin_nextcloud_calendar_sync_report'),
             'nextcloudContactsSyncReport'    => self::flash('admin_nextcloud_contacts_sync_report'),
-        ];
+        ] + $this->ldapReports();
     }
 
     /**

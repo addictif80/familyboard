@@ -1,0 +1,83 @@
+<?php
+namespace App\Core;
+
+use App\Models\AppSetting;
+use App\Models\CommercialDispute;
+use App\Models\ProvisioningJob;
+use App\Models\SupportTicket;
+
+/**
+ * Centre d'alertes de /admin : agrège ce qui demande une action de l'administrateur, trié par
+ * gravité. Utilisé par la barre supérieure (pastille de comptage, sur chaque page), le tableau de
+ * bord et la page « Centre d'alertes ». Uniquement des requêtes légères (COUNT / lecture de
+ * réglage) : pas de `du`, pas de information_schema.
+ */
+class AdminAlerts
+{
+    public const CRITICAL = 'critical';
+    public const WARNING = 'warning';
+    public const INFO = 'info';
+
+    private static ?array $cache = null;
+
+    /** @return list<array{level:string,title:string,detail:string,url:string}> */
+    public static function all(): array
+    {
+        if (self::$cache !== null) return self::$cache;
+        $a = [];
+        $add = function (string $level, string $title, string $detail, string $id) use (&$a) {
+            $a[] = ['level' => $level, 'title' => $title, 'detail' => $detail, 'url' => AdminPages::url($id)];
+        };
+
+        if (AppSetting::get('admin_password_hash') === null && ADMIN_PASS === 'changeme') {
+            $add(self::CRITICAL, 'Mot de passe administrateur par défaut', "Le mot de passe est encore la valeur par défaut (changeme) : changez-le immédiatement.", 'pilotage/tableau-de-bord');
+            $a[count($a) - 1]['url'] = BASE_URL . '/admin/profile';
+        }
+
+        $cron = PlatformHealth::cronStatus();
+        if ($cron['stale']) {
+            $since = $cron['last_run'] ? $cron['minutes_ago'] . ' minutes' : "que l'on sache";
+            $add(self::CRITICAL, 'Le cron ne tourne plus', "Aucun passage depuis $since — rappels, synchronisations et tâches planifiées sont à l'arrêt.", 'plateforme/sante');
+        }
+
+        $migrations = PlatformHealth::migrationStatus();
+        if (!empty($migrations['pending'])) {
+            $add(self::CRITICAL, count($migrations['pending']) . ' migration(s) SQL en échec', implode(', ', $migrations['pending']), 'plateforme/sante');
+        }
+
+        $jobs = ProvisioningJob::countPermanentlyFailed();
+        if ($jobs > 0) {
+            $add(self::CRITICAL, "$jobs job(s) de provisioning bloqué(s)", 'Les tentatives sont épuisées : intervention manuelle nécessaire (LDAP / Synology / Nextcloud).', 'plateforme/maintenance');
+        }
+
+        $disputes = CommercialDispute::countOpen();
+        if ($disputes > 0) {
+            $add(self::WARNING, "$disputes litige(s) commercial(aux) ouvert(s)", 'Contestations de paiement en attente de traitement.', 'facturation/litiges');
+        }
+
+        $autoErrors = (int)(Database::fetch("SELECT COUNT(*) c FROM support_tickets WHERE source='auto' AND created_at >= NOW() - INTERVAL 1 DAY")['c'] ?? 0);
+        if ($autoErrors > 0) {
+            $add(self::WARNING, "$autoErrors erreur(s) technique(s) sur 24 h", 'Erreurs auto-détectées par la plateforme.', 'support/erreurs');
+        }
+
+        $mail = Database::fetch("SELECT SUM(status='failed') f FROM email_logs WHERE created_at >= NOW() - INTERVAL 1 DAY");
+        if ((int)($mail['f'] ?? 0) > 0) {
+            $add(self::WARNING, (int)$mail['f'] . ' e-mail(s) en échec sur 24 h', 'Vérifiez la configuration SMTP et l\'historique des envois.', 'communication/historique');
+        }
+
+        $open = SupportTicket::countOpen();
+        if ($open > 0) {
+            $add(self::INFO, "$open ticket(s) de support ouvert(s)", 'Demandes des utilisateurs en attente de réponse ou de clôture.', 'support/tickets');
+        }
+
+        $order = [self::CRITICAL => 0, self::WARNING => 1, self::INFO => 2];
+        usort($a, fn($x, $y) => $order[$x['level']] <=> $order[$y['level']]);
+        return self::$cache = $a;
+    }
+
+    /** Nombre d'alertes qui demandent vraiment une action (critiques + avertissements). */
+    public static function actionableCount(): int
+    {
+        return count(array_filter(self::all(), fn($x) => $x['level'] !== self::INFO));
+    }
+}

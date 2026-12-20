@@ -59,7 +59,7 @@ class PlatformController extends AdminBaseController
         AppSetting::set('storage_capacity_alert_threshold_pct', (string)max(1, min(100, (int)($_POST['storage_capacity_alert_threshold_pct'] ?? 70))));
         $excludedModules = array_values(array_filter(array_map('trim', explode(',', $_POST['storage_quota_excluded_modules'] ?? 'avatar'))));
         AppSetting::set('storage_quota_excluded_modules', implode(',', $excludedModules ?: ['avatar']));
-        $this->redirect('/admin?tab=storage&msg=storage_settings_saved');
+        $this->redirect('/admin/plateforme/stockage-reglages?msg=storage_settings_saved');
     }
 
     /** Déclenche immédiatement une réconciliation calendrier → Nextcloud pour tous les membres
@@ -70,7 +70,7 @@ class PlatformController extends AdminBaseController
         $this->requireSuperAdmin();
         $totals = \App\Core\NextcloudCalendarSync::syncAllMembers();
         \App\Core\Session::set('admin_nextcloud_calendar_sync_report', $totals);
-        $this->redirect('/admin?tab=storage&msg=nextcloud_calendar_sync_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_calendar_sync_done');
     }
 
     /** Déclenche immédiatement une réconciliation contacts → Nextcloud pour toutes les familles
@@ -81,7 +81,7 @@ class PlatformController extends AdminBaseController
         $this->requireSuperAdmin();
         $totals = \App\Core\NextcloudContactSync::syncAllFamilies();
         \App\Core\Session::set('admin_nextcloud_contacts_sync_report', $totals);
-        $this->redirect('/admin?tab=storage&msg=nextcloud_contacts_sync_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_contacts_sync_done');
     }
 
     /**
@@ -100,7 +100,7 @@ class PlatformController extends AdminBaseController
             $report[] = array_merge($user, $analysis);
         }
         \App\Core\Session::set('admin_storage_ldap_migration_report', $report);
-        $this->redirect('/admin?tab=storage&msg=storage_ldap_migration_analyzed');
+        $this->redirect('/admin/plateforme/maintenance?msg=storage_ldap_migration_analyzed');
     }
 
     /** Décision admin pour un conflit de uid détecté par analyzeStorageLdapMigration() :
@@ -116,7 +116,7 @@ class PlatformController extends AdminBaseController
         if ($username !== '') {
             \App\Models\User::setLdapResolvedUsername($userId, $username);
         }
-        $this->redirect('/admin?tab=storage&msg=storage_ldap_migration_resolved');
+        $this->redirect('/admin/plateforme/maintenance?msg=storage_ldap_migration_resolved');
     }
 
     /** Traite immédiatement la file provisioning_jobs (voir App\Core\StorageProvisioningRunner)
@@ -127,7 +127,7 @@ class PlatformController extends AdminBaseController
         $this->requireSuperAdmin();
         $stats = \App\Core\StorageProvisioningRunner::processOutstanding();
         \App\Core\Session::set('admin_storage_provisioning_report', $stats);
-        $this->redirect('/admin?tab=storage&msg=storage_provisioning_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=storage_provisioning_done');
     }
 
     /** Un job ayant épuisé ses 3 tentatives n'est plus jamais repris par "Traiter la file
@@ -139,7 +139,7 @@ class PlatformController extends AdminBaseController
         \App\Models\ProvisioningJob::resetForRetry((int)$params['id']);
         $stats = \App\Core\StorageProvisioningRunner::processOutstanding();
         \App\Core\Session::set('admin_storage_provisioning_report', $stats);
-        $this->redirect('/admin?tab=storage&msg=storage_provisioning_retried');
+        $this->redirect('/admin/plateforme/maintenance?msg=storage_provisioning_retried');
     }
 
     /** Rattrapage stored_files (voir App\Core\StorageBackfill) directement depuis le panneau
@@ -153,7 +153,7 @@ class PlatformController extends AdminBaseController
         $apply = !empty($_POST['apply']);
         $result = (new \App\Core\StorageBackfill($apply))->run();
         \App\Core\Session::set('admin_storage_backfill_report', $result);
-        $this->redirect('/admin?tab=storage&msg=storage_backfill_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=storage_backfill_done');
     }
 
     /** Migration des fichiers déjà stockés localement vers le Group Folder Nextcloud de leur
@@ -166,7 +166,7 @@ class PlatformController extends AdminBaseController
         $apply = !empty($_POST['apply']);
         $result = (new \App\Core\NextcloudFileMigration($apply))->run();
         \App\Core\Session::set('admin_nextcloud_file_migration_report', $result);
-        $this->redirect('/admin?tab=storage&msg=nextcloud_file_migration_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_file_migration_done');
     }
 
     /** Renomme sur le Group Folder lui-même (voir App\Core\NextcloudFileRename) les fichiers déjà
@@ -180,7 +180,7 @@ class PlatformController extends AdminBaseController
         $apply = !empty($_POST['apply']);
         $result = (new \App\Core\NextcloudFileRename($apply))->run();
         \App\Core\Session::set('admin_nextcloud_file_rename_report', $result);
-        $this->redirect('/admin?tab=storage&msg=nextcloud_file_rename_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_file_rename_done');
     }
 
     /** Rattrape immédiatement les membres déjà provisionnés LDAP mais jamais ajoutés au groupe
@@ -203,7 +203,7 @@ class PlatformController extends AdminBaseController
             }
         }
         \App\Core\Session::set('admin_nextcloud_group_resync_report', ['count' => $count, 'errors' => $errors]);
-        $this->redirect('/admin?tab=storage&msg=nextcloud_group_resync_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_group_resync_done');
     }
 
     /**
@@ -249,7 +249,7 @@ class PlatformController extends AdminBaseController
         }
 
         Session::set('admin_ldap_migration_report', ['sent' => $sent, 'failed' => $failed]);
-        $this->redirect('/admin?tab=users&msg=ldap_migration_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=ldap_migration_done');
     }
 
     /**
@@ -289,7 +289,7 @@ class PlatformController extends AdminBaseController
         }
 
         Session::set('admin_ldap_role_resync_report', ['count' => $count, 'errors' => $errors]);
-        $this->redirect('/admin?tab=users&msg=ldap_role_resync_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=ldap_role_resync_done');
     }
 
     /**
@@ -318,7 +318,7 @@ class PlatformController extends AdminBaseController
         }
 
         Session::set('admin_nextcloud_visibility_resync_report', ['count' => $count, 'errors' => $errors]);
-        $this->redirect('/admin?tab=users&msg=nextcloud_visibility_resync_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=nextcloud_visibility_resync_done');
     }
 
     /**
@@ -375,6 +375,6 @@ class PlatformController extends AdminBaseController
         }
 
         Session::set('admin_ldap_audit_report', ['checked' => $checked, 'issues' => $issues]);
-        $this->redirect('/admin?tab=users&msg=ldap_audit_done');
+        $this->redirect('/admin/plateforme/maintenance?msg=ldap_audit_done');
     }
 }

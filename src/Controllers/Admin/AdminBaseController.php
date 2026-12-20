@@ -48,7 +48,9 @@ class AdminBaseController extends \App\Controllers\BaseController
 
     protected function redirect(string $path): void
     {
-        header('Location: ' . BASE_URL . $path);
+        // Les contrôleurs peuvent encore passer d'anciens chemins (« /admin?tab=users&msg=… ») :
+        // traduits vers la nouvelle arborescence plutôt que de rebondir par une redirection de plus.
+        header('Location: ' . BASE_URL . \App\Core\AdminPages::translatePath($path));
         exit;
     }
 }

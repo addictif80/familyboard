@@ -36,7 +36,7 @@ class SecurityController extends AdminBaseController
         AppSetting::set('require_2fa_all', !empty($_POST['require_2fa_all']) ? '1' : '0');
         $days = max(0, (int)($_POST['require_2fa_grace_days'] ?? 7));
         AppSetting::set('require_2fa_grace_days', (string)$days);
-        $this->redirect('/admin?tab=notifications&msg=2fa_policy_saved');
+        $this->redirect('/admin/securite/double-authentification?msg=2fa_policy_saved');
     }
 
     public function addIp(array $params): void

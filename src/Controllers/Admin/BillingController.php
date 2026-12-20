@@ -43,7 +43,7 @@ class BillingController extends AdminBaseController
             array_keys(\App\Models\Family::MODULES)
         ));
         AppSetting::set('sub_free_modules', implode(',', $freeModules));
-        $this->redirect('/admin?tab=subscriptions&msg=sub_settings_saved');
+        $this->redirect('/admin/facturation/reglages?msg=sub_settings_saved');
     }
 
     public function updateStripeSettings(array $params): void
@@ -63,7 +63,7 @@ class BillingController extends AdminBaseController
         AppSetting::set('stripe_publishable_key', $publishable);
         AppSetting::set('stripe_secret_key', $newSecret);
         AppSetting::set('stripe_webhook_secret', $newWebhookSecret);
-        $this->redirect('/admin?tab=subscriptions&msg=stripe_saved');
+        $this->redirect('/admin/integrations/stripe?msg=stripe_saved');
     }
 
     /** Rapport mensuel de chiffre d'affaires (déclaration URSSAF) — voir App\Core\UrssafReport
@@ -74,7 +74,7 @@ class BillingController extends AdminBaseController
         $this->requireSuperAdmin();
         AppSetting::set('urssaf_report_enabled', !empty($_POST['urssaf_report_enabled']) ? '1' : '0');
         AppSetting::set('urssaf_report_day', (string)max(1, min(28, (int)($_POST['urssaf_report_day'] ?? 5))));
-        $this->redirect('/admin?tab=subscriptions&msg=urssaf_settings_saved');
+        $this->redirect('/admin/facturation/rapport-urssaf?msg=urssaf_settings_saved');
     }
 
     /** Génère et envoie immédiatement le rapport du mois civil précédent — pour vérifier la
@@ -85,11 +85,11 @@ class BillingController extends AdminBaseController
         $this->requireSuperAdmin();
         $adminEmail = AppSetting::get('admin_email') ?? '';
         if (!$adminEmail) {
-            $this->redirect('/admin?tab=subscriptions&msg=urssaf_no_admin_email');
+            $this->redirect('/admin/facturation/rapport-urssaf?msg=urssaf_no_admin_email');
             return;
         }
         if (!\App\Core\StripeGateway::isConfigured()) {
-            $this->redirect('/admin?tab=subscriptions&msg=urssaf_stripe_not_configured');
+            $this->redirect('/admin/facturation/rapport-urssaf?msg=urssaf_stripe_not_configured');
             return;
         }
         $prevMonth = new \DateTimeImmutable('first day of last month');
@@ -102,7 +102,7 @@ class BillingController extends AdminBaseController
         if ($sent) {
             AppSetting::set('urssaf_report_last_sent', date('Y-m'));
         }
-        $this->redirect('/admin?tab=subscriptions&msg=' . ($sent ? 'urssaf_sent' : 'urssaf_send_failed'));
+        $this->redirect('/admin/facturation/rapport-urssaf?msg=' . ($sent ? 'urssaf_sent' : 'urssaf_send_failed'));
     }
 
     public function savePlan(array $params): void
@@ -151,14 +151,14 @@ class BillingController extends AdminBaseController
         } else {
             $id = Plan::create($d);
         }
-        $this->redirect('/admin?tab=subscriptions&msg=' . $msg);
+        $this->redirect('/admin/facturation/plans?msg=' . $msg);
     }
 
     public function deactivatePlan(array $params): void
     {
         $this->requireSuperAdmin();
         Plan::deactivate((int)$params['id']);
-        $this->redirect('/admin?tab=subscriptions&msg=plan_deactivated');
+        $this->redirect('/admin/facturation/plans?msg=plan_deactivated');
     }
 
     /** Geste commercial/support : attribue ou retire un palier à une famille sans passer par
@@ -286,7 +286,7 @@ class BillingController extends AdminBaseController
                 $msg = 'storage_product_saved_stripe_error';
             }
         }
-        $this->redirect('/admin?tab=storage&msg=' . $msg);
+        $this->redirect('/admin/facturation/paliers-stockage?msg=' . $msg);
     }
 
     public function deactivateStorageProduct(array $params): void
@@ -297,6 +297,6 @@ class BillingController extends AdminBaseController
             $product['active'] = 0;
             StorageProduct::save($product);
         }
-        $this->redirect('/admin?tab=storage&msg=storage_product_deactivated');
+        $this->redirect('/admin/facturation/paliers-stockage?msg=storage_product_deactivated');
     }
 }
