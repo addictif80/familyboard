@@ -19,8 +19,7 @@ if (PHP_SAPI !== 'cli') {
     exit('Accès refusé : ce script ne peut être exécuté qu\'en ligne de commande.');
 }
 
-if (!defined('BASE_PATH')) define('BASE_PATH', dirname(__DIR__));
-require BASE_PATH . '/config/config.php';
+require dirname(__DIR__) . '/config/config.php';  // définit BASE_PATH
 
 $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', DB_HOST, DB_PORT, DB_NAME);
 $pdo = new PDO($dsn, DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
