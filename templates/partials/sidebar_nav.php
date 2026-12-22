@@ -2,22 +2,51 @@
 /**
  * Menu principal de l'espace connecté, généré depuis App\Core\ModuleRegistry.
  * Attend : $currentUser, $_disabledModules, $currentPath, $_hasCustodyAccess, $_vaultwarden, $_ollamaConfigured.
- * Le balisage (classes nav-item / nav-link / data-section…) est celui qu'utilisent app.js (sections repliables,
- * recherche du tiroir, palette Ctrl K) : ne pas le modifier sans adapter ces scripts.
+ * Produit : $_nav (menu visible), $_activeSlug, $_navPrefs, $_favSlugs (favoris visibles), pour la barre du bas (layout.php).
+ *
+ * Blocs : entrées hors section, « Favoris » (étoile), « Récents » (3 derniers modules ouverts, hors favoris et page
+ * courante), puis les sections. Les entrées des blocs Favoris / Récents sont des doublons de celles des sections
+ * (data-dup) : app.js les ignore pour la recherche et la palette Ctrl K.
+ * Le balisage (nav-item / nav-link / data-section…) est celui qu'utilisent app.js (sections repliables, recherche du
+ * tiroir) : ne pas le modifier sans adapter ces scripts.
  */
 use App\Core\ModuleRegistry;
+use App\Core\NavPreferences;
 
 $_nav = ModuleRegistry::navigation($_disabledModules, $currentUser['role'], [
     'custody_access' => !empty($_hasCustodyAccess),
     'vaultwarden'    => !empty($_vaultwarden),
     'ai_ready'       => !empty($_ollamaConfigured),
 ]);
-$_activeSlug = ModuleRegistry::activeSlug($currentPath, BASE_URL);
+$_activeSlug  = ModuleRegistry::activeSlug($currentPath, BASE_URL);
+$_navPrefs    = NavPreferences::load((int)$currentUser['id']);
+$_favItems    = ModuleRegistry::pick($_nav, $_navPrefs['favorites']);
+$_favSlugs    = array_column($_favItems, 'slug');
 
-$_renderNavItem = function (array $item, ?string $section) use ($_activeSlug, $currentUser): void {
+// Modules récents : on note l'ouverture une seule fois par module consécutif (pas à chaque rechargement ni à
+// chaque page d'un même module), pour ne pas écrire en base à chaque affichage.
+if ($_activeSlug !== null && $_activeSlug !== 'dashboard' && ($_SESSION['nav_last_slug'] ?? null) !== $_activeSlug) {
+    NavPreferences::touchRecent((int)$currentUser['id'], $_activeSlug);
+    $_SESSION['nav_last_slug'] = $_activeSlug;
+}
+$_recentItems = array_slice(array_values(array_filter(
+    ModuleRegistry::pick($_nav, NavPreferences::recents((int)$currentUser['id'])),
+    fn ($i) => !in_array($i['slug'], $_favSlugs, true) && $i['slug'] !== $_activeSlug
+)), 0, NavPreferences::MAX_RECENTS_SHOWN);
+
+$_collapsedKeys = $_navPrefs['collapsed'] ?? [];
+
+$_renderNavItem = function (array $item, ?string $section, bool $dup = false) use ($_activeSlug, $currentUser, $_favSlugs, $_collapsedKeys): void {
     $isActive = $item['slug'] === $_activeSlug;
+    $isFav = in_array($item['slug'], $_favSlugs, true);
+    $hasBadge = ($item['badge'] ?? null) === 'dm_unread';
+    $dmUnread = $hasBadge ? (int)\App\Models\DirectMessage::getUnreadTotal($currentUser['id']) : 0;
+    $classes = ['nav-item'];
+    if ($isActive) $classes[] = 'active';
+    if ($dmUnread > 0) $classes[] = 'has-badge';
+    if ($section !== null && in_array($section, $_collapsedKeys, true)) $classes[] = 'nav-section-collapsed';
     ?>
-            <li class="nav-item<?= $isActive ? ' active' : '' ?>"<?= $section !== null ? ' data-section="' . htmlspecialchars($section) . '"' : '' ?>>
+            <li class="<?= implode(' ', $classes) ?>"<?= $section !== null ? ' data-section="' . htmlspecialchars($section) . '"' : '' ?><?= $dup ? ' data-dup="1"' : '' ?><?= isset($item['route']) ? ' data-slug="' . htmlspecialchars($item['slug']) . '"' : '' ?>>
                 <?php if (isset($item['action'])): ?>
                 <button type="button" onclick="<?= htmlspecialchars($item['action']) ?>" class="nav-link nav-link-button">
                 <?php else: ?>
@@ -25,19 +54,34 @@ $_renderNavItem = function (array $item, ?string $section) use ($_activeSlug, $c
                 <?php endif; ?>
                     <span class="nav-icon"><?= $item['icon'] ?></span>
                     <span class="nav-label"><?= htmlspecialchars($item['label']) ?></span>
-                    <?php if (($item['badge'] ?? null) === 'dm_unread'):
-                        $_dmUnread = \App\Models\DirectMessage::getUnreadTotal($currentUser['id']);
-                        if ($_dmUnread > 0): ?><span class="badge-dot"><?= (int)$_dmUnread ?></span><?php endif;
-                    endif; ?>
+                    <?php if ($dmUnread > 0): ?><span class="badge-dot"><?= $dmUnread ?></span><?php endif; ?>
                 <?php if (isset($item['action'])): ?></button><?php else: ?></a><?php endif; ?>
+                <?php if (isset($item['route'])): ?>
+                <button type="button" class="nav-fav-btn<?= $isFav ? ' is-fav' : '' ?>" data-fav-slug="<?= htmlspecialchars($item['slug']) ?>"
+                        aria-pressed="<?= $isFav ? 'true' : 'false' ?>"
+                        aria-label="<?= htmlspecialchars(($isFav ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') . $item['label']) ?>"
+                        title="<?= $isFav ? 'Retirer des favoris' : 'Ajouter aux favoris' ?>"><?= $isFav ? '★' : '☆' ?></button>
+                <?php endif; ?>
             </li>
     <?php
 };
+
+$_renderExtraBlock = function (string $key, string $label, array $items) use ($_renderNavItem, $_collapsedKeys): void {
+    $collapsed = in_array($key, $_collapsedKeys, true);
+    ?>
+            <li class="nav-section-label<?= $collapsed ? ' collapsed' : '' ?>" data-section-toggle="<?= $key ?>" role="button" tabindex="0"<?= $items ? '' : ' hidden' ?>>
+                <span><?= htmlspecialchars($label) ?></span><span class="nav-section-chevron">▾</span>
+            </li>
+            <?php foreach ($items as $item) $_renderNavItem($item, $key, true); ?>
+    <?php
+};
 ?>
-        <ul class="nav-menu">
+        <ul class="nav-menu" data-nav-collapsed="<?= $_navPrefs['collapsed'] === null ? '' : htmlspecialchars(implode(',', $_navPrefs['collapsed'])) ?>" data-nav-saved="<?= $_navPrefs['collapsed'] === null ? '0' : '1' ?>" data-nav-favorites="<?= htmlspecialchars(implode(',', $_favSlugs)) ?>">
             <?php foreach ($_nav['top'] as $_item) $_renderNavItem($_item, null); ?>
+            <?php $_renderExtraBlock('favoris', 'Favoris', $_favItems); ?>
+            <?php $_renderExtraBlock('recents', 'Récents', $_recentItems); ?>
             <?php foreach ($_nav['sections'] as $_sectionKey => $_section): ?>
-            <li class="nav-section-label" data-section-toggle="<?= htmlspecialchars($_sectionKey) ?>" role="button" tabindex="0">
+            <li class="nav-section-label<?= in_array($_sectionKey, $_collapsedKeys, true) ? ' collapsed' : '' ?>" data-section-toggle="<?= htmlspecialchars($_sectionKey) ?>" role="button" tabindex="0">
                 <span><?= htmlspecialchars($_section['label']) ?></span><span class="nav-section-chevron">▾</span>
             </li>
                 <?php foreach ($_section['items'] as $_item) $_renderNavItem($_item, $_sectionKey); ?>

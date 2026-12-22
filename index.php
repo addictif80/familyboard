@@ -866,7 +866,6 @@ $router->get('/settings', [\App\Controllers\Settings\PagesController::class, 'hu
 $router->post('/settings/profile', [\App\Controllers\Settings\ProfileController::class, 'updateProfile']);
 $router->post('/settings/family',   [\App\Controllers\Settings\FamilyController::class, 'updateFamily']);
 $router->post('/settings/modules',  [\App\Controllers\Settings\FamilyController::class, 'updateModules']);
-$router->post('/settings/quick-nav', [\App\Controllers\Settings\AppearanceController::class, 'updateQuickNav']);
 $router->post('/settings/family/code', [\App\Controllers\Settings\FamilyController::class, 'regenerateCode']);
 $router->post('/api/children', [FamilyChildController::class, 'create']);
 $router->post('/api/children/:id', [FamilyChildController::class, 'update']);
@@ -910,6 +909,8 @@ $router->post('/settings/devices/revoke-others', [\App\Controllers\Settings\Secu
 $router->post('/settings/security/alerts', [\App\Controllers\Settings\SecurityController::class, 'updateAlerts']);
 $router->post('/settings/notifications', [\App\Controllers\Settings\NotificationsController::class, 'savePreferences']);
 $router->post('/settings/push-devices/:id/delete', [\App\Controllers\Settings\NotificationsController::class, 'removePushDevice']);
+$router->post('/api/nav/favorites', [\App\Controllers\NavController::class, 'saveFavorites']);
+$router->post('/api/nav/collapsed', [\App\Controllers\NavController::class, 'saveCollapsed']);
 $router->post('/api/preferences/theme', [\App\Controllers\Settings\AppearanceController::class, 'setTheme']);
 $router->post('/settings/consents', [\App\Controllers\Settings\PrivacyController::class, 'updateConsents']);
 $router->get('/api/subscription/invoices', [\App\Controllers\Settings\BillingController::class, 'invoices']);

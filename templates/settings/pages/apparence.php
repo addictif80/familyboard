@@ -44,40 +44,32 @@
         </div>
     </div>
 
-    <!-- Barre de navigation rapide (bas d'écran, mobile/PWA) -->
-    <div class="card settings-section">
-        <h3>📱 Barre rapide (mobile)</h3>
+    <!-- Favoris du menu (et barre du bas sur mobile) -->
+    <div class="card settings-section" id="favorites">
+        <h3>⭐ Favoris du menu</h3>
         <p class="set-intro">
-            Sur mobile et dans l'application installée, une barre en bas d'écran donne un accès
-            direct à l'accueil, jusqu'à 3 modules de votre choix, et le reste du menu (« Plus »).
-            Choisissez vos 3 modules — ils resteront fixes tant que vous ne les changez pas
-            vous-même.
+            Ajoutez un module à vos favoris avec l'étoile ☆ qui apparaît à droite de son nom dans le menu.
+            Ils s'affichent en haut du menu, et les <strong>3 premiers</strong> forment la barre du bas sur mobile
+            et dans l'application installée. Réordonnez-les ici : le premier de la liste est le plus à gauche.
         </p>
-        <?php
-        $_disabledModules = \App\Models\Family::getDisabledModules($family ?? []);
-        $_availableQuick = array_values(array_filter(
-            array_keys(\App\Models\Family::QUICK_NAV_ROUTES),
-            fn($slug) => !in_array($slug, $_disabledModules, true)
-        ));
-        $_currentQuick = array_values(array_intersect(
-            array_filter(explode(',', $user['quick_nav'] ?? '')),
-            $_availableQuick
-        ));
-        if (!$_currentQuick) $_currentQuick = \App\Models\Family::defaultQuickNav($_availableQuick);
-        ?>
-        <form method="POST" action="<?= BASE_URL ?>/settings/quick-nav"><?= \App\Core\Csrf::field() ?>
-            <div class="form-group" data-quick-nav-group data-max="3">
-                <?php foreach ($_availableQuick as $_slug): $_meta = \App\Models\Family::MODULES[$_slug]; ?>
-                <label class="radio-option">
-                    <input type="checkbox" name="quick_nav[]" value="<?= htmlspecialchars($_slug) ?>"
-                        <?= in_array($_slug, $_currentQuick, true) ? 'checked' : '' ?>>
-                    <?= $_meta['icon'] ?> <?= htmlspecialchars($_meta['label']) ?>
-                </label>
-                <?php endforeach; ?>
-            </div>
-            <p style="font-size:.78rem;color:var(--text-muted);margin:.25rem 0 .75rem" data-quick-nav-hint>3 sélectionnés au maximum.</p>
-            <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
-        </form>
+        <?php if ($navFavorites): ?>
+        <ul class="device-list" data-fav-list>
+            <?php foreach ($navFavorites as $i => $fav): ?>
+            <li class="device-item" data-slug="<?= htmlspecialchars($fav['slug']) ?>">
+                <span class="device-icon" aria-hidden="true"><?= $fav['icon'] ?></span>
+                <div class="device-main">
+                    <strong><?= htmlspecialchars($fav['label']) ?></strong>
+                    <?php if ($i < 3): ?><div class="device-meta">Dans la barre du bas</div><?php endif; ?>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="moveFavorite('<?= htmlspecialchars($fav['slug']) ?>', -1)" aria-label="Monter <?= htmlspecialchars($fav['label']) ?>" <?= $i === 0 ? 'disabled' : '' ?>>↑</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="moveFavorite('<?= htmlspecialchars($fav['slug']) ?>', 1)" aria-label="Descendre <?= htmlspecialchars($fav['label']) ?>" <?= $i === count($navFavorites) - 1 ? 'disabled' : '' ?>>↓</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="removeFavorite('<?= htmlspecialchars($fav['slug']) ?>')" aria-label="Retirer <?= htmlspecialchars($fav['label']) ?> des favoris">✕</button>
+            </li>
+            <?php endforeach; ?>
+        </ul>
+        <?php else: ?>
+        <p class="set-note">Aucun favori pour le moment : la barre du bas affiche une sélection par défaut (calendrier, tâches, mur…) tant que vous n'en choisissez pas.</p>
+        <?php endif; ?>
     </div>
 
     <!-- Synchronisation du calendrier avec le téléphone -->

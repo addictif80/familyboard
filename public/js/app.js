@@ -288,10 +288,31 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
 
 // ---- Sections repliables de la sidebar (état mémorisé par appareil) ----
 (function initNavSections() {
+    // État replié : mémorisé par utilisateur côté serveur (même menu sur tous ses appareils). Tant que rien n'est
+    // enregistré, on reprend l'ancien état local de l'appareil, puis on l'enregistre une fois.
     const STORAGE_KEY = 'fb-nav-collapsed';
+    const menu = document.querySelector('.nav-menu');
+    const serverSaved = !!menu && menu.dataset.navSaved === '1';
     let collapsed;
-    try { collapsed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY)) || []); }
-    catch { collapsed = new Set(); }
+    if (serverSaved) {
+        collapsed = new Set((menu.dataset.navCollapsed || '').split(',').filter(Boolean));
+    } else {
+        try { collapsed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY)) || []); }
+        catch { collapsed = new Set(); }
+    }
+    let saveTimer = null;
+    const persist = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...collapsed])); } catch {}
+        if (!menu) return;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+            fetch(BASE_URL + '/api/nav/collapsed', {
+                method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ collapsed: [...collapsed] })
+            }).catch(() => {});
+        }, 400);
+    };
 
     const apply = (id, isCollapsed) => {
         document.querySelectorAll(`[data-section="${id}"]`).forEach(li => li.classList.toggle('nav-section-collapsed', isCollapsed));
@@ -302,7 +323,7 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
     const toggle = (id) => {
         if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
         apply(id, collapsed.has(id));
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...collapsed])); } catch {}
+        persist();
     };
 
     // Palette de recherche rapide (Ctrl/Cmd+K) — construite depuis les liens déjà présents
@@ -312,6 +333,7 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
         const items = [];
         document.querySelectorAll('#sidebar .nav-link').forEach(a => {
             const li = a.closest('li');
+            if (li && li.dataset.dup) return; // doublon des blocs Favoris / Récents
             const group = li && li.dataset.section
                 ? (document.querySelector(`[data-section-toggle="${li.dataset.section}"] span`)?.textContent || 'Menu')
                 : 'Général';
@@ -486,6 +508,75 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(id); }
         });
     });
+    // Ancien état local d'un appareil jamais enregistré : on le reprend une fois côté serveur.
+    if (!serverSaved && collapsed.size) persist();
+
+    // ---- Favoris : étoile à droite de chaque entrée du menu ----
+    const MAX_FAVORITES = 12;
+    let favorites = menu ? (menu.dataset.navFavorites || '').split(',').filter(Boolean) : [];
+
+    const refreshFavoritesBlock = () => {
+        if (!menu) return;
+        const label = menu.querySelector('[data-section-toggle="favoris"]');
+        if (!label) return;
+        menu.querySelectorAll('li[data-section="favoris"]').forEach(li => li.remove());
+        let anchor = label;
+        favorites.forEach(slug => {
+            const source = menu.querySelector(`li[data-slug="${slug}"]:not([data-dup])`);
+            if (!source) return;
+            const copy = source.cloneNode(true);
+            copy.dataset.section = 'favoris';
+            copy.dataset.dup = '1';
+            copy.classList.remove('nav-section-collapsed');
+            anchor.after(copy);
+            anchor = copy;
+        });
+        label.hidden = favorites.length === 0;
+        apply('favoris', collapsed.has('favoris'));
+    };
+
+    const syncFavoriteButtons = () => {
+        document.querySelectorAll('.nav-fav-btn').forEach(btn => {
+            const on = favorites.includes(btn.dataset.favSlug);
+            const name = btn.closest('li')?.querySelector('.nav-label')?.textContent.trim() || '';
+            btn.classList.toggle('is-fav', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.setAttribute('aria-label', (on ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') + name);
+            btn.title = on ? 'Retirer des favoris' : 'Ajouter aux favoris';
+            btn.textContent = on ? '★' : '☆';
+        });
+    };
+
+    if (menu) {
+        menu.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.nav-fav-btn');
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const slug = btn.dataset.favSlug;
+            const before = favorites.slice();
+            if (favorites.includes(slug)) {
+                favorites = favorites.filter(s => s !== slug);
+            } else {
+                if (favorites.length >= MAX_FAVORITES) { Dialog.toast(`${MAX_FAVORITES} favoris au maximum.`, 'error'); return; }
+                favorites = favorites.concat(slug);
+                // Un favori n'a plus besoin d'apparaître dans « Récents ».
+                menu.querySelectorAll(`li[data-section="recents"][data-slug="${slug}"]`).forEach(li => li.remove());
+            }
+            syncFavoriteButtons();
+            refreshFavoritesBlock();
+            try {
+                const r = await apiFetch(BASE_URL + '/api/nav/favorites', { method: 'POST', body: JSON.stringify({ slugs: favorites }) });
+                if (!r.success) throw new Error(r.error || 'Erreur');
+                favorites = r.favorites;
+            } catch (err) {
+                favorites = before;
+                syncFavoriteButtons();
+                refreshFavoritesBlock();
+                Dialog.toast('Impossible d\'enregistrer le favori.', 'error');
+            }
+        });
+    }
 })();
 
 // User menu (sidebar footer popover)

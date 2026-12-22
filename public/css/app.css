@@ -48,6 +48,9 @@
   --cat-sante: #FF6B5B;
   --cat-juridique: #B4A3FF;
   --cat-biens: #4ADE9C;
+  --cat-favoris: #FFD166;
+  --cat-recents: #9AA7C7;
+  --cat-demarches: #8FA3C9;
 
   /* Surfaces */
   --bg: #F4F2FB;
@@ -222,6 +225,9 @@
   --cat-sante: #FF8A75;
   --cat-juridique: #C3B6FF;
   --cat-biens: #6EE8A8;
+  --cat-favoris: #FFDD8A;
+  --cat-recents: #B4BFDA;
+  --cat-demarches: #A9BAD9;
 
   --bg: #15132A;
   --surface-2: #1D1A38;
@@ -400,30 +406,41 @@ textarea, input, select, button { font-family: inherit; font-size: inherit; }
 .nav-section-label.collapsed .nav-section-chevron { transform: rotate(-90deg); }
 .nav-item.nav-section-collapsed { display: none; }
 
-/* Sidebar category accentuation — 7 groupes thématiques (voir templates/layout.php) */
+/* Sidebar category accentuation — 8 sections par usage + blocs Favoris / Récents (voir App\Core\ModuleRegistry) */
+/* Favoris / Récents : l'étiquette a sa couleur, mais les entrées gardent l'accent neutre (une page active dans ces
+   blocs ne doit pas virer au jaune : l'étoile dorée n'y serait plus lisible). */
+.nav-menu li[data-section="favoris"],
+.nav-menu li[data-section="recents"] { --section-color: var(--accent); }
+.nav-section-label[data-section-toggle="favoris"] { --section-color: var(--cat-favoris); }
+.nav-section-label[data-section-toggle="recents"] { --section-color: var(--cat-recents); }
 .nav-menu li[data-section="quotidien"],
 .nav-section-label[data-section-toggle="quotidien"] { --section-color: var(--cat-quotidien); }
+.nav-menu li[data-section="echanges"],
+.nav-section-label[data-section-toggle="echanges"] { --section-color: var(--cat-juridique); }
 .nav-menu li[data-section="souvenirs"],
 .nav-section-label[data-section-toggle="souvenirs"] { --section-color: var(--cat-souvenirs); }
-.nav-menu li[data-section="garde-partagee"],
-.nav-section-label[data-section-toggle="garde-partagee"] { --section-color: var(--cat-garde); }
-.nav-menu li[data-section="finances"],
-.nav-section-label[data-section-toggle="finances"] { --section-color: var(--cat-finances); }
+.nav-menu li[data-section="argent"],
+.nav-section-label[data-section-toggle="argent"] { --section-color: var(--cat-finances); }
 .nav-menu li[data-section="sante-securite"],
 .nav-section-label[data-section-toggle="sante-securite"] { --section-color: var(--cat-sante); }
-.nav-menu li[data-section="juridique-administratif"],
-.nav-section-label[data-section-toggle="juridique-administratif"] { --section-color: var(--cat-juridique); }
-.nav-menu li[data-section="biens-deplacements"],
-.nav-section-label[data-section-toggle="biens-deplacements"] { --section-color: var(--cat-biens); }
+.nav-menu li[data-section="maison-enfants"],
+.nav-section-label[data-section-toggle="maison-enfants"] { --section-color: var(--cat-biens); }
+.nav-menu li[data-section="garde-partagee"],
+.nav-section-label[data-section-toggle="garde-partagee"] { --section-color: var(--cat-garde); }
+.nav-menu li[data-section="demarches"],
+.nav-section-label[data-section-toggle="demarches"] { --section-color: var(--cat-demarches); }
 
 /* Accentuer aussi les labels des sections avec un petit indicateur */
+.nav-section-label[data-section-toggle="favoris"]::before,
+.nav-section-label[data-section-toggle="recents"]::before,
 .nav-section-label[data-section-toggle="quotidien"]::before,
+.nav-section-label[data-section-toggle="echanges"]::before,
 .nav-section-label[data-section-toggle="souvenirs"]::before,
-.nav-section-label[data-section-toggle="garde-partagee"]::before,
-.nav-section-label[data-section-toggle="finances"]::before,
+.nav-section-label[data-section-toggle="argent"]::before,
 .nav-section-label[data-section-toggle="sante-securite"]::before,
-.nav-section-label[data-section-toggle="juridique-administratif"]::before,
-.nav-section-label[data-section-toggle="biens-deplacements"]::before {
+.nav-section-label[data-section-toggle="maison-enfants"]::before,
+.nav-section-label[data-section-toggle="garde-partagee"]::before,
+.nav-section-label[data-section-toggle="demarches"]::before {
   content: '';
   width: .55rem;
   height: .55rem;
@@ -3126,3 +3143,23 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 
 /* Entrée du menu qui est un bouton (Assistant IA) : même apparence qu'un lien. */
 .nav-link-button { width: 100%; text-align: left; background: none; border: none; cursor: pointer; font-family: inherit; }
+
+/* Favoris (étoile), blocs Favoris / Récents du menu */
+.nav-section-label[hidden] { display: none; }
+.nav-item { position: relative; }
+.nav-fav-btn {
+  position: absolute; right: .35rem; top: 50%; transform: translateY(-50%);
+  width: 1.9rem; height: 1.9rem; border: 0; border-radius: 8px; background: none; cursor: pointer;
+  color: rgba(255,255,255,.75); font-size: 1rem; line-height: 1; opacity: 0;
+  transition: opacity .15s, background .15s, color .15s;
+}
+.nav-item.has-badge .nav-fav-btn { right: 2.2rem; }
+.nav-item:hover .nav-fav-btn, .nav-item:focus-within .nav-fav-btn, .nav-fav-btn.is-fav { opacity: 1; }
+.nav-fav-btn.is-fav { color: var(--cat-favoris); }
+.nav-item.active .nav-fav-btn, .nav-item.active .nav-fav-btn.is-fav { color: #fff; }
+.nav-fav-btn:hover { background: rgba(255,255,255,.14); color: var(--cat-favoris); }
+.nav-fav-btn:focus-visible { outline: 2px solid var(--cat-favoris); outline-offset: -2px; opacity: 1; }
+/* Écrans tactiles : pas de survol, l'étoile reste visible (discrète tant qu'elle n'est pas activée). */
+@media (hover: none) { .nav-fav-btn { opacity: .55; } .nav-fav-btn.is-fav { opacity: 1; } }
+/* Pendant une recherche, les doublons des blocs Favoris / Récents sont masqués (le module apparaît déjà dans sa section). */
+.nav-menu.searching .nav-item[data-dup] { display: none; }

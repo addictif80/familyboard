@@ -204,9 +204,22 @@ class SettingsPageData
     private function appearance(): array
     {
         $fresh = User::findById((int)$this->user['id']);
+        $isCoparent = ($this->user['role'] ?? '') === 'coparent';
+        $family = $isCoparent ? null : Family::findById($this->fid());
+        // Favoris du menu (même menu visible que dans la barre latérale : modules actifs, rôle, accès particuliers).
+        $favorites = [];
+        if (!$isCoparent) {
+            $nav = \App\Core\ModuleRegistry::navigation(Family::getDisabledModules($family ?? []), $this->user['role'], [
+                'custody_access' => !empty(\App\Models\Custody::getSchedulesForUser((int)$this->user['id'])),
+                'vaultwarden'    => !empty(\App\Models\VaultwardenSettings::get()),
+                'ai_ready'       => \App\Core\AiProvider::isConfigured(),
+            ]);
+            $favorites = \App\Core\ModuleRegistry::pick($nav, \App\Core\NavPreferences::load((int)$this->user['id'])['favorites']);
+        }
         return [
-            'userTheme' => $fresh['theme'] ?? 'auto',
-            'family'    => ($this->user['role'] ?? '') === 'coparent' ? null : Family::findById($this->fid()),
+            'userTheme'    => $fresh['theme'] ?? 'auto',
+            'family'       => $family,
+            'navFavorites' => $favorites,
         ];
     }
 

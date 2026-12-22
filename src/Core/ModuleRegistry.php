@@ -31,61 +31,62 @@ final class ModuleRegistry
 {
     /** Sections repliables du menu, dans l'ordre d'affichage : clé => libellé. */
     public const SECTIONS = [
-        'quotidien'               => 'Quotidien',
-        'souvenirs'               => 'Souvenirs & famille',
-        'garde-partagee'          => 'Garde partagée',
-        'finances'                => 'Finances',
-        'sante-securite'          => 'Santé & sécurité',
-        'juridique-administratif' => 'Juridique & administratif',
-        'biens-deplacements'      => 'Biens & déplacements',
+        'quotidien'      => 'Au quotidien',
+        'echanges'       => 'Échanges',
+        'souvenirs'      => 'Souvenirs & projets',
+        'argent'         => 'Argent & papiers',
+        'sante-securite' => 'Santé & sécurité',
+        'maison-enfants' => 'Maison & enfants',
+        'garde-partagee' => 'Garde partagée',
+        'demarches'      => 'Démarches & litiges',
     ];
 
     public const ITEMS = [
         ['slug' => 'dashboard', 'label' => 'Tableau de bord', 'icon' => '🏠', 'section' => null, 'module' => null, 'route' => '/', 'exact' => true],
         ['slug' => 'family-wall', 'label' => 'Écran mural', 'icon' => '📺', 'section' => null, 'module' => 'family-wall', 'route' => '/family-wall'],
         ['slug' => 'ai_assistant', 'label' => 'Assistant IA', 'icon' => '🤖', 'section' => null, 'module' => 'ai_assistant', 'action' => 'toggleAiAssistantPanel()', 'when' => 'ai_ready'],
-        ['slug' => 'wall', 'label' => 'Mur familial', 'icon' => '📸', 'section' => 'quotidien', 'module' => 'wall', 'route' => '/wall'],
-        ['slug' => 'messages', 'label' => 'Messages privés', 'icon' => '✉️', 'section' => 'quotidien', 'module' => 'wall', 'route' => '/messages', 'badge' => 'dm_unread'],
-        ['slug' => 'chat', 'label' => 'Chat familial', 'icon' => '💬', 'section' => 'quotidien', 'module' => 'chat', 'route' => '/chat'],
         ['slug' => 'calendar', 'label' => 'Calendrier', 'icon' => '📅', 'section' => 'quotidien', 'module' => 'calendar', 'route' => '/calendar'],
         ['slug' => 'tasks', 'label' => 'Tâches & Courses', 'icon' => '✅', 'section' => 'quotidien', 'module' => 'tasks', 'route' => '/tasks'],
-        ['slug' => 'notes', 'label' => 'Notes', 'icon' => '🗒️', 'section' => 'quotidien', 'module' => 'notes', 'route' => '/notes'],
-        ['slug' => 'contacts', 'label' => 'Répertoire', 'icon' => '📒', 'section' => 'quotidien', 'module' => 'contacts', 'route' => '/contacts'],
         ['slug' => 'meals', 'label' => 'Repas', 'icon' => '🍽️', 'section' => 'quotidien', 'module' => 'meals', 'route' => '/meals'],
         ['slug' => 'stock', 'label' => 'Stock frigo/congélo', 'icon' => '🧊', 'section' => 'quotidien', 'module' => 'stock', 'route' => '/stock'],
-        ['slug' => 'links', 'label' => 'Portail de liens', 'icon' => '🔗', 'section' => 'quotidien', 'module' => 'links', 'route' => '/links'],
+        ['slug' => 'notes', 'label' => 'Notes', 'icon' => '🗒️', 'section' => 'quotidien', 'module' => 'notes', 'route' => '/notes'],
+        ['slug' => 'wall', 'label' => 'Mur familial', 'icon' => '📸', 'section' => 'echanges', 'module' => 'wall', 'route' => '/wall'],
+        ['slug' => 'messages', 'label' => 'Messages privés', 'icon' => '✉️', 'section' => 'echanges', 'module' => 'wall', 'route' => '/messages', 'badge' => 'dm_unread'],
+        ['slug' => 'chat', 'label' => 'Chat familial', 'icon' => '💬', 'section' => 'echanges', 'module' => 'chat', 'route' => '/chat'],
+        ['slug' => 'contacts', 'label' => 'Répertoire', 'icon' => '📒', 'section' => 'echanges', 'module' => 'contacts', 'route' => '/contacts'],
+        ['slug' => 'links', 'label' => 'Portail de liens', 'icon' => '🔗', 'section' => 'echanges', 'module' => 'links', 'route' => '/links'],
         ['slug' => 'albums', 'label' => 'Albums photo', 'icon' => '🖼️', 'section' => 'souvenirs', 'module' => 'albums', 'route' => '/albums'],
         ['slug' => 'annual_recap', 'label' => 'Récap annuel', 'icon' => '🎞️', 'section' => 'souvenirs', 'module' => 'albums', 'route' => '/annual-recap'],
         ['slug' => 'wishlist', 'label' => 'Liste de cadeaux', 'icon' => '🎁', 'section' => 'souvenirs', 'module' => 'wishlist', 'route' => '/wishlist'],
         ['slug' => 'polls', 'label' => 'Sondages', 'icon' => '🗳️', 'section' => 'souvenirs', 'module' => 'polls', 'route' => '/polls'],
-        ['slug' => 'baby', 'label' => 'Bébé', 'icon' => '🍼', 'section' => 'souvenirs', 'module' => 'baby', 'route' => '/baby'],
-        ['slug' => 'custody', 'label' => 'Garde alternée', 'icon' => '👶', 'section' => 'garde-partagee', 'module' => 'custody', 'route' => '/custody'],
-        ['slug' => 'coparent', 'label' => 'Garde partagée', 'icon' => '🔒', 'section' => 'garde-partagee', 'module' => null, 'route' => '/coparent', 'when' => 'custody_access'],
-        ['slug' => 'comm_log', 'label' => 'Journal parental', 'icon' => '📝', 'section' => 'garde-partagee', 'module' => 'comm_log', 'route' => '/comm-log'],
-        ['slug' => 'budget', 'label' => 'Budget', 'icon' => '💰', 'section' => 'finances', 'module' => 'budget', 'route' => '/budget'],
-        ['slug' => 'deals', 'label' => 'Bons plans', 'icon' => '🏷️', 'section' => 'finances', 'module' => 'deals', 'route' => '/deals'],
-        ['slug' => 'additions', 'label' => 'Additions', 'icon' => '🧾', 'section' => 'finances', 'module' => 'additions', 'route' => '/additions'],
-        ['slug' => 'loyalty_cards', 'label' => 'Cartes de fidélité', 'icon' => '💳', 'section' => 'finances', 'module' => 'loyalty_cards', 'route' => '/loyalty-cards'],
+        ['slug' => 'travels', 'label' => 'Voyages & réservations', 'icon' => '✈️', 'section' => 'souvenirs', 'module' => 'travels', 'route' => '/travels'],
+        ['slug' => 'projects', 'label' => 'Projets', 'icon' => '📋', 'section' => 'souvenirs', 'module' => 'projects', 'route' => '/projects'],
+        ['slug' => 'budget', 'label' => 'Budget', 'icon' => '💰', 'section' => 'argent', 'module' => 'budget', 'route' => '/budget'],
+        ['slug' => 'deals', 'label' => 'Bons plans', 'icon' => '🏷️', 'section' => 'argent', 'module' => 'deals', 'route' => '/deals'],
+        ['slug' => 'additions', 'label' => 'Additions', 'icon' => '🧾', 'section' => 'argent', 'module' => 'additions', 'route' => '/additions'],
+        ['slug' => 'loyalty_cards', 'label' => 'Cartes de fidélité', 'icon' => '💳', 'section' => 'argent', 'module' => 'loyalty_cards', 'route' => '/loyalty-cards'],
+        ['slug' => 'documents', 'label' => 'Documents', 'icon' => '🗂️', 'section' => 'argent', 'module' => 'documents', 'route' => '/documents'],
+        ['slug' => 'warranties', 'label' => 'Garanties', 'icon' => '🛡️', 'section' => 'argent', 'module' => 'warranties', 'route' => '/warranties'],
+        ['slug' => 'letters', 'label' => 'Courriers', 'icon' => '✉️', 'section' => 'argent', 'module' => 'letters', 'route' => '/letters'],
+        ['slug' => 'vault', 'label' => 'Coffre-fort numérique', 'icon' => '🔐', 'section' => 'argent', 'module' => 'vault', 'route' => '/vault', 'when' => 'vault_admin'],
+        ['slug' => 'vault_passwords', 'label' => 'Gestionnaire de mots de passe', 'icon' => '🔑', 'section' => 'argent', 'module' => null, 'route' => '/vault-passwords', 'when' => 'vaultwarden'],
         ['slug' => 'health', 'label' => 'Santé', 'icon' => '🏥', 'section' => 'sante-securite', 'module' => 'health', 'route' => '/health'],
         ['slug' => 'medication', 'label' => 'Traitement médical', 'icon' => '💊', 'section' => 'sante-securite', 'module' => 'medication', 'route' => '/medication'],
         ['slug' => 'emergency', 'label' => 'Fiches urgence', 'icon' => '🚑', 'section' => 'sante-securite', 'module' => 'emergency', 'route' => '/emergency'],
         ['slug' => 'location', 'label' => 'Position', 'icon' => '📍', 'section' => 'sante-securite', 'module' => 'location', 'route' => '/location'],
-        ['slug' => 'documents', 'label' => 'Documents', 'icon' => '🗂️', 'section' => 'juridique-administratif', 'module' => 'documents', 'route' => '/documents'],
-        ['slug' => 'warranties', 'label' => 'Garanties', 'icon' => '🛡️', 'section' => 'juridique-administratif', 'module' => 'warranties', 'route' => '/warranties'],
-        ['slug' => 'letters', 'label' => 'Courriers', 'icon' => '✉️', 'section' => 'juridique-administratif', 'module' => 'letters', 'route' => '/letters'],
-        ['slug' => 'disputes', 'label' => 'Dossiers de litige', 'icon' => '⚖️', 'section' => 'juridique-administratif', 'module' => 'disputes', 'route' => '/disputes'],
-        ['slug' => 'admin_procedures', 'label' => 'Démarches admin.', 'icon' => '🪪', 'section' => 'juridique-administratif', 'module' => 'admin_procedures', 'route' => '/admin-procedures'],
-        ['slug' => 'vault', 'label' => 'Coffre-fort numérique', 'icon' => '🔐', 'section' => 'juridique-administratif', 'module' => 'vault', 'route' => '/vault', 'when' => 'vault_admin'],
-        ['slug' => 'vault_passwords', 'label' => 'Gestionnaire de mots de passe', 'icon' => '🔑', 'section' => 'juridique-administratif', 'module' => null, 'route' => '/vault-passwords', 'when' => 'vaultwarden'],
-        ['slug' => 'school', 'label' => 'Suivi scolaire', 'icon' => '🎓', 'section' => 'juridique-administratif', 'module' => 'school', 'route' => '/school'],
-        ['slug' => 'employment', 'label' => 'Suivi salarié', 'icon' => '💼', 'section' => 'juridique-administratif', 'module' => 'employment', 'route' => '/employment'],
-        ['slug' => 'nanny', 'label' => 'Suivi nounou', 'icon' => '🕒', 'section' => 'juridique-administratif', 'module' => 'nanny', 'route' => '/nanny'],
-        ['slug' => 'leave', 'label' => 'Congés familiaux', 'icon' => '🏖️', 'section' => 'juridique-administratif', 'module' => 'leave', 'route' => '/leave'],
-        ['slug' => 'vehicles', 'label' => 'Véhicules', 'icon' => '🚗', 'section' => 'biens-deplacements', 'module' => 'vehicles', 'route' => '/vehicles'],
-        ['slug' => 'pets', 'label' => 'Animaux', 'icon' => '🐾', 'section' => 'biens-deplacements', 'module' => 'pets', 'route' => '/pets'],
-        ['slug' => 'meters', 'label' => 'Compteurs', 'icon' => '📊', 'section' => 'biens-deplacements', 'module' => 'meters', 'route' => '/meters'],
-        ['slug' => 'travels', 'label' => 'Voyages & réservations', 'icon' => '✈️', 'section' => 'biens-deplacements', 'module' => 'travels', 'route' => '/travels'],
-        ['slug' => 'projects', 'label' => 'Projets', 'icon' => '📋', 'section' => 'biens-deplacements', 'module' => 'projects', 'route' => '/projects'],
+        ['slug' => 'baby', 'label' => 'Bébé', 'icon' => '🍼', 'section' => 'maison-enfants', 'module' => 'baby', 'route' => '/baby'],
+        ['slug' => 'pets', 'label' => 'Animaux', 'icon' => '🐾', 'section' => 'maison-enfants', 'module' => 'pets', 'route' => '/pets'],
+        ['slug' => 'vehicles', 'label' => 'Véhicules', 'icon' => '🚗', 'section' => 'maison-enfants', 'module' => 'vehicles', 'route' => '/vehicles'],
+        ['slug' => 'meters', 'label' => 'Compteurs', 'icon' => '📊', 'section' => 'maison-enfants', 'module' => 'meters', 'route' => '/meters'],
+        ['slug' => 'school', 'label' => 'Suivi scolaire', 'icon' => '🎓', 'section' => 'maison-enfants', 'module' => 'school', 'route' => '/school'],
+        ['slug' => 'nanny', 'label' => 'Suivi nounou', 'icon' => '🕒', 'section' => 'maison-enfants', 'module' => 'nanny', 'route' => '/nanny'],
+        ['slug' => 'leave', 'label' => 'Congés familiaux', 'icon' => '🏖️', 'section' => 'maison-enfants', 'module' => 'leave', 'route' => '/leave'],
+        ['slug' => 'custody', 'label' => 'Garde alternée', 'icon' => '👶', 'section' => 'garde-partagee', 'module' => 'custody', 'route' => '/custody'],
+        ['slug' => 'coparent', 'label' => 'Garde partagée', 'icon' => '🔒', 'section' => 'garde-partagee', 'module' => null, 'route' => '/coparent', 'when' => 'custody_access'],
+        ['slug' => 'comm_log', 'label' => 'Journal parental', 'icon' => '📝', 'section' => 'garde-partagee', 'module' => 'comm_log', 'route' => '/comm-log'],
+        ['slug' => 'disputes', 'label' => 'Dossiers de litige', 'icon' => '⚖️', 'section' => 'demarches', 'module' => 'disputes', 'route' => '/disputes'],
+        ['slug' => 'admin_procedures', 'label' => 'Démarches admin.', 'icon' => '🪪', 'section' => 'demarches', 'module' => 'admin_procedures', 'route' => '/admin-procedures'],
+        ['slug' => 'employment', 'label' => 'Suivi salarié', 'icon' => '💼', 'section' => 'demarches', 'module' => 'employment', 'route' => '/employment'],
     ];
 
     /** Entrées d'une section donnée (null = hors section), dans l'ordre du menu. */
@@ -151,6 +152,34 @@ final class ModuleRegistry
         }
         $nav['sections'] = $ordered;
         return $nav;
+    }
+
+    /** Toutes les entrées visibles d'un menu produit par navigation(), à plat, dans l'ordre d'affichage. */
+    public static function flatten(array $nav): array
+    {
+        $out = $nav['top'];
+        foreach ($nav['sections'] as $section) {
+            foreach ($section['items'] as $item) $out[] = $item;
+        }
+        return $out;
+    }
+
+    /**
+     * Les entrées visibles (et ayant une page : pas l'Assistant IA, qui est un bouton) correspondant à ces slugs,
+     * dans l'ordre demandé. Sert aux favoris, aux récents et à la barre du bas sur mobile : un slug qui n'existe pas,
+     * ou qui n'est pas visible pour l'utilisateur (module désactivé depuis, rôle…), est simplement ignoré.
+     */
+    public static function pick(array $nav, array $slugs): array
+    {
+        $bySlug = [];
+        foreach (self::flatten($nav) as $item) {
+            if (isset($item['route'])) $bySlug[$item['slug']] = $item;
+        }
+        $out = [];
+        foreach ($slugs as $slug) {
+            if (isset($bySlug[$slug]) && !isset($out[$slug])) $out[$slug] = $bySlug[$slug];
+        }
+        return array_values($out);
     }
 
     /** Chemin de la requête sans BASE_URL, sans barre finale : « /familyboard/stock/ » => « /stock ». */

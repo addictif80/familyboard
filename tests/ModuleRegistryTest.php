@@ -82,10 +82,22 @@ foreach (Family::ADO_RESTRICTED_MODULES as $mod) {
 $check(in_array('tasks', $ado, true), 'ado : les modules non restreints restent visibles');
 $off = $slugsOf(R::navigation(['tasks', 'wall'], 'member', []));
 $check(!in_array('tasks', $off, true) && !in_array('wall', $off, true) && !in_array('messages', $off, true), 'module désactivé masqué (Messages privés dépendent du mur, comme avant)');
-$nav = R::navigation(['albums', 'wishlist', 'polls', 'baby'], 'member', []);
+$nav = R::navigation(['albums', 'wishlist', 'polls', 'travels', 'projects'], 'member', []);
 $check(!isset($nav['sections']['souvenirs']), 'une section sans entrée visible disparaît');
 $check(array_keys(R::navigation([], 'admin', ['custody_access' => true])['sections']) === array_keys(R::SECTIONS), 'ordre des sections conservé');
 $check(R::moduleEnabled(null, ['x'], 'ado') === true, 'entrée sans module : toujours disponible');
+
+// ── Favoris / récents / barre du bas : pick() et flatten() ──
+$navAll = R::navigation([], 'member', []);
+$check(count(R::flatten($navAll)) === count($slugsOf($navAll)), 'flatten : toutes les entrées visibles, à plat');
+$picked = array_column(R::pick($navAll, ['tasks', 'inconnu', 'calendar', 'tasks', 'ai_assistant', 'coparent']), 'slug');
+$check($picked === ['tasks', 'calendar'], 'pick : ordre demandé, doublons / inconnus / boutons / entrées invisibles ignorés (' . implode(',', $picked) . ')');
+$check(array_column(R::pick(R::navigation(['tasks'], 'member', []), ['tasks', 'calendar']), 'slug') === ['calendar'], 'pick : un module désactivé depuis disparaît des favoris');
+// Arborescence : 8 sections de 3 à 9 entrées, chaque entrée dans exactement une section, rien hors section sauf l'accueil.
+$sizes = [];
+foreach (R::ITEMS as $i) if ($i['section'] !== null) $sizes[$i['section']] = ($sizes[$i['section']] ?? 0) + 1;
+foreach ($sizes as $sec => $n) $check($n >= 3 && $n <= 9, "section « $sec » : $n entrée(s) (3 à 9 attendues)");
+$check(array_column(R::items(null), 'slug') === ['dashboard', 'family-wall', 'ai_assistant'], 'entrées hors section : accueil, écran mural, assistant');
 
 // ── Entrée active ──
 $cases = [

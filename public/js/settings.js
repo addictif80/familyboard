@@ -1,22 +1,3 @@
-// ---- Barre rapide (mobile) : limite le nombre de modules cochables ----
-document.addEventListener('DOMContentLoaded', () => {
-    const group = document.querySelector('[data-quick-nav-group]');
-    if (!group) return;
-    const max = parseInt(group.dataset.max, 10) || 3;
-    const hint = document.querySelector('[data-quick-nav-hint]');
-    const boxes = () => Array.from(group.querySelectorAll('input[type="checkbox"]'));
-
-    const refresh = () => {
-        const checked = boxes().filter(b => b.checked).length;
-        boxes().forEach(b => { if (!b.checked) b.disabled = checked >= max; });
-        if (hint) hint.textContent = checked >= max
-            ? `${max} sélectionnés sur ${max} maximum.`
-            : `${checked}/${max} sélectionnés.`;
-    };
-    group.addEventListener('change', refresh);
-    refresh();
-});
-
 // ---- Déconnexion de tous les appareils ----
 async function confirmLogoutAllDevices() {
     const ok = await Dialog.confirm('Déconnecter tous les appareils, y compris celui-ci ? Vous devrez vous reconnecter.');
@@ -587,4 +568,25 @@ async function setAccountTheme(theme) {
     const r = await apiFetch(BASE_URL + '/api/preferences/theme', { method: 'POST', body: JSON.stringify({ theme }) });
     if (r.success) Dialog.toast('Thème enregistré.');
     else Dialog.toast(r.error || 'Erreur.', 'error');
+}
+
+// ---- Favoris du menu (Apparence) : ordre et retrait ; l'ajout se fait avec l'étoile du menu ----
+async function saveFavoriteOrder(slugs) {
+    const r = await apiFetch(BASE_URL + '/api/nav/favorites', { method: 'POST', body: JSON.stringify({ slugs }) });
+    if (!r.success) { Dialog.toast(r.error || 'Erreur.', 'error'); return false; }
+    window.location.reload();
+    return true;
+}
+function favoriteSlugs() {
+    return Array.from(document.querySelectorAll('[data-fav-list] li[data-slug]')).map(li => li.dataset.slug);
+}
+function moveFavorite(slug, delta) {
+    const slugs = favoriteSlugs();
+    const i = slugs.indexOf(slug), j = i + delta;
+    if (i < 0 || j < 0 || j >= slugs.length) return;
+    [slugs[i], slugs[j]] = [slugs[j], slugs[i]];
+    saveFavoriteOrder(slugs);
+}
+function removeFavorite(slug) {
+    saveFavoriteOrder(favoriteSlugs().filter(s => s !== slug));
 }
