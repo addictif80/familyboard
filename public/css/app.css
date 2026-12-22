@@ -3123,3 +3123,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
   .cal-agenda-event:hover { background: var(--surface-2); }
 }
 
+
+/* Entrée du menu qui est un bouton (Assistant IA) : même apparence qu'un lien. */
+.nav-link-button { width: 100%; text-align: left; background: none; border: none; cursor: pointer; font-family: inherit; }
