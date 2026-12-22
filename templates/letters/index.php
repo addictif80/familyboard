@@ -19,7 +19,7 @@ use App\Core\DateHelper;
 
     <?php if (empty($family['sender_address']) || empty($family['sender_postal_city'])): ?>
     <div class="alert alert-info" style="margin-bottom:1rem">
-        💡 Renseignez l'<a href="<?= BASE_URL ?>/settings#tab-famille">adresse postale du foyer</a> dans les
+        💡 Renseignez l'<a href="<?= BASE_URL ?>/settings/famille">adresse postale du foyer</a> dans les
         paramètres famille pour qu'elle apparaisse comme expéditeur sur vos courriers.
     </div>
     <?php endif; ?>

@@ -10,7 +10,7 @@ use App\Models\User;
  * voir App\Core\NextcloudCardDavClient. Un seul carnet "familyboard" PARTAGÉ par famille (pas un
  * par membre, contrairement au calendrier), possédé par le fondateur de la famille
  * (users.is_founder) une fois son espace connecté (voir
- * SettingsController::connectNextcloudStorage) — jamais par le compte admin partagé.
+ * Settings\StorageController::connectNextcloudStorage) — jamais par le compte admin partagé.
  *
  * Une famille dont le fondateur n'a pas encore connecté son espace est simplement ignorée
  * (skipped), pas en erreur — rattrapée automatiquement dès qu'il se connecte.
@@ -45,7 +45,7 @@ class NextcloudContactSync
         }
         $appPassword = User::getNextcloudAppPassword((int)$founder['id']);
         if (!$appPassword) {
-            // Pas encore connecté (voir SettingsController::connectNextcloudStorage) — pas une
+            // Pas encore connecté (voir Settings\StorageController::connectNextcloudStorage) — pas une
             // erreur, rattrapé dès qu'il se connecte.
             $result['skipped'] = true;
             return $result;

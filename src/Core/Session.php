@@ -85,7 +85,7 @@ class Session
         return $_SESSION['user'] ?? null;
     }
 
-    public static function login(array $user): void
+    public static function login(array $user, bool $viaRemember = false): void
     {
         // Régénère l'ID de session à chaque authentification (fixation de session) : sans ça,
         // un ID de session connu à l'avance par un attaquant (cookie planté, sous-domaine
@@ -104,6 +104,8 @@ class Session
         // templates/layout.php) — jamais réaffiché ensuite tant qu'une nouvelle connexion
         // n'a pas eu lieu.
         $_SESSION['highlight_modal_pending'] = true;
+        // Appareil connecté + événement de sécurité (voir App\Core\UserSessions) : jamais bloquant.
+        UserSessions::start($user, $viaRemember);
     }
 
     /**

@@ -11,7 +11,7 @@ use App\Models\Plan;
 class SubscriptionController extends BaseController
 {
     /** L'ancienne page dédiée /abonnement redirige désormais vers l'onglet "Abonnement" des
-     *  réglages famille (voir templates/settings/index.php) — conservée comme point d'entrée
+     *  réglages famille (voir templates/settings/pages/offre.php) — conservée comme point d'entrée
      *  stable puisque BaseController::requireModule() y redirige encore en cas de module
      *  premium bloqué, en faisant suivre le paramètre upsell. */
     public function index(array $params): void
@@ -23,7 +23,7 @@ class SubscriptionController extends BaseController
         // Fondateur tout juste inscrit (voir AuthController::register()) : affiche un accueil
         // dédié "démarrez votre essai" au lieu du tableau de bord abonnement habituel.
         if (!empty($_GET['new'])) $qs['new'] = '1';
-        $target = BASE_URL . '/settings' . ($qs ? '?' . http_build_query($qs) : '') . '#tab-abonnement';
+        $target = BASE_URL . '/settings/offre' . ($qs ? '?' . http_build_query($qs) : '');
         header('Location: ' . $target);
         exit;
     }

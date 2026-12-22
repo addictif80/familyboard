@@ -54,6 +54,7 @@ class AuthController
         if (!$user) {
             LoginAttempt::record('user', $ip);
             LoginAttempt::record('user', $acctKey);
+            \App\Core\UserSecurityLog::recordFailedLogin($email);
             Session::flash('error', 'Email ou mot de passe incorrect.');
             header('Location: ' . BASE_URL . '/login');
             exit;

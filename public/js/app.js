@@ -77,6 +77,14 @@ function toggleTheme() {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('fb-theme', next); } catch {}
+    // Connecté : mémorise aussi le choix sur le compte, pour le retrouver sur les autres appareils.
+    if (document.body && document.body.dataset.auth === '1') {
+        fetch(BASE_URL + '/api/preferences/theme', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ theme: next })
+        }).catch(() => {});
+    }
 }
 
 // ---- Dialog system (replaces alert / confirm) ----
@@ -766,7 +774,7 @@ async function checkPwaOnboardingBanner() {
 
     if (typeof isStandalonePWA !== 'function' || !isStandalonePWA()) {
         text.textContent = "📲 Installez FamilyBoard sur votre écran d'accueil pour une meilleure expérience et les notifications.";
-        link.href = BASE_URL + '/settings#pwa-install-section';
+        link.href = BASE_URL + '/settings/apparence#pwa-install-section';
         banner.style.display = 'flex';
         syncBannersHeight?.();
         return;
@@ -774,7 +782,7 @@ async function checkPwaOnboardingBanner() {
     const { state } = await checkPushStatus();
     if (state !== 'enabled') {
         text.textContent = '🔔 Activez les notifications pour ne rien manquer.';
-        link.href = BASE_URL + '/settings#push-notifications-section';
+        link.href = BASE_URL + '/settings/notifications#push-notifications-section';
         banner.style.display = 'flex';
         syncBannersHeight?.();
         return;

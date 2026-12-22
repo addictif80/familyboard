@@ -424,3 +424,167 @@ async function submitTestimonial() {
         Dialog.toast(r.error || 'Erreur.', 'error');
     }
 }
+
+
+// ═══ Fonctions déplacées de l'ancien templates/settings/index.php (chaque page n'utilise que les siennes) ═══
+function copyCode(code) {
+    navigator.clipboard.writeText(code).then(() => Dialog.toast('Code copié !'));
+}
+function previewAvatar(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const el = document.getElementById('avatar-preview');
+            el.innerHTML = '<img src="' + e.target.result + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+async function sendInvitation() {
+    const email = document.getElementById('invite-email').value.trim();
+    if (!email) { Dialog.toast('Entrez une adresse email.', 'error'); return; }
+    const r = await apiFetch(BASE_URL + '/api/settings/invite', { method: 'POST', body: JSON.stringify({ email }) });
+    if (r.success) {
+        Dialog.toast('Invitation envoyée à ' + email + ' !');
+        document.getElementById('invite-email').value = '';
+    } else {
+        Dialog.toast(r.error || 'Erreur lors de l\'envoi.', 'error');
+    }
+}
+
+// ── Familles amies ────────────────────────────────────────────
+async function sendFriendRequest() {
+    const input = document.getElementById('friend-code-input');
+    const code = input.value.trim();
+    if (!code) { Dialog.toast('Entrez un code famille.', 'error'); return; }
+    const r = await apiFetch(BASE_URL + '/api/friends/request', { method: 'POST', body: JSON.stringify({ code }) });
+    if (r.success) {
+        Dialog.toast('Demande envoyée !');
+        input.value = '';
+        setTimeout(() => location.reload(), 800);
+    } else {
+        Dialog.toast(r.error || 'Erreur lors de l\'envoi.', 'error');
+    }
+}
+async function respondFriendRequest(id, decision) {
+    const r = await apiFetch(BASE_URL + '/api/friends/' + id + '/' + decision, { method: 'POST' });
+    if (r.success) location.reload();
+    else Dialog.toast('Erreur.', 'error');
+}
+async function removeFriendFamily(id, name) {
+    if (!confirm('Retirer ' + name + ' de vos familles amies ? Les événements déjà partagés entre vous disparaîtront.')) return;
+    const r = await apiFetch(BASE_URL + '/api/friends/' + id + '/remove', { method: 'POST' });
+    if (r.success) location.reload();
+    else Dialog.toast('Erreur.', 'error');
+}
+
+// ── City autocomplete ──────────────────────────────────────────
+(function () {
+    const input = document.getElementById('city-ac-input');
+    const list  = document.getElementById('city-ac-list');
+    if (!input) return;
+
+    let timer = null;
+    let activeIdx = -1;
+
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        const q = input.value.trim();
+        if (q.length < 2) { hide(); return; }
+        timer = setTimeout(() => fetchCities(q), 280);
+    });
+
+    input.addEventListener('keydown', e => {
+        const items = list.querySelectorAll('li');
+        if (!items.length) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIdx + 1, items); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIdx - 1, items); }
+        else if (e.key === 'Enter' && activeIdx >= 0) { e.preventDefault(); items[activeIdx].click(); }
+        else if (e.key === 'Escape') { hide(); }
+    });
+
+    document.addEventListener('click', e => {
+        if (!e.target.closest('#city-ac-wrap')) hide();
+    });
+
+    async function fetchCities(q) {
+        try {
+            const url = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
+                encodeURIComponent(q) + '&count=6&language=fr&format=json';
+            const res  = await fetch(url);
+            const data = await res.json();
+            render(data.results || []);
+        } catch (_) { hide(); }
+    }
+
+    function render(results) {
+        if (!results.length) { hide(); return; }
+        activeIdx = -1;
+        list.innerHTML = '';
+        results.forEach(r => {
+            const parts = [r.name];
+            if (r.admin1) parts.push(r.admin1);
+            if (r.country) parts.push(r.country);
+            const label = parts.join(', ');
+            const li = document.createElement('li');
+            li.className = 'city-ac-item';
+            li.innerHTML = '<span class="city-ac-name">' + esc(r.name) + '</span>' +
+                           '<span class="city-ac-sub">' + esc(parts.slice(1).join(', ')) + '</span>';
+            li.addEventListener('mousedown', e => { e.preventDefault(); select(r.name); });
+            list.appendChild(li);
+        });
+        list.style.display = 'block';
+    }
+
+    function select(name) {
+        input.value = name;
+        hide();
+    }
+
+    function setActive(idx, items) {
+        items.forEach(i => i.classList.remove('active'));
+        activeIdx = Math.max(0, Math.min(idx, items.length - 1));
+        items[activeIdx].classList.add('active');
+        input.value = items[activeIdx].querySelector('.city-ac-name').textContent;
+    }
+
+    function hide() { list.style.display = 'none'; activeIdx = -1; }
+
+    function esc(s) {
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+})();
+
+
+// ---- Appareils connectés / notifications push : repérer l'appareil courant ----
+document.addEventListener('DOMContentLoaded', async () => {
+    const rows = document.querySelectorAll('[data-push-endpoint]');
+    if (!rows.length || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (!sub) return;
+        rows.forEach(r => {
+            if (r.dataset.pushEndpoint === sub.endpoint) {
+                r.classList.add('is-current');
+                const tag = r.querySelector('[data-current-tag]');
+                if (tag) tag.hidden = false;
+            }
+        });
+    } catch (_) { /* navigateur sans service worker : rien à marquer */ }
+});
+
+// ---- Thème du compte : mémorisé côté serveur pour suivre l'utilisateur d'un appareil à l'autre ----
+async function setAccountTheme(theme) {
+    try {
+        localStorage.setItem('fb-theme', theme === 'auto' ? '' : theme);
+        if (theme === 'auto') localStorage.removeItem('fb-theme');
+    } catch (_) {}
+    const resolved = theme === 'auto'
+        ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : theme;
+    document.documentElement.setAttribute('data-theme', resolved);
+    const r = await apiFetch(BASE_URL + '/api/preferences/theme', { method: 'POST', body: JSON.stringify({ theme }) });
+    if (r.success) Dialog.toast('Thème enregistré.');
+    else Dialog.toast(r.error || 'Erreur.', 'error');
+}

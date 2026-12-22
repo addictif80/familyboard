@@ -322,7 +322,7 @@ class LdapService
     /**
      * Rattache (ou détache, si $isAdmin devient faux) $username au groupe famille et à son
      * sous-groupe admin — appelé par createOrUpdateUser() à chaque provisioning, et séparément
-     * par SettingsController lors d'une promotion/rétrogradation (sans toucher au mot de passe).
+     * par Settings\MembersController lors d'une promotion/rétrogradation (sans toucher au mot de passe).
      * Best-effort : sans effet si LDAP n'est pas configuré.
      */
     public static function syncFamilyRole(string $username, int $familyId, bool $isAdmin): void

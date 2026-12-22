@@ -14,7 +14,7 @@ $pdfQuery = $childId ? ('?child_id=' . $childId) : '';
         <h2>🕒 Suivi nounou</h2>
         <?php if (!$isCoparent): ?>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap">
-            <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/settings#family-children-list">👶 Enfants</a>
+            <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/settings/famille#family-children-list">👶 Enfants</a>
             <button class="btn btn-primary btn-sm" onclick="openNewEntryModal()">+ Nouvelle entrée</button>
         </div>
         <?php endif; ?>

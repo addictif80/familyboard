@@ -20,6 +20,11 @@ class Mail
         ?int $sentBy = null,
         array $attachments = []
     ): bool {
+        // Préférence de l'utilisateur (Paramètres › Notifications) : seuls certains types de rappels et de
+        // résumés sont désactivables ; sécurité, facturation, invitations… passent toujours.
+        if (\App\Models\NotificationPreference::emailSuppressed($to, $type)) {
+            return false;
+        }
         $settings = SmtpSettings::get();
         if (!$settings) {
             EmailLog::add($familyId, $sentBy, $to, $toName, $subject, $htmlBody, $type, false, 'Configuration SMTP manquante.');

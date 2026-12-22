@@ -112,7 +112,7 @@ ob_start();
             </div>
             <?php endforeach; ?>
         </div>
-        <a href="<?= BASE_URL ?>/settings#members" class="dash-chip dash-chip-light">+ Inviter un membre</a>
+        <a href="<?= BASE_URL ?>/settings/membres" class="dash-chip dash-chip-light">+ Inviter un membre</a>
     </div>
 
     <div class="dash-card">

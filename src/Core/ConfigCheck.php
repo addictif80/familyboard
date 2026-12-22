@@ -47,6 +47,29 @@ class ConfigCheck
             $add('Serveur', 'Espace disque', $freePct < 10 ? self::FAIL : ($freePct < 20 ? self::WARN : self::OK), round($freePct) . ' % libre (' . PlatformHealth::formatBytes((int)$free) . ' sur ' . PlatformHealth::formatBytes((int)$total) . ')', $freePct < 20 ? 'Libérer de l\'espace ou agrandir le volume.' : null, 'statistiques/stockage');
         }
 
+        // ── Réseau : IP réelle des visiteurs derrière le reverse proxy ──
+        $d = ClientIp::diagnostic();
+        $hasFwd = $d['forwarded_for'] !== '' || $d['real_ip'] !== '';
+        if ($d['remote_addr'] === '') {
+            $add('Réseau', 'Adresse IP des visiteurs', self::OK, 'Non évaluable en ligne de commande.');
+        } elseif ($hasFwd && !$d['remote_trusted']) {
+            $add('Réseau', 'Adresse IP des visiteurs', self::FAIL,
+                "Des en-têtes de transfert arrivent (X-Forwarded-For : {$d['forwarded_for']}) mais la connexion vient de {$d['remote_addr']}, qui n'est pas un proxy de confiance : ils sont ignorés et tous les visiteurs apparaissent avec la même adresse (verrouillage de connexion, blocage d'IP et appareils connectés faussés).",
+                "Ajouter l'IP de nginx proxy manager à TRUSTED_PROXIES (ex. TRUSTED_PROXIES=\"{$d['remote_addr']}\").");
+        } elseif (!$hasFwd && $d['remote_trusted'] && $d['remote_addr'] !== '127.0.0.1' && $d['remote_addr'] !== '::1') {
+            $add('Réseau', 'Adresse IP des visiteurs', self::WARN,
+                "La connexion vient du proxy {$d['remote_addr']} sans X-Forwarded-For ni X-Real-IP : l'IP réelle ne peut pas être connue.",
+                'Dans nginx proxy manager, laisser les en-têtes de transfert activés (défaut) pour cet hôte.');
+        } else {
+            $add('Réseau', 'Adresse IP des visiteurs', self::OK,
+                'Votre IP vue par l\'application : ' . ($d['resolved'] ?: '—') . ' (connexion TCP : ' . $d['remote_addr'] . ($d['remote_trusted'] ? ', proxy de confiance' : ', accès direct') . ').');
+        }
+        $geoDb = GeoIp::dbPath();
+        $add('Réseau', 'Lieu des connexions (GeoIP)', $geoDb ? self::OK : self::WARN,
+            $geoDb ? 'Base locale : ' . basename($geoDb) . ' (mise à jour le ' . date('d/m/Y', (int)filemtime($geoDb)) . ').'
+                   : "Aucune base GeoLite2 : les appareils connectés des utilisateurs s'affichent sans lieu (IP et appareil seulement).",
+            $geoDb ? null : 'Facultatif : déposer GeoLite2-City.mmdb (compte MaxMind gratuit) dans storage/geoip/, ou faire poser des en-têtes X-Geo-Country / X-Geo-City par le proxy.');
+
         // ── Sécurité ──
         $key = defined('APP_ENCRYPTION_KEY') && APP_ENCRYPTION_KEY !== '';
         $add('Sécurité', 'Clé de chiffrement (APP_KEY)', $key ? self::OK : self::WARN, $key ? 'Définie dans l\'environnement.' : 'Non définie : une clé est générée dans storage/app_key.bin. Si ce dossier est supprimé, les secrets 2FA et mots de passe d\'intégrations déjà chiffrés deviennent illisibles.', $key ? null : 'Définir APP_KEY (config.local.php ou variable d\'environnement) et sauvegarder la clé.');

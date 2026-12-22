@@ -18,7 +18,7 @@ class Notification
             [$userId, $type, $title, $message, $link, $entityType, $entityId]
         );
         try {
-            \App\Core\Push::sendToUser($userId, $title, $message, $link);
+            \App\Core\Push::sendToUser($userId, $title, $message, $link, NotificationPreference::categoryForNotification($type));
         } catch (\Throwable $e) {
             error_log('Push notification error: ' . $e->getMessage());
         }

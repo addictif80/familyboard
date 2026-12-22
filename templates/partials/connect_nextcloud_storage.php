@@ -2,7 +2,7 @@
 /**
  * Écran affiché à la place d'un module (Documents, Albums, Calendrier, Contacts) tant que ce
  * membre n'a pas connecté son propre espace Nextcloud (voir BaseController::
- * blockedWithoutNextcloudStorage() / SettingsController::connectNextcloudStorage()) — sans quoi
+ * blockedWithoutNextcloudStorage() / Settings\StorageController::connectNextcloudStorage()) — sans quoi
  * ses écritures passeraient par le compte admin partagé plutôt que sa propre identité.
  */
 ?>

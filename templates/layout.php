@@ -8,6 +8,10 @@
     <script>
     (function () {
         try {
+            // Thème du compte (Paramètres › Apparence) : s'il est explicite, il suit l'utilisateur d'un appareil à l'autre ;
+            // « auto » = choix local du navigateur, sinon préférence du système.
+            var account = <?= json_encode(\App\Core\Session::isLoggedIn() ? (\App\Core\Session::user()['theme'] ?? 'auto') : 'auto') ?>;
+            if (account === 'light' || account === 'dark') localStorage.setItem('fb-theme', account);
             var stored = localStorage.getItem('fb-theme');
             var theme = stored || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
             document.documentElement.setAttribute('data-theme', theme);
@@ -70,7 +74,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
-<body>
+<body<?= \App\Core\Session::isLoggedIn() ? ' data-auth="1"' : '' ?>>
 
 <?php
 // Splash animé dans l'app (Lot PWA, Phase A artefact "Splash" figé) : reprend exactement le
@@ -128,7 +132,7 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
     if (!empty($_tfaStatus['enforced']) && empty($_tfaStatus['blocked'])): ?>
 <div class="impersonation-banner" style="background:#B8860B">
     🔐 La double authentification devient obligatoire dans <strong><?= (int)$_tfaStatus['days_left'] ?> jour<?= $_tfaStatus['days_left'] > 1 ? 's' : '' ?></strong>.
-    <a href="<?= BASE_URL ?>/settings" class="btn btn-sm">Activer maintenant</a>
+    <a href="<?= BASE_URL ?>/settings/securite" class="btn btn-sm">Activer maintenant</a>
 </div>
 <?php endif; endif; ?>
 
@@ -137,7 +141,7 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
     if ($_billingAlert): ?>
 <div class="impersonation-banner" style="background:<?= $_billingAlert['type'] === 'grace' ? '#B33A3A' : '#B8860B' ?>">
     <?= $_billingAlert['type'] === 'grace' ? '💳' : '⏳' ?> <?= htmlspecialchars($_billingAlert['message']) ?>
-    <a href="<?= BASE_URL ?>/settings#tab-abonnement" class="btn btn-sm">Gérer mon abonnement</a>
+    <a href="<?= BASE_URL ?>/settings/offre" class="btn btn-sm">Gérer mon abonnement</a>
 </div>
 <?php endif; endif; ?>
 
@@ -146,14 +150,14 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
     if ($_storageOverQuota): ?>
 <div class="impersonation-banner" style="background:#B8860B">
     📦 Stockage familial dépassé : <?= number_format($_storageOverQuota['used_gb'], 1, ',', ' ') ?> Go utilisés pour <?= $_storageOverQuota['quota_gb'] ?> Go autorisés — les fichiers déjà là restent accessibles, mais aucun nouvel envoi n'est possible tant que l'espace n'est pas libéré ou augmenté.
-    <a href="<?= BASE_URL ?>/settings#tab-stockage" class="btn btn-sm">Gérer le stockage</a>
+    <a href="<?= BASE_URL ?>/settings/stockage" class="btn btn-sm">Gérer le stockage</a>
 </div>
 <?php endif; endif; ?>
 
 <?php if (\App\Core\Session::isLoggedIn() && (\App\Core\Session::user()['role'] ?? null) !== 'coparent'): ?>
 <div class="impersonation-banner" id="pwa-onboarding-banner" style="background:#2E6E4A;display:none">
     <span id="pwa-onboarding-text"></span>
-    <a href="<?= BASE_URL ?>/settings#pwa-install-section" id="pwa-onboarding-link" class="btn btn-sm">Voir comment faire</a>
+    <a href="<?= BASE_URL ?>/settings/apparence#pwa-install-section" id="pwa-onboarding-link" class="btn btn-sm">Voir comment faire</a>
 </div>
 <?php endif; ?>
 </div>
@@ -669,7 +673,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
                         <span class="user-menu-item-icon">⚙️</span> Paramètres
                     </a>
                     <?php if ($currentUser['role'] === 'admin'): ?>
-                    <a href="<?= BASE_URL ?>/settings#tab-abonnement" class="user-menu-item">
+                    <a href="<?= BASE_URL ?>/settings/offre" class="user-menu-item">
                         <span class="user-menu-item-icon">💳</span> Abonnement
                     </a>
                     <?php endif; ?>

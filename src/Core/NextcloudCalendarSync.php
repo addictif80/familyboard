@@ -10,7 +10,7 @@ use App\Models\User;
  * lui-même (son propre mot de passe d'application Nextcloud), jamais par le compte admin
  * partagé : réduit la portée d'une éventuelle fuite des identifiants admin stockés à seulement
  * les membres n'ayant pas encore connecté leur espace (voir
- * SettingsController::connectNextcloudStorage) — ces membres sont `skipped`, pas en erreur,
+ * Settings\StorageController::connectNextcloudStorage) — ces membres sont `skipped`, pas en erreur,
  * exactement comme ceux sans compte LDAP provisionné.
  *
  * Fonctionne par RÉCONCILIATION plutôt que par hook sur chaque écriture : les occurrences
@@ -42,7 +42,7 @@ class NextcloudCalendarSync
 
         $appPassword = User::getNextcloudAppPassword((int)$user['id']);
         if (!$appPassword) {
-            // Pas encore connecté (voir SettingsController::connectNextcloudStorage) — pas une
+            // Pas encore connecté (voir Settings\StorageController::connectNextcloudStorage) — pas une
             // erreur, rattrapé dès qu'il se connecte (comme les autres conditions ci-dessus).
             $result['skipped'] = true;
             return $result;

@@ -29,8 +29,11 @@ class Push
         return ['publicKey' => $public, 'privateKey' => $private];
     }
 
-    public static function sendToUser(int $userId, string $title, string $message, ?string $link = null): void
+    /** $category : catégorie de notification (voir NotificationPreference) pour appliquer les préférences et
+     *  les heures calmes de l'utilisateur ; null = jamais filtré (messages de sécurité, facturation…). */
+    public static function sendToUser(int $userId, string $title, string $message, ?string $link = null, ?string $category = null): void
     {
+        if ($category !== null && !\App\Models\NotificationPreference::pushAllowed($userId, $category)) return;
         $subs = PushSubscription::getByUser($userId);
         if (!$subs) return;
 
