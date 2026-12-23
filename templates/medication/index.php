@@ -1,6 +1,9 @@
 <?php
 $pageTitle = 'Traitement médical';
+$extraJs = ['wizard.js'];
 ob_start();
+
+use App\Core\Ui;
 
 $isAdmin = ($user['role'] ?? '') === 'admin';
 $scheduleLabel = function (array $t): string {
@@ -10,152 +13,113 @@ $scheduleLabel = function (array $t): string {
     $times = json_decode($t['fixed_times'] ?? '[]', true) ?: [];
     return $times ? implode(', ', $times) : '—';
 };
+// Une carte de traitement ; $ownerType = 'user' | 'child', $childId = id de l'enfant (ou null).
+$treatmentCard = function (array $t, string $ownerType, ?int $childId) use ($scheduleLabel): void {
+    $args = json_encode($ownerType) . ', ' . ($childId === null ? 'null' : (int)$childId) . ', ' . json_encode($t, JSON_HEX_APOS | JSON_HEX_QUOT);
+    ?>
+    <article class="mod-card <?= $t['active'] ? '' : 'is-muted' ?>" data-id="<?= (int)$t['id'] ?>">
+        <div class="mod-card-head">
+            <div class="mod-card-title"><?= htmlspecialchars($t['name']) ?></div>
+            <?php if (!$t['active']): ?><span class="badge">Terminé</span><?php endif; ?>
+        </div>
+        <ul class="mod-card-meta">
+            <li><span class="mod-meta-icon">💊</span><span><?= htmlspecialchars($t['dosage']) ?></span></li>
+            <li><span class="mod-meta-icon">⏰</span><span><?= htmlspecialchars($scheduleLabel($t)) ?></span></li>
+            <?php if ($t['notes']): ?><li><span class="mod-meta-icon">📝</span><span class="u-muted-sm"><?= htmlspecialchars($t['notes']) ?></span></li><?php endif; ?>
+        </ul>
+        <div class="mod-card-foot">
+            <button class="btn btn-secondary btn-sm" onclick='openTreatmentModal(<?= $args ?>)'>Modifier</button>
+            <button class="btn btn-ghost btn-sm u-danger" onclick="deleteTreatment(<?= (int)$t['id'] ?>)">Supprimer</button>
+        </div>
+    </article>
+    <?php
+};
+
+Ui::pageStart('Traitement médical', '💊', 'Rappels de prise par notification push',
+    '<button class="btn btn-primary" data-quick-add onclick="openTreatmentModal(\'user\', null, null)">+ Ajouter un traitement</button>');
+
+Ui::note('Votre traitement reste <strong>privé</strong> : aucun autre membre de la famille ne peut le voir. Vous recevez une notification push (sur votre appareil, pas par e-mail) à chaque heure de prise.', '🔒', 'ok');
+
+Ui::panelStart('Mon traitement', count($myTreatments) ? count($myTreatments) . ' traitement' . (count($myTreatments) > 1 ? 's' : '') : '');
 ?>
-<div class="medication-container">
-    <p class="body-text" style="color:var(--text-muted);margin-bottom:1rem">
-        Votre traitement reste privé — aucun autre membre de la famille ne peut le voir. Vous recevrez une
-        notification push (sur votre appareil, pas par e-mail) à chaque heure de prise.
-    </p>
-
-    <div class="warranty-toolbar" style="margin-bottom:1.25rem">
-        <h3 style="margin:0">Mon traitement</h3>
-        <button class="btn btn-primary" onclick="openTreatmentModal('user', null, null)">+ Ajouter un traitement</button>
-    </div>
-
-    <div class="medication-grid" id="medication-grid-user">
-        <?php if (empty($myTreatments)): ?>
-            <div class="empty-state">Aucun traitement enregistré.</div>
-        <?php else: foreach ($myTreatments as $t): ?>
-            <div class="medication-card <?= $t['active'] ? '' : 'medication-inactive' ?>" data-id="<?= $t['id'] ?>">
-                <div class="medication-card-head">
-                    <strong><?= htmlspecialchars($t['name']) ?></strong>
-                    <?php if (!$t['active']): ?><span class="badge">Terminé</span><?php endif; ?>
-                </div>
-                <div class="body-text"><?= htmlspecialchars($t['dosage']) ?></div>
-                <div class="body-text">⏰ <?= htmlspecialchars($scheduleLabel($t)) ?></div>
-                <?php if ($t['notes']): ?><div class="body-text" style="font-style:italic"><?= htmlspecialchars($t['notes']) ?></div><?php endif; ?>
-                <div class="medication-card-actions">
-                    <button class="btn btn-secondary btn-sm" onclick='openTreatmentModal("user", null, <?= json_encode($t, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>Modifier</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteTreatment(<?= $t['id'] ?>)">Supprimer</button>
-                </div>
-            </div>
-        <?php endforeach; endif; ?>
-    </div>
-
-    <?php if ($isAdmin && $children): ?>
-    <hr class="rule" style="margin:1.75rem 0">
-    <h3>Traitement des enfants</h3>
-    <p class="body-text" style="color:var(--text-muted);margin-bottom:1rem">
-        Visible uniquement par les administrateurs de la famille. Les rappels de prise sont envoyés
-        à tous les administrateurs, l'enfant n'ayant pas de compte dédié.
-    </p>
-    <?php foreach ($children as $c): ?>
-    <div style="margin-bottom:1.5rem">
-        <div class="warranty-toolbar">
-            <h4 style="margin:0"><?= htmlspecialchars($c['name']) ?></h4>
-            <button class="btn btn-secondary btn-sm" onclick="openTreatmentModal('child', <?= $c['id'] ?>, null)">+ Ajouter</button>
+    <div id="medication-grid-user">
+    <?php if (empty($myTreatments)): ?>
+        <?php Ui::emptyState('💊', 'Aucun traitement enregistré', 'Ajoutez un médicament et ses heures de prise pour recevoir un rappel.', '<button class="btn btn-primary" onclick="openTreatmentModal(\'user\', null, null)">+ Ajouter un traitement</button>'); ?>
+    <?php else: ?>
+        <div class="mod-grid">
+            <?php foreach ($myTreatments as $t) $treatmentCard($t, 'user', null); ?>
         </div>
-        <div class="medication-grid">
-            <?php if (empty($childTreatments[$c['id']])): ?>
-                <div class="empty-state">Aucun traitement enregistré.</div>
-            <?php else: foreach ($childTreatments[$c['id']] as $t): ?>
-                <div class="medication-card <?= $t['active'] ? '' : 'medication-inactive' ?>" data-id="<?= $t['id'] ?>">
-                    <div class="medication-card-head">
-                        <strong><?= htmlspecialchars($t['name']) ?></strong>
-                        <?php if (!$t['active']): ?><span class="badge">Terminé</span><?php endif; ?>
-                    </div>
-                    <div class="body-text"><?= htmlspecialchars($t['dosage']) ?></div>
-                    <div class="body-text">⏰ <?= htmlspecialchars($scheduleLabel($t)) ?></div>
-                    <?php if ($t['notes']): ?><div class="body-text" style="font-style:italic"><?= htmlspecialchars($t['notes']) ?></div><?php endif; ?>
-                    <div class="medication-card-actions">
-                        <button class="btn btn-secondary btn-sm" onclick='openTreatmentModal("child", <?= $c['id'] ?>, <?= json_encode($t, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>Modifier</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteTreatment(<?= $t['id'] ?>)">Supprimer</button>
-                    </div>
-                </div>
-            <?php endforeach; endif; ?>
-        </div>
-    </div>
-    <?php endforeach; ?>
     <?php endif; ?>
-</div>
+    </div>
+<?php Ui::panelEnd(); ?>
 
-<!-- Modal: add/edit treatment -->
-<div class="modal-overlay" id="modal-treatment" style="display:none">
-    <div class="modal">
-        <h3 id="treatment-modal-title">Ajouter un traitement</h3>
-        <input type="hidden" id="treatment-id" value="">
-        <input type="hidden" id="treatment-owner-type" value="user">
-        <input type="hidden" id="treatment-owner-child-id" value="">
-
-        <div class="form-group">
-            <label>Médicament</label>
-            <input type="text" id="treatment-name" maxlength="150" required>
-        </div>
-        <div class="form-group">
-            <label>Posologie</label>
-            <input type="text" id="treatment-dosage" maxlength="150" placeholder="ex. 1 comprimé" required>
-        </div>
-        <div class="form-group">
-            <label>Notes (optionnel)</label>
-            <textarea id="treatment-notes" rows="2"></textarea>
-        </div>
-        <div style="display:flex;gap:.75rem">
-            <div class="form-group" style="flex:1">
-                <label>Date de début</label>
-                <input type="date" id="treatment-start-date" required>
+<?php if ($isAdmin && $children): ?>
+    <?php Ui::note('Le traitement des enfants est visible <strong>uniquement par les administrateurs</strong> de la famille. Les rappels de prise sont envoyés à tous les administrateurs, l\'enfant n\'ayant pas de compte dédié.', '👶'); ?>
+    <?php foreach ($children as $c): ?>
+        <?php Ui::panelStart($c['name'], '', '<button class="btn btn-secondary btn-sm" onclick="openTreatmentModal(\'child\', ' . (int)$c['id'] . ', null)">+ Ajouter</button>'); ?>
+        <?php if (empty($childTreatments[$c['id']])): ?>
+            <?php Ui::emptyState('💊', 'Aucun traitement enregistré', '', '', extraClass: 'empty-state-compact'); ?>
+        <?php else: ?>
+            <div class="mod-grid">
+                <?php foreach ($childTreatments[$c['id']] as $t) $treatmentCard($t, 'child', (int)$c['id']); ?>
             </div>
-            <div class="form-group" style="flex:1">
-                <label>Date de fin (optionnel)</label>
-                <input type="date" id="treatment-end-date">
+        <?php endif; ?>
+        <?php Ui::panelEnd(); ?>
+    <?php endforeach; ?>
+<?php endif; ?>
+<?php Ui::pageEnd(); ?>
+
+<!-- Ajouter / modifier un traitement (assistant en étapes) -->
+<?php Ui::wizardStart('modal-treatment', 'Traitement', 'saveTreatment()', ['icon' => '💊']); ?>
+    <input type="hidden" id="treatment-id" value="">
+    <input type="hidden" id="treatment-owner-type" value="user">
+    <input type="hidden" id="treatment-owner-child-id" value="">
+<?php Ui::wizardStep('Quel médicament ?', 'Son nom et la posologie prescrite.', 'Médicament'); ?>
+        <div class="form-group">
+            <label for="treatment-name">Médicament</label>
+            <input type="text" id="treatment-name" data-recap="Médicament" maxlength="150" required placeholder="Doliprane 1000…">
+        </div>
+        <div class="form-group">
+            <label for="treatment-dosage">Posologie</label>
+            <input type="text" id="treatment-dosage" data-recap="Posologie" maxlength="150" placeholder="ex. 1 comprimé" required>
+        </div>
+        <div class="form-group">
+            <label for="treatment-notes">Notes (optionnel)</label>
+            <textarea id="treatment-notes" data-recap="Notes" rows="2" placeholder="À prendre pendant les repas…"></textarea>
+        </div>
+<?php Ui::wizardStep('Pendant combien de temps ?', 'Laissez la date de fin vide pour un traitement au long cours.', 'Durée'); ?>
+        <div class="form-group">
+            <label for="treatment-start-date">Date de début</label>
+            <input type="date" id="treatment-start-date" data-recap="Début" required>
+        </div>
+        <div class="form-group">
+            <label for="treatment-end-date">Date de fin (optionnel)</label>
+            <input type="date" id="treatment-end-date" data-recap="Fin">
+        </div>
+<?php Ui::wizardStep('Quand le prendre ?', 'Vous recevrez une notification push à chaque prise.', 'Rappels'); ?>
+        <div class="form-group">
+            <div class="mod-segmented">
+                <label class="mod-segment"><input type="radio" name="treatment-schedule-type" value="fixed" checked onchange="toggleTreatmentScheduleType()"><span>Heures fixes</span></label>
+                <label class="mod-segment"><input type="radio" name="treatment-schedule-type" value="interval" onchange="toggleTreatmentScheduleType()"><span>Toutes les X heures</span></label>
             </div>
         </div>
-
-        <div class="form-group">
-            <label>Rappels</label>
-            <label class="radio-option">
-                <input type="radio" name="treatment-schedule-type" value="fixed" checked onchange="toggleTreatmentScheduleType()">
-                <span>Heures fixes dans la journée</span>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="treatment-schedule-type" value="interval" onchange="toggleTreatmentScheduleType()">
-                <span>Toutes les X heures</span>
-            </label>
-        </div>
-
         <div id="treatment-fixed-times-wrap" class="form-group">
             <label>Heures de prise</label>
-            <div id="treatment-fixed-times-list" style="display:flex;flex-direction:column;gap:.4rem"></div>
-            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:.4rem" onclick="addTreatmentTimeRow()">+ Ajouter une heure</button>
+            <div id="treatment-fixed-times-list" class="mod-stack"></div>
+            <button type="button" class="btn btn-secondary btn-sm u-mt-sm" onclick="addTreatmentTimeRow()">+ Ajouter une heure</button>
         </div>
-
         <div id="treatment-interval-wrap" class="form-group" style="display:none">
             <label>Fréquence</label>
-            <div style="display:flex;gap:.5rem;align-items:center">
-                Toutes les <input type="number" id="treatment-interval-hours" min="1" max="48" value="8" style="width:70px"> heures,
-                à partir du <input type="datetime-local" id="treatment-interval-anchor">
+            <div class="mod-inline-fields">
+                <span>Toutes les</span>
+                <input type="number" id="treatment-interval-hours" class="mod-input-xs" min="1" max="48" value="8" aria-label="Nombre d'heures">
+                <span>heures, à partir du</span>
+                <input type="datetime-local" id="treatment-interval-anchor" aria-label="Premier rappel">
             </div>
         </div>
-
-        <div style="display:flex;gap:.5rem;margin-top:1rem">
-            <button class="btn btn-secondary" onclick="closeModal('modal-treatment')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveTreatment()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
-<style>
-.medication-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:.75rem; }
-.medication-card{
-    background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:.85rem 1rem;
-    display:flex; flex-direction:column; gap:.3rem; box-shadow: var(--shadow);
-    transition: transform .2s cubic-bezier(.2,1.4,.3,1), box-shadow .2s ease;
-}
-.medication-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-.medication-card.medication-inactive{ opacity:.6 }
-.medication-card-head{ display:flex; justify-content:space-between; align-items:center }
-.medication-card-actions{ display:flex; gap:.4rem; margin-top:.5rem }
-.treatment-time-row{ display:flex; gap:.4rem; align-items:center }
-</style>
+<?php Ui::wizardStep('Tout est bon ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 
 <script>
 function toggleTreatmentScheduleType() {
