@@ -50,7 +50,7 @@ $_renderNavItem = function (array $item, ?string $section, bool $dup = false) us
     $hasBadge = ($item['badge'] ?? null) === 'dm_unread';
     $dmUnread = $hasBadge ? (int)\App\Models\DirectMessage::getUnreadTotal($currentUser['id']) : 0;
     $isMail = ($item['badge'] ?? null) === 'mail_unread';
-    $mailUnread = $isMail ? (int)\App\Core\FamilyMail::unreadCached($family ?? []) : 0;
+    $mailUnread = $isMail ? (int)\App\Core\FamilyMail::unreadCached($family ?? [], false, false) : 0;
     $classes = ['nav-item'];
     if ($isActive) $classes[] = 'active';
     if ($dmUnread > 0 || $mailUnread > 0) $classes[] = 'has-badge';
@@ -102,7 +102,7 @@ $_renderExtraBlock = function (string $key, string $label, array $items) use ($_
 <script>
 (function () { // rafraîchit le badge de la messagerie sans jamais retarder l'affichage de la page
     fetch(<?= json_encode(BASE_URL) ?> + '/api/mail/unread', {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (d) {
-        document.querySelectorAll('#nav-mail-unread').forEach(function (b) {
+        document.querySelectorAll('#nav-mail-unread, #topbar-mail-unread').forEach(function (b) {
             if (d.unread === null || d.unread === undefined) return;
             b.textContent = d.unread; b.style.display = d.unread > 0 ? '' : 'none';
         });

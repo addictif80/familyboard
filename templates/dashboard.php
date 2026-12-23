@@ -371,6 +371,48 @@ ob_start();
                     </ul>
                 <?php endif; break;
 
+            case 'mail': ?>
+                <div class="card-header">
+                    <h3><?= $meta['icon'] ?> Messagerie <span class="badge-dot" id="mail-widget-count" style="display:none"></span></h3>
+                    <a href="<?= BASE_URL ?>/messagerie" class="btn-text">Ouvrir</a>
+                </div>
+                <p class="empty-state" id="mail-widget-empty" style="display:none">Aucun message non lu.</p>
+                <p class="empty-state" id="mail-widget-loading">Chargement…</p>
+                <ul class="post-preview-list" id="mail-widget-list"></ul>
+                <script>
+                (function () {
+                    var list = document.getElementById('mail-widget-list');
+                    fetch('<?= BASE_URL ?>/api/mail/recent', {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (d) {
+                        document.getElementById('mail-widget-loading').style.display = 'none';
+                        var n = d.unread, cnt = document.getElementById('mail-widget-count');
+                        if (n > 0) { cnt.textContent = n; cnt.style.display = ''; }
+                        var msgs = d.messages || [];
+                        if (!msgs.length) {
+                            var e = document.getElementById('mail-widget-empty');
+                            // Serveur sans liste de messages : on garde au moins le compteur.
+                            if (!d.supported && n > 0) e.textContent = n + ' message' + (n > 1 ? 's' : '') + ' non lu' + (n > 1 ? 's' : '') + '.';
+                            e.style.display = ''; return;
+                        }
+                        msgs.forEach(function (m) {
+                            // Titre et expéditeur viennent d'un e-mail externe : toujours en texte, jamais en HTML.
+                            var f = document.createElement('form'); f.method = 'POST'; f.action = '<?= BASE_URL ?>/messagerie/ouvrir'; f.target = '_blank';
+                            [['_csrf', d.csrf], ['folder', m.folder], ['uid', m.uid]].forEach(function (kv) {
+                                var i = document.createElement('input'); i.type = 'hidden'; i.name = kv[0]; i.value = kv[1]; f.appendChild(i);
+                            });
+                            var b = document.createElement('button'); b.type = 'submit'; b.title = 'Ouvrir dans la messagerie';
+                            b.style.cssText = 'all:unset;cursor:pointer;display:block;width:100%;min-width:0';
+                            var from = document.createElement('strong'); from.textContent = m.from || 'Expéditeur inconnu';
+                            var subj = document.createElement('p'); subj.textContent = m.subject;
+                            subj.style.cssText = 'margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+                            from.style.cssText = 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+                            b.appendChild(from); b.appendChild(subj); f.appendChild(b);
+                            var li = document.createElement('li'); li.className = 'post-preview-item'; li.style.minWidth = '0'; li.appendChild(f); list.appendChild(li);
+                        });
+                    }).catch(function () { document.getElementById('mail-widget-loading').textContent = 'Messagerie momentanément indisponible.'; });
+                })();
+                </script>
+                <?php break;
+
             case 'chat': ?>
                 <div class="card-header">
                     <h3><?= $meta['icon'] ?> <?= $meta['label'] ?></h3>

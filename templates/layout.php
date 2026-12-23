@@ -367,6 +367,14 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
                     <?php endif; ?>
                 </button>
 
+                <?php if ($_navEnabled('mail') && \App\Models\AbmailSettings::configured()): ?>
+                <?php $_topMailUnread = (int)\App\Core\FamilyMail::unreadCached($family ?? [], false, false); // cache seul : jamais d'attente d'abmailserver, le badge se rafraîchit en différé ?>
+                <a class="btn-icon" href="<?= BASE_URL ?>/messagerie" title="Messagerie" aria-label="Messagerie" style="text-decoration:none;position:relative">
+                    📬
+                    <span class="badge-dot" id="topbar-mail-unread"<?= $_topMailUnread ? '' : ' style="display:none"' ?>><?= $_topMailUnread ?></span>
+                </a>
+                <?php endif; ?>
+
                 <button class="btn-icon" id="notif-bell" onclick="toggleNotifications()" title="Notifications" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false">
                     🔔
                     <?php if ($unreadCount > 0): ?>

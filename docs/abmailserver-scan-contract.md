@@ -53,3 +53,19 @@ conservé côté FamilyBoard, la famille est notifiée), `rejected` (abmailserve
 ## Ce que FamilyBoard accepte
 Expéditeur vérifié **et** membre de cette famille. PDF, JPG/PNG/WebP, et Office (doc/docx/xls/xlsx/ppt/pptx/odt/ods/odp,
 converti en PDF par LibreOffice). Macros refusées (extensions `.docm`/`.xlsm`… et projets VBA détectés dans le contenu). 20 Mo max par fichier.
+
+## Tableau de bord : derniers non lus et ouverture d'un message (FamilyBoard → abmailserver)
+
+FamilyBoard affiche sur son tableau de bord les 5 plus récents messages non lus (expéditeur + titre) ; un clic ouvre ce message dans le webmail. Deux ajouts attendus côté abmailserver (sans eux, FamilyBoard n'affiche que le compteur et ouvre le webmail à la racine).
+
+**1. `GET /api/v1/familyboard/families/{slug}/unread/messages?limit=5`** (droit `familyboard:read`) :
+```json
+{ "unread": 7, "messages": [ { "folder": "INBOX", "uid": 101, "subject": "Facture mars", "from": { "name": "EDF", "address": "noreply@edf.fr" }, "date": "2026-12-23T08:00:00+01:00" } ] }
+```
+Les plus récents d'abord, non lus seulement, boîte de la famille uniquement (jamais la boîte de scan). `from` peut aussi être une chaîne. `uid` est l'UID IMAP du dossier (le webmail l'adresse par `#/<dossier>/<uid>`). Ne rien marquer comme lu en lisant cette liste. FamilyBoard écarte toute entrée dont l'`uid` n'est pas un entier positif ou dont le dossier contient des caractères hors lettres/chiffres/espace/`. _ - /`.
+
+**2. Lien profond dans la connexion unique** : la charge du jeton peut contenir
+```json
+"open": { "folder": "INBOX", "uid": 101 }
+```
+(signé avec le reste). Si `open` est présent et valide (mêmes règles de dossier, `uid` entier > 0), rediriger (303) vers `/webmail#/<dossier encodé avec encodeURIComponent>/<uid>` au lieu de `/webmail`. Sinon (absent ou invalide) : comportement actuel. Le dossier doit appartenir à la boîte de famille (le webmail s'ouvre de toute façon sur cette seule boîte).
