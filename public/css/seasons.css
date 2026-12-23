@@ -81,18 +81,18 @@
 /* ================= Noël : rouge vif, vert sapin & or ================= */
 :root[data-season="christmas"] {
   --primary: #D90429; --primary-dark: #A80320; --primary-light: #FF7A8C; --primary-soft: #FFDADF;
-  --accent: #0A9B48; --accent-dark: #077A39; --accent-soft: #CFF2DD;
+  --accent: #E8A400; --accent-dark: #B87F00; --accent-soft: #FFF0C2;
   --sidebar-bg: #0B6B35; --sidebar-bg-alt: #053A1C;
-  --bg: #E3F5E9; --surface-2: #EFFAF2; --card-bg-alt: #E6F6EC; --border: #BFE3CD; --border-strong: #93D0AB;
-  --season-a: rgba(217,4,41,.34); --season-b: rgba(10,155,72,.45); --season-c: rgba(255,200,60,.36);
+  --bg: #E6F4EA; --surface-2: #F0FAF3; --card-bg-alt: #E8F5ED; --border: #BFE3CD; --border-strong: #93D0AB;
+  --season-a: rgba(255,200,60,.38); --season-b: rgba(10,155,72,.40); --season-c: rgba(255,255,255,.55);
   --season-glow-a: var(--season-a); --season-glow-b: var(--season-b);
 }
 :root[data-season="christmas"][data-theme="dark"] {
   --primary: #FF4D63; --primary-dark: #F0243F; --primary-light: #FF8C9A; --primary-soft: #44101A;
-  --accent: #2EDC7A; --accent-dark: #14C25F; --accent-soft: #0D3A22;
+  --accent: #FFD23A; --accent-dark: #F2B800; --accent-soft: #3F3300;
   --sidebar-bg: #0A4A26; --sidebar-bg-alt: #03200F;
   --bg: #051B10; --surface-2: #0A2918; --card-bg: #0F3320; --card-bg-alt: #144028; --border: #1F5C38; --border-strong: #2C7C4C;
-  --season-a: rgba(255,77,99,.24); --season-b: rgba(46,220,122,.30); --season-c: rgba(255,200,60,.22);
+  --season-a: rgba(255,200,60,.18); --season-b: rgba(46,220,122,.30); --season-c: rgba(255,77,99,.12);
 }
 
 /* ---------- Ambiance : halos de couleur fixes + fond vivant (#season-bg, derrière le contenu) ---------- */
@@ -319,3 +319,19 @@
 
 /* ---------- Impression : pas de décoration ---------- */
 @media print { #season-fx { display: none !important; } }
+
+/* ---------- Noël : pas de dégradé rouge→vert (il tire vers le marron). Rouge profond, or, vert en aplat. ---------- */
+:root[data-season="christmas"] .btn-primary { background: linear-gradient(135deg, #F0314F, #B3001F); }
+:root[data-season="christmas"] .btn-primary:hover { background: #A80320; }
+:root[data-season="christmas"] .card {
+  /* liseré « sucre d'orge » */
+  background-image: repeating-linear-gradient(135deg, #D90429 0 7px, #fff 7px 14px), linear-gradient(180deg, color-mix(in srgb, var(--card-bg) 100%, white 4%), var(--card-bg));
+  background-size: 100% 4px, 100% 100%;
+}
+:root[data-season="christmas"] .topbar { background: color-mix(in srgb, var(--primary) 9%, var(--card-bg)); }
+:root[data-season="christmas"] .sidebar { background-image: linear-gradient(165deg, var(--sidebar-bg-alt), var(--sidebar-bg) 85%); }
+:root[data-season="christmas"] .logo-icon, :root[data-season="christmas"] .landing-logo .logo-icon { background: linear-gradient(135deg, #FFE08A, #E8A400); }
+:root[data-season="christmas"][data-theme="dark"] .page-title, :root[data-season="christmas"][data-theme="dark"] .auth-logo h1 {
+  background-image: linear-gradient(100deg, #FF8C9A, #FFD23A, #FF8C9A);
+}
+.season-greeting-christmas, :root[data-season="christmas"] .season-greeting { background: linear-gradient(120deg, #B3001F, #E0243F); }
