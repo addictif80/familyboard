@@ -69,7 +69,13 @@
             if (state.i === steps.length - 1) {
                 // Soumission : exécute l'appel du script de page (ex. « addHealthEntry() »).
                 next.disabled = true;
-                try { new Function(root.dataset.submit).call(window); } finally { setTimeout(() => { next.disabled = false; }, 1500); }
+                // Pas de new Function() : la CSP du site n'autorise pas unsafe-eval. Un gestionnaire onclick en ligne, lui, est permis.
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.hidden = true;
+                trigger.setAttribute('onclick', root.dataset.submit);
+                root.appendChild(trigger);
+                try { trigger.click(); } finally { trigger.remove(); setTimeout(() => { next.disabled = false; }, 1500); }
                 return;
             }
             show(state.i + 1, 'fwd');
