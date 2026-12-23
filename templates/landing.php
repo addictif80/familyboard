@@ -33,6 +33,7 @@
             <span><?= APP_NAME ?></span>
         </div>
         <div class="landing-nav-actions">
+            <a href="#garde-partagee" class="landing-nav-link">Garde partagée</a>
             <a href="#features-detail" class="landing-nav-link">Fonctionnalités</a>
             <?php if (!empty($pricingPlans)): ?><a href="#tarifs" class="landing-nav-link">Tarifs</a><?php endif; ?>
             <a href="<?= BASE_URL ?>/faq" class="landing-nav-link">FAQ</a>
@@ -82,6 +83,66 @@
         </div>
         </div>
     </header>
+
+    <section class="landing-section cp-section" id="garde-partagee">
+        <div class="cp-spot reveal">
+            <div class="cp-copy">
+                <span class="cp-kicker">⭐ Notre module signature</span>
+                <h2>La garde partagée, enfin <em>simple et sereine</em></h2>
+                <p class="cp-lead">Séparés, vous restez parents à plein temps. FamilyBoard donne aux deux foyers un planning clair, un journal de communication fiable et un accès cloisonné pour l'autre parent — sans que personne n'ait à tout réexpliquer.</p>
+                <ul class="cp-points">
+                    <li>
+                        <span class="cp-point-icon" aria-hidden="true">📅</span>
+                        <div><strong>Un planning qui épouse votre organisation</strong>
+                        <span>Semaine sur deux, un week-end sur deux + un jour fixe, vacances scolaires réparties à part, ou jour par jour pour les cas atypiques.</span></div>
+                    </li>
+                    <li>
+                        <span class="cp-point-icon" aria-hidden="true">📝</span>
+                        <div><strong>Un journal parental qui fait foi</strong>
+                        <span>Messages horodatés, jamais modifiables ni supprimables, messages vocaux et accusés de lecture : une trace claire, sans dispute sur « qui a dit quoi ».</span></div>
+                    </li>
+                    <li>
+                        <span class="cp-point-icon" aria-hidden="true">🔒</span>
+                        <div><strong>Un accès co-parent réellement cloisonné</strong>
+                        <span>L'autre parent ne voit que ce qui concerne l'enfant — planning, journal, documents et événements liés — jamais le reste de votre vie de famille. Il peut proposer des jours de garde depuis son accès.</span></div>
+                    </li>
+                    <li>
+                        <span class="cp-point-icon" aria-hidden="true">⚖️</span>
+                        <div><strong>Dépenses partagées et dossiers de litige</strong>
+                        <span>Partagez une dépense avec le co-parent en un clic, et si les choses se compliquent, constituez un dossier horodaté avec un lien de partage sécurisé pour un avocat ou un médiateur.</span></div>
+                    </li>
+                </ul>
+                <div class="cp-actions">
+                    <a href="<?= BASE_URL ?>/register" class="btn btn-primary cp-cta">Organiser notre garde — c'est gratuit</a>
+                    <a href="#features-detail" class="cp-link" onclick="var r=document.getElementById('mc-garde'); if (r) r.checked = true;">Voir les modules de garde →</a>
+                </div>
+                <p class="cp-note">Aucune carte bancaire pour commencer. L'autre parent est invité par un simple code.</p>
+            </div>
+
+            <div class="cp-visual" aria-hidden="true">
+                <div class="cp-cal">
+                    <div class="cp-cal-head">
+                        <strong>Planning de garde</strong>
+                        <span>Un week-end sur deux + le mercredi</span>
+                    </div>
+                    <div class="cp-cal-dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+                    <div class="cp-cal-grid">
+                        <?php for ($d = 0; $d < 35; $d++):
+                            $w = intdiv($d, 7); $dow = $d % 7;
+                            $b = $dow === 2 || ($dow >= 5 && $w % 2 === 0); ?>
+                            <span class="cp-day <?= $b ? 'cp-b' : 'cp-a' ?>"><?= $d + 1 <= 31 ? $d + 1 : $d - 30 ?></span>
+                        <?php endfor; ?>
+                    </div>
+                    <div class="cp-legend"><span><i class="cp-a"></i> Parent 1</span><span><i class="cp-b"></i> Parent 2</span></div>
+                </div>
+                <div class="cp-msg">
+                    <div class="cp-msg-top"><span>🎙️ Message vocal · 0:18</span><span>Aujourd'hui 18:42</span></div>
+                    <p>« Léo a bien mangé, ses affaires de sport sont dans le sac. »</p>
+                    <div class="cp-msg-foot"><span>✓✓ Lu à 19:05</span><span>🔒 Non modifiable</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <?php
     // Contenu partagé avec les info-bulles d'aide « Comment ça marche » affichées dans
