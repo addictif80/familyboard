@@ -5,7 +5,7 @@ ob_start();
 ?>
 <div class="notes-container">
     <div class="notes-toolbar">
-        <h2 style="margin:0">🗒️ Notes</h2>
+        <h2 class="u-m-0">🗒️ Notes</h2>
         <button class="btn btn-primary" data-quick-add onclick="createNote()">+ Nouvelle note</button>
     </div>
 

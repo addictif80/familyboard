@@ -15,7 +15,7 @@ ob_start();
         <h3><?= \App\Core\DateHelper::monthYearUc($month . '-01') ?></h3>
         <a href="?month=<?= $nextMonth . $accountQs ?>" class="btn btn-secondary btn-sm">›</a>
 
-        <select id="budget-account-filter" onchange="location.href = '?month=<?= $month ?>' + (this.value ? '&account_id=' + this.value : '')" style="margin-left:auto">
+        <select id="budget-account-filter" onchange="location.href = '?month=<?= $month ?>' + (this.value ? '&account_id=' + this.value : '')" class="u-ml-auto">
             <option value="">Tous les comptes</option>
             <?php foreach ($accounts as $a): ?>
                 <option value="<?= $a['id'] ?>" <?= ((int)($accountId ?? 0) === (int)$a['id']) ? 'selected' : '' ?>>
@@ -46,7 +46,7 @@ ob_start();
             <span class="summary-label">Revenus</span>
             <span class="summary-amount">+<?= number_format($incomeTotal, 2, ',', ' ') ?> €</span>
         </div>
-        <div class="summary-card" style="border-left:3px solid var(--primary)">
+        <div class="summary-card card-accent">
             <span class="summary-label">Dépenses fixes</span>
             <span class="summary-amount">-<?= number_format($expensesFixed, 2, ',', ' ') ?> €</span>
         </div>
@@ -69,10 +69,10 @@ ob_start();
     </div>
 
     <!-- Règle 50/30/20 -->
-    <div class="card" style="margin-bottom:1.25rem">
+    <div class="card u-mb-lg">
         <div class="card-header">
             <h3>⚖️ Règle 50/30/20</h3>
-            <small style="color:var(--text-muted)">Besoins / Envies / Épargne, par rapport aux revenus</small>
+            <small class="u-muted">Besoins / Envies / Épargne, par rapport aux revenus</small>
         </div>
         <?php
         $ruleTargets = ['needs' => 50, 'wants' => 30, 'savings' => 20];
@@ -85,7 +85,7 @@ ob_start();
             ?>
             <div class="cat-bar">
                 <div class="cat-label">
-                    <span><?= $ruleLabels[$key] ?> <small style="color:var(--text-muted)">(cible <?= $target ?>%)</small></span>
+                    <span><?= $ruleLabels[$key] ?> <small class="u-muted">(cible <?= $target ?>%)</small></span>
                     <span class="<?= $over ? 'amount-expense' : 'amount-income' ?>">
                         <?= number_format($budgetRule[$key], 2, ',', ' ') ?> € — <?= number_format($actual, 1, ',', ' ') ?>%
                     </span>
@@ -101,7 +101,7 @@ ob_start();
     </div>
 
     <!-- Recurring section -->
-    <div class="card" style="margin-bottom:1.25rem">
+    <div class="card u-mb-lg">
         <div class="card-header">
             <h3>🔁 Dépenses fixes &amp; revenus récurrents</h3>
             <button class="btn btn-primary btn-sm" onclick="openRecurringModal()">+ Ajouter</button>
@@ -135,10 +135,10 @@ ob_start();
                         </td>
                         <td><strong><?= htmlspecialchars($r['title']) ?></strong>
                             <?php if (!empty($r['provider'])): ?>
-                                <br><small style="color:var(--text-muted)"><?= htmlspecialchars($r['provider']) ?></small>
+                                <br><small class="u-muted"><?= htmlspecialchars($r['provider']) ?></small>
                             <?php endif; ?>
                             <?php if ($r['notes']): ?>
-                                <br><small style="color:var(--text-muted)"><?= htmlspecialchars(mb_substr($r['notes'],0,40)) ?></small>
+                                <br><small class="u-muted"><?= htmlspecialchars(mb_substr($r['notes'],0,40)) ?></small>
                             <?php endif; ?>
                         </td>
                         <td class="<?= $r['type'] === 'income' ? 'amount-income' : 'amount-expense' ?>">
@@ -146,17 +146,17 @@ ob_start();
                         </td>
                         <td>
                             <?= $r['category_icon'] ? htmlspecialchars($r['category_icon']) . ' ' : '' ?><?= htmlspecialchars($r['category_name'] ?? '—') ?>
-                            <?php if ($r['account_name']): ?><br><small style="color:var(--text-muted)"><?= htmlspecialchars($r['account_icon']) ?> <?= htmlspecialchars($r['account_name']) ?></small><?php endif; ?>
+                            <?php if ($r['account_name']): ?><br><small class="u-muted"><?= htmlspecialchars($r['account_icon']) ?> <?= htmlspecialchars($r['account_name']) ?></small><?php endif; ?>
                         </td>
                         <td>
-                            <div style="display:flex;align-items:center;gap:.4rem">
+                            <div class="u-row-sm">
                                 <?= \App\Core\Avatar::html($r['user_avatar'] ?? null, $r['user_color'], $r['user_name'], 'user-avatar user-avatar-xs') ?>
                                 <?= htmlspecialchars($r['user_name']) ?>
                             </div>
                         </td>
                         <td>
                             <?php if (($r['frequency'] ?? 'monthly') === 'yearly'): ?>
-                                <span class="badge" style="font-size:.7rem">annuel</span>
+                                <span class="badge u-text-xs">annuel</span>
                                 le <strong><?= \App\Core\DateHelper::format(sprintf('2000-%02d-%02d', $r['renewal_month'] ?: 1, min((int)$r['day_of_month'], 28)), 'j F') ?></strong>
                             <?php else: ?>
                                 le <strong><?= $r['day_of_month'] ?></strong>
@@ -184,7 +184,7 @@ ob_start();
 
     <?php if (!$accountId && $accounts): ?>
     <!-- Comparatif par compte -->
-    <div class="card" style="margin-bottom:1.25rem">
+    <div class="card u-mb-lg">
         <div class="card-header">
             <h3>🏦 Par compte</h3>
         </div>
@@ -211,9 +211,9 @@ ob_start();
                             <?= number_format($a['cumulative_balance'], 2, ',', ' ') ?> €
                         </td>
                         <td>
-                            <span style="color:var(--success)">+<?= number_format($a['recurring_monthly_income'], 2, ',', ' ') ?> €</span>
+                            <span class="u-success">+<?= number_format($a['recurring_monthly_income'], 2, ',', ' ') ?> €</span>
                             &nbsp;/&nbsp;
-                            <span style="color:var(--danger)">-<?= number_format($a['recurring_monthly_expenses'], 2, ',', ' ') ?> €</span>
+                            <span class="u-danger">-<?= number_format($a['recurring_monthly_expenses'], 2, ',', ' ') ?> €</span>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -224,11 +224,11 @@ ob_start();
     <?php endif; ?>
 
     <!-- Évolution mensuelle -->
-    <div class="card" style="margin-bottom:1.25rem">
+    <div class="card u-mb-lg">
         <div class="card-header">
             <h3>📈 Évolution (12 derniers mois)<?= $accountId ? ' — ce compte' : '' ?></h3>
         </div>
-        <div style="position:relative;min-height:220px">
+        <div class="chart-box">
             <canvas id="budget-trend-chart"></canvas>
         </div>
     </div>
@@ -294,25 +294,25 @@ ob_start();
             </div>
 
             <!-- Chart: fixed vs variable by category -->
-            <div class="card" style="margin-top:1rem">
+            <div class="card u-mt-lg">
                 <div class="card-header">
                     <h3>📊 Graphique par catégorie</h3>
-                    <div style="display:flex;gap:.4rem">
+                    <div class="u-row-gap">
                         <button class="btn btn-sm btn-secondary" id="chart-btn-expense" onclick="setChartType('expense')">Dépenses</button>
                         <button class="btn btn-sm btn-secondary" id="chart-btn-income"  onclick="setChartType('income')">Revenus</button>
                     </div>
                 </div>
-                <div style="position:relative;min-height:220px">
+                <div class="chart-box">
                     <canvas id="budget-chart"></canvas>
                 </div>
-                <div style="display:flex;gap:1rem;justify-content:center;margin-top:.5rem;font-size:.78rem;color:var(--text-muted)">
-                    <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--primary);margin-right:4px"></span>Fixes (récurrents)</span>
-                    <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--warning);margin-right:4px"></span>Variables (transactions)</span>
+                <div class="chart-legend">
+                    <span><span class="legend-swatch legend-swatch-primary"></span>Fixes (récurrents)</span>
+                    <span><span class="legend-swatch legend-swatch-warning"></span>Variables (transactions)</span>
                 </div>
             </div>
 
             <!-- Category breakdown (text) -->
-            <div class="card" style="margin-top:1rem">
+            <div class="card u-mt-lg">
                 <div class="card-header">
                     <h3>Par catégorie</h3>
                     <button class="btn btn-sm btn-secondary" onclick="openCategoryModal()">⚙️</button>
@@ -333,13 +333,7 @@ ob_start();
 </div>
 
 <!-- Transaction Modal -->
-<div class="modal-overlay" id="transaction-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Nouvelle transaction</h3>
-            <button onclick="closeModal('transaction-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('transaction-modal', 'Nouvelle transaction'); ?>
             <div class="form-row">
                 <label class="radio-option"><input type="radio" name="tx-type-r" id="tx-type-expense" value="expense" checked> 💸 Dépense</label>
                 <label class="radio-option"><input type="radio" name="tx-type-r" id="tx-type-income"  value="income">  💵 Revenu</label>
@@ -351,7 +345,7 @@ ob_start();
             </div>
             <div class="form-row">
                 <div class="form-group">
-                    <label>Catégorie <small id="tx-category-hint" style="color:var(--text-muted)"></small></label>
+                    <label>Catégorie <small id="tx-category-hint" class="u-muted"></small></label>
                     <select id="tx-category">
                         <option value="">Sans catégorie</option>
                         <?php foreach ($categories as $cat): ?>
@@ -370,29 +364,20 @@ ob_start();
                 </div>
             </div>
             <div class="form-group"><label>Notes</label><textarea id="tx-notes" rows="2"></textarea></div>
-        </div>
-        <div class="modal-footer">
+<?php \App\Core\Ui::modalFooter(); ?>
             <button class="btn btn-secondary" onclick="closeModal('transaction-modal')">Annuler</button>
             <button class="btn btn-primary" onclick="saveTransaction()">Enregistrer</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- Recurring Modal -->
-<div class="modal-overlay" id="recurring-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="recurring-modal-title">Nouvelle opération récurrente</h3>
-            <button onclick="closeModal('recurring-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('recurring-modal', 'Nouvelle opération récurrente'); ?>
             <input type="hidden" id="rec-id">
             <div class="form-row">
                 <label class="radio-option"><input type="radio" name="rec-type-r" id="rec-type-expense" value="expense" checked> 💸 Prélèvement</label>
                 <label class="radio-option"><input type="radio" name="rec-type-r" id="rec-type-income"  value="income">  💵 Virement</label>
             </div>
             <div class="form-row">
-                <div class="form-group" style="flex:2"><label>Titre</label><input type="text" id="rec-title" placeholder="Loyer, salaire, abonnement…"></div>
+                <div class="form-group u-flex-2"><label>Titre</label><input type="text" id="rec-title" placeholder="Loyer, salaire, abonnement…"></div>
                 <div class="form-group"><label>Fournisseur / service</label><input type="text" id="rec-provider" placeholder="Netflix, MAIF… (optionnel)"></div>
             </div>
             <div class="form-row">
@@ -409,7 +394,7 @@ ob_start();
                 <div class="form-group">
                     <label>Jour <span id="rec-day-label-suffix">du mois</span></label>
                     <input type="number" id="rec-day" min="1" max="28" value="1">
-                    <small style="color:var(--text-muted)">Entre 1 et 28</small>
+                    <small class="u-muted">Entre 1 et 28</small>
                 </div>
                 <div class="form-group" id="rec-month-group" style="display:none">
                     <label>Mois de renouvellement</label>
@@ -468,22 +453,13 @@ ob_start();
                 </select>
             </div>
             <div class="form-group"><label>Notes</label><textarea id="rec-notes" rows="2" placeholder="Optionnel"></textarea></div>
-        </div>
-        <div class="modal-footer">
+<?php \App\Core\Ui::modalFooter(); ?>
             <button class="btn btn-secondary" onclick="closeModal('recurring-modal')">Annuler</button>
             <button class="btn btn-primary" onclick="saveRecurring()">Enregistrer</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- Goal Modal -->
-<div class="modal-overlay" id="goal-modal" style="display:none">
-    <div class="modal modal-sm">
-        <div class="modal-header">
-            <h3 id="goal-modal-title">Nouvel objectif</h3>
-            <button onclick="closeModal('goal-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('goal-modal', 'Nouvel objectif', ['size' => 'sm']); ?>
             <input type="hidden" id="goal-id">
             <div class="form-group"><label>Nom</label><input type="text" id="goal-name" placeholder="Vacances, voiture…"></div>
             <div class="form-row">
@@ -494,28 +470,19 @@ ob_start();
                 <div class="form-group"><label>Échéance</label><input type="date" id="goal-deadline"></div>
                 <div class="form-group"><label>Couleur</label><input type="color" id="goal-color" value="#7C5CFF"></div>
             </div>
-        </div>
-        <div class="modal-footer">
+<?php \App\Core\Ui::modalFooter(); ?>
             <button class="btn btn-secondary" onclick="closeModal('goal-modal')">Annuler</button>
             <button class="btn btn-primary" onclick="saveGoal()">Enregistrer</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- Category Modal -->
-<div class="modal-overlay" id="category-modal" style="display:none">
-    <div class="modal modal-sm">
-        <div class="modal-header">
-            <h3>Catégories</h3>
-            <button onclick="closeModal('category-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('category-modal', 'Catégories', ['size' => 'sm']); ?>
             <div id="cat-list">
                 <?php foreach ($categories as $cat): ?>
                     <div class="cat-manage-item" data-id="<?= $cat['id'] ?>">
                         <span><?= htmlspecialchars($cat['icon']) ?> <?= htmlspecialchars($cat['name']) ?></span>
-                        <span style="display:flex;align-items:center;gap:.4rem">
-                            <select onchange="updateCategoryType(<?= $cat['id'] ?>, this.value)" style="font-size:.78rem">
+                        <span class="u-row-sm">
+                            <select onchange="updateCategoryType(<?= $cat['id'] ?>, this.value)" class="select-sm">
                                 <?php foreach (\App\Models\Budget::BUDGET_TYPES as $slug => $label): ?>
                                     <option value="<?= $slug ?>" <?= ($cat['budget_type'] ?? 'needs') === $slug ? 'selected' : '' ?>><?= $label ?></option>
                                 <?php endforeach; ?>
@@ -528,8 +495,8 @@ ob_start();
             <hr>
             <div class="form-row">
                 <input type="text" id="new-cat-name" placeholder="Nouvelle catégorie">
-                <input type="text" id="new-cat-icon" placeholder="💡" style="width:60px">
-                <input type="color" id="new-cat-color" value="#7C5CFF" style="width:50px">
+                <input type="text" id="new-cat-icon" placeholder="💡" class="input-sm">
+                <input type="color" id="new-cat-color" value="#7C5CFF" class="input-xs">
                 <select id="new-cat-type">
                     <?php foreach (\App\Models\Budget::BUDGET_TYPES as $slug => $label): ?>
                         <option value="<?= $slug ?>"><?= $label ?></option>
@@ -538,23 +505,15 @@ ob_start();
                 <button class="btn btn-primary btn-sm" onclick="createCategory()">Ajouter</button>
             </div>
             <small class="form-hint">Le type (Besoin/Envie/Épargne) alimente la carte "Règle 50/30/20" ci-dessus.</small>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- Accounts Modal -->
-<div class="modal-overlay" id="accounts-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Comptes</h3>
-            <button onclick="closeModal('accounts-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('accounts-modal', 'Comptes'); ?>
             <div id="account-list">
                 <?php foreach ($accounts as $a): ?>
                     <div class="cat-manage-item" data-id="<?= $a['id'] ?>">
                         <span><?= htmlspecialchars($a['icon']) ?> <?= htmlspecialchars($a['name']) ?><?= $a['is_closed'] ? ' (clôturé)' : '' ?>
-                            — <small style="color:var(--text-muted)"><?= htmlspecialchars(implode(', ', array_map(fn($o) => $o['name'], $a['owners']))) ?: 'aucun propriétaire' ?></small>
+                            — <small class="u-muted"><?= htmlspecialchars(implode(', ', array_map(fn($o) => $o['name'], $a['owners']))) ?: 'aucun propriétaire' ?></small>
                         </span>
                         <span>
                             <button onclick='openEditAccountModal(<?= htmlspecialchars(json_encode($a)) ?>)' class="btn-icon-sm">✏️</button>
@@ -568,8 +527,8 @@ ob_start();
             <h4 id="account-form-title">Nouveau compte</h4>
             <input type="hidden" id="account-id">
             <div class="form-row">
-                <div class="form-group" style="flex:2"><label>Nom</label><input type="text" id="account-name" placeholder="Compte courant, Livret A, Compte joint…"></div>
-                <div class="form-group"><label>Icône</label><input type="text" id="account-icon" placeholder="🏦" style="width:60px"></div>
+                <div class="form-group u-flex-2"><label>Nom</label><input type="text" id="account-name" placeholder="Compte courant, Livret A, Compte joint…"></div>
+                <div class="form-group"><label>Icône</label><input type="text" id="account-icon" placeholder="🏦" class="input-sm"></div>
                 <div class="form-group"><label>Couleur</label><input type="color" id="account-color" value="#4A90D9"></div>
             </div>
             <div class="form-group">
@@ -584,13 +543,11 @@ ob_start();
             <label class="radio-option" id="account-closed-wrap" style="display:none">
                 <input type="checkbox" id="account-closed"> Compte clôturé (gardé pour l'historique, masqué des sélecteurs actifs)
             </label>
-            <div style="display:flex;gap:.5rem;margin-top:.5rem">
+            <div class="u-row-start">
                 <button class="btn btn-secondary btn-sm" id="account-cancel-edit" style="display:none" onclick="resetAccountForm()">Annuler la modification</button>
                 <button class="btn btn-primary btn-sm" onclick="saveAccount()">Enregistrer</button>
             </div>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
 <script>

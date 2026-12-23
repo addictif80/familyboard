@@ -32,21 +32,15 @@ ob_start();
     <?php endif; ?>
 
     <input type="text" id="note-title-input" placeholder="Titre" value="<?= htmlspecialchars($note['title']) ?>">
-    <div class="post-quill-wrap" style="margin-top:.75rem">
+    <div class="post-quill-wrap u-mt-md">
         <div id="note-quill-editor"><?= $note['content'] ?></div>
     </div>
     <div id="note-save-status" class="note-save-status"></div>
 </div>
 
 <?php if ($isOwner): ?>
-<div class="modal-overlay" id="note-share-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Partager cette note</h3>
-            <button onclick="closeModal('note-share-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <p style="color:var(--text-muted);font-size:.85rem;margin-top:0">Les membres sélectionnés pourront lire et modifier cette note.</p>
+<?php \App\Core\Ui::modalStart('note-share-modal', 'Partager cette note'); ?>
+            <p class="u-muted-sm u-mt-0">Les membres sélectionnés pourront lire et modifier cette note.</p>
             <div class="member-picker" id="note-member-picker">
                 <?php $sharedIds = array_column($note['members'], 'id'); ?>
                 <?php foreach ($members as $m): ?>
@@ -60,13 +54,10 @@ ob_start();
                     <p class="empty-state">Aucun autre membre dans la famille.</p>
                 <?php endif; ?>
             </div>
-        </div>
-        <div class="modal-footer">
+<?php \App\Core\Ui::modalFooter(); ?>
             <button class="btn btn-secondary" onclick="closeModal('note-share-modal')">Annuler</button>
             <button class="btn btn-primary" onclick="saveNoteShare()">Enregistrer</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 <?php endif; ?>
 
 <?php

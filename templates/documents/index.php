@@ -53,7 +53,7 @@ $totalDocs = array_sum($typeCounts);
 
         <!-- Expiry alert -->
         <?php if (!empty($expiring)): ?>
-        <div class="warranty-alert-strip" style="margin-bottom:1rem">
+        <div class="warranty-alert-strip u-mb-md">
             ⚠️ <strong><?= count($expiring) ?> document<?= count($expiring) > 1 ? 's' : '' ?> expire<?= count($expiring) > 1 ? 'nt' : '' ?> dans les 90 jours :</strong>
             <?php foreach ($expiring as $d): ?>
                 <span class="warranty-alert-chip <?= $d['expiry_status'] === 'critical' ? 'w-critical' : 'w-soon' ?>">
@@ -67,7 +67,7 @@ $totalDocs = array_sum($typeCounts);
         <!-- Member filter (if >1 member) -->
         <?php if (count($members) > 1): ?>
         <div class="docs-member-filters">
-            <span style="font-size:.8rem;color:var(--text-muted);margin-right:.5rem">Membre :</span>
+            <span class="inline-label">Membre :</span>
             <button class="doc-filter-chip small <?= $filterUser === 0 ? 'active' : '' ?>" onclick="filterByUser(0)">Tous</button>
             <?php foreach ($members as $m): ?>
                 <button class="doc-filter-chip small <?= $filterUser === (int)$m['id'] ? 'active' : '' ?>"
@@ -82,12 +82,8 @@ $totalDocs = array_sum($typeCounts);
         <!-- Document grid -->
         <div class="docs-grid" id="docs-grid">
             <?php if (empty($documents)): ?>
-                <div class="empty-state-card" style="grid-column:1/-1">
-                    <div class="empty-state-icon">🗂️</div>
-                    <h4>Aucun document</h4>
-                    <p>Ajoutez vos pièces d'identité, justificatifs, contrats…</p>
-                    <button class="btn btn-primary" onclick="openDocModal()">+ Ajouter un document</button>
-                </div>
+                <?php \App\Core\Ui::emptyState('🗂️', 'Aucun document', "Ajoutez vos pièces d'identité, justificatifs, contrats…",
+                    '<button class="btn btn-primary" onclick="openDocModal()">+ Ajouter un document</button>', extraClass: 'empty-state-wide'); ?>
             <?php else: ?>
             <?php foreach ($documents as $doc): ?>
         <div class="doc-card" data-id="<?= $doc['id'] ?>" data-type="<?= htmlspecialchars($doc['doc_type']) ?>"
@@ -159,13 +155,7 @@ $totalDocs = array_sum($typeCounts);
 </div>
 
 <!-- ── Add / Edit Modal ─────────────────────────────────────────────────── -->
-<div class="modal-overlay" id="doc-modal" style="display:none">
-    <div class="modal modal-lg">
-        <div class="modal-header">
-            <h3 id="doc-modal-title">Ajouter un document</h3>
-            <button onclick="closeModal('doc-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('doc-modal', 'Ajouter un document', ['size' => 'lg']); ?>
             <input type="hidden" id="doc-id">
 
             <!-- File upload zone -->
@@ -175,10 +165,10 @@ $totalDocs = array_sum($typeCounts);
                  ondrop="handleDocDrop(event)">
                 <input type="file" id="doc-file" accept="image/*,application/pdf" style="display:none"
                        onchange="handleDocFile(this.files[0])">
-                <div id="doc-upload-label" onclick="document.getElementById('doc-file').click()" style="cursor:pointer">
-                    <span style="font-size:2rem">📄</span>
+                <div id="doc-upload-label" onclick="document.getElementById('doc-file').click()" class="u-pointer">
+                    <span class="upload-icon">📄</span>
                     <p>Glissez votre document ici ou <u>cliquez pour choisir</u></p>
-                    <small style="color:var(--text-muted)">JPEG, PNG, PDF — max 20 Mo · OCR + 2D-Doc automatique</small>
+                    <small class="u-muted">JPEG, PNG, PDF — max 20 Mo · OCR + 2D-Doc automatique</small>
                 </div>
                 <div id="doc-file-preview" style="display:none"></div>
             </div>
@@ -191,7 +181,7 @@ $totalDocs = array_sum($typeCounts);
                 <span class="twodoc-hint">Lit le code 2D-Doc des CNI, avis d'imposition, cartes grises…</span>
             </div>
 
-            <div id="doc-ocr-status" style="display:none;margin:.4rem 0;font-size:.8rem;color:var(--text-muted)"></div>
+            <div id="doc-ocr-status" class="status-line" style="display:none"></div>
 
             <!-- 2D-Doc result panel -->
             <div id="doc-2ddoc-result" style="display:none" class="twodoc-result">
@@ -204,14 +194,14 @@ $totalDocs = array_sum($typeCounts);
             </div>
 
             <!-- OCR detected type banner -->
-            <div id="doc-detected-type" style="display:none;margin:.5rem 0;padding:.5rem .85rem;border-radius:var(--radius);font-size:.85rem;font-weight:500"></div>
+            <div id="doc-detected-type" class="status-pill" style="display:none"></div>
 
-            <div class="form-row" style="margin-top:.75rem">
-                <div class="form-group" style="flex:2">
-                    <label>Intitulé <span style="color:var(--danger)">*</span></label>
+            <div class="form-row u-mt-md">
+                <div class="form-group u-flex-2">
+                    <label>Intitulé <span class="u-danger">*</span></label>
                     <input type="text" id="doc-title" placeholder="Carte d'identité de Marie, Avis d'imposition 2024…">
                 </div>
-                <div class="form-group" style="flex:1">
+                <div class="form-group u-flex-1">
                     <label>Appartient à</label>
                     <div class="member-picker" id="doc-member-picker">
                         <?php foreach ($members as $m): ?>
@@ -251,22 +241,22 @@ $totalDocs = array_sum($typeCounts);
                 <div class="form-group">
                     <label>Date d'expiration</label>
                     <input type="date" id="doc-expiry-date">
-                    <small style="color:var(--text-muted)">Laisser vide si illimité</small>
+                    <small class="u-muted">Laisser vide si illimité</small>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Tags <small style="color:var(--text-muted)">(séparés par des virgules)</small></label>
+                <label>Tags <small class="u-muted">(séparés par des virgules)</small></label>
                 <input type="text" id="doc-tags" placeholder="2024, important, à renouveler…">
             </div>
 
             <?php if (!empty($custodySchedules)): ?>
             <div class="form-group">
-                <label class="radio-option" style="border:none;padding:0">
+                <label class="radio-option radio-plain">
                     <input type="checkbox" id="doc-custody-toggle" onchange="document.getElementById('doc-custody-select-wrap').style.display = this.checked ? '' : 'none'">
                     <span>Garde alternée</span>
                 </label>
-                <div id="doc-custody-select-wrap" style="display:none;margin-top:.4rem">
+                <div id="doc-custody-select-wrap" class="u-mt-sm" style="display:none">
                     <?php foreach ($custodySchedules as $cs): ?>
                         <label class="radio-option">
                             <input type="checkbox" class="doc-custody-child-cb" value="<?= (int)$cs['id'] ?>">
@@ -284,16 +274,13 @@ $totalDocs = array_sum($typeCounts);
             </div>
 
             <details id="doc-ocr-details" style="display:none">
-                <summary style="cursor:pointer;font-size:.8rem;color:var(--text-muted)">Texte extrait par OCR</summary>
-                <textarea id="doc-ocr-text" rows="5" style="font-size:.72rem;font-family:monospace;margin-top:.4rem"></textarea>
+                <summary class="summary-quiet">Texte extrait par OCR</summary>
+                <textarea id="doc-ocr-text" rows="5" class="mono-sm"></textarea>
             </details>
-        </div>
-        <div class="modal-footer">
+<?php \App\Core\Ui::modalFooter(); ?>
             <button class="btn btn-secondary" onclick="closeModal('doc-modal')">Annuler</button>
             <button class="btn btn-primary" id="doc-save-btn" onclick="saveDoc()">Enregistrer</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- ── Camera / 2D-Doc scanner Modal ────────────────────────────────────── -->
 <div class="modal-overlay" id="twodoc-camera-modal" style="display:none">
@@ -302,7 +289,7 @@ $totalDocs = array_sum($typeCounts);
             <h3>📷 Scanner le 2D-Doc</h3>
             <button onclick="stopCameraScanner()">✕</button>
         </div>
-        <div class="modal-body" style="padding:0">
+        <div class="modal-body modal-body-flush">
             <div class="camera-container">
                 <video id="twodoc-video" playsinline autoplay muted></video>
                 <!-- animated crosshair overlay -->
@@ -340,29 +327,20 @@ $totalDocs = array_sum($typeCounts);
 </div>
 
 <!-- ── Duplicate detection Modal ────────────────────────────────────────── -->
-<div class="modal-overlay" id="duplicate-doc-modal" style="display:none">
-    <div class="modal modal-sm">
-        <div class="modal-header">
-            <h3>Document similaire trouvé</h3>
-            <button onclick="closeModal('duplicate-doc-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('duplicate-doc-modal', 'Document similaire trouvé', ['size' => 'sm']); ?>
             <p>
                 Un document au titre proche existe déjà : <strong id="duplicate-doc-title"></strong>
                 (ajouté le <span id="duplicate-doc-date"></span>).
             </p>
-            <p style="color:var(--text-muted);font-size:.85rem">
+            <p class="u-muted-sm">
                 « Remplacer » garde l'ancien en archive (retiré de la liste, mais consultable depuis
                 l'historique du nouveau document) — ou gardez les deux comme documents distincts.
             </p>
-        </div>
-        <div class="modal-footer" style="flex-wrap:wrap">
+<?php \App\Core\Ui::modalFooter('modal-footer-wrap'); ?>
             <button class="btn btn-secondary" onclick="closeModal('duplicate-doc-modal')">Annuler</button>
             <button class="btn btn-secondary" onclick="resolveDuplicateDoc('keep')">Garder les deux</button>
             <button class="btn btn-primary" onclick="resolveDuplicateDoc('replace')">Remplacer</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <script>
 const DOC_TYPES = <?= json_encode(array_map(fn($k, $v) => ['key'=>$k,'label'=>$v['label'],'icon'=>$v['icon'],'color'=>$v['color']], array_keys($allTypes), $allTypes)) ?>;

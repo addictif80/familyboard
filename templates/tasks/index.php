@@ -35,12 +35,12 @@ ob_start();
     <div class="tasks-main">
         <?php if ($selectedList): ?>
             <div class="tasks-header">
-                <div style="display:flex;align-items:center;gap:.5rem">
+                <div class="u-row">
                     <span class="list-dot-lg" style="background:<?= htmlspecialchars($selectedList['color']) ?>"></span>
                     <h2><?= htmlspecialchars($selectedList['name']) ?></h2>
                     <span class="badge"><?= $selectedList['type'] === 'shopping' ? '🛒 Courses' : '✅ Tâches' ?></span>
                 </div>
-                <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+                <div class="u-row-wrap">
                     <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/tasks/list/<?= $selectedListId ?>/pdf">📄 PDF</a>
                     <button class="btn btn-secondary btn-sm" onclick="openShareModal(<?= $selectedListId ?>)">🔗 Partager</button>
                     <button class="btn btn-primary btn-sm" data-quick-add onclick="openNewTaskModal()">+ Ajouter</button>
@@ -84,21 +84,13 @@ ob_start();
                     </li>
                 <?php endforeach; ?>
                 <?php if (empty($tasks)): ?>
-                    <li class="empty-state-card">
-                        <div class="empty-state-icon">✅</div>
-                        <h4>Aucune tâche</h4>
-                        <p>Ajoutez une tâche ou une course pour commencer.</p>
-                        <button class="btn btn-primary" onclick="openNewTaskModal()">+ Ajouter une tâche</button>
-                    </li>
+                    <?php \App\Core\Ui::emptyState('✅', 'Aucune tâche', 'Ajoutez une tâche ou une course pour commencer.',
+                        '<button class="btn btn-primary" onclick="openNewTaskModal()">+ Ajouter une tâche</button>', tag: 'li'); ?>
                 <?php endif; ?>
             </ul>
         <?php else: ?>
-            <div class="empty-state-card">
-                <div class="empty-state-icon">📋</div>
-                <h4>Aucune liste</h4>
-                <p>Créez une liste pour commencer.</p>
-                <button class="btn btn-primary" onclick="openNewListModal()">+ Nouvelle liste</button>
-            </div>
+            <?php \App\Core\Ui::emptyState('📋', 'Aucune liste', 'Créez une liste pour commencer.',
+                '<button class="btn btn-primary" onclick="openNewListModal()">+ Nouvelle liste</button>'); ?>
         <?php endif; ?>
     </div>
 </div>
@@ -139,14 +131,8 @@ ob_start();
 </div>
 
 <!-- Link to event Modal -->
-<div class="modal-overlay" id="link-event-modal" style="display:none">
-    <div class="modal modal-sm">
-        <div class="modal-header">
-            <h3>Lier la liste à un événement</h3>
-            <button onclick="closeModal('link-event-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <p style="color:var(--text-muted);font-size:.85rem">
+<?php \App\Core\Ui::modalStart('link-event-modal', 'Lier la liste à un événement', ['size' => 'sm']); ?>
+            <p class="u-muted-sm">
                 À chaque fois que vous rattachez cette liste à un nouvel événement (ex. l'édition
                 de l'an prochain de « Vacances d'été »), les cases sont automatiquement décochées —
                 pratique pour une checklist réutilisée d'une occasion sur l'autre.
@@ -160,22 +146,13 @@ ob_start();
                     <?php endforeach; ?>
                 </select>
             </div>
-        </div>
-        <div class="modal-footer">
+<?php \App\Core\Ui::modalFooter(); ?>
             <button type="button" class="btn btn-secondary" onclick="closeModal('link-event-modal')">Annuler</button>
             <button type="button" class="btn btn-primary" onclick="linkListEvent()">Lier</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- Task Modal -->
-<div class="modal-overlay" id="task-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="task-modal-title">Nouvelle tâche</h3>
-            <button onclick="closeModal('task-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('task-modal', 'Nouvelle tâche'); ?>
             <input type="hidden" id="task-id">
             <div class="form-group">
                 <label>Titre *</label>
@@ -208,39 +185,28 @@ ob_start();
                 <label>Échéance</label>
                 <input type="date" id="task-due">
             </div>
-        </div>
-        <div class="modal-footer">
+<?php \App\Core\Ui::modalFooter(); ?>
             <button class="btn btn-secondary" onclick="closeModal('task-modal')">Annuler</button>
             <button class="btn btn-primary" onclick="saveTask()">Enregistrer</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- Share Modal -->
-<div class="modal-overlay" id="share-list-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Partager la liste</h3>
-            <button onclick="closeModal('share-list-modal')">✕</button>
-        </div>
-        <div class="modal-body" style="text-align:center">
-            <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
+<?php \App\Core\Ui::modalStart('share-list-modal', 'Partager la liste', ['bodyClass' => 'u-center']); ?>
+            <p class="u-muted-sm u-mb-md">
                 Toute personne avec ce lien peut cocher/décocher les éléments de cette liste,
                 sans avoir besoin de compte — pratique à envoyer à un proche qui fait les courses.
             </p>
-            <div id="share-qr-container" style="display:inline-block;margin-bottom:1rem"></div>
-            <p style="word-break:break-all;font-size:.8rem" id="share-link-text"></p>
-            <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem">
+            <div id="share-qr-container" class="qr-box"></div>
+            <p class="share-link-text" id="share-link-text"></p>
+            <div class="u-row-center-wrap">
                 <button type="button" class="btn btn-secondary btn-sm" id="share-copy-btn">📋 Copier le lien</button>
                 <a href="#" target="_blank" class="btn btn-secondary btn-sm" id="share-open-link">Ouvrir</a>
             </div>
-            <div style="display:flex;gap:.5rem;justify-content:center">
+            <div class="u-row-center">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="regenerateShareLink()">🔄 Régénérer</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="revokeShareLink()">Révoquer</button>
             </div>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <script>
 const LIST_ID = <?= json_encode($selectedListId) ?>;
