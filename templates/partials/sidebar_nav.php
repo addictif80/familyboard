@@ -2,7 +2,8 @@
 /**
  * Menu principal de l'espace connecté, généré depuis App\Core\ModuleRegistry.
  * Attend : $currentUser, $_disabledModules, $currentPath, $_hasCustodyAccess, $_vaultwarden, $_ollamaConfigured.
- * Produit : $_nav (menu visible), $_activeSlug, $_navPrefs, $_favSlugs (favoris visibles), pour la barre du bas (layout.php).
+ * Produit : $_nav (menu visible), $_activeSlug, $_navPrefs, $_favSlugs (favoris visibles), $_quickActions (actions rapides
+ * permises) et $_shortcutList (raccourcis clavier), pour la barre du bas et la barre du haut (layout.php).
  *
  * Blocs : entrées hors section, « Favoris » (étoile), « Récents » (3 derniers modules ouverts, hors favoris et page
  * courante), puis les sections. Les entrées des blocs Favoris / Récents sont des doublons de celles des sections
@@ -35,6 +36,12 @@ $_recentItems = array_slice(array_values(array_filter(
 )), 0, NavPreferences::MAX_RECENTS_SHOWN);
 
 $_collapsedKeys = $_navPrefs['collapsed'] ?? [];
+
+// Actions rapides (bouton « Créer », palette Ctrl K) et raccourcis clavier « g puis lettre » : mêmes règles de visibilité que le menu.
+$_quickActions = ModuleRegistry::actions($_disabledModules, $currentUser['role']);
+$_shortcutList = $_navPrefs['shortcuts']
+    ? array_merge(ModuleRegistry::shortcuts($_nav), [['s', 'Paramètres', '/settings']])
+    : [];
 
 $_renderNavItem = function (array $item, ?string $section, bool $dup = false) use ($_activeSlug, $currentUser, $_favSlugs, $_collapsedKeys): void {
     $isActive = $item['slug'] === $_activeSlug;
@@ -76,7 +83,7 @@ $_renderExtraBlock = function (string $key, string $label, array $items) use ($_
     <?php
 };
 ?>
-        <ul class="nav-menu" data-nav-collapsed="<?= $_navPrefs['collapsed'] === null ? '' : htmlspecialchars(implode(',', $_navPrefs['collapsed'])) ?>" data-nav-saved="<?= $_navPrefs['collapsed'] === null ? '0' : '1' ?>" data-nav-favorites="<?= htmlspecialchars(implode(',', $_favSlugs)) ?>">
+        <ul class="nav-menu" data-nav-collapsed="<?= $_navPrefs['collapsed'] === null ? '' : htmlspecialchars(implode(',', $_navPrefs['collapsed'])) ?>" data-nav-saved="<?= $_navPrefs['collapsed'] === null ? '0' : '1' ?>" data-nav-favorites="<?= htmlspecialchars(implode(',', $_favSlugs)) ?>" data-shortcuts="<?= htmlspecialchars(json_encode($_shortcutList, JSON_UNESCAPED_UNICODE)) ?>" data-can-create="<?= $_quickActions ? '1' : '0' ?>">
             <?php foreach ($_nav['top'] as $_item) $_renderNavItem($_item, null); ?>
             <?php $_renderExtraBlock('favoris', 'Favoris', $_favItems); ?>
             <?php $_renderExtraBlock('recents', 'Récents', $_recentItems); ?>

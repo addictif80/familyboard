@@ -72,6 +72,22 @@
         <?php endif; ?>
     </div>
 
+    <?php if (!$isCoparentSettings): ?>
+    <!-- Raccourcis clavier -->
+    <div class="card settings-section" id="shortcuts">
+        <h3>⌨️ Raccourcis clavier</h3>
+        <p class="set-intro">
+            Sur ordinateur : <kbd>Ctrl</kbd> <kbd>K</kbd> ou <kbd>/</kbd> pour rechercher, <kbd>n</kbd> pour créer, <kbd>g</kbd> puis une lettre
+            pour aller à un module (<kbd>g</kbd> <kbd>c</kbd> : calendrier, <kbd>g</kbd> <kbd>t</kbd> : tâches…) et <kbd>?</kbd> pour voir la liste complète.
+        </p>
+        <label class="consent-row" style="border:0;padding:0">
+            <input type="checkbox" id="shortcuts-toggle" <?= $navShortcuts ? 'checked' : '' ?> onchange="saveShortcuts(this.checked)">
+            <span>Activer les raccourcis à une touche
+                <small>À désactiver si vous utilisez un lecteur d'écran, une commande vocale ou si vous tapez souvent des touches par erreur. <kbd>Ctrl</kbd> <kbd>K</kbd> reste disponible.</small></span>
+        </label>
+    </div>
+    <?php endif; ?>
+
     <!-- Synchronisation du calendrier avec le téléphone -->
     <div class="card settings-section" id="calendar-sync-section">
         <h3>📅 Synchroniser le calendrier avec mon mobile</h3>

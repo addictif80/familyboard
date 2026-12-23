@@ -590,3 +590,10 @@ function moveFavorite(slug, delta) {
 function removeFavorite(slug) {
     saveFavoriteOrder(favoriteSlugs().filter(s => s !== slug));
 }
+
+// ---- Raccourcis clavier à une touche (actifs au prochain chargement de page) ----
+async function saveShortcuts(enabled) {
+    const r = await apiFetch(BASE_URL + '/api/nav/shortcuts', { method: 'POST', body: JSON.stringify({ enabled }) });
+    if (r.success) Dialog.toast(enabled ? 'Raccourcis activés.' : 'Raccourcis désactivés.');
+    else Dialog.toast(r.error || 'Erreur.', 'error');
+}

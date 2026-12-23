@@ -43,7 +43,7 @@ ob_start();
                 <div style="display:flex;gap:.4rem;flex-wrap:wrap">
                     <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/tasks/list/<?= $selectedListId ?>/pdf">📄 PDF</a>
                     <button class="btn btn-secondary btn-sm" onclick="openShareModal(<?= $selectedListId ?>)">🔗 Partager</button>
-                    <button class="btn btn-primary btn-sm" onclick="openNewTaskModal()">+ Ajouter</button>
+                    <button class="btn btn-primary btn-sm" data-quick-add onclick="openNewTaskModal()">+ Ajouter</button>
                 </div>
             </div>
 

@@ -331,6 +331,21 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
     window.__navSearchIndex = null;
     function buildNavSearchIndex() {
         const items = [];
+        const favSlugs = new Set(), recentSlugs = new Set();
+        document.querySelectorAll('#sidebar li[data-dup][data-slug]').forEach(li => {
+            (li.dataset.section === 'favoris' ? favSlugs : recentSlugs).add(li.dataset.slug);
+        });
+        // Actions rapides (« Créer ») : lues dans le menu « + Créer » déjà rendu côté serveur (mêmes règles de visibilité).
+        document.querySelectorAll('#quick-add-popover a[data-action-slug]').forEach(a => {
+            items.push({
+                kind: 'action',
+                label: Array.from(a.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim(),
+                icon: a.querySelector('.topbar-menu-item-icon')?.textContent.trim() || '＋',
+                href: a.getAttribute('href'),
+                group: 'Créer',
+                keywords: a.dataset.keywords || '',
+            });
+        });
         document.querySelectorAll('#sidebar .nav-link').forEach(a => {
             const li = a.closest('li');
             if (li && li.dataset.dup) return; // doublon des blocs Favoris / Récents
@@ -338,18 +353,24 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
                 ? (document.querySelector(`[data-section-toggle="${li.dataset.section}"] span`)?.textContent || 'Menu')
                 : 'Général';
             items.push({
+                kind: 'nav',
                 label: a.querySelector('.nav-label')?.textContent.trim() || a.textContent.trim(),
                 icon: a.querySelector('.nav-icon')?.textContent.trim() || '📄',
                 href: a.getAttribute('href'),
                 group,
+                keywords: '',
+                fav: !!li && favSlugs.has(li.dataset.slug),
+                recent: !!li && recentSlugs.has(li.dataset.slug),
             });
         });
         document.querySelectorAll('.user-menu-item[href]').forEach(a => {
             items.push({
+                kind: 'nav',
                 label: a.textContent.replace(a.querySelector('.user-menu-item-icon')?.textContent || '', '').trim(),
                 icon: a.querySelector('.user-menu-item-icon')?.textContent.trim() || '⚙️',
                 href: a.getAttribute('href'),
                 group: 'Compte',
+                keywords: '',
             });
         });
         return items;
@@ -373,14 +394,19 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
 
     function openNavSearchImpl() {
         if (!document.getElementById('sidebar')) return;
+        if (document.querySelector('.nav-search-overlay')) return; // déjà ouverte
         if (!window.__navSearchIndex) window.__navSearchIndex = buildNavSearchIndex();
+        const index = window.__navSearchIndex;
+        const opener = document.activeElement;
 
         const overlay = document.createElement('div');
         overlay.className = 'nav-search-overlay';
         overlay.innerHTML = `
-            <div class="nav-search-box">
-                <input type="text" class="nav-search-input" placeholder="Aller à… (calendrier, budget, paramètres…)" autocomplete="off">
-                <div class="nav-search-results"></div>
+            <div class="nav-search-box" role="dialog" aria-modal="true" aria-label="Recherche rapide">
+                <input type="text" class="nav-search-input" role="combobox" aria-expanded="true" aria-controls="nav-search-list"
+                       aria-label="Rechercher une page, un contenu ou une action" placeholder="Aller à… ou tapez + pour créer (tâche, événement, note…)" autocomplete="off">
+                <div class="nav-search-results" id="nav-search-list" role="listbox"></div>
+                <div class="nav-search-hint" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>↵</kbd> ouvrir</span><span><kbd>+</kbd> créer</span><span><kbd>Échap</kbd> fermer</span></div>
             </div>`;
         document.body.appendChild(overlay);
         const input = overlay.querySelector('.nav-search-input');
@@ -389,45 +415,91 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
         let shown = [];
         let requestToken = 0;
 
-        const paint = (items, loading) => {
-            shown = items;
-            selected = 0;
-            const rows = items.map((it, i) => `
-                <a href="${it.href}" class="nav-search-item ${i === 0 ? 'selected' : ''}" data-idx="${i}">
-                    <span class="nav-icon">${escapeHtml(it.icon)}</span><span>${escapeHtml(it.label)}</span>
-                    <span class="nav-search-item-group">${escapeHtml(it.group)}</span>
-                </a>`).join('');
-            results.innerHTML = rows || (loading ? '' : `<div class="nav-search-empty">Aucun résultat.</div>`);
+        // Tous les mots saisis doivent se retrouver (libellé, mots-clés, groupe) : « ajout tache » trouve « Ajouter une tâche ».
+        const matches = (it, tokens) => {
+            const hay = normalize(`${it.label} ${it.keywords || ''} ${it.group}`);
+            return tokens.every(t => hay.includes(t));
         };
+
+        const paint = (entries, loading) => {
+            // entries : [{ section, item }] — section = intitulé de groupe affiché au-dessus quand il change.
+            shown = entries.map(e => e.item);
+            selected = 0;
+            let html = '', last = null, i = 0;
+            entries.forEach(e => {
+                if (e.section !== last) { html += `<div class="nav-search-section" role="presentation">${escapeHtml(e.section)}</div>`; last = e.section; }
+                html += `<a href="${escapeHtml(e.item.href)}" id="nav-search-opt-${i}" role="option" aria-selected="${i === 0}" class="nav-search-item ${i === 0 ? 'selected' : ''}" data-idx="${i}">
+                    <span class="nav-icon" aria-hidden="true">${escapeHtml(e.item.icon)}</span><span>${escapeHtml(e.item.label)}</span>
+                    <span class="nav-search-item-group">${escapeHtml(e.item.kind === 'action' ? 'Créer' : e.item.group)}</span>
+                </a>`;
+                i++;
+            });
+            results.innerHTML = html || (loading ? '' : `<div class="nav-search-empty">Aucun résultat.</div>`);
+            input.setAttribute('aria-activedescendant', shown.length ? 'nav-search-opt-0' : '');
+        };
+
         let debounceTimer = null;
         const render = () => {
             const raw = input.value.trim();
-            const q = normalize(raw);
-            const navMatches = !q ? window.__navSearchIndex : window.__navSearchIndex.filter(it => normalize(it.label).includes(q));
-            paint(navMatches, raw.length >= 2);
+            const actionsOnly = /^[+>]/.test(raw);
+            const query = actionsOnly ? raw.replace(/^[+>]\s*/, '') : raw;
+            const tokens = normalize(query).split(/\s+/).filter(Boolean);
+            const actions = index.filter(it => it.kind === 'action' && matches(it, tokens));
+            let entries = [];
+            if (actionsOnly) {
+                entries = actions.map(item => ({ section: 'Créer', item }));
+                paint(entries, false);
+                return;
+            }
+            if (!tokens.length) {
+                // Palette ouverte sans saisie : créer, puis favoris, récents, puis tous les modules.
+                const navs = index.filter(it => it.kind === 'nav');
+                entries = [
+                    ...actions.map(item => ({ section: 'Créer', item })),
+                    ...navs.filter(it => it.fav).map(item => ({ section: 'Favoris', item })),
+                    ...navs.filter(it => it.recent && !it.fav).map(item => ({ section: 'Récents', item })),
+                    ...navs.filter(it => !it.fav && !it.recent).map(item => ({ section: 'Aller à', item })),
+                ];
+                paint(entries, false);
+                return;
+            }
+            const navMatches = index.filter(it => it.kind === 'nav' && matches(it, tokens));
+            const base = [
+                ...actions.map(item => ({ section: 'Créer', item })),
+                ...navMatches.map(item => ({ section: 'Aller à', item })),
+            ];
+            paint(base, raw.length >= 2);
 
             clearTimeout(debounceTimer);
             const token = ++requestToken;
             debounceTimer = setTimeout(() => {
                 fetchContentResults(raw).then(contentResults => {
                     if (token !== requestToken) return; // une frappe plus récente a déjà relancé une recherche
-                    // Le contenu trouvé (résultat concret d'une recherche) passe avant les pages/
-                    // modules : sinon, une recherche qui ne correspond à aucun module pousse ce
-                    // qu'on cherche vraiment tout en bas d'une liste de pages non pertinentes.
-                    paint([...contentResults, ...navMatches], false);
+                    // Le contenu trouvé (résultat concret d'une recherche) passe avant les pages/modules : sinon, une
+                    // recherche qui ne correspond à aucun module pousse ce qu'on cherche vraiment tout en bas.
+                    paint([
+                        ...actions.map(item => ({ section: 'Créer', item })),
+                        ...contentResults.map(item => ({ section: 'Contenu', item: { ...item, kind: 'content' } })),
+                        ...navMatches.map(item => ({ section: 'Aller à', item })),
+                    ], false);
                 });
             }, 200);
         };
         const updateSelection = () => {
-            results.querySelectorAll('.nav-search-item').forEach((el, i) => el.classList.toggle('selected', i === selected));
+            results.querySelectorAll('.nav-search-item').forEach((el, i) => {
+                el.classList.toggle('selected', i === selected);
+                el.setAttribute('aria-selected', i === selected ? 'true' : 'false');
+            });
+            input.setAttribute('aria-activedescendant', `nav-search-opt-${selected}`);
             results.querySelector('.nav-search-item.selected')?.scrollIntoView({ block: 'nearest' });
         };
-        const close = () => overlay.remove();
+        const close = () => { overlay.remove(); if (opener && opener.focus) opener.focus(); };
 
         overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
         input.addEventListener('input', render);
         input.addEventListener('keydown', e => {
             if (e.key === 'Escape') { close(); }
+            else if (e.key === 'Tab') { e.preventDefault(); } // le focus reste dans la boîte de dialogue
             else if (e.key === 'ArrowDown') { e.preventDefault(); if (selected < shown.length - 1) { selected++; updateSelection(); } }
             else if (e.key === 'ArrowUp') { e.preventDefault(); if (selected > 0) { selected--; updateSelection(); } }
             else if (e.key === 'Enter') { e.preventDefault(); const href = shown[selected]?.href; if (href) window.location.href = href; }

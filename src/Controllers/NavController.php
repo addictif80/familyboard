@@ -28,4 +28,16 @@ class NavController extends BaseController
             return ['success' => true, 'collapsed' => NavPreferences::saveCollapsed((int)Session::user()['id'], $keys)];
         });
     }
+
+    /** POST /api/nav/shortcuts {"enabled": true|false} : raccourcis clavier à une touche. */
+    public function saveShortcuts(array $params): void
+    {
+        $this->requireAuth();
+        $this->json(function () {
+            $enabled = $this->jsonInput()['enabled'] ?? null;
+            if (!is_bool($enabled)) return ['success' => false, 'error' => 'Valeur invalide.'];
+            NavPreferences::saveShortcuts((int)Session::user()['id'], $enabled);
+            return ['success' => true, 'enabled' => $enabled];
+        });
+    }
 }

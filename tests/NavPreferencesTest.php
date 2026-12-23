@@ -26,7 +26,7 @@ $check(N::cleanFavorites(['calendar', 'tasks', 'calendar', '', 'inconnu', 'ai_as
 $all = array_column(array_filter(\App\Core\ModuleRegistry::ITEMS, fn ($i) => isset($i['route'])), 'slug');
 $check(count(N::cleanFavorites($all)) === N::MAX_FAVORITES, 'favoris : plafonnés à ' . N::MAX_FAVORITES);
 $check(N::cleanCollapsed(['argent', 'favoris', 'recents', 'nimporte', 'quotidien', 'argent']) === ['quotidien', 'argent', 'favoris', 'recents'], 'sections repliées : clés inconnues et doublons écartés, ordre du menu');
-$check(N::fromRow(['nav_favorites' => null, 'nav_collapsed' => null]) === ['favorites' => [], 'collapsed' => null], 'rien d\'enregistré : pas de favoris, repli inconnu (null)');
+$check(N::fromRow(['nav_favorites' => null, 'nav_collapsed' => null]) === ['favorites' => [], 'collapsed' => null, 'shortcuts' => true], 'rien d\'enregistré : pas de favoris, repli inconnu (null)');
 $check(N::fromRow(['nav_favorites' => 'tasks,xx', 'nav_collapsed' => ''])['collapsed'] === [], 'repli enregistré vide : aucune section repliée (≠ rien enregistré)');
 
 // ── Base ──
@@ -34,7 +34,7 @@ $fid = Database::insert("INSERT INTO families (name, invite_code) VALUES ('Famil
 $uid = Database::insert("INSERT INTO users (family_id, name, email, password, role) VALUES (?, 'Test', ?, 'x', 'member')", [$fid, 'nav_' . bin2hex(random_bytes(3)) . '@example.com']);
 $uid2 = Database::insert("INSERT INTO users (family_id, name, email, password, role, quick_nav) VALUES (?, 'Ancien', ?, 'x', 'member', 'calendar,chat,budget')", [$fid, 'nav_' . bin2hex(random_bytes(3)) . '@example.com']);
 try {
-    $check(N::load($uid) === ['favorites' => [], 'collapsed' => null], 'nouvel utilisateur : menu sans favoris ni état de repli');
+    $check(N::load($uid) === ['favorites' => [], 'collapsed' => null, 'shortcuts' => true], 'nouvel utilisateur : menu sans favoris ni état de repli');
     $check(N::saveFavorites($uid, ['notes', 'bidon', 'calendar']) === ['notes', 'calendar'], 'saveFavorites renvoie la liste nettoyée');
     $check(N::load($uid)['favorites'] === ['notes', 'calendar'], 'favoris relus dans l\'ordre enregistré');
     N::saveFavorites($uid, []);
@@ -43,6 +43,11 @@ try {
     $check(N::load($uid)['collapsed'] === ['argent'], 'sections repliées enregistrées et relues');
     N::saveCollapsed($uid, []);
     $check(N::load($uid)['collapsed'] === [], 'tout déplié : enregistré comme liste vide, pas comme « rien enregistré »');
+
+    N::saveShortcuts($uid, false);
+    $check(N::load($uid)['shortcuts'] === false, 'raccourcis clavier désactivables');
+    N::saveShortcuts($uid, true);
+    $check(N::load($uid)['shortcuts'] === true, 'raccourcis clavier réactivables');
 
     // Récents.
     N::touchRecent($uid, 'tasks'); usleep(1100000);

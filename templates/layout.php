@@ -348,6 +348,12 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
                 <div class="alert-banner-track" id="alert-banner-track"></div>
             </div>
             <div class="topbar-actions">
+                <?php if (!empty($_quickActions)): ?>
+                <button type="button" class="btn btn-primary btn-sm topbar-create" id="quick-add-trigger" onclick="toggleQuickAdd()"
+                        aria-haspopup="menu" aria-expanded="false" aria-controls="quick-add-popover" title="Créer (touche n)">
+                    <span aria-hidden="true">＋</span><span class="topbar-create-label"> Créer</span>
+                </button>
+                <?php endif; ?>
                 <button class="nav-search-trigger" onclick="openNavSearch()" title="Recherche rapide (Ctrl/Cmd+K)">
                     <span>🔎 Rechercher…</span>
                     <span class="nav-search-kbd">Ctrl K</span>
@@ -453,6 +459,17 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
 </div>
 <?php endif; ?>
 
+<?php if (!empty($_quickActions)): ?>
+<!-- Menu « Créer » : même principe que le menu « ⋯ » (hors du DOM de .topbar, positionné en JS). -->
+<div class="topbar-menu-popover" id="quick-add-popover" role="menu" aria-label="Créer" style="display:none">
+    <?php foreach ($_quickActions as $_qa): ?>
+    <a href="<?= BASE_URL . htmlspecialchars($_qa['route']) ?>" class="topbar-menu-item" role="menuitem" data-action-slug="<?= htmlspecialchars($_qa['slug']) ?>" data-keywords="<?= htmlspecialchars($_qa['keywords']) ?>">
+        <span class="topbar-menu-item-icon" aria-hidden="true"><?= $_qa['icon'] ?></span> <?= htmlspecialchars($_qa['label']) ?>
+    </a>
+    <?php endforeach; ?>
+</div>
+<?php endif; ?>
+
 <!-- Menu "⋯" de la topbar (Annonces, thème, signaler un problème, comment ça marche) — hors du
      DOM de .topbar, qui a overflow:hidden + backdrop-filter (containing block pour
      position:fixed) : dedans, ce menu serait tronqué/mal empilé quel que soit son z-index. -->
@@ -504,6 +521,7 @@ const LOCATION_TRACKING_ENABLED = <?= json_encode(\App\Core\Session::isLoggedIn(
 const CURRENT_USER_NAME = <?= json_encode(\App\Core\Session::isLoggedIn() ? (\App\Core\Session::user()['name'] ?? '') : '') ?>;
 </script>
 <script src="<?= ASSETS_URL ?>/js/app.js?v=<?= APP_VERSION ?>"></script>
+<?php if (isset($_nav)): ?><script src="<?= ASSETS_URL ?>/js/quick-actions.js?v=<?= APP_VERSION ?>"></script><?php endif; ?>
 <script>
 if ('serviceWorker' in navigator) {
     // Register as early as possible so .ready resolves before initPushSubscription runs

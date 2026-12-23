@@ -12,7 +12,7 @@ ob_start();
         <a href="<?= BASE_URL ?>/meals?start=<?= $prevWeek ?>" class="btn btn-ghost btn-sm" title="Semaine précédente">←</a>
         <a href="<?= BASE_URL ?>/meals?start=<?= $nextWeek ?>" class="btn btn-ghost btn-sm" title="Semaine suivante">→</a>
         <button class="btn btn-secondary btn-sm" onclick="addWeekIngredientsToShoppingList('<?= $start ?>')">🛒 Ajouter à la liste de courses</button>
-        <button class="btn btn-primary btn-sm" onclick="openRecipeModal()">+ Recette</button>
+        <button class="btn btn-primary btn-sm" data-quick-add onclick="openRecipeModal()">+ Recette</button>
     </div>
 </div>
 

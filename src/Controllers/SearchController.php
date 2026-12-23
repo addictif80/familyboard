@@ -28,7 +28,8 @@ class SearchController extends BaseController
             $like = '%' . strtr($q, ['%' => '\%', '_' => '\_']) . '%';
 
             $disabled = Family::getDisabledModules(Family::findById($familyId) ?? []);
-            $enabled = fn(string $slug) => !in_array($slug, $disabled, true);
+            // Même règle que le menu : module désactivé par la famille OU restreint au rôle (ado : budget, courriers, litiges…).
+            $enabled = fn(string $slug) => \App\Core\ModuleRegistry::moduleEnabled($slug, $disabled, (string)$user['role']);
 
             $results = [];
 
@@ -39,6 +40,26 @@ class SearchController extends BaseController
                     [$familyId, $like]
                 ) as $r) {
                     $results[] = ['group' => 'Tâches', 'icon' => '✅', 'label' => $r['title'], 'url' => '/tasks'];
+                }
+            }
+
+            if ($enabled('notes')) {
+                // Seulement les notes que l'utilisateur peut ouvrir (les siennes + celles partagées avec lui), par titre.
+                $needle = mb_strtolower($q);
+                $n = 0;
+                foreach (\App\Models\Note::getForUser($familyId, (int)$user['id']) as $r) {
+                    if ($r['title'] === '' || mb_stripos((string)$r['title'], $needle) === false) continue;
+                    $results[] = ['group' => 'Notes', 'icon' => '🗒️', 'label' => $r['title'], 'url' => '/notes/' . (int)$r['id']];
+                    if (++$n >= 5) break;
+                }
+            }
+
+            if ($enabled('stock')) {
+                foreach (Database::fetchAll(
+                    'SELECT id, name FROM stock_items WHERE family_id = ? AND name LIKE ? ORDER BY name LIMIT 5',
+                    [$familyId, $like]
+                ) as $r) {
+                    $results[] = ['group' => 'Stock', 'icon' => '🧊', 'label' => $r['name'], 'url' => '/stock'];
                 }
             }
 

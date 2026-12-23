@@ -220,6 +220,7 @@ class SettingsPageData
             'userTheme'    => $fresh['theme'] ?? 'auto',
             'family'       => $family,
             'navFavorites' => $favorites,
+            'navShortcuts' => $isCoparent ? false : \App\Core\NavPreferences::load((int)$this->user['id'])['shortcuts'],
         ];
     }
 

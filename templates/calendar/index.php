@@ -43,7 +43,7 @@ ob_start();
             <button class="btn btn-secondary btn-sm" onclick="openCalDAVModal()">
                 🔗 CalDAV
             </button>
-            <button class="btn btn-primary btn-sm" onclick="openEventModal()">
+            <button class="btn btn-primary btn-sm" data-quick-add onclick="openEventModal()">
                 + Événement
             </button>
         </div>

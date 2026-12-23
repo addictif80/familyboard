@@ -12,7 +12,7 @@ ob_start();
             <a href="<?= BASE_URL ?>/contacts/export.vcf" class="btn btn-secondary btn-sm" title="Exporter tous les contacts pour import sur smartphone">
                 📲 Exporter .vcf
             </a>
-            <button class="btn btn-primary" onclick="openContactModal()">+ Ajouter un contact</button>
+            <button class="btn btn-primary" data-quick-add onclick="openContactModal()">+ Ajouter un contact</button>
         </div>
     </div>
 

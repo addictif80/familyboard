@@ -48,7 +48,7 @@ $totalDocs = array_sum($typeCounts);
                        value="<?= htmlspecialchars($search) ?>"
                        oninput="searchDocs(this.value)">
             </div>
-            <button class="btn btn-primary" onclick="openDocModal()">+ Ajouter un document</button>
+            <button class="btn btn-primary" data-quick-add onclick="openDocModal()">+ Ajouter un document</button>
         </div>
 
         <!-- Expiry alert -->

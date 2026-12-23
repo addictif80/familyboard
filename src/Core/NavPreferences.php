@@ -18,19 +18,19 @@ final class NavPreferences
      * Lu en base à chaque page (et non dans l'utilisateur mis en cache dans la session, qui ne se rafraîchit pas :
      * un favori ajouté depuis un autre appareil doit apparaître au chargement suivant).
      *
-     * @return array{favorites: string[], collapsed: ?string[]} collapsed = null : rien d'enregistré encore.
+     * @return array{favorites: string[], collapsed: ?string[], shortcuts: bool} collapsed = null : rien d'enregistré encore.
      */
     public static function load(int $userId): array
     {
         try {
-            $user = Database::fetch('SELECT nav_favorites, nav_collapsed FROM users WHERE id = ?', [$userId]) ?: [];
+            $user = Database::fetch('SELECT nav_favorites, nav_collapsed, nav_shortcuts FROM users WHERE id = ?', [$userId]) ?: [];
         } catch (\Throwable) {
             $user = [];
         }
         return self::fromRow($user);
     }
 
-    /** @return array{favorites: string[], collapsed: ?string[]} */
+    /** @return array{favorites: string[], collapsed: ?string[], shortcuts: bool} */
     public static function fromRow(array $user): array
     {
         return [
@@ -38,6 +38,8 @@ final class NavPreferences
             'collapsed' => ($user['nav_collapsed'] ?? null) === null
                 ? null
                 : self::cleanCollapsed(explode(',', (string)$user['nav_collapsed'])),
+            // Raccourcis clavier à une touche : activés tant que l'utilisateur ne les a pas désactivés.
+            'shortcuts' => !array_key_exists('nav_shortcuts', $user) || $user['nav_shortcuts'] === null || (int)$user['nav_shortcuts'] === 1,
         ];
     }
 
@@ -66,6 +68,11 @@ final class NavPreferences
         $clean = self::cleanFavorites($slugs);
         Database::execute('UPDATE users SET nav_favorites = ? WHERE id = ?', [$clean ? implode(',', $clean) : '', $userId]);
         return $clean;
+    }
+
+    public static function saveShortcuts(int $userId, bool $enabled): void
+    {
+        Database::execute('UPDATE users SET nav_shortcuts = ? WHERE id = ?', [$enabled ? 1 : 0, $userId]);
     }
 
     public static function saveCollapsed(int $userId, array $keys): array

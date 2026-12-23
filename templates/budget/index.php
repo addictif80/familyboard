@@ -238,7 +238,7 @@ ob_start();
         <div class="card">
             <div class="card-header">
                 <h3>Transactions du mois</h3>
-                <button class="btn btn-primary btn-sm" onclick="openTransactionModal()">+ Ajouter</button>
+                <button class="btn btn-primary btn-sm" data-quick-add onclick="openTransactionModal()">+ Ajouter</button>
             </div>
             <div class="transactions-list" id="transactions-list">
                 <?php foreach ($transactions as $tx): ?>

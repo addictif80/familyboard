@@ -99,6 +99,40 @@ foreach (R::ITEMS as $i) if ($i['section'] !== null) $sizes[$i['section']] = ($s
 foreach ($sizes as $sec => $n) $check($n >= 3 && $n <= 9, "section « $sec » : $n entrée(s) (3 à 9 attendues)");
 $check(array_column(R::items(null), 'slug') === ['dashboard', 'family-wall', 'ai_assistant'], 'entrées hors section : accueil, écran mural, assistant');
 
+// ── Actions rapides ──
+$actionSlugs = [];
+foreach (R::ACTIONS as $a) {
+    foreach (['slug', 'label', 'icon', 'module', 'route', 'keywords'] as $k) $check(isset($a[$k]), "action " . ($a['slug'] ?? '?') . " : clé « $k » manquante");
+    $check(!isset($actionSlugs[$a['slug']]), "action en double : {$a['slug']}");
+    $actionSlugs[$a['slug']] = true;
+    $check(isset(Family::MODULES[$a['module']]), "action {$a['slug']} : module « {$a['module']} » inconnu");
+    $base = parse_url($a['route'], PHP_URL_PATH);
+    $item = null;
+    foreach (R::ITEMS as $i) if (($i['route'] ?? null) === $base) $item = $i;
+    $check($item !== null && $item['module'] === $a['module'], "action {$a['slug']} : « $base » n'est pas la page du module {$a['module']}");
+    $check(str_contains((string)parse_url($a['route'], PHP_URL_QUERY), 'new=1'), "action {$a['slug']} : la route doit porter ?new=1");
+    // La page cible doit marquer son bouton d'ajout (data-quick-add), sinon ?new=1 n'ouvre rien.
+    $tpl = __DIR__ . '/../templates/' . $a['module'] . '/index.php';
+    $check(is_file($tpl) && str_contains(file_get_contents($tpl), 'data-quick-add'), "action {$a['slug']} : templates/{$a['module']}/index.php sans bouton data-quick-add");
+}
+$aSlugs = array_column(R::actions([], 'member'), 'slug');
+$check(count($aSlugs) === count(R::ACTIONS), 'membre : toutes les actions visibles');
+$check(!in_array('expense', array_column(R::actions([], 'ado'), 'slug'), true), 'ado : pas d\'action « dépense » (budget restreint)');
+$check(!in_array('task', array_column(R::actions(['tasks'], 'member'), 'slug'), true), 'module désactivé : action masquée');
+
+// ── Raccourcis clavier ──
+$keys = [];
+foreach (R::ITEMS as $i) {
+    if (!isset($i['key'])) continue;
+    $check(preg_match('/^[a-z]$/', $i['key']) === 1, "{$i['slug']} : raccourci « {$i['key']} » invalide");
+    $check(!isset($keys[$i['key']]), "raccourci « {$i['key']} » en double ({$i['slug']})");
+    $check($i['key'] !== 's', "raccourci « s » réservé aux paramètres ({$i['slug']})");
+    $check(isset($i['route']), "{$i['slug']} : un raccourci exige une page");
+    $keys[$i['key']] = true;
+}
+$sc = R::shortcuts(R::navigation(['calendar'], 'member', []));
+$check(!in_array('c', array_column($sc, 0), true) && in_array('t', array_column($sc, 0), true), 'raccourci absent si le module est désactivé');
+
 // ── Entrée active ──
 $cases = [
     ['/', null, 'dashboard'], ['/wall', null, 'wall'], ['/family-wall', null, 'family-wall'], ['/family-wall/x', null, 'family-wall'],

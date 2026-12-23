@@ -26,6 +26,7 @@ use App\Models\Family;
  *   also     routes supplémentaires qui doivent activer l'entrée
  *   when     condition particulière : custody_access | vault_admin | vaultwarden | ai_ready
  *   badge    compteur affiché dans le menu : dm_unread
+ *   key      lettre du raccourci clavier « g puis lettre » (voir shortcuts())
  */
 final class ModuleRegistry
 {
@@ -42,30 +43,30 @@ final class ModuleRegistry
     ];
 
     public const ITEMS = [
-        ['slug' => 'dashboard', 'label' => 'Tableau de bord', 'icon' => '🏠', 'section' => null, 'module' => null, 'route' => '/', 'exact' => true],
+        ['slug' => 'dashboard', 'label' => 'Tableau de bord', 'icon' => '🏠', 'section' => null, 'module' => null, 'route' => '/', 'exact' => true, 'key' => 'h'],
         ['slug' => 'family-wall', 'label' => 'Écran mural', 'icon' => '📺', 'section' => null, 'module' => 'family-wall', 'route' => '/family-wall'],
         ['slug' => 'ai_assistant', 'label' => 'Assistant IA', 'icon' => '🤖', 'section' => null, 'module' => 'ai_assistant', 'action' => 'toggleAiAssistantPanel()', 'when' => 'ai_ready'],
-        ['slug' => 'calendar', 'label' => 'Calendrier', 'icon' => '📅', 'section' => 'quotidien', 'module' => 'calendar', 'route' => '/calendar'],
-        ['slug' => 'tasks', 'label' => 'Tâches & Courses', 'icon' => '✅', 'section' => 'quotidien', 'module' => 'tasks', 'route' => '/tasks'],
-        ['slug' => 'meals', 'label' => 'Repas', 'icon' => '🍽️', 'section' => 'quotidien', 'module' => 'meals', 'route' => '/meals'],
-        ['slug' => 'stock', 'label' => 'Stock frigo/congélo', 'icon' => '🧊', 'section' => 'quotidien', 'module' => 'stock', 'route' => '/stock'],
-        ['slug' => 'notes', 'label' => 'Notes', 'icon' => '🗒️', 'section' => 'quotidien', 'module' => 'notes', 'route' => '/notes'],
-        ['slug' => 'wall', 'label' => 'Mur familial', 'icon' => '📸', 'section' => 'echanges', 'module' => 'wall', 'route' => '/wall'],
-        ['slug' => 'messages', 'label' => 'Messages privés', 'icon' => '✉️', 'section' => 'echanges', 'module' => 'wall', 'route' => '/messages', 'badge' => 'dm_unread'],
+        ['slug' => 'calendar', 'label' => 'Calendrier', 'icon' => '📅', 'section' => 'quotidien', 'module' => 'calendar', 'route' => '/calendar', 'key' => 'c'],
+        ['slug' => 'tasks', 'label' => 'Tâches & Courses', 'icon' => '✅', 'section' => 'quotidien', 'module' => 'tasks', 'route' => '/tasks', 'key' => 't'],
+        ['slug' => 'meals', 'label' => 'Repas', 'icon' => '🍽️', 'section' => 'quotidien', 'module' => 'meals', 'route' => '/meals', 'key' => 'r'],
+        ['slug' => 'stock', 'label' => 'Stock frigo/congélo', 'icon' => '🧊', 'section' => 'quotidien', 'module' => 'stock', 'route' => '/stock', 'key' => 'k'],
+        ['slug' => 'notes', 'label' => 'Notes', 'icon' => '🗒️', 'section' => 'quotidien', 'module' => 'notes', 'route' => '/notes', 'key' => 'n'],
+        ['slug' => 'wall', 'label' => 'Mur familial', 'icon' => '📸', 'section' => 'echanges', 'module' => 'wall', 'route' => '/wall', 'key' => 'w'],
+        ['slug' => 'messages', 'label' => 'Messages privés', 'icon' => '✉️', 'section' => 'echanges', 'module' => 'wall', 'route' => '/messages', 'badge' => 'dm_unread', 'key' => 'm'],
         ['slug' => 'chat', 'label' => 'Chat familial', 'icon' => '💬', 'section' => 'echanges', 'module' => 'chat', 'route' => '/chat'],
-        ['slug' => 'contacts', 'label' => 'Répertoire', 'icon' => '📒', 'section' => 'echanges', 'module' => 'contacts', 'route' => '/contacts'],
+        ['slug' => 'contacts', 'label' => 'Répertoire', 'icon' => '📒', 'section' => 'echanges', 'module' => 'contacts', 'route' => '/contacts', 'key' => 'o'],
         ['slug' => 'links', 'label' => 'Portail de liens', 'icon' => '🔗', 'section' => 'echanges', 'module' => 'links', 'route' => '/links'],
-        ['slug' => 'albums', 'label' => 'Albums photo', 'icon' => '🖼️', 'section' => 'souvenirs', 'module' => 'albums', 'route' => '/albums'],
+        ['slug' => 'albums', 'label' => 'Albums photo', 'icon' => '🖼️', 'section' => 'souvenirs', 'module' => 'albums', 'route' => '/albums', 'key' => 'a'],
         ['slug' => 'annual_recap', 'label' => 'Récap annuel', 'icon' => '🎞️', 'section' => 'souvenirs', 'module' => 'albums', 'route' => '/annual-recap'],
         ['slug' => 'wishlist', 'label' => 'Liste de cadeaux', 'icon' => '🎁', 'section' => 'souvenirs', 'module' => 'wishlist', 'route' => '/wishlist'],
         ['slug' => 'polls', 'label' => 'Sondages', 'icon' => '🗳️', 'section' => 'souvenirs', 'module' => 'polls', 'route' => '/polls'],
         ['slug' => 'travels', 'label' => 'Voyages & réservations', 'icon' => '✈️', 'section' => 'souvenirs', 'module' => 'travels', 'route' => '/travels'],
-        ['slug' => 'projects', 'label' => 'Projets', 'icon' => '📋', 'section' => 'souvenirs', 'module' => 'projects', 'route' => '/projects'],
-        ['slug' => 'budget', 'label' => 'Budget', 'icon' => '💰', 'section' => 'argent', 'module' => 'budget', 'route' => '/budget'],
+        ['slug' => 'projects', 'label' => 'Projets', 'icon' => '📋', 'section' => 'souvenirs', 'module' => 'projects', 'route' => '/projects', 'key' => 'p'],
+        ['slug' => 'budget', 'label' => 'Budget', 'icon' => '💰', 'section' => 'argent', 'module' => 'budget', 'route' => '/budget', 'key' => 'b'],
         ['slug' => 'deals', 'label' => 'Bons plans', 'icon' => '🏷️', 'section' => 'argent', 'module' => 'deals', 'route' => '/deals'],
         ['slug' => 'additions', 'label' => 'Additions', 'icon' => '🧾', 'section' => 'argent', 'module' => 'additions', 'route' => '/additions'],
         ['slug' => 'loyalty_cards', 'label' => 'Cartes de fidélité', 'icon' => '💳', 'section' => 'argent', 'module' => 'loyalty_cards', 'route' => '/loyalty-cards'],
-        ['slug' => 'documents', 'label' => 'Documents', 'icon' => '🗂️', 'section' => 'argent', 'module' => 'documents', 'route' => '/documents'],
+        ['slug' => 'documents', 'label' => 'Documents', 'icon' => '🗂️', 'section' => 'argent', 'module' => 'documents', 'route' => '/documents', 'key' => 'd'],
         ['slug' => 'warranties', 'label' => 'Garanties', 'icon' => '🛡️', 'section' => 'argent', 'module' => 'warranties', 'route' => '/warranties'],
         ['slug' => 'letters', 'label' => 'Courriers', 'icon' => '✉️', 'section' => 'argent', 'module' => 'letters', 'route' => '/letters'],
         ['slug' => 'vault', 'label' => 'Coffre-fort numérique', 'icon' => '🔐', 'section' => 'argent', 'module' => 'vault', 'route' => '/vault', 'when' => 'vault_admin'],
@@ -88,6 +89,45 @@ final class ModuleRegistry
         ['slug' => 'admin_procedures', 'label' => 'Démarches admin.', 'icon' => '🪪', 'section' => 'demarches', 'module' => 'admin_procedures', 'route' => '/admin-procedures'],
         ['slug' => 'employment', 'label' => 'Suivi salarié', 'icon' => '💼', 'section' => 'demarches', 'module' => 'employment', 'route' => '/employment'],
     ];
+
+    /**
+     * Actions rapides : bouton « + Créer » de la barre du haut, palette Ctrl K, raccourci « n ». Chacune ouvre la page du
+     * module avec ?new=1 ; app.js clique alors sur le bouton marqué data-quick-add de la page (voir templates/<module>/).
+     *   slug, label, icon, module (doit être activé et permis au rôle), route (sans BASE_URL), keywords (recherche)
+     */
+    public const ACTIONS = [
+        ['slug' => 'task',     'label' => 'Ajouter une tâche',         'icon' => '✅', 'module' => 'tasks',     'route' => '/tasks?new=1',     'keywords' => 'tache todo liste courses'],
+        ['slug' => 'event',    'label' => 'Nouvel événement',          'icon' => '📅', 'module' => 'calendar',  'route' => '/calendar?new=1',  'keywords' => 'evenement rendez-vous rdv agenda calendrier'],
+        ['slug' => 'note',     'label' => 'Nouvelle note',             'icon' => '🗒️', 'module' => 'notes',     'route' => '/notes?new=1',     'keywords' => 'memo texte'],
+        ['slug' => 'expense',  'label' => 'Ajouter une dépense',       'icon' => '💰', 'module' => 'budget',    'route' => '/budget?new=1',    'keywords' => 'depense recette transaction argent budget'],
+        ['slug' => 'contact',  'label' => 'Nouveau contact',           'icon' => '📒', 'module' => 'contacts',  'route' => '/contacts?new=1',  'keywords' => 'repertoire personne telephone'],
+        ['slug' => 'document', 'label' => 'Ajouter un document',       'icon' => '🗂️', 'module' => 'documents', 'route' => '/documents?new=1', 'keywords' => 'fichier papier scan'],
+        ['slug' => 'recipe',   'label' => 'Nouvelle recette',          'icon' => '🍽️', 'module' => 'meals',     'route' => '/meals?new=1',     'keywords' => 'repas cuisine'],
+        ['slug' => 'wish',     'label' => 'Ajouter un souhait',        'icon' => '🎁', 'module' => 'wishlist',  'route' => '/wishlist?new=1',  'keywords' => 'cadeau liste envie'],
+        ['slug' => 'stock',    'label' => 'Ajouter un article au stock', 'icon' => '🧊', 'module' => 'stock',   'route' => '/stock?new=1',     'keywords' => 'frigo congelo produit'],
+    ];
+
+    /** Actions rapides utilisables par cet utilisateur (module actif, rôle non restreint). */
+    public static function actions(array $disabledModules, string $role): array
+    {
+        return array_values(array_filter(
+            self::ACTIONS,
+            fn ($a) => self::moduleEnabled($a['module'], $disabledModules, $role)
+        ));
+    }
+
+    /**
+     * Raccourcis « g puis lettre » des entrées visibles : [[lettre, libellé, route], ...]. Le raccourci n'existe que si
+     * l'entrée est visible pour l'utilisateur (module désactivé : pas de raccourci).
+     */
+    public static function shortcuts(array $nav): array
+    {
+        $out = [];
+        foreach (self::flatten($nav) as $i) {
+            if (isset($i['key'], $i['route'])) $out[] = [$i['key'], $i['label'], $i['route']];
+        }
+        return $out;
+    }
 
     /** Entrées d'une section donnée (null = hors section), dans l'ordre du menu. */
     public static function items(?string $section = null): array

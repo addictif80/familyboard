@@ -910,6 +910,7 @@ $router->post('/settings/security/alerts', [\App\Controllers\Settings\SecurityCo
 $router->post('/settings/notifications', [\App\Controllers\Settings\NotificationsController::class, 'savePreferences']);
 $router->post('/settings/push-devices/:id/delete', [\App\Controllers\Settings\NotificationsController::class, 'removePushDevice']);
 $router->post('/api/nav/favorites', [\App\Controllers\NavController::class, 'saveFavorites']);
+$router->post('/api/nav/shortcuts', [\App\Controllers\NavController::class, 'saveShortcuts']);
 $router->post('/api/nav/collapsed', [\App\Controllers\NavController::class, 'saveCollapsed']);
 $router->post('/api/preferences/theme', [\App\Controllers\Settings\AppearanceController::class, 'setTheme']);
 $router->post('/settings/consents', [\App\Controllers\Settings\PrivacyController::class, 'updateConsents']);
