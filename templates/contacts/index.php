@@ -6,17 +6,10 @@ ob_start();
 use App\Core\Ui;
 ?>
 <div class="contacts-page">
-    <div class="contacts-toolbar">
-        <div class="contacts-search-wrap">
-            <input type="text" id="contact-search" class="form-control" placeholder="🔍 Rechercher un contact…" oninput="filterContacts()">
-        </div>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-            <a href="<?= BASE_URL ?>/contacts/export.vcf" class="btn btn-secondary btn-sm" title="Exporter tous les contacts pour import sur smartphone">
-                📲 Exporter .vcf
-            </a>
-            <button class="btn btn-primary" data-quick-add onclick="openContactModal()">+ Ajouter un contact</button>
-        </div>
-    </div>
+    <?php Ui::pageHead('Répertoire', '📒', 'Les contacts de la famille, avec export vers votre smartphone',
+    '<a href="' . BASE_URL . '/contacts/export.vcf" class="btn btn-secondary" title="Exporter tous les contacts pour import sur smartphone">📲 Exporter .vcf</a>'
+    . '<button class="btn btn-primary" data-quick-add onclick="openContactModal()">+ Ajouter un contact</button>'); ?>
+    <div class="mod-search"><input type="search" id="contact-search" class="form-control" placeholder="🔍 Rechercher un contact…" aria-label="Rechercher un contact" oninput="filterContacts()"></div>
 
     <?php
         $systemContacts  = array_values(array_filter($contacts, fn($c) => !empty($c['is_system'])));

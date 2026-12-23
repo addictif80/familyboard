@@ -5,9 +5,8 @@ ob_start();
 
 use App\Core\Ui;
 ?>
-<div class="album-toolbar">
-    <button class="btn btn-primary" onclick="albumOpenCreateModal()">+ Nouvel album</button>
-</div>
+<?php Ui::pageHead('Albums photo', '🖼️', 'Vos souvenirs, partageables avec la famille ou le co-parent',
+    '<button class="btn btn-primary" data-quick-add onclick="albumOpenCreateModal()">+ Nouvel album</button>'); ?>
 
 <div class="album-grid">
     <?php foreach ($albums as $album): ?>

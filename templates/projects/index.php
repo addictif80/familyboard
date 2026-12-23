@@ -6,14 +6,10 @@ ob_start();
 use App\Core\Ui;
 ?>
 <div class="projects-container">
-    <div class="projects-header">
-        <h2>Projets familiaux</h2>
-        <div style="display:flex;gap:.5rem">
-            <button class="btn btn-secondary btn-sm" id="view-list-btn" onclick="setProjectView('list')" style="font-weight:bold">≡ Liste</button>
-            <button class="btn btn-secondary btn-sm" id="view-cal-btn" onclick="setProjectView('calendar')">📅 Calendrier</button>
-            <button class="btn btn-primary" onclick="openProjectModal()">+ Nouveau projet</button>
-        </div>
-    </div>
+    <?php Ui::pageHead('Projets familiaux', '📋', 'Travaux, voyages, grands achats : tâches, budget et matériaux au même endroit',
+    '<button class="btn btn-secondary" id="view-list-btn" onclick="setProjectView(\'list\')">≡ Liste</button>'
+    . '<button class="btn btn-secondary" id="view-cal-btn" onclick="setProjectView(\'calendar\')">📅 Calendrier</button>'
+    . '<button class="btn btn-primary" data-quick-add onclick="openProjectModal()">+ Nouveau projet</button>'); ?>
 
     <div id="proj-calendar-view" style="display:none;margin-bottom:1.5rem">
         <div class="cal-wrapper">

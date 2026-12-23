@@ -18,12 +18,9 @@ $statusLabel = [
 <div class="warranty-container">
 
     <!-- Toolbar -->
-    <div class="warranty-toolbar">
-        <div class="warranty-search-wrap">
-            <input type="search" id="warranty-search" class="warranty-search" placeholder="🔍 Rechercher…" value="<?= htmlspecialchars($search) ?>" oninput="searchWarranties(this.value)">
-        </div>
-        <button class="btn btn-primary" onclick="openWarrantyModal()">+ Ajouter une garantie</button>
-    </div>
+    <?php Ui::pageHead('Garanties', '🛡️', 'Factures, durées de garantie et échéances',
+    '<button class="btn btn-primary" data-quick-add onclick="openWarrantyModal()">+ Ajouter une garantie</button>'); ?>
+    <div class="mod-search"><input type="search" id="warranty-search" class="warranty-search" placeholder="🔍 Rechercher…" aria-label="Rechercher une garantie" value="<?= htmlspecialchars($search) ?>" oninput="searchWarranties(this.value)"></div>
 
     <!-- Expiring soon alert strip -->
     <?php if (!empty($expiringSoon)): ?>

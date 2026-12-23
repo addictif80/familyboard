@@ -11,13 +11,10 @@ use App\Core\DateHelper;
 <div class="letters-container">
 
     <!-- Toolbar -->
-    <div class="letters-toolbar">
-        <div class="letters-search-wrap">
-            <input type="text" id="letters-search" placeholder="Rechercher un courrier…" oninput="filterLetters()">
-        </div>
-        <button class="btn btn-primary" onclick="openLetterModal()">+ Nouveau courrier</button>
-        <button class="btn btn-secondary" onclick="openModal('letter-templates-modal')">📋 Modèles (<?= count($templates) ?>)</button>
-    </div>
+    <?php Ui::pageHead('Courriers', '✉️', 'Rédigez vos lettres types et gardez-en un historique',
+    '<button class="btn btn-secondary" onclick="openModal(\'letter-templates-modal\')">📋 Modèles (' . count($templates) . ')</button>'
+    . '<button class="btn btn-primary" data-quick-add onclick="openLetterModal()">+ Nouveau courrier</button>'); ?>
+    <div class="mod-search"><input type="search" id="letters-search" placeholder="🔍 Rechercher un courrier…" aria-label="Rechercher un courrier" oninput="filterLetters()"></div>
 
     <?php if (empty($family['sender_address']) || empty($family['sender_postal_city'])): ?>
     <div class="alert alert-info" style="margin-bottom:1rem">

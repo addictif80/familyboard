@@ -3559,3 +3559,5 @@ kbd {
   .mod-masterchips .lists-menu { flex-wrap: nowrap; }
   .mod-masterchips .list-item { flex-shrink: 0; }
 }
+.mod-search { margin: 0 0 1rem; }
+.mod-search input { max-width: 420px; width: 100%; }
