@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr"<?= \App\Core\SeasonTheme::htmlAttr() ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -71,6 +71,7 @@
             <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/<?= $css ?>?v=<?= APP_VERSION ?>">
         <?php endforeach; ?>
     <?php endif; ?>
+    <?= \App\Core\SeasonTheme::headTags() ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -231,7 +232,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <div class="sidebar-logo">
-                <span class="logo-icon">🏠</span>
+                <span class="logo-icon"><?= \App\Core\SeasonTheme::logo('🏠') ?></span>
                 <span class="logo-text"><?= htmlspecialchars($family['name'] ?? APP_NAME) ?></span>
             </div>
             <button class="sidebar-toggle" onclick="toggleSidebar()">✕</button>

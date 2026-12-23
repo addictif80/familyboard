@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr"<?= \App\Core\SeasonTheme::htmlAttr() ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -44,6 +44,7 @@
         .loss-box ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .4rem; font-size: .875rem; }
         [hidden] { display: none !important; }
     </style>
+    <?= \App\Core\SeasonTheme::headTags() ?>
 </head>
 <body>
 <div class="choice-wrap">

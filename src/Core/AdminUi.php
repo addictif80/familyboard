@@ -44,7 +44,7 @@ class AdminUi
         'urssaf_no_admin_email', 'urssaf_stripe_not_configured', 'announcement_invalid', 'modal_invalid',
         'newsletter_invalid', 'testimonial_invalid', 'blocked_user', 'not_found', 'wrong_password',
         'password_mismatch', 'password_short', 'invalid_email', 'invalid_code', 'username_taken', 'invalid_username', 'password_weak',
-        'password_same', 'two_factor_policy', 'invalid_role', 'last_super', 'maintenance_until_invalid', 'maintenance_write_failed', 'gdpr_invalid', 'self_action', 'policy_needs_own_2fa',
+        'password_same', 'two_factor_policy', 'invalid_role', 'last_super', 'maintenance_until_invalid', 'maintenance_write_failed', 'season_invalid', 'season_write_failed', 'gdpr_invalid', 'self_action', 'policy_needs_own_2fa',
     ];
 
     private const TEXTS = [
@@ -153,6 +153,10 @@ class AdminUi
         'invalid_code' => 'Code incorrect.',
         'maintenance_enabled' => 'Mode maintenance activé : les visiteurs voient la page de maintenance.',
         'maintenance_disabled' => 'Mode maintenance désactivé.',
+        'season_enabled' => 'Thème de saison activé : toute la plateforme est habillée.',
+        'season_disabled' => 'Thème de saison désactivé : retour au design habituel.',
+        'season_invalid' => 'Thème inconnu.',
+        'season_write_failed' => "Impossible d'écrire storage/season-theme.json : vérifiez les droits du dossier storage/.",
         'maintenance_until_invalid' => 'Fin prévue invalide (doit être dans le futur).',
         'maintenance_write_failed' => "Impossible d'écrire storage/maintenance.json : vérifiez les droits du dossier storage/.",
         'gdpr_created' => 'Demande enregistrée (échéance : un mois).',

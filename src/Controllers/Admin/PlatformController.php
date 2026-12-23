@@ -429,4 +429,27 @@ class PlatformController extends AdminBaseController
         \App\Core\AdminAudit::record('maintenance.disabled', 'Mode maintenance désactivé', 'platform');
         $this->redirect('/admin/plateforme/mode-maintenance?msg=maintenance_disabled');
     }
+
+    /** Active / désactive le thème de saison de toute la plateforme (voir App\Core\SeasonTheme). */
+    public function updateSeasonTheme(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $theme = trim((string)($_POST['theme'] ?? ''));
+        $back = '/admin/plateforme/theme-saison';
+        if ($theme === '' || $theme === 'none') {
+            \App\Core\SeasonTheme::set(null, \App\Core\AdminAuth::username());
+            \App\Core\AdminAudit::record('season.disabled', 'Thème de saison désactivé', 'platform');
+            $this->redirect($back . '?msg=season_disabled');
+            return;
+        }
+        if (!isset(\App\Core\SeasonTheme::THEMES[$theme])) { $this->redirect($back . '?error=season_invalid'); return; }
+        try {
+            \App\Core\SeasonTheme::set($theme, \App\Core\AdminAuth::username());
+        } catch (\RuntimeException $e) {
+            $this->redirect($back . '?error=season_write_failed');
+            return;
+        }
+        \App\Core\AdminAudit::record('season.enabled', 'Thème de saison activé : ' . \App\Core\SeasonTheme::THEMES[$theme][0], 'platform', null, ['theme' => $theme]);
+        $this->redirect($back . '?msg=season_enabled');
+    }
 }
