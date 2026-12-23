@@ -67,6 +67,11 @@ class AdminPageData
         return ['maintenanceState' => MaintenanceMode::state()];
     }
 
+    private function seasonTheme(): array
+    {
+        return ['seasonState' => SeasonTheme::state(), 'seasonThemes' => SeasonTheme::THEMES];
+    }
+
     private function configCheck(): array
     {
         $rows = ConfigCheck::run();

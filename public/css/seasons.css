@@ -1,0 +1,182 @@
+/* ============================================================
+   FamilyBoard — Thèmes de saison (grands événements)
+   ------------------------------------------------------------
+   Chargé après app.css seulement quand un thème est actif
+   (SeasonTheme::headTags()). Chaque thème redéfinit les tokens de
+   couleur de app.css pour le mode clair ET le mode sombre : tout le
+   site suit sans autre modification. La décoration animée
+   (#season-fx) est créée par public/js/seasons.js.
+   Sélecteurs : :root[data-season] (0,2,0) > :root (0,1,0), et
+   :root[data-season][data-theme="dark"] (0,3,0) > :root[data-theme="dark"].
+   ============================================================ */
+
+/* ================= Nouvel an : nuit profonde & or ================= */
+:root[data-season="newyear"] {
+  --primary: #2B3A8C; --primary-dark: #1E2A6B; --primary-light: #8C9BEA; --primary-soft: #E7EAFB;
+  --accent: #D4A62A; --accent-dark: #A97F0E; --accent-soft: #FBF1D3;
+  --sidebar-bg: #1C2352; --sidebar-bg-alt: #0E1230;
+  --bg: #F6F4EA; --surface-2: #FBFAF4; --card-bg-alt: #F3F1E4; --border: #E7E3CF; --border-strong: #D6D0B2;
+  --season-glow-a: rgba(212,166,42,.16); --season-glow-b: rgba(43,58,140,.12);
+}
+:root[data-season="newyear"][data-theme="dark"] {
+  --primary: #9DAAF5; --primary-dark: #7787E8; --primary-light: #C3CCFA; --primary-soft: #232A5E;
+  --accent: #F0C94D; --accent-dark: #D4A62A; --accent-soft: #3A3115;
+  --sidebar-bg: #161B45; --sidebar-bg-alt: #0A0D26;
+  --bg: #0C0F28; --surface-2: #131736; --card-bg: #181D44; --card-bg-alt: #1E2350; --border: #2D3470; --border-strong: #3D4690;
+  --season-glow-a: rgba(240,201,77,.14); --season-glow-b: rgba(120,140,255,.14);
+}
+
+/* ================= Saint-Valentin : rose & rouge ================= */
+:root[data-season="valentine"] {
+  --primary: #D6336C; --primary-dark: #B02456; --primary-light: #FF8FA8; --primary-soft: #FFE3EA;
+  --accent: #F0566F; --accent-dark: #D03A55; --accent-soft: #FFE6EA;
+  --sidebar-bg: #8A2346; --sidebar-bg-alt: #55122A;
+  --bg: #FFF4F6; --surface-2: #FFF9FA; --card-bg-alt: #FFF0F3; --border: #F7D9E0; --border-strong: #EDBFCB;
+  --season-glow-a: rgba(255,111,145,.20); --season-glow-b: rgba(214,51,108,.10);
+}
+:root[data-season="valentine"][data-theme="dark"] {
+  --primary: #FF7BA0; --primary-dark: #F0527F; --primary-light: #FFB0C6; --primary-soft: #3E1A2B;
+  --accent: #FF8FA8; --accent-dark: #F0566F; --accent-soft: #432029;
+  --sidebar-bg: #5E1A35; --sidebar-bg-alt: #34101F;
+  --bg: #1E0F17; --surface-2: #281520; --card-bg: #321A27; --card-bg-alt: #3B202F; --border: #54304A; --border-strong: #6A405C;
+  --season-glow-a: rgba(255,111,145,.16); --season-glow-b: rgba(214,51,108,.14);
+}
+
+/* ================= Pâques : pastels de printemps ================= */
+:root[data-season="easter"] {
+  --primary: #5B9E43; --primary-dark: #437F2F; --primary-light: #A5D68F; --primary-soft: #E6F4DE;
+  --accent: #F2B632; --accent-dark: #D09416; --accent-soft: #FDF1CF;
+  --sidebar-bg: #3F6F36; --sidebar-bg-alt: #264720;
+  --bg: #F7FBF0; --surface-2: #FBFDF7; --card-bg-alt: #F1F8E8; --border: #DEEBCD; --border-strong: #C8DCAF;
+  --season-glow-a: rgba(242,182,50,.18); --season-glow-b: rgba(182,140,230,.14);
+}
+:root[data-season="easter"][data-theme="dark"] {
+  --primary: #8ED173; --primary-dark: #6DBA50; --primary-light: #B7E6A4; --primary-soft: #1E3322;
+  --accent: #F5C84C; --accent-dark: #E0AC22; --accent-soft: #3A3115;
+  --sidebar-bg: #25402A; --sidebar-bg-alt: #142318;
+  --bg: #111A13; --surface-2: #17231A; --card-bg: #1C2A1F; --card-bg-alt: #223325; --border: #31483A; --border-strong: #42604C;
+  --season-glow-a: rgba(245,200,76,.12); --season-glow-b: rgba(182,140,230,.12);
+}
+
+/* ================= Halloween : orange & nuit violette ================= */
+:root[data-season="halloween"] {
+  --primary: #E86F0A; --primary-dark: #C45A00; --primary-light: #FFA454; --primary-soft: #FFEBD6;
+  --accent: #7B3FC4; --accent-dark: #5F2B9E; --accent-soft: #EEE2FB;
+  --sidebar-bg: #2E1A47; --sidebar-bg-alt: #180C29;
+  --bg: #FBF4EA; --surface-2: #FDF9F2; --card-bg-alt: #F8EEDF; --border: #EEDFC9; --border-strong: #DECAAA;
+  --season-glow-a: rgba(232,111,10,.16); --season-glow-b: rgba(123,63,196,.12);
+}
+:root[data-season="halloween"][data-theme="dark"] {
+  --primary: #FF9230; --primary-dark: #F27A0A; --primary-light: #FFB673; --primary-soft: #3E2410;
+  --accent: #A97FEA; --accent-dark: #8E5BD6; --accent-soft: #2E2050;
+  --sidebar-bg: #24123A; --sidebar-bg-alt: #120921;
+  --bg: #110A1B; --surface-2: #181026; --card-bg: #1E1430; --card-bg-alt: #261A3B; --border: #3A2858; --border-strong: #4D3873;
+  --season-glow-a: rgba(255,146,48,.12); --season-glow-b: rgba(169,127,234,.16);
+}
+
+/* ================= Noël : rouge & vert profond ================= */
+:root[data-season="christmas"] {
+  --primary: #B3202A; --primary-dark: #8F1620; --primary-light: #E8727A; --primary-soft: #FBE3E4;
+  --accent: #2E7D4F; --accent-dark: #1F5E39; --accent-soft: #DDF1E5;
+  --sidebar-bg: #1F4F34; --sidebar-bg-alt: #112F1F;
+  --bg: #F6F9F5; --surface-2: #FAFCF9; --card-bg-alt: #EFF5EE; --border: #DCE8DB; --border-strong: #C4D6C2;
+  --season-glow-a: rgba(179,32,42,.10); --season-glow-b: rgba(46,125,79,.14);
+}
+:root[data-season="christmas"][data-theme="dark"] {
+  --primary: #FF6B76; --primary-dark: #F0434F; --primary-light: #FF9AA2; --primary-soft: #3E1B1F;
+  --accent: #4CC38A; --accent-dark: #2FA870; --accent-soft: #163626;
+  --sidebar-bg: #16372A; --sidebar-bg-alt: #0A1D14;
+  --bg: #0E1913; --surface-2: #14221A; --card-bg: #192B20; --card-bg-alt: #1F3427; --border: #2F4A39; --border-strong: #3F6049;
+  --season-glow-a: rgba(255,107,118,.10); --season-glow-b: rgba(76,195,138,.14);
+}
+
+/* ---------- Ambiance : halos de couleur fixes derrière le contenu ---------- */
+:root[data-season] body {
+  background-image:
+    radial-gradient(60vmax 40vmax at 8% -6%, var(--season-glow-a), transparent 70%),
+    radial-gradient(55vmax 40vmax at 100% 105%, var(--season-glow-b), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* ============================================================
+   Décoration globale (#season-fx, créé par seasons.js)
+   Toujours au-dessus de tout, jamais cliquable.
+   ============================================================ */
+#season-fx {
+  position: fixed; inset: 0; z-index: 2147483000;
+  pointer-events: none; overflow: hidden;
+}
+
+/* ---------- Frise suspendue en haut ---------- */
+.season-band { position: absolute; top: 0; left: 0; right: 0; height: 44px; }
+.season-band::before { /* le fil */
+  content: ""; position: absolute; top: 3px; left: 0; right: 0; height: 2px;
+  background: color-mix(in srgb, var(--primary, #888) 55%, transparent);
+  box-shadow: 0 1px 3px rgba(0,0,0,.18);
+}
+.season-band-item {
+  position: absolute; top: 3px; font-size: 20px; line-height: 1;
+  transform-origin: 50% 0;
+  animation: seasonSwing 3.6s ease-in-out infinite;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
+  padding-top: var(--drop, 8px);
+}
+.season-band-item::before { /* petite ficelle jusqu'au fil */
+  content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: var(--drop, 8px);
+  background: color-mix(in srgb, var(--primary, #888) 55%, transparent);
+}
+.season-lights .season-band-item {
+  font-size: 15px;
+  animation: seasonSwing 3.6s ease-in-out infinite, seasonTwinkle 1.8s ease-in-out infinite;
+}
+.season-lights .season-band-item:nth-child(odd)  { animation-duration: 3.6s, 1.5s; }
+.season-lights .season-band-item:nth-child(3n)   { animation-duration: 3.6s, 2.3s; }
+.season-lights .season-band-item { filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+
+@keyframes seasonSwing {
+  0%, 100% { transform: rotate(-7deg); }
+  50%      { transform: rotate(7deg); }
+}
+@keyframes seasonTwinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .35; }
+}
+
+/* ---------- Particules ---------- */
+.season-p {
+  position: absolute; top: 0; line-height: 1; will-change: transform;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.18));
+}
+.season-fall  { animation: seasonFall  var(--dur, 14s) linear infinite; }
+.season-rise  { animation: seasonRise  var(--dur, 16s) linear infinite; top: auto; bottom: 0; }
+.season-drift { left: 0; animation: seasonDrift var(--dur, 20s) linear infinite; }
+
+@keyframes seasonFall {
+  0%   { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+  25%  { transform: translate3d(var(--sway, 30px), 28vh, 0) rotate(90deg); }
+  50%  { transform: translate3d(calc(var(--sway, 30px) * -1), 56vh, 0) rotate(180deg); }
+  75%  { transform: translate3d(var(--sway, 30px), 84vh, 0) rotate(270deg); }
+  100% { transform: translate3d(0, 108vh, 0) rotate(360deg); }
+}
+@keyframes seasonRise {
+  0%   { transform: translate3d(0, 8vh, 0) scale(.8); }
+  50%  { transform: translate3d(var(--sway, 30px), -50vh, 0) scale(1.1); }
+  100% { transform: translate3d(calc(var(--sway, 30px) * -1), -108vh, 0) scale(.9); }
+}
+@keyframes seasonDrift {
+  0%   { transform: translate3d(-10vw, 0, 0); }
+  25%  { transform: translate3d(22vw, calc(var(--amp, 40px) * -1), 0); }
+  50%  { transform: translate3d(50vw, var(--amp, 40px), 0); }
+  75%  { transform: translate3d(78vw, calc(var(--amp, 40px) * -1), 0); }
+  100% { transform: translate3d(110vw, 0, 0); }
+}
+
+/* ---------- Mouvement réduit : tout reste affiché mais immobile ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .season-band-item, .season-p { animation: none !important; }
+}
+#season-fx.is-still .season-band-item, #season-fx.is-still .season-p { animation: none !important; }
+#season-fx.is-still .season-rise { bottom: auto; }
+
+/* ---------- Impression : pas de décoration ---------- */
+@media print { #season-fx { display: none !important; } }

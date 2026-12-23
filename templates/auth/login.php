@@ -4,7 +4,7 @@ ob_start();
 ?>
 <div class="auth-card">
     <div class="auth-logo">
-        <span class="logo-big">🏠</span>
+        <span class="logo-big"><?= \App\Core\SeasonTheme::logo('🏠') ?></span>
         <h1><?= APP_NAME ?></h1>
         <p>Votre espace famille partagé</p>
     </div>

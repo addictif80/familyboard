@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr"<?= \App\Core\SeasonTheme::htmlAttr() ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -148,6 +148,7 @@
             h1 { font-size: 1.36rem; }
         }
     </style>
+    <?= \App\Core\SeasonTheme::headTags() ?>
 </head>
 <body>
 

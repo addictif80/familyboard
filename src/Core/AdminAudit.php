@@ -47,7 +47,7 @@ class AdminAudit
         'replyTicket' => 'Réponse à un ticket', 'closeTicket' => 'Clôture d\'un ticket', 'reopenTicket' => 'Réouverture d\'un ticket',
         'publishTicketFix' => 'Publication d\'un correctif IA', 'updateLegalContent' => 'Modification d\'un texte légal',
         'updateProfile' => 'Modification du profil administrateur', 'exportFamilyData' => 'Export RGPD d\'une famille',
-        'updateMaintenanceMode' => 'Mode maintenance', 'runCheck' => 'Test d\'une intégration',
+        'updateMaintenanceMode' => 'Mode maintenance', 'updateSeasonTheme' => 'Thème de saison', 'runCheck' => 'Test d\'une intégration',
     ];
 
     /** @param array|null $actor remplace le compte courant (connexion, bootstrap : pas encore de session) */

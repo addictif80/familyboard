@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr"<?= \App\Core\SeasonTheme::htmlAttr() ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +20,7 @@
     <meta name="theme-color" content="#232A3D">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/app.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/landing.css?v=<?= APP_VERSION ?>">
+    <?= \App\Core\SeasonTheme::headTags() ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
@@ -28,7 +29,7 @@
 
     <nav class="landing-nav">
         <div class="landing-logo">
-            <span class="logo-icon">🏠</span>
+            <span class="logo-icon"><?= \App\Core\SeasonTheme::logo('🏠') ?></span>
             <span><?= APP_NAME ?></span>
         </div>
         <div class="landing-nav-actions">

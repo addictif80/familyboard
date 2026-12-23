@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr"<?= \App\Core\SeasonTheme::htmlAttr() ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Compte bloqué — FamilyBoard</title>
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/app.css?v=<?= APP_VERSION ?>">
+    <?= \App\Core\SeasonTheme::headTags() ?>
 </head>
 <body>
 <div class="auth-wrapper">

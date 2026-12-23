@@ -82,6 +82,7 @@ class AdminPages
                 'maintenance'      => ['title' => 'Maintenance', 'desc' => 'Opérations ponctuelles : rattrapage, migrations, resynchronisations', 'template' => 'maintenance', 'data' => ['maintenance']],
                 'taches-planifiees'=> ['title' => 'Tâches planifiées', 'desc' => 'Ce que cron.php a fait, quand, en combien de temps, avec quelles erreurs', 'template' => 'cron-jobs', 'data' => ['cronJobs']],
                 'mode-maintenance' => ['title' => 'Mode maintenance', 'desc' => 'Fermer temporairement le site aux visiteurs', 'template' => 'maintenance-mode', 'data' => ['maintenanceMode']],
+                'theme-saison'     => ['title' => 'Thème de saison', 'desc' => 'Habiller toute la plateforme pour un événement (Noël, Halloween…)', 'template' => 'season-theme', 'data' => ['seasonTheme']],
                 'verification'     => ['title' => 'Vérification de configuration', 'desc' => 'Réglages manquants ou dangereux, avec la marche à suivre', 'template' => 'config-check', 'data' => ['configCheck']],
                 'mises-a-jour'     => ['title' => 'Mises à jour', 'desc' => 'Déployer les derniers commits du dépôt', 'template' => 'updates', 'data' => []],
             ]],

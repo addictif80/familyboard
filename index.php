@@ -743,6 +743,7 @@ $router->post('/admin/onemin', [\App\Controllers\Admin\IntegrationsController::c
 $router->post('/admin/onemin/test', [\App\Controllers\Admin\IntegrationsController::class, 'testOneMinConnection']);
 $router->get('/admin/platform/operations/:id', [\App\Controllers\Admin\PlatformController::class, 'viewOperation']);
 $router->post('/admin/integrations/check/:key', [\App\Controllers\Admin\IntegrationsController::class, 'runCheck']);
+$router->post('/admin/season-theme', [\App\Controllers\Admin\PlatformController::class, 'updateSeasonTheme']);
 $router->post('/admin/maintenance-mode', [\App\Controllers\Admin\PlatformController::class, 'updateMaintenanceMode']);
 $router->post('/admin/families/:id/export', [\App\Controllers\Admin\ClientsController::class, 'exportFamilyData']);
 $router->post('/admin/gdpr', [\App\Controllers\Admin\GdprController::class, 'create']);

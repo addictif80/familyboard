@@ -5,7 +5,7 @@
 $kioskToken = $params['token'] ?? '';
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr"<?= \App\Core\SeasonTheme::htmlAttr() ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -33,6 +33,7 @@ $kioskToken = $params['token'] ?? '';
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/app.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/kiosk.css?v=<?= APP_VERSION ?>">
+    <?= \App\Core\SeasonTheme::headTags() ?>
 </head>
 <body class="kiosk-body">
 
