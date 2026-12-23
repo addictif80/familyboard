@@ -7,7 +7,7 @@ use App\Core\Ui;
 ?>
 <?php Ui::pageStart('Récap annuel', '🎞️'); ?>
     <div class="card settings-section" style="max-width:560px">
-        <p style="color:var(--text-muted)">
+        <p class="u-muted">
             Générez un diaporama PowerPoint (.pptx) qui résume l'année de la famille : calendrier,
             tâches, budget, photos marquantes du mur familial et anniversaires. Tout est généré
             directement dans votre navigateur — rien n'est envoyé ailleurs que votre propre

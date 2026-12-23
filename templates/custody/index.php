@@ -39,14 +39,14 @@ use App\Core\Ui;
 
     <?php if (!empty($handoffChecklists)): ?>
     <?php $scheduleById = array_column($schedules, null, 'id'); ?>
-    <div class="card settings-section" style="margin-bottom:1rem" id="custody-checklist-card">
+    <div class="card settings-section u-mb-md" id="custody-checklist-card">
         <h3>📋 À ne pas oublier — transfert du jour</h3>
         <?php foreach ($handoffChecklists as $scheduleId => $checklistItems): ?>
         <?php $sched = $scheduleById[$scheduleId] ?? null; if (!$sched) continue; ?>
-        <div style="margin-bottom:1rem">
+        <div class="u-mb-md">
             <div style="font-weight:600;margin-bottom:.4rem">👶 <?= htmlspecialchars($sched['child_name']) ?></div>
             <?php if (empty($checklistItems)): ?>
-                <p style="color:var(--text-muted);font-size:.85rem">Aucun élément de checklist défini.</p>
+                <p class="u-muted-sm">Aucun élément de checklist défini.</p>
             <?php else: ?>
             <div class="custody-checklist-items">
                 <?php foreach ($checklistItems as $ci): ?>
@@ -62,7 +62,7 @@ use App\Core\Ui;
         </div>
         <?php endforeach; ?>
         <div style="display:flex;gap:.4rem;margin-top:.5rem">
-            <input type="text" id="custody-checklist-new-label" placeholder="Ex : Cartable, doudou, médicaments…" style="flex:1">
+            <input type="text" id="custody-checklist-new-label" placeholder="Ex : Cartable, doudou, médicaments…" class="u-flex-1">
             <select id="custody-checklist-new-schedule">
                 <option value="">Tous les enfants</option>
                 <?php foreach ($schedules as $s): ?>
@@ -222,7 +222,7 @@ use App\Core\Ui;
                 </div>
             </div>
 <?php Ui::wizardStep('Une note ?', 'Optionnel.', 'Notes'); ?>
-<div class="form-group" style="margin-top:.75rem">
+<div class="form-group u-mt-md">
                 <label for="schedule-notes">Notes</label>
                 <textarea id="schedule-notes" rows="2" data-recap="Notes"></textarea>
             </div>
@@ -350,7 +350,7 @@ use App\Core\Ui;
 <input type="hidden" id="vacation-schedule-id">
 <input type="hidden" id="vacation-id">
 <?php Ui::wizardStep('Quelle période de vacances ?', 'Un libellé et les dates.', 'Période'); ?>
-<div id="vacation-list" style="margin-bottom:1rem"></div>
+<div id="vacation-list" class="u-mb-md"></div>
 <hr class="divider">
 <p class="section-label">Ajouter une période</p>
 <div class="form-group">

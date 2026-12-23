@@ -8,7 +8,7 @@ use App\Core\Ui;
 <?php if (empty($schedules)): ?>
     <div class="card" style="padding:1.5rem">
         <h3>Aucun accès configuré</h3>
-        <p style="color:var(--text-muted)">Vous n'avez pour l'instant accès à aucun planning de garde partagée.</p>
+        <p class="u-muted">Vous n'avez pour l'instant accès à aucun planning de garde partagée.</p>
     </div>
 <?php else: ?>
 
@@ -62,7 +62,7 @@ use App\Core\Ui;
 <div class="coparent-panel active" id="cp-panel-calendar">
     <div class="card" style="padding:1.25rem;margin-bottom:1rem">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
-            <h3 style="margin:0">Prochains jours de garde</h3>
+            <h3 class="u-m-0">Prochains jours de garde</h3>
             <button class="btn btn-primary btn-sm" onclick="cpOpenProposalModal()">Proposer des jours</button>
         </div>
         <div id="cp-custody-list"><div class="skel skel-text" aria-hidden="true" style="width:85%"></div><div class="skel skel-text" aria-hidden="true" style="width:65%"></div><div class="skel skel-text" aria-hidden="true" style="width:75%"></div></div>
@@ -73,7 +73,7 @@ use App\Core\Ui;
     <div class="card" style="padding:1.25rem">
         <div id="cp-journal-list" style="display:flex;flex-direction:column;gap:.6rem;max-height:400px;overflow-y:auto;margin-bottom:1rem"></div>
         <div style="display:flex;gap:.5rem;align-items:center">
-            <input type="text" id="cp-journal-input" placeholder="Écrire un message…" style="flex:1" onkeydown="if(event.key==='Enter')cpSendJournal()">
+            <input type="text" id="cp-journal-input" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')cpSendJournal()" class="u-flex-1">
             <span class="voice-record-timer" id="cp-voice-timer"></span>
             <button type="button" class="voice-record-btn" id="cp-voice-btn" title="Message vocal">🎤</button>
             <button class="btn btn-primary" onclick="cpSendJournal()">Envoyer</button>
@@ -83,7 +83,7 @@ use App\Core\Ui;
 
 <div class="coparent-panel" id="cp-panel-albums">
     <div class="card" style="padding:1.25rem">
-        <h3 style="margin-top:0">Albums partagés</h3>
+        <h3 class="u-mt-0">Albums partagés</h3>
         <p style="color:var(--text-muted);font-size:.8rem;margin-top:-.5rem;margin-bottom:1rem">
             Vous pouvez ajouter vos propres photos aux albums partagés ci-dessous, et voir celles ajoutées par l'autre parent.
         </p>
@@ -93,7 +93,7 @@ use App\Core\Ui;
 
 <div class="coparent-panel" id="cp-panel-documents">
     <div class="card" style="padding:1.25rem;margin-bottom:1rem">
-        <h3 style="margin-top:0">Ajouter un document</h3>
+        <h3 class="u-mt-0">Ajouter un document</h3>
         <div class="form-row">
             <div class="form-group flex-2">
                 <label>Titre</label>
@@ -107,32 +107,32 @@ use App\Core\Ui;
         <button class="btn btn-primary btn-sm" onclick="cpUploadDocument()">Envoyer</button>
     </div>
     <div class="card" style="padding:1.25rem">
-        <h3 style="margin-top:0">Documents</h3>
+        <h3 class="u-mt-0">Documents</h3>
         <div id="cp-documents-list"><div class="skel skel-text" aria-hidden="true" style="width:80%"></div><div class="skel skel-text" aria-hidden="true" style="width:60%"></div></div>
     </div>
 </div>
 
 <div class="coparent-panel" id="cp-panel-health">
     <div class="card" style="padding:1.25rem;margin-bottom:1rem">
-        <h3 style="margin-top:0">Carnet de santé</h3>
+        <h3 class="u-mt-0">Carnet de santé</h3>
         <p style="color:var(--text-muted);font-size:.8rem;margin-top:-.5rem;margin-bottom:1rem">
             Seules les entrées explicitement partagées par l'administrateur de la famille apparaissent ici.
         </p>
         <div id="cp-health-entries-list"><div class="skel skel-text" aria-hidden="true" style="width:80%"></div><div class="skel skel-text" aria-hidden="true" style="width:60%"></div></div>
     </div>
     <div class="card" style="padding:1.25rem;margin-bottom:1rem">
-        <h3 style="margin-top:0">Médecins</h3>
+        <h3 class="u-mt-0">Médecins</h3>
         <div id="cp-health-doctors-list"><div class="skel skel-text" aria-hidden="true" style="width:70%"></div></div>
     </div>
     <div class="card" style="padding:1.25rem">
-        <h3 style="margin-top:0">Contacts</h3>
+        <h3 class="u-mt-0">Contacts</h3>
         <div id="cp-health-contacts-list"><div class="skel skel-text" aria-hidden="true" style="width:70%"></div></div>
     </div>
 </div>
 
 <div class="coparent-panel" id="cp-panel-events">
     <div class="card" style="padding:1.25rem;margin-bottom:1rem">
-        <h3 style="margin-top:0">Ajouter un évènement</h3>
+        <h3 class="u-mt-0">Ajouter un évènement</h3>
         <div class="form-group">
             <label>Titre</label>
             <input type="text" id="cp-event-title" placeholder="Rendez-vous médecin, sortie scolaire…">
@@ -150,14 +150,14 @@ use App\Core\Ui;
         <button class="btn btn-primary btn-sm" onclick="cpCreateEvent()">Ajouter</button>
     </div>
     <div class="card" style="padding:1.25rem">
-        <h3 style="margin-top:0">Évènements à venir</h3>
+        <h3 class="u-mt-0">Évènements à venir</h3>
         <div id="cp-events-list"><div class="skel skel-text" aria-hidden="true" style="width:85%"></div><div class="skel skel-text" aria-hidden="true" style="width:65%"></div></div>
     </div>
 </div>
 
 <div class="coparent-panel" id="cp-panel-activity">
     <div class="card" style="padding:1.25rem">
-        <h3 style="margin-top:0">Journal d'activité</h3>
+        <h3 class="u-mt-0">Journal d'activité</h3>
         <p style="color:var(--text-muted);font-size:.8rem;margin-top:-.5rem;margin-bottom:1rem">
             Historique horodaté (fuseau de la famille) et IP de toutes les actions liées à cet enfant, des deux côtés — visible par les deux parents.
         </p>
@@ -168,7 +168,7 @@ use App\Core\Ui;
 <div class="coparent-panel" id="cp-panel-links">
     <div class="card" style="padding:1.25rem;margin-bottom:1rem">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
-            <h3 style="margin:0">🔗 Liens utiles</h3>
+            <h3 class="u-m-0">🔗 Liens utiles</h3>
             <button class="btn btn-primary btn-sm" onclick="cpOpenLinkModal()">+ Proposer un lien</button>
         </div>
         <p style="color:var(--text-muted);font-size:.85rem;margin:.5rem 0 0">
@@ -227,7 +227,7 @@ use App\Core\Ui;
 
 <div class="coparent-panel" id="cp-panel-additions">
     <div class="card" style="padding:1.25rem;margin-bottom:1rem">
-        <h3 style="margin:0">🧾 Additions</h3>
+        <h3 class="u-m-0">🧾 Additions</h3>
         <p style="color:var(--text-muted);font-size:.85rem;margin:.5rem 0 0">
             Additions et cagnottes partagées avec vous, en tant qu'entité indépendante (pas au
             nom d'une famille).
@@ -238,7 +238,7 @@ use App\Core\Ui;
 
 <div class="coparent-panel" id="cp-panel-notifications">
     <div class="card" style="padding:1.25rem">
-        <h3 style="margin-top:0">🔔 Notifications push</h3>
+        <h3 class="u-mt-0">🔔 Notifications push</h3>
         <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
             Recevez une notification directement sur cet appareil (ordinateur ou mobile) dès qu'un
             évènement concerne cette garde partagée (nouveau message, document, évènement…), même
@@ -267,7 +267,7 @@ use App\Core\Ui;
             <div style="display:flex;gap:1rem;align-items:center;margin-bottom:.75rem;font-size:.85rem">
                 <span><span class="cp-legend-dot" id="cp-legend-p1"></span> <span id="cp-p1-name">Parent 1</span></span>
                 <span><span class="cp-legend-dot" id="cp-legend-p2"></span> <span id="cp-p2-name">Parent 2</span></span>
-                <span style="color:var(--text-muted)">Cliquez un jour pour alterner : vide → Parent 1 → Parent 2 → vide</span>
+                <span class="u-muted">Cliquez un jour pour alterner : vide → Parent 1 → Parent 2 → vide</span>
             </div>
             <div id="cp-proposal-grid" class="cp-proposal-grid"></div>
         </div>

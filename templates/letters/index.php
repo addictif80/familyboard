@@ -17,7 +17,7 @@ use App\Core\DateHelper;
     <div class="mod-search"><input type="search" id="letters-search" placeholder="🔍 Rechercher un courrier…" aria-label="Rechercher un courrier" oninput="filterLetters()"></div>
 
     <?php if (empty($family['sender_address']) || empty($family['sender_postal_city'])): ?>
-    <div class="alert alert-info" style="margin-bottom:1rem">
+    <div class="alert alert-info u-mb-md">
         💡 Renseignez l'<a href="<?= BASE_URL ?>/settings/famille">adresse postale du foyer</a> dans les
         paramètres famille pour qu'elle apparaisse comme expéditeur sur vos courriers.
     </div>
@@ -29,7 +29,7 @@ use App\Core\DateHelper;
             <p class="letters-empty">Aucun courrier généré pour l'instant.</p>
         <?php endif; ?>
         <?php foreach ($letters as $l): ?>
-        <div class="letter-item" data-letter-id="<?= $l['id'] ?>" data-search="<?= htmlspecialchars(mb_strtolower($l['recipient_display_name'] . ' ' . $l['subject'])) ?>" style="cursor:pointer" onclick="showLetterDetail(<?= $l['id'] ?>)">
+        <div class="letter-item u-pointer" data-letter-id="<?= $l['id'] ?>" data-search="<?= htmlspecialchars(mb_strtolower($l['recipient_display_name'] . ' ' . $l['subject'])) ?>" onclick="showLetterDetail(<?= $l['id'] ?>)">
             <div class="letter-item-main">
                 <div class="letter-item-date"><?= DateHelper::format($l['letter_date'], 'd/m/Y') ?></div>
                 <div class="letter-item-info">
@@ -55,8 +55,8 @@ use App\Core\DateHelper;
 <?php Ui::wizardStep('Partir d\'un modèle ?', 'Chargez un modèle existant, ou sauvegardez celui-ci pour plus tard.', 'Modèle'); ?>
 <div class="form-group flex-2">
                     <label>Charger un modèle</label>
-                    <div style="display:flex;gap:.4rem">
-                        <select id="lm-template-select" style="flex:1" data-recap="Charger un modèle">
+                    <div class="u-row-gap">
+                        <select id="lm-template-select" data-recap="Charger un modèle" class="u-flex-1">
                             <option value="">-- Choisir un modèle --</option>
                             <?php foreach ($templates as $t): ?>
                             <option value="<?= $t['id'] ?>"><?= htmlspecialchars($t['name']) ?></option>
@@ -67,8 +67,8 @@ use App\Core\DateHelper;
                 </div>
 <div class="form-group flex-2">
                     <label>Sauvegarder comme modèle</label>
-                    <div style="display:flex;gap:.4rem">
-                        <input type="text" id="lm-template-name" placeholder="Nom du modèle…" style="flex:1" data-recap="Sauvegarder comme modèle">
+                    <div class="u-row-gap">
+                        <input type="text" id="lm-template-name" placeholder="Nom du modèle…" data-recap="Sauvegarder comme modèle" class="u-flex-1">
                         <button type="button" class="btn btn-secondary btn-sm" onclick="saveLetterTemplate()">Sauver</button>
                     </div>
                 </div>
@@ -124,7 +124,7 @@ use App\Core\DateHelper;
             </div>
 <div class="form-group">
                 <div class="letter-variables-header">
-                    <label style="margin:0">Variables dynamiques</label>
+                    <label class="u-m-0">Variables dynamiques</label>
                     <button type="button" class="btn-chip" onclick="addLetterVariableRow()">+ Ajouter une variable</button>
                 </div>
                 <p class="letter-variables-help">
@@ -165,7 +165,7 @@ use App\Core\DateHelper;
         </div>
         <div class="modal-body">
             <?php if (empty($templates)): ?>
-                <p style="color:var(--text-muted);font-size:.85rem">Aucun modèle enregistré. Créez-en un depuis le formulaire d'un courrier.</p>
+                <p class="u-muted-sm">Aucun modèle enregistré. Créez-en un depuis le formulaire d'un courrier.</p>
             <?php else: ?>
             <?php foreach ($templates as $t): ?>
             <div class="member-item">

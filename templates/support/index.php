@@ -8,7 +8,7 @@ use App\Core\Ui;
 <div class="support-page">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem">
         <div>
-            <h2 style="margin:0">🎫 Tickets de support</h2>
+            <h2 class="u-m-0">🎫 Tickets de support</h2>
             <p style="color:var(--text-muted);font-size:.85rem;margin:.25rem 0 0">Contactez l'administrateur pour toute question ou problème.</p>
         </div>
         <button class="btn btn-primary" onclick="openModal('new-ticket-modal')">+ Nouveau ticket</button>

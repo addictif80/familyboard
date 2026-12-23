@@ -92,11 +92,11 @@ use App\Core\Ui;
         </div>
         <div class="modal-body">
             <input type="hidden" id="album-share-id">
-            <p style="color:var(--text-muted);font-size:.85rem">Le co-parent ayant accès au planning de garde sélectionné pourra voir cet album et y ajouter ses propres photos (il ne pourra pas les modifier ni les supprimer).</p>
+            <p class="u-muted-sm">Le co-parent ayant accès au planning de garde sélectionné pourra voir cet album et y ajouter ses propres photos (il ne pourra pas les modifier ni les supprimer).</p>
             <div class="form-group">
                 <label>Enfant(s)</label>
                 <?php if (empty($schedules)): ?>
-                    <p style="color:var(--text-muted);font-size:.85rem">Aucun planning de garde configuré pour l'instant.</p>
+                    <p class="u-muted-sm">Aucun planning de garde configuré pour l'instant.</p>
                 <?php endif; ?>
                 <?php foreach ($schedules as $s): ?>
                     <label class="radio-option">
@@ -122,7 +122,7 @@ use App\Core\Ui;
         </div>
         <div class="modal-body">
             <input type="hidden" id="album-public-link-album-id">
-            <p style="color:var(--text-muted);font-size:.85rem">Toute personne disposant de ce lien peut voir les photos de l'album, sans avoir de compte FamilyBoard. Vous pouvez l'autoriser à ajouter ses propres photos.</p>
+            <p class="u-muted-sm">Toute personne disposant de ce lien peut voir les photos de l'album, sans avoir de compte FamilyBoard. Vous pouvez l'autoriser à ajouter ses propres photos.</p>
 
             <div id="album-public-link-inactive">
                 <div class="form-group album-public-link-checkbox">
@@ -135,7 +135,7 @@ use App\Core\Ui;
                 <div class="form-group">
                     <label>Lien à partager</label>
                     <div style="display:flex;gap:.5rem">
-                        <input type="text" id="album-public-link-url" readonly style="flex:1">
+                        <input type="text" id="album-public-link-url" readonly class="u-flex-1">
                         <button class="btn btn-secondary btn-sm" onclick="albumCopyPublicLink()">Copier</button>
                     </div>
                 </div>

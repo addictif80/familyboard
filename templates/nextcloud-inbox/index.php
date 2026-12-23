@@ -24,7 +24,7 @@ use App\Core\Ui;
             <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem">
                 <div>
                     <strong>📄 <?= htmlspecialchars($f['original_name']) ?></strong>
-                    <div style="font-size:.8rem;color:var(--text-muted)">
+                    <div class="u-muted-xs">
                         <?= \App\Core\PlatformHealth::formatBytes((int)$f['size_bytes']) ?>
                         · déposé par <?= htmlspecialchars($f['uploader_name'] ?? 'quelqu\'un (non identifié)') ?>
                         · <?= \App\Core\DateHelper::fromUtc($f['discovered_at'], 'd/m/Y H:i') ?>
@@ -33,7 +33,7 @@ use App\Core\Ui;
                 <button class="btn btn-secondary btn-sm" onclick="ncinboxDismiss(<?= (int)$f['id'] ?>)">Ignorer</button>
             </div>
 
-            <div class="form-row" style="margin-top:.75rem">
+            <div class="form-row u-mt-md">
                 <div class="form-group">
                     <label>Rattacher à</label>
                     <select id="ncinbox-module-<?= (int)$f['id'] ?>" onchange="ncinboxToggleFields(<?= (int)$f['id'] ?>)">
@@ -68,7 +68,7 @@ use App\Core\Ui;
             <?php if (empty($students)): ?><p class="form-hint ncinbox-field-school" style="display:none;color:var(--danger)">Aucun élève enregistré dans le module Scolaire.</p><?php endif; ?>
             <?php if (empty($disputes)): ?><p class="form-hint ncinbox-field-disputes" style="display:none;color:var(--danger)">Aucun litige enregistré.</p><?php endif; ?>
 
-            <button class="btn btn-primary btn-sm ncinbox-attach-btn" style="margin-top:.5rem" onclick="ncinboxAttach(<?= (int)$f['id'] ?>)">Rattacher</button>
+            <button class="btn btn-primary btn-sm ncinbox-attach-btn u-mt-sm" onclick="ncinboxAttach(<?= (int)$f['id'] ?>)">Rattacher</button>
         </div>
         <?php endforeach; ?>
     </div>

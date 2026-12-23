@@ -43,7 +43,7 @@ use App\Core\Ui;
     <?php endif; ?>
 
     <!-- Calendrier du projet -->
-    <div class="card" style="margin-top:1rem">
+    <div class="card u-mt-lg">
         <div class="card-header">
             <h3>📅 Calendrier du projet</h3>
             <div style="display:flex;gap:.5rem;align-items:center">
@@ -120,12 +120,12 @@ use App\Core\Ui;
     $matTotal    = array_sum(array_map(fn($m) => ($m['price'] ?? 0) * ($m['quantity'] ?? 1), $materials));
     $matPurchased = count(array_filter($materials, fn($m) => $m['is_purchased']));
     ?>
-    <div class="card" style="margin-top:1rem">
+    <div class="card u-mt-lg">
         <div class="card-header">
             <h3>🔩 Matériaux à acheter</h3>
             <div style="display:flex;align-items:center;gap:.75rem">
                 <?php if (!empty($materials)): ?>
-                    <span style="font-size:.8rem;color:var(--text-muted)"><?= $matPurchased ?>/<?= count($materials) ?> acheté<?= count($materials) > 1 ? 's' : '' ?><?php if ($matTotal > 0): ?> · <strong><?= number_format($matTotal, 2, ',', ' ') ?> €</strong> estimé<?php endif; ?></span>
+                    <span class="u-muted-xs"><?= $matPurchased ?>/<?= count($materials) ?> acheté<?= count($materials) > 1 ? 's' : '' ?><?php if ($matTotal > 0): ?> · <strong><?= number_format($matTotal, 2, ',', ' ') ?> €</strong> estimé<?php endif; ?></span>
                 <?php endif; ?>
                 <button class="btn btn-secondary btn-sm" onclick="openMaterialModal()">+ Matériau</button>
             </div>
@@ -157,7 +157,7 @@ use App\Core\Ui;
                     <span class="mat-price"><?= number_format((float)$mat['price'], 2, ',', ' ') ?> €<small>/u</small></span>
                     <span class="mat-total"><?= number_format((float)$mat['price'] * (float)$mat['quantity'], 2, ',', ' ') ?> €</span>
                 <?php else: ?>
-                    <span class="mat-price" style="color:var(--text-muted)">—</span>
+                    <span class="mat-price u-muted">—</span>
                     <span class="mat-total"></span>
                 <?php endif; ?>
                 <div class="mat-actions">

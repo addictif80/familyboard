@@ -12,7 +12,7 @@ use App\Core\Ui;
 </p>
 
 <div class="card settings-section">
-    <h3 style="margin-top:0">Conversation</h3>
+    <h3 class="u-mt-0">Conversation</h3>
     <div id="ai-history-messages" style="display:flex;flex-direction:column;gap:.5rem;max-height:500px;overflow-y:auto">
         <?php foreach ($messages as $msg): ?>
             <?php $isAssistant = $msg['role'] === 'assistant'; ?>
@@ -35,8 +35,8 @@ use App\Core\Ui;
     </div>
 </div>
 
-<div class="card settings-section" style="margin-top:1rem">
-    <h3 style="margin-top:0">📋 Actions effectuées</h3>
+<div class="card settings-section u-mt-lg">
+    <h3 class="u-mt-0">📋 Actions effectuées</h3>
     <table class="admin-table">
         <thead><tr><th>Action</th><th>Demandée par</th><th>Date</th></tr></thead>
         <tbody>

@@ -133,7 +133,7 @@ Ui::pageEnd();
             <h3>Partager le dossier</h3>
             <button onclick="closeModal('share-dispute-modal')">✕</button>
         </div>
-        <div class="modal-body" style="text-align:center">
+        <div class="modal-body u-center">
             <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
                 Toute personne avec ce lien peut consulter les détails et pièces jointes de ce
                 dossier en lecture seule, sans compte — chaque ouverture est journalisée

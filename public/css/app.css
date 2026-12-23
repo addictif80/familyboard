@@ -3568,3 +3568,35 @@ kbd {
 .mod-week-label { font-family: var(--font-display); font-weight: 600; margin-bottom: .5rem; }
 .mod-panel-card .member-item, .mod-page .member-item { padding: .6rem .2rem; border-bottom: 1px solid var(--border); }
 .mod-page .member-item:last-child { border-bottom: 0; }
+.mod-masterchips-noadd .tasks-sidebar-header { display: none; }
+.mod-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; padding: .6rem 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+.mod-row:last-child { border-bottom: 0; }
+.mod-list { display: flex; flex-direction: column; }
+.mod-subtitle { margin: 1.25rem 0 .35rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); }
+.mod-raised { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; margin: .2rem 0 .8rem; }
+.mod-raised-value { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; }
+.mod-progress { flex-basis: 100%; height: 10px; border-radius: 99px; background: var(--card-bg-alt); overflow: hidden; }
+.mod-progress-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--primary), var(--accent)); }
+.u-right { text-align: right; }
+.u-fs-85 { font-size: .85rem; }
+.u-row-wrap-c { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.mod-thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; margin-bottom: .4rem; }
+.badge.badge-ok { background: var(--success-bg); color: var(--success-text); }
+
+/* Utilitaires issus des anciens style="" : même priorité qu'un style en ligne, pour ne rien changer au rendu */
+.u-muted-sm { color: var(--text-muted) !important; font-size: .85rem !important; }
+.u-muted-xs { color: var(--text-muted) !important; font-size: .8rem !important; }
+.u-muted { color: var(--text-muted) !important; }
+.u-mt-0 { margin-top: 0 !important; }
+.u-mb-md { margin-bottom: 1rem !important; }
+.u-mb-lg { margin-bottom: 1.25rem !important; }
+.u-mt-lg { margin-top: 1rem !important; }
+.u-mt-md { margin-top: .75rem !important; }
+.u-mt-sm { margin-top: .5rem !important; }
+.u-m-0 { margin: 0 !important; }
+.u-pointer { cursor: pointer !important; }
+.u-right { text-align: right !important; }
+.u-center { text-align: center !important; }
+.u-flex-1 { flex: 1 !important; }
+.u-danger { color: var(--danger) !important; }
+.u-fs-85 { font-size: .85rem !important; }

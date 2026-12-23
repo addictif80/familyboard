@@ -124,7 +124,7 @@ function _linkCard(array $l, bool $isAdmin, bool $showStatus): string
 <div class="form-group">
                 <label for="link-title">Titre</label>
                 <input type="text" id="link-title" placeholder="Portail de l'école, mutuelle..." data-recap="Titre">
-                <small style="color:var(--text-muted)">Laissez vide pour utiliser le titre détecté automatiquement.</small>
+                <small class="u-muted">Laissez vide pour utiliser le titre détecté automatiquement.</small>
             </div>
 <div class="form-group">
                 <label for="link-description">Description (optionnel)</label>

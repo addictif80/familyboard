@@ -132,7 +132,7 @@ use App\Core\Ui;
             </div>
 <?php Ui::wizardStep('Pour combien ?', 'Laissez vide pour les portions de base.', 'Convives'); ?>
 <div class="form-group">
-                <label>Convives <small style="color:var(--text-muted)">(vide = portions de base de la recette)</small></label>
+                <label>Convives <small class="u-muted">(vide = portions de base de la recette)</small></label>
                 <input type="number" id="meal-servings" min="1" placeholder="Ex : 4" data-recap="Convives (vide = portions de base de la recette)">
             </div>
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>

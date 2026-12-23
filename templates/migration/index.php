@@ -7,7 +7,7 @@ use App\Core\Ui;
 ?>
 <?php Ui::pageStart('Vous veniez de FamilyWall, 2houses ou d\'une autre app ?', '🚚'); ?>
     <div class="card settings-section" style="max-width:720px">
-        <p style="color:var(--text-muted)">
+        <p class="u-muted">
             Pas besoin de tout ressaisir à la main. Voici les trois données qu'on peut récupérer
             directement, étape par étape.
         </p>
@@ -22,7 +22,7 @@ use App\Core\Ui;
             calendrier externe (Google, Outlook...). Les nouveaux événements créés là-bas
             apparaîtront ici automatiquement.
         </p>
-        <details style="margin-bottom:1rem">
+        <details class="u-mb-md">
             <summary style="cursor:pointer;font-weight:600">Où trouver ce lien sur FamilyWall ?</summary>
             <p style="font-size:.85rem;color:var(--text-muted);margin-top:.5rem">
                 Dans l'app ou sur le site : Calendrier → icône ⚙️ (ou la flèche près du nom du
@@ -30,7 +30,7 @@ use App\Core\Ui;
                 → Copier.
             </p>
         </details>
-        <details style="margin-bottom:1rem">
+        <details class="u-mb-md">
             <summary style="cursor:pointer;font-weight:600">Où trouver ce lien sur 2houses ?</summary>
             <p style="font-size:.85rem;color:var(--text-muted);margin-top:.5rem">
                 Sur la page Agenda : « Partager mon agenda » → choisissez le calendrier (toute la

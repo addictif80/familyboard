@@ -345,7 +345,7 @@ if (!$selected) {
                         <option value="<?= $m['id'] ?>" <?= (int)($selected['linked_user_id'] ?? 0) === (int)$m['id'] ? 'selected' : '' ?>><?= htmlspecialchars($m['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <small style="color:var(--text-muted)">Le compte lié garde tous ses droits normaux, avec en plus ses notes/absences/bulletins en lecture seule.</small>
+                <small class="u-muted">Le compte lié garde tous ses droits normaux, avec en plus ses notes/absences/bulletins en lecture seule.</small>
             </div>
             <div class="form-group">
                 <label><input type="checkbox" id="link-is-coparent" onchange="toggleCoparentSelect()" <?= !empty($selected['linked_coparent_id']) ? 'checked' : '' ?>> Co-parent</label>
@@ -355,7 +355,7 @@ if (!$selected) {
                         <option value="<?= $c['id'] ?>" <?= (int)($selected['linked_coparent_id'] ?? 0) === (int)$c['id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <small style="color:var(--text-muted)">Le co-parent lié ne verra que cette fiche, en lecture seule.</small>
+                <small class="u-muted">Le co-parent lié ne verra que cette fiche, en lecture seule.</small>
             </div>
             <div class="form-group">
                 <label>Liste de tâches/courses liée</label>

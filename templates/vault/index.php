@@ -21,7 +21,7 @@ use App\Models\Vault;
             <?php $catEntries = array_values(array_filter($entries, fn($e) => $e['category'] === $slug)); ?>
             <?php if (!empty($catEntries)): ?>
                 <h3><?= $cat['icon'] ?> <?= htmlspecialchars($cat['label']) ?></h3>
-                <table class="admin-table" style="margin-bottom:1rem">
+                <table class="admin-table u-mb-md">
                     <tbody>
                     <?php foreach ($catEntries as $e): ?>
                         <tr>
@@ -55,11 +55,11 @@ use App\Models\Vault;
             <tbody>
             <?php foreach ($trustees as $t): ?>
                 <tr>
-                    <td><?= htmlspecialchars($t['name']) ?><div style="color:var(--text-muted);font-size:.8rem"><?= htmlspecialchars($t['email']) ?><?= $t['relationship'] ? ' — ' . htmlspecialchars($t['relationship']) : '' ?></div></td>
+                    <td><?= htmlspecialchars($t['name']) ?><div class="u-muted-xs"><?= htmlspecialchars($t['email']) ?><?= $t['relationship'] ? ' — ' . htmlspecialchars($t['relationship']) : '' ?></div></td>
                     <td><a href="#" onclick="copyTrusteeLink('<?= htmlspecialchars($t['access_token']) ?>');return false;">🔗 Copier le lien</a></td>
                     <td>
                         <?php if ($t['status'] === 'none'): ?>
-                            <span style="color:var(--text-muted)">Aucune demande</span>
+                            <span class="u-muted">Aucune demande</span>
                         <?php elseif ($t['status'] === 'requested'): ?>
                             <span style="color:var(--warning-text);font-weight:600">⏳ Demande en attente</span>
                             <div style="margin-top:.3rem">
@@ -72,7 +72,7 @@ use App\Models\Vault;
                                 <button class="btn btn-secondary btn-sm" onclick="revokeTrustee(<?= $t['id'] ?>)">Révoquer</button>
                             </div>
                         <?php else: ?>
-                            <span style="color:var(--danger)">Refusé</span>
+                            <span class="u-danger">Refusé</span>
                         <?php endif; ?>
                     </td>
                     <td><button class="btn-icon" title="Supprimer" onclick="deleteTrustee(<?= $t['id'] ?>)">🗑</button></td>

@@ -176,7 +176,7 @@ ob_start();
                 <?= \App\Core\Avatar::html($req['avatar'], $req['color'], $req['name'], 'user-avatar-sm') ?>
                 <span class="member-row-name">
                     <?= htmlspecialchars($req['name']) ?>
-                    <?php if ((int)$req['family_id'] !== (int)$user['family_id']): ?><small style="color:var(--text-muted)">(<?= htmlspecialchars($req['family_name']) ?>)</small><?php endif; ?>
+                    <?php if ((int)$req['family_id'] !== (int)$user['family_id']): ?><small class="u-muted">(<?= htmlspecialchars($req['family_name']) ?>)</small><?php endif; ?>
                 </span>
                 <button class="btn btn-primary btn-sm" onclick="acceptFollow(<?= (int)$req['follower_id'] ?>)">Accepter</button>
                 <button class="btn btn-secondary btn-sm" onclick="removeFollower(<?= (int)$req['follower_id'] ?>)">Refuser</button>
@@ -191,7 +191,7 @@ ob_start();
                 <?= \App\Core\Avatar::html($m['avatar'], $m['color'], $m['name'], 'user-avatar-sm') ?>
                 <span class="member-row-name">
                     <?= htmlspecialchars($m['name']) ?>
-                    <?php if ($m['follows_me']): ?><small style="color:var(--text-muted)">vous suit</small><?php endif; ?>
+                    <?php if ($m['follows_me']): ?><small class="u-muted">vous suit</small><?php endif; ?>
                 </span>
                 <?php if ($m['follow_status'] === 'accepted'): ?>
                     <button class="btn btn-secondary btn-sm" onclick="unfollow(<?= (int)$m['id'] ?>)">Abonné(e) ✓</button>
@@ -214,7 +214,7 @@ ob_start();
                     <?= \App\Core\Avatar::html($m['avatar'], $m['color'], $m['name'], 'user-avatar-sm') ?>
                     <span class="member-row-name">
                         <?= htmlspecialchars($m['name']) ?>
-                        <?php if ($m['follows_me']): ?><small style="color:var(--text-muted)">vous suit</small><?php endif; ?>
+                        <?php if ($m['follows_me']): ?><small class="u-muted">vous suit</small><?php endif; ?>
                     </span>
                     <?php if ($m['follow_status'] === 'accepted'): ?>
                         <button class="btn btn-secondary btn-sm" onclick="unfollow(<?= (int)$m['id'] ?>)">Abonné(e) ✓</button>

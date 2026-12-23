@@ -44,7 +44,7 @@ $statusLabel = [
         <?php else: ?>
         <?php foreach ($warranties as $w): ?>
         <?php $st = $statusLabel[$w['status']] ?? $statusLabel['none']; ?>
-        <div class="warranty-card <?= $st['cls'] ?>" data-id="<?= $w['id'] ?>" style="cursor:pointer"
+        <div class="warranty-card <?= $st['cls'] ?> u-pointer" data-id="<?= $w['id'] ?>"
              data-search="<?= htmlspecialchars(strtolower($w['title'] . ' ' . $w['brand'] . ' ' . $w['model'] . ' ' . $w['serial_number'] . ' ' . $w['store'])) ?>"
              onclick="openRecordPreview('warranty', <?= (int)$w['id'] ?>)">
             <div class="wc-header">
@@ -116,10 +116,10 @@ $statusLabel = [
                  ondragleave="this.classList.remove('drag-over')"
                  ondrop="handleWarrantyDrop(event)">
                 <input type="file" id="wm-file" accept="image/*,application/pdf" style="display:none" onchange="handleWarrantyFile(this.files[0])">
-                <div id="wm-upload-label" onclick="document.getElementById('wm-file').click()" style="cursor:pointer">
+                <div id="wm-upload-label" onclick="document.getElementById('wm-file').click()" class="u-pointer">
                     <span style="font-size:2rem">📄</span>
                     <p>Glissez votre facture ici ou <u>cliquez pour choisir</u></p>
-                    <small style="color:var(--text-muted)">JPEG, PNG, PDF — max 20 Mo</small>
+                    <small class="u-muted">JPEG, PNG, PDF — max 20 Mo</small>
                 </div>
                 <div id="wm-file-preview" style="display:none"></div>
             </div>

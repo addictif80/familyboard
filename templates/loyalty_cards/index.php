@@ -59,8 +59,8 @@ Ui::pageEnd();
 <?php Ui::wizardStep('Quel est le numéro ?', 'Saisissez-le ou scannez le code-barres.', 'Numéro'); ?>
 <div class="form-group flex-2">
                     <label>Numéro de carte</label>
-                    <div style="display:flex;gap:.4rem">
-                        <input type="text" id="loyalty-card-barcode" placeholder="Numéro inscrit sous le code-barres" style="flex:1" data-recap="Numéro de carte" required>
+                    <div class="u-row-gap">
+                        <input type="text" id="loyalty-card-barcode" placeholder="Numéro inscrit sous le code-barres" data-recap="Numéro de carte" required class="u-flex-1">
                         <button type="button" class="btn btn-secondary" id="loyalty-card-scan-btn" onclick="LoyaltyCards.openScanner()" style="display:none" title="Scanner avec l'appareil photo">📷</button>
                     </div>
                 </div>

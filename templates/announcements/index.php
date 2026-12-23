@@ -11,7 +11,7 @@ use App\Models\Announcement;
         <?php $t = Announcement::TYPES[$a['type']]; ?>
         <div class="card settings-section">
             <div style="display:flex;justify-content:space-between;align-items:baseline;gap:.6rem">
-                <h3 style="margin:0"><?= $t['icon'] ?> <?= htmlspecialchars($a['title']) ?></h3>
+                <h3 class="u-m-0"><?= $t['icon'] ?> <?= htmlspecialchars($a['title']) ?></h3>
                 <span style="color:var(--text-muted);font-size:.8rem;white-space:nowrap"><?= \App\Core\DateHelper::fromUtc($a['published_at'], 'd/m/Y') ?></span>
             </div>
             <div style="margin-top:.6rem;white-space:pre-wrap"><?= nl2br(htmlspecialchars($a['content'])) ?></div>

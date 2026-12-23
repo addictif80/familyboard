@@ -5,107 +5,82 @@ ob_start();
 
 use App\Core\Ui;
 ?>
-<p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1.25rem">
-    Partagez une dépense (restaurant, cadeau commun, activité...) avec des membres de la famille,
-    un co-parent, une famille amie, ou une personne invitée par e-mail sans compte. Chaque
-    participant doit accepter individuellement. La cagnotte est gratuite : aucun paiement en ligne,
-    juste un registre de perceptions saisi à la main.
-</p>
+<?php
+$statusLabel = ['pending' => 'En attente', 'accepted' => 'Accepté', 'declined' => 'Refusé'];
+$methodLabel = ['cash' => 'Espèces', 'transfer' => 'Virement', 'wero' => 'Wero'];
+Ui::pageStart('Additions', '🧾', 'Partagez une dépense ou lancez une cagnotte, sans paiement en ligne',
+    '<button class="btn btn-secondary" onclick="openAdditionModal(true)">🪙 Nouvelle cagnotte</button>'
+    . '<button class="btn btn-primary" data-quick-add onclick="openAdditionModal(false)">+ Nouvelle addition</button>');
+Ui::note('Partagez une dépense (restaurant, cadeau commun, activité…) avec des membres de la famille, un co-parent, une famille amie ou une personne invitée par e-mail. Chaque participant accepte individuellement. La cagnotte est gratuite : juste un registre de perceptions saisi à la main.', '🧾');
 
-<?php $otherFamilyParticipations = array_filter($myParticipations, fn($p) => (int)$p['family_id'] !== (int)$user['family_id']); ?>
-<?php if (!empty($otherFamilyParticipations)): ?>
-<div class="card settings-section" style="margin-bottom:1.25rem">
-    <h3 style="margin-top:0">Additions partagées avec vous par une autre famille</h3>
-    <div style="display:flex;flex-direction:column;gap:.5rem">
-        <?php foreach ($otherFamilyParticipations as $p): ?>
-        <div class="card" style="padding:.85rem 1rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
-            <div style="flex:1">
+$otherFamilyParticipations = array_filter($myParticipations, fn($p) => (int)$p['family_id'] !== (int)$user['family_id']);
+if (!empty($otherFamilyParticipations)) {
+    Ui::panelStart('Partagées avec vous par une autre famille');
+    foreach ($otherFamilyParticipations as $p) { ?>
+        <div class="mod-row">
+            <div class="u-flex-1">
                 <strong><?= $p['is_cagnotte'] ? '🪙 ' : '' ?><?= htmlspecialchars($p['title']) ?></strong>
-                <div style="color:var(--text-muted);font-size:.82rem">
-                    <?= htmlspecialchars($p['family_name']) ?>
-                    <?php if (!$p['is_cagnotte']): ?> — votre part : <?= number_format((float)$p['share_value'], 2, ',', ' ') ?><?= $p['split_mode'] === 'percentage' ? ' %' : ' €' ?><?php endif; ?>
-                </div>
+                <div class="u-muted-xs"><?= htmlspecialchars($p['family_name']) ?><?php if (!$p['is_cagnotte']): ?> — votre part : <?= number_format((float)$p['share_value'], 2, ',', ' ') ?><?= $p['split_mode'] === 'percentage' ? ' %' : ' €' ?><?php endif; ?></div>
             </div>
             <?php if ($p['status'] === 'pending'): ?>
                 <button class="btn btn-primary btn-sm" onclick="respondParticipant(<?= (int)$p['id'] ?>, 'accept')">Accepter</button>
                 <button class="btn btn-secondary btn-sm" onclick="respondParticipant(<?= (int)$p['id'] ?>, 'decline')">Refuser</button>
             <?php elseif ($p['status'] === 'accepted' && !$p['is_cagnotte']): ?>
                 <?php if (!empty($p['paid_at'])): ?>
-                    <span class="badge-custom" style="background:var(--success)">✅ Payé</span>
+                    <span class="badge badge-ok">✅ Payé</span>
                     <button class="btn-icon-sm" title="Marquer comme non payé" onclick="toggleParticipantPaid(<?= (int)$p['id'] ?>, false)">↺</button>
                 <?php else: ?>
                     <button class="btn btn-secondary btn-sm" onclick="toggleParticipantPaid(<?= (int)$p['id'] ?>, true)">Marquer ma part payée</button>
                 <?php endif; ?>
             <?php else: ?>
-                <span class="badge-custom"><?= ['pending' => 'En attente', 'accepted' => 'Accepté', 'declined' => 'Refusé'][$p['status']] ?? $p['status'] ?></span>
+                <span class="badge"><?= $statusLabel[$p['status']] ?? $p['status'] ?></span>
             <?php endif; ?>
         </div>
-        <?php endforeach; ?>
-    </div>
-</div>
-<?php endif; ?>
-
-<div class="tasks-container mod-masterchips">
+    <?php }
+    Ui::panelEnd();
+}
+?>
+<div class="tasks-container mod-masterchips mod-masterchips-noadd">
     <div class="tasks-sidebar">
-        <div class="tasks-sidebar-header">
-            <h3>Additions</h3>
-            <div style="display:flex;gap:.25rem">
-                <button class="btn-icon" onclick="openAdditionModal(false)" title="Créer une addition">🧾+</button>
-                <button class="btn-icon" onclick="openAdditionModal(true)" title="Créer une cagnotte">🪙+</button>
-            </div>
-        </div>
+        <div class="tasks-sidebar-header"><h3>Additions</h3></div>
         <ul class="lists-menu">
             <?php foreach ($additions as $i => $a): ?>
                 <li class="list-item <?= $i === 0 ? 'active' : '' ?>">
                     <a href="javascript:void(0)" class="list-link" onclick="selectAddition(<?= (int)$a['id'] ?>)">
                         <span class="list-name"><?= $a['is_cagnotte'] ? '🪙 ' : '🧾 ' ?><?= htmlspecialchars($a['title']) ?></span>
-                        <?php if ($a['is_cagnotte']): ?>
-                            <span class="list-badge badge-shopping">cagnotte</span>
-                        <?php endif; ?>
                     </a>
                 </li>
             <?php endforeach; ?>
-            <?php if (empty($additions)): ?>
-                <li class="empty-state">Aucune addition.</li>
-            <?php endif; ?>
         </ul>
     </div>
 
     <div class="tasks-main">
     <?php if (empty($additions)): ?>
-        <div class="empty-state-card">
-            <p>Créez une addition ou une cagnotte pour commencer.</p>
-            <button class="btn btn-primary" onclick="openAdditionModal(false)">+ Créer une addition</button>
-        </div>
+        <?php Ui::emptyState('🧾', 'Aucune addition pour le moment', 'Créez une addition à partager, ou une cagnotte pour collecter.', '<button class="btn btn-primary" onclick="openAdditionModal(false)">+ Nouvelle addition</button>'); ?>
     <?php else: ?>
     <?php foreach ($additions as $i => $a): ?>
     <div class="addition-detail" id="addition-detail-<?= (int)$a['id'] ?>" style="<?= $i === 0 ? '' : 'display:none' ?>">
-    <div class="card" style="padding:1.25rem" data-addition-id="<?= (int)$a['id'] ?>" data-split-mode="<?= htmlspecialchars($a['split_mode']) ?>" data-is-cagnotte="<?= $a['is_cagnotte'] ? '1' : '0' ?>">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap">
-            <div>
-                <h3 style="margin:0"><?= $a['is_cagnotte'] ? '🪙 ' : '' ?><?= htmlspecialchars($a['title']) ?></h3>
-                <?php if ($a['description']): ?><p style="color:var(--text-muted);font-size:.85rem;margin:.3rem 0"><?= nl2br(htmlspecialchars($a['description'])) ?></p><?php endif; ?>
-                <p style="font-size:.85rem;color:var(--text-muted);margin:.2rem 0">Créée par <?= htmlspecialchars($a['creator_name']) ?></p>
+    <section class="card mod-panel-card" data-addition-id="<?= (int)$a['id'] ?>" data-split-mode="<?= htmlspecialchars($a['split_mode']) ?>" data-is-cagnotte="<?= $a['is_cagnotte'] ? '1' : '0' ?>">
+        <header class="mod-panel-head">
+            <div class="mod-panel-head-main">
+                <h3><?= $a['is_cagnotte'] ? '🪙 ' : '🧾 ' ?><?= htmlspecialchars($a['title']) ?></h3>
+                <?php if ($a['description']): ?><p><?= nl2br(htmlspecialchars($a['description'])) ?></p><?php endif; ?>
+                <p>Créée par <?= htmlspecialchars($a['creator_name']) ?></p>
             </div>
-            <button class="btn btn-danger btn-sm" onclick="deleteAddition(<?= (int)$a['id'] ?>)">🗑️ Supprimer</button>
-        </div>
+            <div class="mod-panel-actions"><button class="btn btn-ghost u-danger" onclick="deleteAddition(<?= (int)$a['id'] ?>)">🗑 Supprimer</button></div>
+        </header>
 
         <?php if ($a['is_cagnotte']): ?>
             <?php $goal = (float)($a['cagnotte_goal'] ?? 0); $collected = (float)($a['collected_amount'] ?? 0); $pct = $goal > 0 ? min(100, round($collected / $goal * 100)) : null; ?>
-            <div style="margin:.75rem 0">
-                <strong><?= number_format($collected, 2, ',', ' ') ?> €</strong>
-                <?php if ($goal > 0): ?> collectés sur <?= number_format($goal, 2, ',', ' ') ?> € (<?= $pct ?>%)
-                    <div style="background:var(--card-bg-alt);border-radius:6px;height:8px;margin-top:.3rem;overflow:hidden">
-                        <div style="background:var(--primary);height:100%;width:<?= $pct ?>%"></div>
-                    </div>
-                <?php else: ?> collectés<?php endif; ?>
+            <div class="mod-raised">
+                <span class="mod-raised-value"><?= number_format($collected, 2, ',', ' ') ?> €</span>
+                <?php if ($goal > 0): ?><span class="u-muted-sm">collectés sur <?= number_format($goal, 2, ',', ' ') ?> € (<?= $pct ?>%)</span>
+                    <div class="mod-progress"><div class="mod-progress-bar" style="width:<?= $pct ?>%"></div></div>
+                <?php else: ?><span class="u-muted-sm">collectés</span><?php endif; ?>
             </div>
             <?php if (!empty($a['cagnotte_methods_list'])): ?>
-            <p style="font-size:.82rem;color:var(--text-muted)">
-                Moyens acceptés :
-                <?php foreach ($a['cagnotte_methods_list'] as $m): ?>
-                    <span class="badge-custom"><?= ['cash' => 'Espèces', 'transfer' => 'Virement', 'wero' => 'Wero'][$m] ?? $m ?></span>
-                <?php endforeach; ?>
+            <p class="u-muted-sm">Moyens acceptés :
+                <?php foreach ($a['cagnotte_methods_list'] as $m): ?><span class="badge"><?= $methodLabel[$m] ?? $m ?></span> <?php endforeach; ?>
                 <?php if ($a['cagnotte_iban']): ?> · IBAN : <code><?= htmlspecialchars($a['cagnotte_iban']) ?></code><?php endif; ?>
                 <?php if ($a['cagnotte_wero_phone']): ?> · Wero : <code><?= htmlspecialchars($a['cagnotte_wero_phone']) ?></code><?php endif; ?>
             </p>
@@ -114,65 +89,56 @@ use App\Core\Ui;
             <button class="btn btn-secondary btn-sm" onclick="openPaymentModal(<?= (int)$a['id'] ?>)">+ Enregistrer une perception</button>
             <?php endif; ?>
         <?php else: ?>
-            <p style="margin:.5rem 0"><strong><?= number_format((float)$a['total_amount'], 2, ',', ' ') ?> €</strong>
-                — répartition <?= $a['split_mode'] === 'percentage' ? 'en pourcentage' : 'en montant libre' ?></p>
+            <div class="mod-raised"><span class="mod-raised-value"><?= number_format((float)$a['total_amount'], 2, ',', ' ') ?> €</span>
+                <span class="u-muted-sm">répartition <?= $a['split_mode'] === 'percentage' ? 'en pourcentage' : 'en montant libre' ?></span></div>
         <?php endif; ?>
 
-        <div style="margin-top:.75rem">
-            <strong style="font-size:.85rem">Participants</strong>
-            <ul style="list-style:none;padding:0;margin:.4rem 0 0;display:flex;flex-direction:column;gap:.3rem">
-                <?php foreach ($a['participants'] as $p): ?>
-                <li style="display:flex;align-items:center;gap:.5rem;font-size:.85rem">
-                    <span style="flex:1"><?= htmlspecialchars($p['display_name']) ?><?= $p['guest_email'] ? ' (invité externe)' : '' ?></span>
-                    <?php if (!$a['is_cagnotte']): ?>
-                    <span><?= number_format((float)$p['share_value'], 2, ',', ' ') ?><?= $a['split_mode'] === 'percentage' ? ' %' : ' €' ?></span>
+        <h4 class="mod-subtitle">Participants</h4>
+        <div class="mod-list">
+            <?php foreach ($a['participants'] as $p): ?>
+            <div class="mod-row">
+                <span class="u-flex-1"><?= htmlspecialchars($p['display_name']) ?><?= $p['guest_email'] ? ' <span class="u-muted-xs">(invité externe)</span>' : '' ?></span>
+                <?php if (!$a['is_cagnotte']): ?><span class="u-muted-sm"><?= number_format((float)$p['share_value'], 2, ',', ' ') ?><?= $a['split_mode'] === 'percentage' ? ' %' : ' €' ?></span><?php endif; ?>
+                <?php if ($p['status'] === 'pending' && (int)($p['user_id'] ?? 0) === (int)$user['id']): ?>
+                    <button class="btn btn-primary btn-sm" onclick="respondParticipant(<?= (int)$p['id'] ?>, 'accept')">Accepter</button>
+                    <button class="btn btn-secondary btn-sm" onclick="respondParticipant(<?= (int)$p['id'] ?>, 'decline')">Refuser</button>
+                <?php else: ?>
+                    <span class="badge"><?= $statusLabel[$p['status']] ?? $p['status'] ?></span>
+                <?php endif; ?>
+                <?php if (!$a['is_cagnotte'] && $p['status'] === 'accepted'): ?>
+                    <?php $canTogglePaid = (int)($p['user_id'] ?? 0) === (int)$user['id'] || (int)($a['created_by'] ?? 0) === (int)$user['id']; ?>
+                    <?php if (!empty($p['paid_at'])): ?>
+                        <span class="badge badge-ok">✅ Payé</span>
+                        <?php if ($canTogglePaid): ?><button class="btn-icon-sm" title="Marquer comme non payé" onclick="toggleParticipantPaid(<?= (int)$p['id'] ?>, false)">↺</button><?php endif; ?>
+                    <?php elseif ($canTogglePaid): ?>
+                        <button class="btn btn-secondary btn-sm" onclick="toggleParticipantPaid(<?= (int)$p['id'] ?>, true)">Marquer payé</button>
                     <?php endif; ?>
-                    <?php if ($p['status'] === 'pending' && (int)($p['user_id'] ?? 0) === (int)$user['id']): ?>
-                        <button class="btn btn-primary btn-sm" onclick="respondParticipant(<?= (int)$p['id'] ?>, 'accept')">Accepter</button>
-                        <button class="btn btn-secondary btn-sm" onclick="respondParticipant(<?= (int)$p['id'] ?>, 'decline')">Refuser</button>
-                    <?php else: ?>
-                        <span class="badge-custom"><?= ['pending' => 'En attente', 'accepted' => 'Accepté', 'declined' => 'Refusé'][$p['status']] ?? $p['status'] ?></span>
-                    <?php endif; ?>
-                    <?php if (!$a['is_cagnotte'] && $p['status'] === 'accepted'): ?>
-                        <?php $canTogglePaid = (int)($p['user_id'] ?? 0) === (int)$user['id'] || (int)($a['created_by'] ?? 0) === (int)$user['id']; ?>
-                        <?php if (!empty($p['paid_at'])): ?>
-                            <span class="badge-custom" style="background:var(--success)">✅ Payé</span>
-                            <?php if ($canTogglePaid): ?><button class="btn-icon-sm" title="Marquer comme non payé" onclick="toggleParticipantPaid(<?= (int)$p['id'] ?>, false)">↺</button><?php endif; ?>
-                        <?php elseif ($canTogglePaid): ?>
-                            <button class="btn btn-secondary btn-sm" onclick="toggleParticipantPaid(<?= (int)$p['id'] ?>, true)">Marquer payé</button>
-                        <?php endif; ?>
-                    <?php endif; ?>
-                </li>
-                <?php endforeach; ?>
-            </ul>
-            <button class="btn btn-secondary btn-sm" style="margin-top:.5rem" onclick="openInviteModal(<?= (int)$a['id'] ?>)">+ Inviter un participant</button>
+                <?php endif; ?>
+            </div>
+            <?php endforeach; ?>
         </div>
+        <button class="btn btn-secondary btn-sm u-mt-md" onclick="openInviteModal(<?= (int)$a['id'] ?>)">+ Inviter un participant</button>
 
-        <?php if ($a['is_cagnotte']): ?>
         <?php $payments = $a['payments'] ?? []; ?>
-        <?php if (!empty($payments)): ?>
-        <div style="margin-top:.75rem">
-            <strong style="font-size:.85rem">Perceptions enregistrées</strong>
-            <ul style="list-style:none;padding:0;margin:.4rem 0 0;display:flex;flex-direction:column;gap:.3rem">
-                <?php foreach ($payments as $pay): ?>
-                <li style="display:flex;align-items:center;gap:.5rem;font-size:.85rem">
-                    <span style="flex:1"><?= htmlspecialchars($pay['payer_name']) ?> — <?= ['cash' => 'Espèces', 'transfer' => 'Virement', 'wero' => 'Wero'][$pay['method']] ?? $pay['method'] ?> — <?= htmlspecialchars(substr($pay['paid_at'], 0, 10)) ?></span>
-                    <strong><?= number_format((float)$pay['amount'], 2, ',', ' ') ?> €</strong>
-                    <?php if ($user['role'] === 'admin'): ?>
-                        <button class="btn btn-secondary btn-sm" onclick="deletePayment(<?= (int)$a['id'] ?>, <?= (int)$pay['id'] ?>)">✕</button>
-                    <?php endif; ?>
-                </li>
-                <?php endforeach; ?>
-            </ul>
+        <?php if ($a['is_cagnotte'] && !empty($payments)): ?>
+        <h4 class="mod-subtitle">Perceptions enregistrées</h4>
+        <div class="mod-list">
+            <?php foreach ($payments as $pay): ?>
+            <div class="mod-row">
+                <span class="u-flex-1"><?= htmlspecialchars($pay['payer_name']) ?> — <?= $methodLabel[$pay['method']] ?? $pay['method'] ?> — <?= htmlspecialchars(substr($pay['paid_at'], 0, 10)) ?></span>
+                <strong><?= number_format((float)$pay['amount'], 2, ',', ' ') ?> €</strong>
+                <?php if ($user['role'] === 'admin'): ?><button class="btn-icon" aria-label="Supprimer la perception" onclick="deletePayment(<?= (int)$a['id'] ?>, <?= (int)$pay['id'] ?>)">🗑</button><?php endif; ?>
+            </div>
+            <?php endforeach; ?>
         </div>
         <?php endif; ?>
-        <?php endif; ?>
-    </div>
+    </section>
     </div>
     <?php endforeach; ?>
     <?php endif; ?>
     </div>
 </div>
+<?php Ui::pageEnd(); ?>
 
 <!-- Créer une addition / cagnotte -->
 <?php Ui::wizardStart('addition-modal', 'Nouvelle addition', 'saveAddition()', ['icon' => '🧾']); ?>

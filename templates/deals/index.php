@@ -10,7 +10,7 @@ use App\Models\Deal;
 $today = date('Y-m-d');
 ?>
 <?php ob_start(); ?>
-        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+        <div class="u-row-wrap">
             <select id="deal-filter-category" onchange="filterDeals()">
                 <option value="">— Toutes les catégories —</option>
                 <?php foreach (Deal::CATEGORIES as $slug => $c): ?>
@@ -34,7 +34,7 @@ $today = date('Y-m-d');
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem">
                 <div>
                     <span class="badge"><?= $cat['icon'] ?> <?= htmlspecialchars($cat['label']) ?></span>
-                    <?php if ($isExpired): ?><span class="badge" style="color:var(--danger)">Expiré</span><?php endif; ?>
+                    <?php if ($isExpired): ?><span class="badge u-danger">Expiré</span><?php endif; ?>
                 </div>
                 <div style="display:flex;gap:.3rem;flex-shrink:0">
                     <button class="btn-icon" title="Modifier" onclick='openEditDealModal(<?= json_encode($d) ?>)'>✏️</button>

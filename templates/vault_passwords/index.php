@@ -21,7 +21,7 @@ use App\Core\Ui;
                 pour finaliser la création de votre coffre.
             </p>
         <?php endif; ?>
-        <a href="<?= htmlspecialchars(\App\Models\VaultwardenSettings::get()['url'] ?? '#') ?>" target="_blank" rel="noopener" class="btn btn-secondary" style="margin-top:.5rem">
+        <a href="<?= htmlspecialchars(\App\Models\VaultwardenSettings::get()['url'] ?? '#') ?>" target="_blank" rel="noopener" class="btn btn-secondary u-mt-sm">
             🔗 Ouvrir mon coffre-fort
         </a>
         <p style="font-size:.8rem;margin-top:.5rem" id="vault-invite-message"></p>
