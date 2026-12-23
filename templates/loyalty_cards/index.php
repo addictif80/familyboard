@@ -7,63 +7,41 @@ use App\Core\Ui;
 
 use App\Models\LoyaltyCard;
 ?>
-<div class="tasks-container mod-masterchips">
-    <div class="tasks-sidebar">
-        <div class="tasks-sidebar-header">
-            <h3>Mes cartes</h3>
-            <button class="btn-icon" onclick="openNewLoyaltyCardModal()" title="Nouvelle carte">+</button>
+<?php
+$chips = array_map(fn($c) => ['label' => $c['store_name'], 'icon' => '💳', 'href' => BASE_URL . '/loyalty-cards?id=' . $c['id'], 'active' => $selected && (int)$selected['id'] === (int)$c['id']], $cards);
+if ($selected) {
+    Ui::pageStart($selected['store_name'], '💳', 'À présenter en caisse',
+        '<button class="btn btn-secondary" onclick=\'openEditLoyaltyCardModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
+        . '<button class="btn btn-ghost u-danger" onclick="deleteLoyaltyCard(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
+} else {
+    Ui::pageStart('Cartes de fidélité', '💳', 'Toutes vos cartes, toujours dans la poche');
+}
+if ($cards) Ui::chips($chips, 'openNewLoyaltyCardModal()', '+ Nouvelle carte');
+
+if (!$selected) {
+    Ui::emptyState('💳', 'Ajoutez votre première carte', 'Numérisez le code-barres une fois : il s\'affiche en grand à chaque passage en caisse.', '<button class="btn btn-primary" data-quick-add onclick="openNewLoyaltyCardModal()">+ Nouvelle carte</button>');
+} else { ?>
+    <!-- Grande carte, prête à être présentée en caisse -->
+    <div class="loyalty-card-display" style="background:<?= htmlspecialchars($selected['card_color']) ?>">
+        <div class="loyalty-card-store"><?= htmlspecialchars($selected['store_name']) ?></div>
+        <div class="loyalty-card-barcode-wrap" id="loyalty-barcode-wrap">
+            <?php if ($selected['barcode_format'] === 'qrcode'): ?>
+                <div id="loyalty-qrcode"></div>
+            <?php else: ?>
+                <svg id="loyalty-barcode"></svg>
+            <?php endif; ?>
         </div>
-        <ul class="lists-menu">
-            <?php foreach ($cards as $c): ?>
-                <li class="list-item <?= $selected && (int)$selected['id'] === (int)$c['id'] ? 'active' : '' ?>">
-                    <a href="<?= BASE_URL ?>/loyalty-cards?id=<?= $c['id'] ?>" class="list-link">
-                        <span class="list-dot" style="background:<?= htmlspecialchars($c['card_color']) ?>"></span>
-                        <span class="list-name">💳 <?= htmlspecialchars($c['store_name']) ?></span>
-                    </a>
-                </li>
-            <?php endforeach; ?>
-            <?php if (empty($cards)): ?>
-                <li class="empty-state">Aucune carte de fidélité.</li>
-            <?php endif; ?>
-        </ul>
+        <div class="loyalty-card-number"><?= htmlspecialchars($selected['barcode_value']) ?></div>
     </div>
-
-    <div class="tasks-main">
-        <?php if ($selected): ?>
-            <div class="tasks-header">
-                <div>
-                    <h2>💳 <?= htmlspecialchars($selected['store_name']) ?></h2>
-                </div>
-                <div style="display:flex;gap:.4rem">
-                    <button class="btn btn-secondary btn-sm" onclick='openEditLoyaltyCardModal(<?= json_encode($selected) ?>)'>✏️ Modifier</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteLoyaltyCard(<?= $selected['id'] ?>)">🗑 Supprimer</button>
-                </div>
-            </div>
-
-            <!-- Grande carte, prête à être présentée en caisse -->
-            <div class="loyalty-card-display" style="background:<?= htmlspecialchars($selected['card_color']) ?>">
-                <div class="loyalty-card-store"><?= htmlspecialchars($selected['store_name']) ?></div>
-                <div class="loyalty-card-barcode-wrap" id="loyalty-barcode-wrap">
-                    <?php if ($selected['barcode_format'] === 'qrcode'): ?>
-                        <div id="loyalty-qrcode"></div>
-                    <?php else: ?>
-                        <svg id="loyalty-barcode"></svg>
-                    <?php endif; ?>
-                </div>
-                <div class="loyalty-card-number"><?= htmlspecialchars($selected['barcode_value']) ?></div>
-            </div>
-            <?php if ($selected['notes']): ?>
-                <p class="card settings-section" style="margin-top:1rem;white-space:pre-wrap"><?= htmlspecialchars($selected['notes']) ?></p>
-            <?php endif; ?>
-
-            <script>
-            var LOYALTY_SELECTED = <?= json_encode(['value' => $selected['barcode_value'], 'format' => $selected['barcode_format']]) ?>;
-            </script>
-        <?php else: ?>
-            <p class="empty-state">Ajoutez votre première carte de fidélité.</p>
-        <?php endif; ?>
-    </div>
-</div>
+    <?php if ($selected['notes']): ?>
+        <?php Ui::facts([], (string)$selected['notes']); ?>
+    <?php endif; ?>
+    <script>
+    var LOYALTY_SELECTED = <?= json_encode(['value' => $selected['barcode_value'], 'format' => $selected['barcode_format']]) ?>;
+    </script>
+<?php }
+Ui::pageEnd();
+?>
 
 <!-- Nouvelle/modifier carte -->
 <?php Ui::wizardStart('loyalty-card-modal', 'Nouvelle carte', 'LoyaltyCards.save()', ['icon' => '💳']); ?>

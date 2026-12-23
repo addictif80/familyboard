@@ -9,151 +9,98 @@ use App\Core\DateHelper;
 
 $exchangeTypeLabel = ['telephone' => '📞 Téléphone', 'email' => '✉️ E-mail', 'courrier' => '📮 Courrier'];
 ?>
-<div class="tasks-container mod-masterchips">
-    <div class="tasks-sidebar">
-        <div class="tasks-sidebar-header">
-            <h3>Dossiers</h3>
-            <button class="btn-icon" onclick="openNewDisputeModal()" title="Nouveau dossier">+</button>
+<?php
+$chips = array_map(fn($d) => ['label' => $d['title'] . ($d['status'] === 'closed' ? ' (clos)' : ''), 'icon' => $d['status'] === 'open' ? '🟠' : '⚪', 'href' => BASE_URL . '/disputes?id=' . $d['id'], 'active' => $selected && (int)$selected['id'] === (int)$d['id']], $disputes);
+if ($selected) {
+    $open = $selected['status'] === 'open';
+    Ui::pageStart($selected['title'], '⚖️', $open ? '🟠 Dossier en cours' : '⚪ Dossier clos',
+        '<button class="btn btn-secondary" onclick="openEditDisputeModal()">✏️ Modifier</button>'
+        . '<button class="btn btn-secondary" onclick="toggleDisputeStatus()">' . ($open ? '✅ Clore' : '🔄 Rouvrir') . '</button>'
+        . '<button class="btn btn-secondary" onclick="openShareModal()">🔗 Partager</button>'
+        . '<button class="btn btn-ghost u-danger" onclick="deleteDispute()">🗑 Supprimer</button>');
+} else {
+    Ui::pageStart('Dossiers de litige', '⚖️', 'Pièces, échanges et chronologie : tout pour défendre vos droits');
+}
+if ($disputes) Ui::chips($chips, 'openNewDisputeModal()', '+ Nouveau dossier');
+
+if (!$selected) {
+    Ui::emptyState('⚖️', 'Ouvrez votre premier dossier', 'Rassemblez pièces jointes et échanges, et partagez le dossier par lien sécurisé.', '<button class="btn btn-primary" data-quick-add onclick="openNewDisputeModal()">+ Nouveau dossier</button>');
+} else {
+    Ui::facts([
+        ['label' => 'Partie adverse', 'value' => (string)$selected['opposing_party']],
+        ['label' => 'Début du litige', 'value' => DateHelper::format($selected['start_date'], 'd/m/Y')],
+        ['label' => 'Créé par', 'value' => (string)$selected['author_name']],
+    ], trim(strip_tags($selected['details'] ?? '')) ? (string)$selected['details'] : '');
+
+    Ui::panelStart('📎 Pièces jointes', 'PDF, Word, Excel, images ou e-mail (.eml) — 20 Mo max.');
+    ?>
+    <div id="dispute-doc-list">
+        <?php if (empty($documents)): ?><p class="u-muted-sm">Aucune pièce jointe.</p><?php endif; ?>
+        <?php foreach ($documents as $doc): ?>
+        <div class="member-item" data-doc-id="<?= $doc['id'] ?>">
+            <div class="member-info">
+                <strong><?= htmlspecialchars($doc['file_original']) ?></strong>
+                <small>ajouté par <?= htmlspecialchars($doc['uploader_name']) ?> le <?= DateHelper::fromUtc($doc['uploaded_at'], 'd/m/Y à H:i') ?></small>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/disputes/<?= $selected['id'] ?>/documents/<?= $doc['id'] ?>" target="_blank">Télécharger</a>
+            <button class="btn btn-ghost btn-sm u-danger" onclick="deleteDisputeDocument(<?= $doc['id'] ?>)">Supprimer</button>
         </div>
-        <ul class="lists-menu">
-            <?php foreach ($disputes as $d): ?>
-                <li class="list-item <?= $selected && (int)$selected['id'] === (int)$d['id'] ? 'active' : '' ?>">
-                    <a href="<?= BASE_URL ?>/disputes?id=<?= $d['id'] ?>" class="list-link">
-                        <span class="list-dot" style="background:<?= $d['status'] === 'open' ? '#E67E22' : '#7F8C8D' ?>"></span>
-                        <span class="list-name"><?= htmlspecialchars($d['title']) ?></span>
-                        <?php if ($d['status'] === 'closed'): ?><span class="list-badge badge-task">Clos</span><?php endif; ?>
-                    </a>
-                </li>
+        <?php endforeach; ?>
+    </div>
+    <form id="dispute-doc-form" class="mod-inline-fields u-mt-md" onsubmit="return false">
+        <input type="file" id="dispute-doc-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.eml,image/*" aria-label="Pièce jointe">
+        <button type="button" class="btn btn-primary" onclick="uploadDisputeDocument()">+ Ajouter</button>
+    </form>
+    <?php Ui::panelEnd();
+
+    Ui::panelStart('🗂️ Traçabilité des échanges', 'Appels, e-mails et courriers : datés, pour garder la preuve.',
+        '<button type="button" class="btn btn-primary" onclick="openModal(\'exchange-modal\')">+ Ajouter un échange</button>');
+    ?>
+    <div id="dispute-exchange-list">
+        <?php if (empty($exchanges)): ?><p class="u-muted-sm">Aucun échange enregistré.</p><?php endif; ?>
+        <?php foreach ($exchanges as $ex): ?>
+        <div class="member-item" data-exchange-id="<?= $ex['id'] ?>">
+            <div class="member-info">
+                <strong><?= $exchangeTypeLabel[$ex['type']] ?> — <?= htmlspecialchars($ex['contact_info']) ?></strong>
+                <small><?= DateHelper::format($ex['exchange_date'], 'd/m/Y') ?> · <?= htmlspecialchars($ex['author_name']) ?><?= $ex['notes'] ? ' — ' . htmlspecialchars($ex['notes']) : '' ?></small>
+            </div>
+            <button class="btn btn-ghost btn-sm u-danger" onclick="deleteDisputeExchange(<?= $ex['id'] ?>)">Supprimer</button>
+        </div>
+        <?php endforeach; ?>
+    </div>
+    <?php Ui::panelEnd();
+
+    if ($user['role'] === 'admin') {
+        Ui::panelStart('🕵️ Ouvertures du lien public', 'Visible uniquement par les administrateurs de la famille.');
+        if (empty($accessLog)) { ?>
+            <p class="u-muted-sm">Aucune ouverture enregistrée.</p>
+        <?php } else { ?>
+            <div class="mod-scroll">
+            <?php foreach ($accessLog as $log): ?>
+                <div class="mod-log-row"><?= DateHelper::fromUtc($log['accessed_at'], 'd/m/Y à H:i') ?> — <code><?= htmlspecialchars($log['ip_address'] ?? 'IP inconnue') ?></code></div>
             <?php endforeach; ?>
-            <?php if (empty($disputes)): ?>
-                <li class="empty-state">Aucun dossier.</li>
-            <?php endif; ?>
-        </ul>
-    </div>
+            </div>
+        <?php }
+        Ui::panelEnd();
+    }
+}
+Ui::pageEnd();
+?>
 
-    <div class="tasks-main">
-        <?php if ($selected): ?>
-            <div class="tasks-header">
-                <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
-                    <h2><?= htmlspecialchars($selected['title']) ?></h2>
-                    <span class="badge"><?= $selected['status'] === 'open' ? '🟠 En cours' : '⚪ Clos' ?></span>
-                </div>
-                <div style="display:flex;gap:.4rem;flex-wrap:wrap">
-                    <button class="btn btn-secondary btn-sm" onclick="openEditDisputeModal()">✏️ Modifier</button>
-                    <button class="btn btn-secondary btn-sm" onclick="toggleDisputeStatus()"><?= $selected['status'] === 'open' ? '✅ Clore' : '🔄 Rouvrir' ?></button>
-                    <button class="btn btn-secondary btn-sm" onclick="openShareModal()">🔗 Partager</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteDispute()">🗑 Supprimer</button>
-                </div>
-            </div>
-
-            <div class="card settings-section" style="margin-bottom:1rem">
-                <div class="form-row">
-                    <div><strong>Partie adverse</strong><br><?= htmlspecialchars($selected['opposing_party']) ?></div>
-                    <div><strong>Date de début du litige</strong><br><?= DateHelper::format($selected['start_date'], 'd/m/Y') ?></div>
-                    <div><strong>Créé par</strong><br><?= htmlspecialchars($selected['author_name']) ?></div>
-                </div>
-                <?php if (trim(strip_tags($selected['details'] ?? ''))): ?>
-                <div style="margin-top:1rem">
-                    <strong>Détails</strong>
-                    <div style="margin-top:.3rem;white-space:pre-wrap"><?= nl2br(htmlspecialchars($selected['details'])) ?></div>
-                </div>
-                <?php endif; ?>
-            </div>
-
-            <!-- Pièces jointes -->
-            <div class="card settings-section" style="margin-bottom:1rem">
-                <h3>📎 Pièces jointes</h3>
-                <div id="dispute-doc-list" style="margin-bottom:.75rem">
-                    <?php if (empty($documents)): ?>
-                        <p style="color:var(--text-muted);font-size:.85rem">Aucune pièce jointe.</p>
-                    <?php endif; ?>
-                    <?php foreach ($documents as $doc): ?>
-                    <div class="member-item" data-doc-id="<?= $doc['id'] ?>">
-                        <div class="member-info">
-                            <strong><?= htmlspecialchars($doc['file_original']) ?></strong>
-                            <small>ajouté par <?= htmlspecialchars($doc['uploader_name']) ?> le <?= DateHelper::fromUtc($doc['uploaded_at'], 'd/m/Y à H:i') ?></small>
-                        </div>
-                        <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/disputes/<?= $selected['id'] ?>/documents/<?= $doc['id'] ?>" target="_blank">Télécharger</a>
-                        <button class="btn btn-danger btn-sm" onclick="deleteDisputeDocument(<?= $doc['id'] ?>)">Supprimer</button>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-                <form id="dispute-doc-form" onsubmit="return false">
-                    <input type="file" id="dispute-doc-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.eml,image/*">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="uploadDisputeDocument()">+ Ajouter</button>
-                    <small style="display:block;color:var(--text-muted);margin-top:.3rem">PDF, Word, Excel, images ou e-mail (.eml) — 20 Mo max.</small>
-                </form>
-            </div>
-
-            <!-- Traçabilité des échanges -->
-            <div class="card settings-section" style="margin-bottom:1rem">
-                <h3>🗂️ Traçabilité des échanges</h3>
-                <div id="dispute-exchange-list" style="margin-bottom:.75rem">
-                    <?php if (empty($exchanges)): ?>
-                        <p style="color:var(--text-muted);font-size:.85rem">Aucun échange enregistré.</p>
-                    <?php endif; ?>
-                    <?php foreach ($exchanges as $ex): ?>
-                    <div class="member-item" data-exchange-id="<?= $ex['id'] ?>">
-                        <div class="member-info">
-                            <strong><?= $exchangeTypeLabel[$ex['type']] ?> — <?= htmlspecialchars($ex['contact_info']) ?></strong>
-                            <small><?= DateHelper::format($ex['exchange_date'], 'd/m/Y') ?> · <?= htmlspecialchars($ex['author_name']) ?><?= $ex['notes'] ? ' — ' . htmlspecialchars($ex['notes']) : '' ?></small>
-                        </div>
-                        <button class="btn btn-danger btn-sm" onclick="deleteDisputeExchange(<?= $ex['id'] ?>)">Supprimer</button>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Canal</label>
-                        <select id="exchange-type">
-                            <option value="telephone">📞 Téléphone</option>
-                            <option value="email">✉️ E-mail</option>
-                            <option value="courrier">📮 Courrier</option>
-                        </select>
-                    </div>
-                    <div class="form-group flex-2">
-                        <label id="exchange-contact-label">Numéro de téléphone</label>
-                        <input type="text" id="exchange-contact" placeholder="06 12 34 56 78">
-                    </div>
-                    <div class="form-group">
-                        <label>Date</label>
-                        <input type="date" id="exchange-date" value="<?= date('Y-m-d') ?>">
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group flex-2">
-                        <label>Résumé (facultatif)</label>
-                        <input type="text" id="exchange-notes" placeholder="Objet de l'échange…">
-                    </div>
-                </div>
-                <button type="button" class="btn btn-primary btn-sm" onclick="addDisputeExchange()">+ Ajouter l'échange</button>
-            </div>
-
-            <?php if ($user['role'] === 'admin'): ?>
-            <div class="card settings-section">
-                <h3>🕵️ Journal des ouvertures du lien public</h3>
-                <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:.75rem">Visible uniquement par les administrateurs de la famille.</p>
-                <?php if (empty($accessLog)): ?>
-                    <p style="color:var(--text-muted);font-size:.85rem">Aucune ouverture enregistrée.</p>
-                <?php else: ?>
-                <div style="max-height:220px;overflow-y:auto">
-                    <?php foreach ($accessLog as $log): ?>
-                    <div style="font-size:.82rem;padding:.3rem 0;border-bottom:1px solid var(--border)">
-                        <?= DateHelper::fromUtc($log['accessed_at'], 'd/m/Y à H:i') ?> — <code><?= htmlspecialchars($log['ip_address'] ?? 'IP inconnue') ?></code>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-                <?php endif; ?>
-            </div>
-            <?php endif; ?>
-        <?php else: ?>
-            <div class="empty-state-card">
-                <p>Créez un dossier pour commencer.</p>
-                <button class="btn btn-primary" onclick="openNewDisputeModal()">+ Nouveau dossier</button>
-            </div>
-        <?php endif; ?>
-    </div>
-</div>
+<?php if ($selected): ?>
+<!-- Nouvel échange -->
+<?php Ui::wizardStart('exchange-modal', 'Nouvel échange', 'addDisputeExchange()', ['icon' => '🗂️', 'submitLabel' => 'Ajouter l\'échange']); ?>
+<?php Ui::wizardStep('Par quel canal ?', 'Téléphone, e-mail ou courrier.', 'Canal'); ?>
+    <div class="form-group"><label for="exchange-type">Canal</label>
+        <select id="exchange-type" data-recap="Canal"><option value="telephone">📞 Téléphone</option><option value="email">✉️ E-mail</option><option value="courrier">📮 Courrier</option></select></div>
+    <div class="form-group"><label for="exchange-contact" id="exchange-contact-label">Numéro de téléphone</label><input type="text" id="exchange-contact" data-recap="Contact" required placeholder="06 12 34 56 78"></div>
+<?php Ui::wizardStep('Quand, et de quoi a-t-on parlé ?', 'La date et un résumé facultatif.', 'Date'); ?>
+    <div class="form-group"><label for="exchange-date">Date</label><input type="date" id="exchange-date" data-recap="Date" value="<?= date('Y-m-d') ?>" required></div>
+    <div class="form-group"><label for="exchange-notes">Résumé (facultatif)</label><input type="text" id="exchange-notes" data-recap="Résumé" placeholder="Objet de l'échange…"></div>
+<?php Ui::wizardStep('On vérifie ?', '', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
+<?php endif; ?>
 
 <!-- New/Edit Dispute Modal -->
 <?php Ui::wizardStart('dispute-modal', 'Nouveau dossier', 'saveDispute()', ['icon' => '⚖️']); ?>

@@ -3561,3 +3561,10 @@ kbd {
 }
 .mod-search { margin: 0 0 1rem; }
 .mod-search input { max-width: 420px; width: 100%; }
+.mod-scroll { max-height: 240px; overflow-y: auto; }
+.mod-log-row { font-size: .84rem; padding: .35rem 0; border-bottom: 1px solid var(--border); }
+.mod-week { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.mod-week-day { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: .8rem .9rem; }
+.mod-week-label { font-family: var(--font-display); font-weight: 600; margin-bottom: .5rem; }
+.mod-panel-card .member-item, .mod-page .member-item { padding: .6rem .2rem; border-bottom: 1px solid var(--border); }
+.mod-page .member-item:last-child { border-bottom: 0; }
