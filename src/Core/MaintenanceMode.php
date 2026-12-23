@@ -9,7 +9,8 @@ namespace App\Core;
  * toute requête SQL, donc fonctionne aussi pendant une migration ou une panne de base de données, et
  * peut être levé à la main (rm storage/maintenance.json) si l'accès admin lui-même est cassé.
  * Restent toujours accessibles : /admin, les assets, le webhook Stripe (sinon des paiements seraient
- * perdus) et le service worker.
+ * perdus), le service worker, et la landing page (vitrine publique) pour un visiteur non connecté —
+ * seule l'application elle-même (connexion, tableau de bord...) est fermée.
  */
 class MaintenanceMode
 {
@@ -61,6 +62,10 @@ class MaintenanceMode
         foreach (['/admin', '/public/', '/stripe/webhook', '/sw.js'] as $open) {
             if ($path === $open || str_starts_with($path, rtrim($open, '/') . '/') || ($open === '/public/' && str_starts_with($path, $open))) return false;
         }
+        // Landing page publique ("/" pour un visiteur non connecté — DashboardController::index()
+        // y affiche templates/landing.php) : reste visible même en maintenance. Un utilisateur déjà
+        // connecté qui visite "/" obtient son tableau de bord, pas la landing page — lui reste bloqué.
+        if ($path === '/' && !Session::isLoggedIn()) return false;
         try {
             return !AdminAuth::check();   // un administrateur connecté peut tester le site pendant la maintenance
         } catch (\Throwable) {
