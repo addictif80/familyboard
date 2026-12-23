@@ -246,6 +246,10 @@ CronJobs::run('nextcloud_inbox', function () {
     AppSetting::set('nextcloud_inbox_sync_last_run', date('Y-m-d H:i:s'));
 });
 
+// Nouveaux mails dans la boîte des familles (voir App\Core\MailNotifier) — sans effet tant que
+// l'intégration abmailserver n'est pas activée.
+CronJobs::run('mail_notify', fn() => \App\Core\MailNotifier::run());
+
 echo '[' . date('Y-m-d H:i:s') . '] Cron complete.' . PHP_EOL;
 
 // ──────────────────────────────────────────────────────────────────────────

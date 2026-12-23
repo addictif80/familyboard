@@ -31,6 +31,7 @@ class CronJobs
         'storage_provisioning'  => ['Provisioning du stockage', 'chaque minute', 600, 'File des comptes LDAP / quotas Synology / Nextcloud.'],
         'nextcloud_calendar'    => ['Synchro calendrier → Nextcloud', 'toutes les 15 min', 3000, 'Réconciliation des calendriers des membres.'],
         'nextcloud_contacts'    => ['Synchro contacts → Nextcloud', 'toutes les 15 min', 3000, 'Réconciliation du carnet d\'adresses des familles.'],
+        'mail_notify'           => ['Notifications de la messagerie', 'chaque minute', 600, 'Prévient les familles quand un mail arrive dans leur boîte (abmailserver).'],
         'nextcloud_inbox'       => ['Fichiers déposés dans Nextcloud', 'toutes les 3 min', 600, 'Détection des fichiers ajoutés hors FamilyBoard.'],
     ];
 

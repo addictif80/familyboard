@@ -31,6 +31,7 @@ class NotificationPreference
         'digest_weekly' => ['label' => 'Résumé de la semaine', 'desc' => 'Le dimanche soir : la semaine à venir pour toute la famille.', 'group' => 'Résumés', 'channels' => ['email'], 'push' => true, 'email' => true, 'urgent' => false, 'roles' => null],
         'coparent_digest' => ['label' => 'Résumé co-parent', 'desc' => 'Résumé hebdomadaire des accès de garde partagée.', 'group' => 'Résumés', 'channels' => ['email'], 'push' => true, 'email' => true, 'urgent' => false, 'roles' => ['coparent']],
         'social'        => ['label' => 'Mur et messages', 'desc' => 'Nouveaux posts, commentaires, réactions, messages privés et demandes d\'abonnement.', 'group' => 'Échanges', 'channels' => ['push'], 'push' => true, 'email' => true, 'urgent' => false, 'roles' => null],
+        'mail'          => ['label' => 'Messagerie de la famille', 'desc' => 'Un nouveau mail arrive dans la boîte de la famille.', 'group' => 'Échanges', 'channels' => ['push'], 'push' => true, 'email' => false, 'urgent' => false, 'roles' => null],
         'files'         => ['label' => 'Fichiers Nextcloud', 'desc' => 'Fichiers déposés directement dans Nextcloud, à rattacher à un module.', 'group' => 'Échanges', 'channels' => ['push'], 'push' => true, 'email' => true, 'urgent' => false, 'roles' => null],
         'medication'    => ['label' => 'Prise de médicaments', 'desc' => 'Rappels de traitement. Désactiver peut vous faire manquer une prise.', 'group' => 'Urgent', 'channels' => ['push'], 'push' => true, 'email' => true, 'urgent' => true, 'roles' => null],
         'timers'        => ['label' => 'Minuteurs familiaux', 'desc' => 'Alerte quand un minuteur arrive à échéance et que personne n\'est à la maison.', 'group' => 'Urgent', 'channels' => ['push'], 'push' => true, 'email' => true, 'urgent' => true, 'roles' => null],
@@ -48,7 +49,7 @@ class NotificationPreference
     /** Type de notification (Notification::create) → catégorie. Un type absent n'est jamais filtré. */
     public const NOTIFICATION_TYPES = [
         'wall' => 'social', 'post' => 'social', 'task' => 'tasks', 'medication' => 'medication',
-        'nextcloud_inbox' => 'files', 'budget' => 'recurring',
+        'nextcloud_inbox' => 'files', 'budget' => 'recurring', 'mail' => 'mail',
     ];
 
     /** @var array<int,array<string,array{push:bool,email:bool}>> cache par requête */

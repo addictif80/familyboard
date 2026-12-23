@@ -24,6 +24,7 @@ final class NotificationTypes
         'addition'       => ['icon' => '💶', 'color' => '#27AE60', 'level' => 'Additions'],
         'medication'     => ['icon' => '💊', 'color' => '#E74C3C', 'level' => 'Médicaments'],
         'budget'         => ['icon' => '💰', 'color' => '#27AE60', 'level' => 'Budget'],
+        'mail'           => ['icon' => '📬', 'color' => '#2E86DE', 'level' => 'Messagerie'],
         'nextcloud_inbox' => ['icon' => '📥', 'color' => '#2E86DE', 'level' => 'Fichiers'],
         'post'           => ['icon' => '📝', 'color' => '#D6336C', 'level' => 'Mur familial'],
     ];
