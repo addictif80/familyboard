@@ -155,6 +155,35 @@ class IntegrationsController extends AdminBaseController
         $this->json(fn() => Vaultwarden::testConnection());
     }
 
+    public function updateAbmailSettings(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $url = trim($_POST['url'] ?? '');
+        $token = trim($_POST['api_token'] ?? '');
+        $secret = trim($_POST['secret'] ?? '');
+        $enabled = !empty($_POST['enabled']);
+        // Un champ vide = « panneau non rouvert » : on conserve la valeur enregistrée.
+        \App\Models\AbmailSettings::save($enabled, $url, $token !== '' ? $token : null, $secret !== '' ? $secret : null);
+        if ($enabled && !str_starts_with($url, 'https://')) {
+            $this->redirect('/admin/integrations/abmailserver?msg=abmail_saved&warn=https');
+        }
+        $this->redirect('/admin/integrations/abmailserver?msg=abmail_saved');
+    }
+
+    public function testAbmailConnection(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $this->json(function () {
+            // Famille volontairement inexistante : seule la réponse du serveur nous intéresse.
+            $r = \App\Core\Abmail::request('GET', '/families/test-connexion-fb');
+            if ($r['error']) return ['ok' => false, 'error' => $r['error']];
+            if (in_array($r['status'], [401, 403], true)) return ['ok' => false, 'error' => 'Jeton refusé par abmailserver (droits familyboard:read requis).'];
+            if ($r['status'] === 404) return ['ok' => true, 'note' => 'Serveur joignable, jeton accepté. (Si les créations échouent : vérifier que « Intégration FamilyBoard » est activée dans la console d\'abmailserver.)'];
+            if ($r['status'] === 200) return ['ok' => true];
+            return ['ok' => false, 'error' => 'Réponse inattendue (HTTP ' . $r['status'] . ').'];
+        });
+    }
+
     public function updateOllamaSettings(array $params): void
     {
         $this->requireSuperAdmin();

@@ -92,6 +92,7 @@ class AdminPages
                 'stockage-infra' => ['title' => 'LDAP, Synology et Nextcloud', 'desc' => 'Connexions aux services de stockage et d\'identité', 'template' => 'storage-infra', 'data' => ['storageInfra']],
                 'meteo-france'   => ['title' => 'Météo-France Vigilance', 'desc' => 'Veille informationnelle météo', 'template' => 'int-meteofrance', 'data' => ['integrations']],
                 'vaultwarden'    => ['title' => 'Vaultwarden', 'desc' => 'Coffre-fort de mots de passe', 'template' => 'int-vaultwarden', 'data' => ['integrations']],
+                'abmailserver'   => ['title' => 'Messagerie des familles', 'desc' => 'abmailserver : boîtes famille et adresse de scan', 'template' => 'int-abmailserver', 'data' => ['integrations']],
                 'ia'             => ['title' => 'Assistant IA', 'desc' => 'Fournisseur d\'IA, Ollama, 1min.ai et recherche web', 'template' => 'int-ai', 'data' => ['integrations']],
                 'github'         => ['title' => 'GitHub', 'desc' => 'Correction de bugs proposée par l\'IA', 'template' => 'int-github', 'data' => ['integrations']],
             ]],

@@ -32,6 +32,7 @@ class Family
         'links'       => ['label' => 'Portail de liens',   'icon' => '🔗'],
         'additions'   => ['label' => 'Additions',          'icon' => '🧾'],
         'letters'     => ['label' => 'Courriers',          'icon' => '✉️'],
+        'mail'        => ['label' => 'Messagerie',         'icon' => '📬'],
         'disputes'    => ['label' => 'Dossiers de litige',  'icon' => '⚖️'],
         'school'      => ['label' => 'Suivi scolaire',      'icon' => '🎓'],
         'employment'  => ['label' => 'Suivi salarié',       'icon' => '💼'],
@@ -57,7 +58,7 @@ class Family
      *  famille ne peut pas réactiver ces modules pour un compte ado : c'est une restriction de
      *  rôle, pas une préférence de famille comme disabled_modules. */
     public const ADO_RESTRICTED_MODULES = [
-        'budget', 'vault', 'admin_procedures', 'disputes', 'letters', 'employment', 'nanny', 'comm_log', 'additions',
+        'budget', 'vault', 'admin_procedures', 'disputes', 'letters', 'employment', 'nanny', 'comm_log', 'additions', 'mail',
     ];
 
     /** Modules ayant une page de destination directe (donc utilisables dans la barre de
@@ -139,6 +140,29 @@ class Family
             'INSERT INTO families (name, invite_code) VALUES (?, ?)',
             [$name, $code]
         );
+    }
+
+    /**
+     * Slug de messagerie, généré UNE fois puis figé : il fait partie des adresses déjà communiquées à
+     * des tiers, donc renommer la famille ne doit jamais le changer.
+     * $attempt > 1 : variante numérotée (conflit signalé par abmailserver, avant toute création réussie).
+     */
+    public static function ensureMailSlug(int $id, int $attempt = 1): string
+    {
+        $row = Database::fetch('SELECT name, mail_slug, mail_provisioned_at FROM families WHERE id = ?', [$id]);
+        if (!$row) throw new \RuntimeException('Famille introuvable.');
+        if (!empty($row['mail_slug']) && ($attempt <= 1 || !empty($row['mail_provisioned_at']))) return $row['mail_slug'];
+
+        $base = \App\Core\MailSlug::fromName($row['name']);
+        for ($n = max(1, $attempt); $n < $attempt + 50; $n++) {
+            $candidate = \App\Core\MailSlug::withNumber($base, $n);
+            $taken = Database::fetch('SELECT id FROM families WHERE mail_slug = ? AND id <> ?', [$candidate, $id]);
+            if (!$taken) {
+                Database::execute('UPDATE families SET mail_slug = ? WHERE id = ? AND mail_provisioned_at IS NULL', [$candidate, $id]);
+                return (string)Database::fetch('SELECT mail_slug FROM families WHERE id = ?', [$id])['mail_slug'];
+            }
+        }
+        throw new \RuntimeException('Impossible de générer un identifiant de messagerie unique.');
     }
 
     public static function update(int $id, string $name, array $settings = []): void

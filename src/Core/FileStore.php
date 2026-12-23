@@ -102,7 +102,7 @@ class FileStore
      * module de stockage.
      */
     public const RAW_PATH_REFERENCES = [
-        'documents'  => [['documents', 'file_path']],
+        'documents'  => [['documents', 'file_path'], ['mail_scan_files', 'file_path']],
         'warranties' => [['warranties', 'file_path']],
         'deals'      => [['deals', 'file_path']],
         'vault'      => [['vault_entries', 'file_path']],
