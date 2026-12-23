@@ -42,7 +42,7 @@ class HelpGuide
     {
         return [
             ['key' => 'start',    'title' => 'Pour commencer',          'icon' => '🚀', 'items' => ['demarrer', 'profils', 'tableau-de-bord', 'mon-compte', 'famille']],
-            ['key' => 'daily',    'title' => 'Quotidien',               'icon' => '🗓️', 'items' => ['wall', 'messages', 'chat', 'calendar', 'tasks', 'contacts', 'meals', 'stock', 'links', 'polls', 'family-wall', 'kiosk', 'sitter', 'ai_assistant']],
+            ['key' => 'daily',    'title' => 'Quotidien',               'icon' => '🗓️', 'items' => ['wall', 'messages', 'mail', 'chat', 'calendar', 'tasks', 'notes', 'contacts', 'meals', 'stock', 'links', 'polls', 'family-wall', 'kiosk', 'sitter', 'ai_assistant']],
             ['key' => 'memories', 'title' => 'Souvenirs & famille',     'icon' => '📸', 'items' => ['albums', 'bilan-annuel', 'wishlist', 'baby']],
             ['key' => 'custody',  'title' => 'Garde partagée',          'icon' => '👶', 'items' => ['custody', 'coparent-espace', 'comm_log']],
             ['key' => 'finance',  'title' => 'Finances',                'icon' => '💰', 'items' => ['budget', 'deals', 'additions']],

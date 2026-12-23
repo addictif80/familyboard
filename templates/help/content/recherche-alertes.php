@@ -25,13 +25,16 @@ H],
 </ul>
 <p>Les raccourcis à une touche se désactivent dans <strong>Paramètres › Apparence et application</strong>.</p>
 H],
-        ['id' => 'notifications', 'title' => 'Notifications dans l\'application', 'html' => <<<'H'
-<p>La cloche 🔔 liste les événements qui vous concernent (nouvel événement, nouveau message, publication à valider…).</p>
+        ['id' => 'notifications', 'title' => 'Le centre de notifications', 'html' => <<<'H'
+<p>La cloche 🔔 liste les événements qui vous concernent (nouvel événement, nouveau message, publication à valider, nouveau courrier…). Son panneau propose deux onglets, <strong>Non lues</strong> et <strong>Toutes</strong>, avec les notifications regroupées par jour.</p>
 <ul>
-<li>Cliquez sur une notification pour l'ouvrir : un aperçu s'affiche, avec un lien vers l'élément concerné.</li>
-<li>Une notification se marque comme lue à l'ouverture ; <strong>Tout marquer comme lu</strong> les marque toutes.</li>
+<li>Cliquez sur une notification pour l'ouvrir : un aperçu s'affiche, avec un lien vers l'élément concerné. Elle est marquée comme lue à l'ouverture.</li>
+<li>Chaque notification peut être remise en <strong>non lue</strong> (pour y revenir plus tard) ou <strong>supprimée</strong>.</li>
+<li><strong>Tout marquer comme lu</strong> vide l'onglet Non lues d'un geste.</li>
+<li><strong>Voir tout</strong> ouvre la page <strong>Notifications</strong> : historique complet, filtres (lues / non lues, par type), chargement par pages, et <strong>Effacer les lues</strong> pour faire le ménage.</li>
+<li><strong>Préférences</strong> mène au réglage des catégories de notifications que vous souhaitez recevoir.</li>
 </ul>
-<p>Pour recevoir ces notifications même application fermée, activez les <strong>notifications push</strong> : voir <a href="{{app_url}}/aide/mon-compte">Mon compte et mes réglages</a> et <a href="{{app_url}}/aide/appli-mobile">Application mobile</a>.</p>
+<p>Pour recevoir ces notifications même application fermée, activez les <strong>notifications push</strong> : voir <a href="{{app_url}}/aide/mon-compte">Mon compte et mes réglages</a> et <a href="{{app_url}}/aide/appli-mobile">Application mobile</a>. Les tâches, événements, médicaments et échéances du jour sont aussi regroupés dans la carte <a href="{{app_url}}/aide/tableau-de-bord">À faire aujourd'hui</a>.</p>
 H],
         ['id' => 'alertes', 'title' => 'Alertes officielles', 'html' => <<<'H'
 <p>Un bandeau défilant en haut de l'application et un encart <strong>🚨 Alertes officielles</strong> sur le tableau de bord signalent des alertes publiques, par catégories :</p>

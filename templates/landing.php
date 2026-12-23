@@ -33,6 +33,7 @@
             <span><?= APP_NAME ?></span>
         </div>
         <div class="landing-nav-actions">
+            <a href="#garde-partagee" class="landing-nav-link">Garde partagée</a>
             <a href="#features-detail" class="landing-nav-link">Fonctionnalités</a>
             <?php if (!empty($pricingPlans)): ?><a href="#tarifs" class="landing-nav-link">Tarifs</a><?php endif; ?>
             <a href="<?= BASE_URL ?>/faq" class="landing-nav-link">FAQ</a>
@@ -45,7 +46,7 @@
     <header class="hero">
         <div class="hero-grid">
         <div class="hero-copy">
-            <span class="hero-eyebrow">✨ Nouveau : Assistant IA &amp; Traitement médical</span>
+            <span class="hero-eyebrow">✨ Nouveau : messagerie de la famille &amp; scan de courrier</span>
             <h1>Toute votre famille,<br><em>un seul endroit vivant.</em></h1>
             <p class="hero-subtitle">
                 Calendrier partagé, tâches, documents, garde alternée, budget, santé…
@@ -83,97 +84,159 @@
         </div>
     </header>
 
-    <section class="landing-section overview-section">
-        <h2 class="overview-title">Tout ce qu'il faut, rien de superflu</h2>
-        <p class="overview-sub">Organisé par thème, pour que chaque membre trouve ce qu'il cherche en un coup d'œil.</p>
-        <div class="overview-grid">
-            <a href="#features-detail" class="overview-tile">
-                <span class="overview-icon">📅</span>
-                <h3>Quotidien</h3>
-                <p>Calendrier partagé, tâches, courses, chat familial — tout le monde synchronisé.</p>
-            </a>
-            <a href="#features-detail" class="overview-tile">
-                <span class="overview-icon">👨‍👩‍👧</span>
-                <h3>Garde partagée</h3>
-                <p>Planning de garde, journal parental et espace co-parent, en toute sérénité.</p>
-            </a>
-            <a href="#features-detail" class="overview-tile">
-                <span class="overview-icon">💰</span>
-                <h3>Finances</h3>
-                <p>Budget familial, bons plans, additions partagées pour les sorties en groupe.</p>
-            </a>
-            <a href="#features-detail" class="overview-tile">
-                <span class="overview-icon">🏥</span>
-                <h3>Santé &amp; sécurité</h3>
-                <p>Suivi santé, rappels de traitement, fiches d'urgence, position en temps réel.</p>
-            </a>
-            <a href="#features-detail" class="overview-tile">
-                <span class="overview-icon">🗂️</span>
-                <h3>Juridique &amp; administratif</h3>
-                <p>Documents, garanties, coffre-fort numérique, courriers — tout centralisé et sécurisé.</p>
-            </a>
-            <a href="#features-detail" class="overview-tile">
-                <span class="overview-icon">🤖</span>
-                <h3>Assistant IA</h3>
-                <p>Posez une question, créez une tâche ou un événement à la voix ou à l'écrit.</p>
-            </a>
+    <section class="landing-section cp-section" id="garde-partagee">
+        <div class="cp-spot reveal">
+            <div class="cp-copy">
+                <span class="cp-kicker">⭐ Notre module signature</span>
+                <h2>La garde partagée, enfin <em>simple et sereine</em></h2>
+                <p class="cp-lead">Séparés, vous restez parents à plein temps. FamilyBoard donne aux deux foyers un planning clair, un journal de communication fiable et un accès cloisonné pour l'autre parent — sans que personne n'ait à tout réexpliquer.</p>
+                <ul class="cp-points">
+                    <li>
+                        <span class="cp-point-icon" aria-hidden="true">📅</span>
+                        <div><strong>Un planning qui épouse votre organisation</strong>
+                        <span>Semaine sur deux, un week-end sur deux + un jour fixe, vacances scolaires réparties à part, ou jour par jour pour les cas atypiques.</span></div>
+                    </li>
+                    <li>
+                        <span class="cp-point-icon" aria-hidden="true">📝</span>
+                        <div><strong>Un journal parental qui fait foi</strong>
+                        <span>Messages horodatés, jamais modifiables ni supprimables, messages vocaux et accusés de lecture : une trace claire, sans dispute sur « qui a dit quoi ».</span></div>
+                    </li>
+                    <li>
+                        <span class="cp-point-icon" aria-hidden="true">🔒</span>
+                        <div><strong>Un accès co-parent réellement cloisonné</strong>
+                        <span>L'autre parent ne voit que ce qui concerne l'enfant — planning, journal, documents et événements liés — jamais le reste de votre vie de famille. Il peut proposer des jours de garde depuis son accès.</span></div>
+                    </li>
+                    <li>
+                        <span class="cp-point-icon" aria-hidden="true">⚖️</span>
+                        <div><strong>Dépenses partagées et dossiers de litige</strong>
+                        <span>Partagez une dépense avec le co-parent en un clic, et si les choses se compliquent, constituez un dossier horodaté avec un lien de partage sécurisé pour un avocat ou un médiateur.</span></div>
+                    </li>
+                </ul>
+                <div class="cp-actions">
+                    <a href="<?= BASE_URL ?>/register" class="btn btn-primary cp-cta"><?= (!empty($pricingPlans) && $trialDays > 0) ? 'Essayer la garde partagée — ' . (int)$trialDays . ' jours offerts' : 'Organiser notre garde' ?></a>
+                    <a href="#features-detail" class="cp-link" onclick="var r=document.getElementById('mc-garde'); if (r) r.checked = true;">Voir les modules de garde →</a>
+                </div>
+                <p class="cp-note"><?= (!empty($pricingPlans) && $trialDays > 0) ? 'Essai gratuit, sans carte bancaire. Vous choisissez ensuite l\'offre qui vous convient.' : 'Créez votre famille en quelques minutes.' ?> L'autre parent est invité par un simple code.</p>
+            </div>
+
+            <div class="cp-visual" aria-hidden="true">
+                <div class="cp-cal">
+                    <div class="cp-cal-head">
+                        <strong>Planning de garde</strong>
+                        <span>Un week-end sur deux + le mercredi</span>
+                    </div>
+                    <div class="cp-cal-dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+                    <div class="cp-cal-grid">
+                        <?php for ($d = 0; $d < 35; $d++):
+                            $w = intdiv($d, 7); $dow = $d % 7;
+                            $b = $dow === 2 || ($dow >= 5 && $w % 2 === 0); ?>
+                            <span class="cp-day <?= $b ? 'cp-b' : 'cp-a' ?>"><?= $d + 1 <= 31 ? $d + 1 : $d - 30 ?></span>
+                        <?php endfor; ?>
+                    </div>
+                    <div class="cp-legend"><span><i class="cp-a"></i> Parent 1</span><span><i class="cp-b"></i> Parent 2</span></div>
+                </div>
+                <div class="cp-msg">
+                    <div class="cp-msg-top"><span>🎙️ Message vocal · 0:18</span><span>Aujourd'hui 18:42</span></div>
+                    <p>« Léo a bien mangé, ses affaires de sport sont dans le sac. »</p>
+                    <div class="cp-msg-foot"><span>✓✓ Lu à 19:05</span><span>🔒 Non modifiable</span></div>
+                </div>
+            </div>
         </div>
     </section>
 
     <?php
-    // Contenu partagé avec les info-bulles d'aide "Comment ça marche" affichées dans
+    // Contenu partagé avec les info-bulles d'aide « Comment ça marche » affichées dans
     // l'application (voir App\Core\ModuleGuide) — une seule source de vérité.
-    $features = [];
-    foreach (\App\Core\ModuleGuide::all() as $gid => $g) {
-        if ($gid === 'global') continue;
-        $features[] = array_merge(['id' => $gid], $g);
-    }
-    unset($gid, $g);
+    $modCats = \App\Core\ModuleGuide::CATEGORIES;
+    $modByCat = \App\Core\ModuleGuide::byCategory();
+    $modCount = array_sum(array_map('count', $modByCat));
+    $modFirst = array_key_first($modByCat);
     ?>
-    <section class="landing-section" id="features-detail">
+    <section class="landing-section modules-section" id="features-detail">
         <div class="section-heading reveal">
-            <span class="kicker">Le détail, module par module</span>
+            <span class="kicker"><?= (int)$modCount ?> modules, une seule application</span>
             <h2>Tout ce dont votre famille a besoin, réuni au même endroit</h2>
-            <p>Chaque module est pensé pour être utile dès la première minute, sans réglages compliqués. Cliquez sur un module pour en voir le détail.</p>
+            <p>Choisissez un univers pour découvrir ses modules. Activez seulement ceux qui vous servent : le reste reste invisible.</p>
         </div>
-        <div class="feature-tabs">
-            <?php foreach ($features as $i => $f): ?>
-                <input type="radio" name="feature-tab" id="ft-<?= $f['id'] ?>" class="feature-tab-radio" <?= $i === 0 ? 'checked' : '' ?>>
+        <div class="mod-explorer">
+            <?php foreach ($modByCat as $cat => $_g): ?>
+                <input type="radio" name="mod-cat" id="mc-<?= $cat ?>" class="mod-radio" <?= $cat === $modFirst ? 'checked' : '' ?>>
             <?php endforeach; ?>
 
-            <div class="feature-tab-nav">
-                <?php foreach ($features as $f): ?>
-                    <label for="ft-<?= $f['id'] ?>" class="feature-tab-btn feature-tab-btn-<?= $f['id'] ?>">
-                        <span class="feature-tab-icon"><?= $f['icon'] ?></span>
-                        <span class="feature-tab-label"><?= htmlspecialchars($f['title']) ?></span>
-                        <?php if (!empty($f['badge'])): ?><span class="feature-tab-badge"><?= htmlspecialchars($f['badge']) ?></span><?php endif; ?>
+            <div class="mod-nav" role="tablist" aria-label="Univers de modules">
+                <?php foreach ($modByCat as $cat => $g): ?>
+                    <label for="mc-<?= $cat ?>" class="mod-pill mod-pill-<?= $cat ?>" role="tab">
+                        <span class="mod-pill-icon"><?= $modCats[$cat][0] ?></span>
+                        <span class="mod-pill-label"><?= htmlspecialchars($modCats[$cat][1]) ?></span>
+                        <span class="mod-pill-count"><?= count($g) ?></span>
                     </label>
                 <?php endforeach; ?>
             </div>
 
-            <div class="feature-tab-panels">
-                <?php foreach ($features as $f): ?>
-                    <article class="feature-tab-panel feature-tab-panel-<?= $f['id'] ?>" id="ftp-<?= $f['id'] ?>">
-                        <div class="feature-tab-watermark" aria-hidden="true"><?= $f['icon'] ?></div>
-                        <div class="feature-tab-panel-icon"><?= $f['icon'] ?></div>
-                        <h3><?= htmlspecialchars($f['title']) ?><?php if (!empty($f['badge'])): ?> <span class="feature-tab-badge-inline"><?= htmlspecialchars($f['badge']) ?></span><?php endif; ?></h3>
-                        <p class="feature-tab-tagline"><?= htmlspecialchars($f['tagline']) ?></p>
-                        <ul class="feature-tab-points">
-                            <?php foreach ($f['points'] as $p): ?><li><?= htmlspecialchars($p) ?></li><?php endforeach; ?>
-                        </ul>
-                    </article>
+            <div class="mod-panels">
+                <?php foreach ($modByCat as $cat => $g): ?>
+                    <div class="mod-panel mod-panel-<?= $cat ?>" role="tabpanel">
+                        <p class="mod-panel-intro"><span aria-hidden="true"><?= $modCats[$cat][0] ?></span> <?= htmlspecialchars($modCats[$cat][2]) ?></p>
+                        <div class="mod-grid">
+                            <?php foreach ($g as $f): ?>
+                                <details class="mod-card">
+                                    <summary>
+                                        <span class="mod-card-icon" aria-hidden="true"><?= $f['icon'] ?></span>
+                                        <span class="mod-card-text">
+                                            <strong><?= htmlspecialchars($f['title']) ?><?php if (!empty($f['badge'])): ?> <em class="mod-card-badge"><?= htmlspecialchars($f['badge']) ?></em><?php endif; ?></strong>
+                                            <small><?= htmlspecialchars($f['tagline']) ?></small>
+                                        </span>
+                                        <span class="mod-card-chevron" aria-hidden="true"></span>
+                                    </summary>
+                                    <ul class="mod-card-points">
+                                        <?php foreach ($f['points'] as $pt): ?><li><?= htmlspecialchars($pt) ?></li><?php endforeach; ?>
+                                    </ul>
+                                </details>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
                 <?php endforeach; ?>
             </div>
         </div>
     </section>
     <style>
-        /* Règles générées : un radio "coché" affiche son panneau et surligne son onglet. */
-        <?php foreach ($features as $f): ?>
-        #ft-<?= $f['id'] ?>:checked ~ .feature-tab-nav .feature-tab-btn-<?= $f['id'] ?> { background: var(--card-bg); color: var(--text); border-color: var(--border); }
-        #ft-<?= $f['id'] ?>:checked ~ .feature-tab-nav .feature-tab-btn-<?= $f['id'] ?> .feature-tab-icon { background: linear-gradient(145deg, var(--primary-light), var(--primary)); }
-        #ft-<?= $f['id'] ?>:checked ~ .feature-tab-panels .feature-tab-panel-<?= $f['id'] ?> { display: block; }
+        /* Règles générées : un radio « coché » affiche son univers et surligne sa pastille. */
+        <?php foreach ($modByCat as $cat => $_g): ?>
+        #mc-<?= $cat ?>:checked ~ .mod-nav .mod-pill-<?= $cat ?> { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--primary) 70%, transparent); }
+        #mc-<?= $cat ?>:checked ~ .mod-nav .mod-pill-<?= $cat ?> .mod-pill-count { background: rgba(255,255,255,.25); color: #fff; }
+        #mc-<?= $cat ?>:checked ~ .mod-panels .mod-panel-<?= $cat ?> { display: block; }
+        #mc-<?= $cat ?>:focus-visible ~ .mod-nav .mod-pill-<?= $cat ?> { outline: 2px solid var(--accent); outline-offset: 2px; }
         <?php endforeach; ?>
     </style>
+
+    <section class="landing-section plus-section" id="au-dela">
+        <div class="section-heading reveal">
+            <span class="kicker">Au-delà des modules</span>
+            <h2>Une application qui vous fait gagner du temps</h2>
+            <p>Ce qui relie les modules entre eux : retrouver, être prévenu, ne rien oublier, rester en sécurité.</p>
+        </div>
+        <div class="plus-grid">
+            <?php
+            $plus = [
+                ['🔎', 'Recherche et création express', 'Ctrl+K retrouve une page, une action ou un contenu (tâche, contact, document…). Le bouton ＋ Créer et les raccourcis clavier évitent de passer par les menus.'],
+                ['✅', '« À faire aujourd\'hui »', 'Tâches en retard, événements, prises de médicaments, anniversaires, échéances, stock qui périme : une seule carte, tous modules confondus.'],
+                ['🔔', 'Des notifications qui servent', 'Centre de notifications (non lues, toutes), push même application fermée, rappels automatiques et préférences réglables par catégorie.'],
+                ['⭐', 'Un menu qui s\'adapte', 'Huit sections par usage, vos favoris et vos modules récents en tête, sections repliables, barre mobile reprenant vos favoris.'],
+                ['📬', 'Messagerie et scan de courrier', 'Une boîte e-mail partagée par la famille et une adresse de scan : un PDF ou une photo transférés sont lus (OCR) et rangés dans Documents.'],
+                ['👥', 'Des accès sur mesure', 'Administrateur, membre, ado (modules sensibles masqués), co-parent cloisonné — et des liens sans compte pour la baby-sitter ou la tablette murale.'],
+                ['☁️', 'Cloud intégré', 'Selon votre offre : espace Nextcloud pour vos fichiers, agenda et contacts synchronisés avec votre téléphone (CalDAV / CardDAV).'],
+                ['🔐', 'Sécurité et vie privée', 'Double authentification, liste des appareils connectés, coffre-fort chiffré, export de vos données. Aucune publicité tierce, aucune revente.'],
+                ['🎉', 'Aux couleurs des fêtes', 'À Noël, à Halloween, à la Saint-Valentin, à Pâques ou au Nouvel an, toute l\'application se pare de son décor de fête, du mode clair au mode sombre.'],
+            ];
+            foreach ($plus as [$pi, $pt, $pd]): ?>
+                <div class="plus-tile reveal">
+                    <span class="plus-icon" aria-hidden="true"><?= $pi ?></span>
+                    <h3><?= htmlspecialchars($pt) ?></h3>
+                    <p><?= htmlspecialchars($pd) ?></p>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
 
     <section class="landing-section diff-section">
         <div class="section-heading reveal">
