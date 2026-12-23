@@ -116,7 +116,7 @@
                     <a href="<?= BASE_URL ?>/register" class="btn btn-primary cp-cta"><?= (!empty($pricingPlans) && $trialDays > 0) ? 'Essayer la garde partagée — ' . (int)$trialDays . ' jours offerts' : 'Organiser notre garde' ?></a>
                     <a href="#features-detail" class="cp-link" onclick="var r=document.getElementById('mc-garde'); if (r) r.checked = true;">Voir les modules de garde →</a>
                 </div>
-                <p class="cp-note"><?= (!empty($pricingPlans) && $trialDays > 0) ? 'Essai gratuit, sans carte bancaire. Vous choisissez ensuite l\'offre qui vous convient.' : 'Créez votre famille en quelques minutes.' ?> L'autre parent est invité par un simple code.</p>
+                <p class="cp-note"><?= (!empty($pricingPlans) && $trialDays > 0) ? 'Commencez sans carte bancaire ; l\'essai de ' . (int)$trialDays . ' jours s\'applique à votre premier abonnement.' : 'Créez votre famille en quelques minutes.' ?> L'autre parent est invité par un simple code.</p>
             </div>
 
             <div class="cp-visual" aria-hidden="true">
