@@ -19,7 +19,14 @@ while ($c = @stream_socket_accept($srv, 300)) {
     file_put_contents($log, json_encode(['m' => $method, 'p' => $path, 'auth' => (preg_match('/Authorization: (.+)\r/i', $head, $a) ? $a[1] : null), 'body' => $body]) . "\n", FILE_APPEND);
     $send = function (int $code, $json) use ($c) { $b = json_encode($json); fwrite($c, "HTTP/1.1 $code X\r\nContent-Type: application/json\r\nContent-Length: " . strlen($b) . "\r\nConnection: close\r\n\r\n$b"); };
     if (!preg_match('/Authorization: Bearer abm_test\r/i', $head)) { $send(401, ['error' => 'unauthorized']); fclose($c); continue; }
-    if ($method === 'POST' && $path === '/api/v1/familyboard/families') {
+    if ($method === 'GET' && $path === '/api/v1/familyboard/ping') {
+        $mode = @file_get_contents($log . '.mode') ?: 'ok';
+        match ($mode) {
+            'disabled' => $send(503, ['error' => 'disabled']),
+            'nodomain' => $send(409, ['error' => 'domain_not_configured']),
+            default => $send(200, ['ok' => true, 'domain' => 'mail.test', 'secret_configured' => true, 'scan_address_ready' => true, 'secret_value' => 'NE-PAS-AFFICHER']),
+        };
+    } elseif ($method === 'POST' && $path === '/api/v1/familyboard/families') {
         $slug = json_decode($body, true)['slug'] ?? '';
         if (!preg_match('/^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/', $slug)) $send(422, ['error' => 'invalid slug']);
         elseif ($slug === 'pris') $send(409, ['error' => 'exists']);

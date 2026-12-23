@@ -35,5 +35,17 @@ check('signature vide', S::verify('secret', '', $now, '<m1@x>', 'dupont', 'maman
 check('secret vide refusé', S::verify('', $sig, $now, '<m1@x>', 'dupont', 'maman@example.org', true, $files, $now), false);
 check('majuscules de signature acceptées', S::verify('secret', strtoupper($sig), $now, '<m1@x>', 'dupont', 'maman@example.org', true, $files, $now), true);
 
+// Vecteur de référence (à rejouer côté abmailserver) : mêmes entrées → même signature.
+$ref = [
+    ['sha256' => hash('sha256', 'contenu-pdf'), 'mime' => 'application/pdf', 'name' => 'Facture EDF é.pdf'],
+    ['sha256' => hash('sha256', 'contenu-png'), 'mime' => 'image/png', 'name' => 'scan 1.png'],
+];
+check('vecteur : chaîne canonique', S::canonical(1766500000, '<abc123@mail.exemple.fr>', 'dupont', 'Maman@Exemple.fr', true, $ref),
+    "1766500000\n<abc123@mail.exemple.fr>\ndupont\nmaman@exemple.fr\n1\n"
+    . "3bd49d4bd68546019d49e2e7a007c94320d4759c8dc959a46992b07105541f0d:application/pdf:RmFjdHVyZSBFREYgw6kucGRm\n"
+    . "9dad03edc247204691a0815822d08fd200ec5a653a91fa770bc47e97a37c3e4d:image/png:c2NhbiAxLnBuZw==");
+check('vecteur : signature', S::sign('secret-de-test', 1766500000, '<abc123@mail.exemple.fr>', 'dupont', 'Maman@Exemple.fr', true, $ref),
+    '660410441e1f877f224a55cb41b8060a75910d41970e89443325965c1d38ea8d');
+
 echo $fail ? "$fail échec(s)\n" : "OK\n";
 exit($fail ? 1 : 0);
