@@ -43,4 +43,20 @@ class MailScanMessage
     {
         return Database::fetchAll("SELECT * FROM mail_scan_files WHERE family_id = ? AND status = 'to_review' ORDER BY id DESC", [$familyId]);
     }
+
+    /** Pièce « à traiter » rangée à la main dans Documents : on garde la trace, pas le doublon du fichier. */
+    public static function resolve(int $id, int $documentId): void
+    {
+        $row = Database::fetch('SELECT file_path FROM mail_scan_files WHERE id = ?', [$id]);
+        if ($row && !empty($row['file_path'])) \App\Core\FileStore::deleteByPath($row['file_path']);
+        Database::execute("UPDATE mail_scan_files SET status = 'processed', document_id = ?, file_path = NULL, reason = 'manual' WHERE id = ?", [$documentId, $id]);
+    }
+
+    /** Pièce « à traiter » abandonnée par la famille : le fichier est supprimé. */
+    public static function discard(int $id): void
+    {
+        $row = Database::fetch('SELECT file_path FROM mail_scan_files WHERE id = ?', [$id]);
+        if ($row && !empty($row['file_path'])) \App\Core\FileStore::deleteByPath($row['file_path']);
+        Database::execute("UPDATE mail_scan_files SET status = 'rejected', file_path = NULL, reason = 'discarded' WHERE id = ?", [$id]);
+    }
 }

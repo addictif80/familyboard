@@ -62,6 +62,7 @@ class AdminUi
         'meteofrance_saved' => 'Clé API Météo-France enregistrée.',
         'tavily_saved' => 'Clé API Tavily enregistrée.',
         'vaultwarden_saved' => 'Configuration Vaultwarden enregistrée.',
+        'abmail_saved' => 'Configuration de la messagerie des familles enregistrée.',
         'ollama_saved' => 'Configuration enregistrée.',
         '2fa_policy_saved' => 'Politique de double authentification enregistrée.',
         'highlight_saved' => 'Mise en avant enregistrée.',

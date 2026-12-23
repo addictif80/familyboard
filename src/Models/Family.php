@@ -32,6 +32,7 @@ class Family
         'links'       => ['label' => 'Portail de liens',   'icon' => '🔗'],
         'additions'   => ['label' => 'Additions',          'icon' => '🧾'],
         'letters'     => ['label' => 'Courriers',          'icon' => '✉️'],
+        'mail'        => ['label' => 'Messagerie',         'icon' => '📬'],
         'disputes'    => ['label' => 'Dossiers de litige',  'icon' => '⚖️'],
         'school'      => ['label' => 'Suivi scolaire',      'icon' => '🎓'],
         'employment'  => ['label' => 'Suivi salarié',       'icon' => '💼'],
@@ -57,7 +58,7 @@ class Family
      *  famille ne peut pas réactiver ces modules pour un compte ado : c'est une restriction de
      *  rôle, pas une préférence de famille comme disabled_modules. */
     public const ADO_RESTRICTED_MODULES = [
-        'budget', 'vault', 'admin_procedures', 'disputes', 'letters', 'employment', 'nanny', 'comm_log', 'additions',
+        'budget', 'vault', 'admin_procedures', 'disputes', 'letters', 'employment', 'nanny', 'comm_log', 'additions', 'mail',
     ];
 
     /** Modules ayant une page de destination directe (donc utilisables dans la barre de
@@ -142,28 +143,26 @@ class Family
     }
 
     /**
-     * Slug de messagerie + suffixe de l'adresse de scan, générés UNE fois puis figés : renommer la
-     * famille ne doit jamais casser une adresse déjà communiquée à des tiers.
-     * @return array{slug:string,suffix:string}
+     * Slug de messagerie, généré UNE fois puis figé : il fait partie des adresses déjà communiquées à
+     * des tiers, donc renommer la famille ne doit jamais le changer.
+     * $attempt > 1 : variante numérotée (conflit signalé par abmailserver, avant toute création réussie).
      */
-    public static function ensureMailIdentity(int $id): array
+    public static function ensureMailSlug(int $id, int $attempt = 1): string
     {
-        $row = Database::fetch('SELECT name, mail_slug, mail_scan_suffix FROM families WHERE id = ?', [$id]);
+        $row = Database::fetch('SELECT name, mail_slug, mail_provisioned_at FROM families WHERE id = ?', [$id]);
         if (!$row) throw new \RuntimeException('Famille introuvable.');
-        if (!empty($row['mail_slug']) && !empty($row['mail_scan_suffix'])) {
-            return ['slug' => $row['mail_slug'], 'suffix' => $row['mail_scan_suffix']];
-        }
+        if (!empty($row['mail_slug']) && ($attempt <= 1 || !empty($row['mail_provisioned_at']))) return $row['mail_slug'];
+
         $base = \App\Core\MailSlug::fromName($row['name']);
-        $suffix = $row['mail_scan_suffix'] ?: \App\Core\MailSlug::randomSuffix();
-        $slug = $row['mail_slug'] ?: null;
-        for ($i = 0; $slug === null && $i < 50; $i++) {
-            $candidate = $i === 0 ? $base : substr($base, 0, 30 - strlen((string)$i) - 1) . '-' . ($i + 1);
-            if (!Database::fetch('SELECT id FROM families WHERE mail_slug = ?', [$candidate])) $slug = $candidate;
+        for ($n = max(1, $attempt); $n < $attempt + 50; $n++) {
+            $candidate = \App\Core\MailSlug::withNumber($base, $n);
+            $taken = Database::fetch('SELECT id FROM families WHERE mail_slug = ? AND id <> ?', [$candidate, $id]);
+            if (!$taken) {
+                Database::execute('UPDATE families SET mail_slug = ? WHERE id = ? AND mail_provisioned_at IS NULL', [$candidate, $id]);
+                return (string)Database::fetch('SELECT mail_slug FROM families WHERE id = ?', [$id])['mail_slug'];
+            }
         }
-        if ($slug === null) throw new \RuntimeException('Impossible de générer un identifiant de messagerie unique.');
-        Database::execute('UPDATE families SET mail_slug = ?, mail_scan_suffix = ? WHERE id = ? AND mail_slug IS NULL', [$slug, $suffix, $id]);
-        $row = Database::fetch('SELECT mail_slug, mail_scan_suffix FROM families WHERE id = ?', [$id]);
-        return ['slug' => $row['mail_slug'], 'suffix' => $row['mail_scan_suffix']];
+        throw new \RuntimeException('Impossible de générer un identifiant de messagerie unique.');
     }
 
     public static function update(int $id, string $name, array $settings = []): void

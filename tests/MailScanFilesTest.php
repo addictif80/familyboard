@@ -78,12 +78,17 @@ if (App\Core\OcrHelper::findBinary('soffice') !== '') {
 } else { echo "(soffice absent : conversion non testée)\n"; }
 
 // Slugs
-check('slug accents', MailSlug::fromName('Famille Dupont-Léger'), 'famille-dupont-leger');
+check('slug accents + « famille » retiré', MailSlug::fromName('Famille Dupont-Léger'), 'dupont-leger');
+check('slug sans préfixe famille', MailSlug::fromName('Martin'), 'martin');
+check('slug « La famille X »', MailSlug::fromName('La famille Durand'), 'durand');
+check('slug « Famille » seul', MailSlug::fromName('Famille'), 'famille');
 check('slug trop court', MailSlug::fromName('Al'), 'famille');
 check('slug symboles', MailSlug::fromName('  !!! '), 'famille');
-check('slug longueur', strlen(MailSlug::fromName(str_repeat('abc ', 30))) <= 30, true);
-check('suffixe format', preg_match('/^[a-hj-km-np-z2-9]{4}$/', MailSlug::randomSuffix()) === 1, true);
-check('adresse de scan', MailSlug::scanLocalPart('dupont', 'k7q2'), 'scan-dupont-k7q2');
+check('slug longueur', strlen(MailSlug::fromName(str_repeat('abc ', 30))) <= 32, true);
+check('slug valide', MailSlug::isValid(MailSlug::fromName("L'équipe d'été 2026")), true);
+check('numérotation', [MailSlug::withNumber('dupont', 1), MailSlug::withNumber('dupont', 2)], ['dupont', 'dupont-2']);
+check('numérotation reste ≤ 32', strlen(MailSlug::withNumber(str_repeat('a', 30), 12)) <= 32, true);
+check('slug invalide : tiret au bord', [MailSlug::isValid('-ab'), MailSlug::isValid('ab-'), MailSlug::isValid('ab'), MailSlug::isValid('Ab1'), MailSlug::isValid('a-b')], [false, false, false, false, true]);
 
 exec('rm -rf ' . escapeshellarg($tmp));
 echo $fail ? "$fail échec(s)\n" : "OK\n";

@@ -282,6 +282,9 @@ class AccountDeletion
         Database::execute('DELETE FROM event_shares WHERE origin_family_id=? OR target_family_id=?', [$familyId, $familyId]);
         Database::execute('DELETE FROM family_friends WHERE requester_family_id=? OR target_family_id=?', [$familyId, $familyId]);
 
+        // Avant la cascade sur `families` : demande la suppression différée des boîtes e-mail de la famille.
+        \App\Core\FamilyMail::onFamilyDeleted($familyId);
+
         Database::execute('DELETE FROM families WHERE id=?', [$familyId]);
 
         self::deleteFiles(array_merge($filePaths, $storedFilePaths));

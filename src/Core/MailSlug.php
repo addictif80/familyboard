@@ -1,10 +1,16 @@
 <?php
 namespace App\Core;
 
-/** Slug de la messagerie d'une famille et suffixe aléatoire de son adresse de scan. */
+/**
+ * Slug de la messagerie d'une famille. Contraintes d'abmailserver : 3 à 32 caractères, a-z 0-9 et
+ * tirets, ni début ni fin par un tiret. Les adresses sont famille-<slug>@domaine (courrier) et
+ * scan-<slug>-<suffixe aléatoire>@domaine (scan) : le suffixe est choisi par abmailserver.
+ */
 class MailSlug
 {
-    /** "Famille Dupont-Léger" → "famille-dupont-leger" (ASCII, 3 à 30 caractères). */
+    public const MAX_LENGTH = 32;
+
+    /** "Famille Dupont-Léger" → "dupont-leger" (le mot « famille » initial est déjà dans l'adresse). */
     public static function fromName(string $name): string
     {
         $s = trim($name);
@@ -12,23 +18,23 @@ class MailSlug
             $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
             if ($t !== false && $t !== '') $s = $t;
         }
-        $s = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $s));
-        $s = trim(substr(trim($s, '-'), 0, 30), '-');
+        $s = trim(strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $s)), '-');
+        $stripped = trim(preg_replace('/^(la-|les-)?familles?(-|$)/', '', $s), '-');
+        if (strlen($stripped) >= 3) $s = $stripped;
+        $s = trim(substr($s, 0, 30), '-');
         return strlen($s) >= 3 ? $s : 'famille';
     }
 
-    /** Suffixe de 4 caractères sans ambiguïté visuelle (ni 0/o ni 1/l/i). */
-    public static function randomSuffix(int $length = 4): string
+    /** Variante numérotée en cas de conflit : dupont, dupont-2, dupont-3… (reste ≤ 32 caractères). */
+    public static function withNumber(string $base, int $n): string
     {
-        $alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
-        $out = '';
-        for ($i = 0; $i < $length; $i++) $out .= $alphabet[random_int(0, strlen($alphabet) - 1)];
-        return $out;
+        if ($n <= 1) return $base;
+        $tail = '-' . $n;
+        return rtrim(substr($base, 0, self::MAX_LENGTH - strlen($tail)), '-') . $tail;
     }
 
-    /** Partie locale de l'adresse de scan : scan-<slug>-<suffixe>. */
-    public static function scanLocalPart(string $slug, string $suffix): string
+    public static function isValid(string $slug): bool
     {
-        return 'scan-' . $slug . '-' . $suffix;
+        return (bool)preg_match('/^[a-z0-9](?:[a-z0-9-]{1,30})[a-z0-9]$/', $slug);
     }
 }

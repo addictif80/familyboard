@@ -36,11 +36,13 @@ mkdir($tmp);
 
 // Famille + membre + étranger
 $familyId = Database::insert('INSERT INTO families (name, invite_code) VALUES (?,?)', ['Famille Éssai', 'T' . bin2hex(random_bytes(4))]);
-$ident = App\Models\Family::ensureMailIdentity($familyId);
-check('slug figé généré', $ident['slug'], 'famille-essai');
-check('ensureMailIdentity idempotent', App\Models\Family::ensureMailIdentity($familyId), $ident);
+$slugA = App\Models\Family::ensureMailSlug($familyId);
+check('slug figé généré', $slugA, 'essai');
+check('ensureMailSlug idempotent', App\Models\Family::ensureMailSlug($familyId), 'essai');
 $familyId2 = Database::insert('INSERT INTO families (name, invite_code) VALUES (?,?)', ['Famille Essai', 'U' . bin2hex(random_bytes(4))]);
-check('slug unique entre familles', App\Models\Family::ensureMailIdentity($familyId2)['slug'], 'famille-essai-2');
+check('slug unique entre familles', App\Models\Family::ensureMailSlug($familyId2), 'essai-2');
+Database::execute('UPDATE families SET name = ? WHERE id = ?', ['Autre nom', $familyId]);
+check('slug inchangé après renommage', App\Models\Family::ensureMailSlug($familyId), 'essai');
 
 $uid  = App\Models\User::create($familyId,  'Maman', 'maman-' . bin2hex(random_bytes(3)) . '@example.org', 'x');
 $user = App\Models\User::findById($uid);
@@ -48,7 +50,7 @@ $otherUid = App\Models\User::create($familyId2, 'Autre', 'autre-' . bin2hex(rand
 $other = App\Models\User::findById($otherUid);
 
 AppSetting::set('abmail_webhook_secret', $secret);
-$slug = $ident['slug'];
+$slug = $slugA;
 
 /** Fabrique un appel signé ; $files = [[nom, mime, contenu]]. */
 function call(array $files, array $over = []): array {

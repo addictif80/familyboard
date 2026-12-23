@@ -502,7 +502,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
             </li>
             <?php endif; ?>
 
-            <?php if ($_navEnabled('documents') || $_navEnabled('warranties') || $_navEnabled('letters') || $_navEnabled('disputes') || $_navEnabled('admin_procedures') || ($_navEnabled('vault') && $currentUser['role'] === 'admin') || $_vaultwarden || $_navEnabled('school') || $_navEnabled('employment') || $_navEnabled('nanny') || $_navEnabled('leave')): ?>
+            <?php if ($_navEnabled('documents') || $_navEnabled('warranties') || $_navEnabled('mail') || $_navEnabled('letters') || $_navEnabled('disputes') || $_navEnabled('admin_procedures') || ($_navEnabled('vault') && $currentUser['role'] === 'admin') || $_vaultwarden || $_navEnabled('school') || $_navEnabled('employment') || $_navEnabled('nanny') || $_navEnabled('leave')): ?>
             <li class="nav-section-label" data-section-toggle="juridique-administratif" role="button" tabindex="0">
                 <span>Juridique & administratif</span><span class="nav-section-chevron">▾</span>
             </li>
@@ -522,6 +522,24 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
                     <span class="nav-label">Garanties</span>
                 </a>
             </li>
+            <?php endif; ?>
+            <?php if ($_navEnabled('mail') && \App\Models\AbmailSettings::configured()): ?>
+            <li class="nav-item <?= str_contains($currentPath, '/messagerie') ? 'active' : '' ?>" data-section="juridique-administratif">
+                <a href="<?= BASE_URL ?>/messagerie" class="nav-link">
+                    <span class="nav-icon">📬</span>
+                    <span class="nav-label">Messagerie</span>
+                    <?php $_mailUnread = \App\Core\FamilyMail::unreadCached($family ?? []); ?>
+                    <span class="badge-dot" id="nav-mail-unread" <?= $_mailUnread ? '' : 'style="display:none"' ?>><?= (int)$_mailUnread ?></span>
+                </a>
+            </li>
+            <script>
+            (function () { // rafraîchit le badge sans jamais retarder l'affichage de la page
+                fetch('<?= BASE_URL ?>/api/mail/unread', {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (d) {
+                    var b = document.getElementById('nav-mail-unread'); if (!b || d.unread === null || d.unread === undefined) return;
+                    b.textContent = d.unread; b.style.display = d.unread > 0 ? '' : 'none';
+                }).catch(function () {});
+            })();
+            </script>
             <?php endif; ?>
             <?php if ($_navEnabled('letters')): ?>
             <li class="nav-item <?= str_contains($currentPath, '/letters') ? 'active' : '' ?>" data-section="juridique-administratif">

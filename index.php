@@ -53,6 +53,7 @@ use App\Controllers\HighlightController;
 use App\Controllers\AdminController;
 use App\Controllers\NextcloudInboxController;
 use App\Controllers\MailScanController;
+use App\Controllers\MailController;
 use App\Controllers\ShareTargetController;
 use App\Controllers\SupportController;
 use App\Controllers\WarrantyController;
@@ -350,6 +351,11 @@ $router->post('/api/subscription/portal', [SubscriptionController::class, 'porta
 $router->post('/stripe/webhook', [SubscriptionController::class, 'webhook']);
 // Messagerie par famille : scans reçus d'abmailserver (signature HMAC, désactivé par défaut)
 $router->post('/api/mail-scan/ingest', [MailScanController::class, 'ingest']);
+$router->get('/messagerie', [MailController::class, 'index']);
+$router->post('/messagerie/ouvrir', [MailController::class, 'open']);
+$router->get('/api/mail/unread', [MailController::class, 'unread']);
+$router->post('/api/mail/scan/:id/adopt', [MailController::class, 'adopt']);
+$router->post('/api/mail/scan/:id/dismiss', [MailController::class, 'dismiss']);
 $router->post('/api/storage/checkout', [MemberStorageController::class, 'checkout']);
 $router->post('/api/storage/request', [MemberStorageController::class, 'requestStorage']);
 $router->post('/api/storage/requests/:id/approve', [MemberStorageController::class, 'approveAndPay']);
@@ -727,6 +733,8 @@ $router->post('/admin/tavily-key/test', [\App\Controllers\Admin\IntegrationsCont
 $router->post('/admin/2fa-policy', [\App\Controllers\Admin\SecurityController::class, 'updateTwoFactorPolicy']);
 $router->post('/admin/vaultwarden', [\App\Controllers\Admin\IntegrationsController::class, 'updateVaultwardenSettings']);
 $router->post('/admin/vaultwarden/test', [\App\Controllers\Admin\IntegrationsController::class, 'testVaultwardenConnection']);
+$router->post('/admin/abmailserver', [\App\Controllers\Admin\IntegrationsController::class, 'updateAbmailSettings']);
+$router->post('/admin/abmailserver/test', [\App\Controllers\Admin\IntegrationsController::class, 'testAbmailConnection']);
 $router->post('/admin/ollama', [\App\Controllers\Admin\IntegrationsController::class, 'updateOllamaSettings']);
 $router->post('/admin/ollama/test', [\App\Controllers\Admin\IntegrationsController::class, 'testOllamaConnection']);
 $router->post('/admin/ai-provider', [\App\Controllers\Admin\IntegrationsController::class, 'updateAiProvider']);
