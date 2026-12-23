@@ -3508,3 +3508,18 @@ kbd {
 }
 .wiz-recap-wrap + .wiz-fields, .wiz-recap-wrap + div { margin-top: 1rem; }
 .w-70 { width: 70%; } .w-50 { width: 50%; }
+
+/* Sélecteur en pastilles + fiche de faits (modules liste+détail : animaux, véhicules, compteurs…) */
+.mod-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mod-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: border-color .15s, background .15s, transform .18s cubic-bezier(.3,1.5,.5,1); }
+.mod-chip:hover { border-color: var(--primary-light); transform: translateY(-1px); }
+.mod-chip.active { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border-color: transparent; box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 30%, transparent); }
+.mod-chip-add { border-style: dashed; color: var(--primary); background: transparent; }
+.mod-facts { padding: 1.1rem 1.35rem; }
+.mod-facts dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem 1.5rem; margin: 0; }
+.mod-fact dt { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.mod-fact dd { margin: .15rem 0 0; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.mod-fact .mod-fact-sub { font-size: .82rem; font-weight: 500; color: var(--text-muted); }
+.mod-fact-warn dd { color: var(--warning-text); }
+.mod-fact-danger dd { color: var(--danger-text); }
+.mod-facts-notes { margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--border); white-space: pre-wrap; font-size: .92rem; color: var(--text-muted); }

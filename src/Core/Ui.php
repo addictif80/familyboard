@@ -172,6 +172,41 @@ final class Ui
         echo '<div class="mod-note mod-note-' . $tone . '"><span class="mod-note-icon" aria-hidden="true">' . self::e($icon) . '</span><div>' . $html . '</div></div>';
     }
 
+    /**
+     * Sélecteur d'élément (animal, véhicule, enfant…) en pastilles, avec « + Nouveau » : remplace la colonne latérale
+     * des modules liste+détail. $items = [['label' => '…', 'href' => '…', 'active' => bool, 'icon' => '…'], …].
+     */
+    public static function chips(array $items, string $addJs = '', string $addLabel = '+ Nouveau'): void
+    {
+        echo '<nav class="mod-chips" aria-label="Sélection">';
+        foreach ($items as $it) {
+            echo '<a class="mod-chip' . (!empty($it['active']) ? ' active' : '') . '" href="' . self::e((string)$it['href']) . '"'
+                . (!empty($it['active']) ? ' aria-current="page"' : '') . '>'
+                . (!empty($it['icon']) ? '<span aria-hidden="true">' . self::e((string)$it['icon']) . '</span> ' : '') . self::e((string)$it['label']) . '</a>';
+        }
+        if ($addJs !== '') echo '<button type="button" class="mod-chip mod-chip-add" data-quick-add onclick="' . self::e($addJs) . '">' . self::e($addLabel) . '</button>';
+        echo '</nav>';
+    }
+
+    /**
+     * Fiche de faits clés : $facts = [['label' => '…', 'value' => '…', 'tone' => ''|'warn'|'danger', 'sub' => '…'], …].
+     * Une valeur vide s'affiche « — ». Tout est échappé.
+     */
+    public static function facts(array $facts, string $notes = ''): void
+    {
+        echo '<section class="card mod-facts"><dl>';
+        foreach ($facts as $f) {
+            $tone = in_array($f['tone'] ?? '', ['warn', 'danger'], true) ? ' mod-fact-' . $f['tone'] : '';
+            $v = trim((string)($f['value'] ?? ''));
+            echo '<div class="mod-fact' . $tone . '"><dt>' . self::e((string)$f['label']) . '</dt><dd>' . ($v === '' ? '—' : self::e($v)) . '</dd>';
+            if (!empty($f['sub'])) echo '<dd class="mod-fact-sub">' . self::e((string)$f['sub']) . '</dd>';
+            echo '</div>';
+        }
+        echo '</dl>';
+        if (trim($notes) !== '') echo '<p class="mod-facts-notes">' . nl2br(self::e($notes)) . '</p>';
+        echo '</section>';
+    }
+
     // ── Assistant de saisie (formulaire conversationnel en étapes) ─────────────────────────────────────────────────
     // wizardStart() · wizardStep(question, aide) … · wizardEnd(). Les champs gardent leurs id : le script de la page lit
     // et envoie les valeurs comme avant ($submitJs, ex. « addHealthEntry() »). public/js/wizard.js gère étapes,
