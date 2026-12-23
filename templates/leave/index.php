@@ -1,91 +1,62 @@
 <?php
 $pageTitle = 'Congés familiaux';
-$extraJs = ['leave.js'];
+$extraJs = ['wizard.js', 'leave.js'];
 ob_start();
 
 use App\Models\LeaveRequest;
-?>
-<div class="tasks-main" style="width:100%">
-    <div class="tasks-header">
-        <h2>🏖️ Congés familiaux</h2>
-        <button class="btn btn-primary btn-sm" onclick="openNewLeaveModal()">+ Poser un congé</button>
-    </div>
+use App\Core\Ui;
 
-    <div class="card settings-section">
-        <table class="admin-table">
-            <thead><tr><th>Membre</th><th>Type</th><th>Du</th><th>Au</th><th>Titre</th><th></th></tr></thead>
-            <tbody>
-            <?php foreach ($leaves as $l): ?>
-                <?php $t = LeaveRequest::TYPES[$l['leave_type']]; ?>
-                <tr>
-                    <td><span class="list-dot" style="background:<?= htmlspecialchars($l['user_color']) ?>"></span> <?= htmlspecialchars($l['user_name']) ?></td>
-                    <td><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></td>
-                    <td><?= (new DateTime($l['start_date']))->format('d/m/Y') ?></td>
-                    <td><?= (new DateTime($l['end_date']))->format('d/m/Y') ?></td>
-                    <td><?= htmlspecialchars($l['title'] ?? '') ?></td>
-                    <td><button class="btn-icon" title="Supprimer" onclick="deleteLeave(<?= $l['id'] ?>)">🗑</button></td>
-                </tr>
-            <?php endforeach; ?>
-            <?php if (empty($leaves)): ?>
-                <tr><td colspan="6" class="empty-state">Aucun congé posé.</td></tr>
-            <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
+$fmt = fn($d) => (new DateTime($d))->format('d/m/Y');
+$today = date('Y-m-d');
+$upcoming = count(array_filter($leaves, fn($l) => $l['end_date'] >= $today));
+
+Ui::pageStart('Congés familiaux', '🏖️', 'Qui est absent, et quand : visible dans le calendrier',
+    '<button class="btn btn-primary" data-quick-add onclick="openNewLeaveModal()">+ Poser un congé</button>');
+Ui::stats([
+    ['icon' => '🏖️', 'value' => $upcoming, 'label' => 'Congés en cours ou à venir'],
+    ['icon' => '🗂️', 'value' => count($leaves), 'label' => 'Congés au total'],
+]);
+
+if (empty($leaves)) {
+    Ui::emptyState('🏖️', 'Aucun congé posé', 'Posez les vacances et absences de chacun : elles apparaissent dans le calendrier familial.', '<button class="btn btn-primary" onclick="openNewLeaveModal()">+ Poser un congé</button>');
+} else { ?>
+<div class="mod-table-wrap">
+    <table class="admin-table mod-table">
+        <thead><tr><th>Membre</th><th>Type</th><th>Du</th><th>Au</th><th>Titre</th><th></th></tr></thead>
+        <tbody>
+        <?php foreach ($leaves as $l): $t = LeaveRequest::TYPES[$l['leave_type']]; ?>
+            <tr class="<?= $l['end_date'] < $today ? 'is-past' : '' ?>">
+                <td data-label="Membre"><span><span class="list-dot" style="background:<?= htmlspecialchars($l['user_color']) ?>"></span> <?= htmlspecialchars($l['user_name']) ?></span></td>
+                <td data-label="Type"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></td>
+                <td data-label="Du"><?= $fmt($l['start_date']) ?></td>
+                <td data-label="Au"><?= $fmt($l['end_date']) ?></td>
+                <td data-label="Titre"><?= htmlspecialchars($l['title'] ?? '') ?: '—' ?></td>
+                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer le congé" onclick="deleteLeave(<?= $l['id'] ?>)">🗑</button></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
 </div>
+<?php }
+Ui::pageEnd();
+?>
 
 <!-- Poser un congé -->
-<div class="modal-overlay" id="leave-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Poser un congé</h3>
-            <button onclick="closeModal('leave-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Membre</label>
-                    <select id="leave-user">
-                        <?php foreach ($members as $m): ?>
-                            <option value="<?= $m['id'] ?>"><?= htmlspecialchars($m['name']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Type</label>
-                    <select id="leave-type">
-                        <?php foreach (LeaveRequest::TYPES as $slug => $t): ?>
-                            <option value="<?= $slug ?>"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Du</label>
-                    <input type="date" id="leave-start">
-                </div>
-                <div class="form-group">
-                    <label>Au</label>
-                    <input type="date" id="leave-end">
-                </div>
-            </div>
-            <div class="form-group">
-                <label>Titre (optionnel)</label>
-                <input type="text" id="leave-title" placeholder="Vacances d'été…">
-            </div>
-            <div class="form-group">
-                <label>Notes</label>
-                <input type="text" id="leave-notes">
-            </div>
-            <div id="leave-overlap-warning" style="display:none;color:#E67E22;font-size:.85rem"></div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('leave-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveLeave()">Enregistrer</button>
-        </div>
-    </div>
-</div>
+<?php Ui::wizardStart('leave-modal', 'Poser un congé', 'saveLeave()', ['icon' => '🏖️', 'submitLabel' => 'Poser le congé']); ?>
+<?php Ui::wizardStep('Qui part en congé ?', 'Le membre concerné et le type d\'absence.', 'Membre et type'); ?>
+    <div class="form-group"><label for="leave-user">Membre</label>
+        <select id="leave-user" data-recap="Membre"><?php foreach ($members as $m): ?><option value="<?= $m['id'] ?>"><?= htmlspecialchars($m['name']) ?></option><?php endforeach; ?></select></div>
+    <div class="form-group"><label for="leave-type">Type</label>
+        <select id="leave-type" data-recap="Type"><?php foreach (LeaveRequest::TYPES as $slug => $t): ?><option value="<?= $slug ?>"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></option><?php endforeach; ?></select></div>
+<?php Ui::wizardStep('Pendant quelle période ?', 'Premier et dernier jour d\'absence.', 'Dates'); ?>
+    <div class="form-group"><label for="leave-start">Du</label><input type="date" id="leave-start" data-recap="Du" required></div>
+    <div class="form-group"><label for="leave-end">Au</label><input type="date" id="leave-end" data-recap="Au" required></div>
+    <div id="leave-overlap-warning" class="mod-note mod-note-warn" style="display:none"></div>
+<?php Ui::wizardStep('Un titre, une note ?', 'Optionnel, puis on vérifie.', 'Détails'); ?>
+    <div class="form-group"><label for="leave-title">Titre (optionnel)</label><input type="text" id="leave-title" data-recap="Titre" placeholder="Vacances d'été…"></div>
+    <div class="form-group"><label for="leave-notes">Notes</label><input type="text" id="leave-notes" data-recap="Notes"></div>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 
 <?php if (!empty($_GET['new'])): ?>
 <script>

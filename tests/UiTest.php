@@ -69,7 +69,8 @@ $check(str_contains($tb, "sw('a')") && substr_count($tb, ' active') === 1 && str
 // ── Templates migrés : plus de style="" statique, modales par le composant ──
 $root = __DIR__ . '/../templates';
 $migrated = ['calendar/index.php', 'tasks/index.php', 'tasks/public.php', 'notes/index.php', 'notes/show.php', 'budget/index.php', 'documents/index.php',
-    'health/index.php', 'medication/index.php', 'emergency/index.php', 'emergency/_card_form.php', 'location/index.php'];
+    'health/index.php', 'medication/index.php', 'emergency/index.php', 'emergency/_card_form.php', 'location/index.php',
+    'pets/index.php', 'vehicles/index.php', 'meters/index.php', 'nanny/index.php', 'leave/index.php'];
 $handWritten = ['documents/index.php' => ['twodoc-camera-modal', 'doc-detail-modal'], 'tasks/index.php' => ['new-list-modal']]; // structure particulière (fermeture personnalisée, formulaire autour du corps)
 foreach ($migrated as $rel) {
     $src = file_get_contents("$root/$rel");

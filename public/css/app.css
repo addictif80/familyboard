@@ -3523,3 +3523,6 @@ kbd {
 .mod-fact-warn dd { color: var(--warning-text); }
 .mod-fact-danger dd { color: var(--danger-text); }
 .mod-facts-notes { margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--border); white-space: pre-wrap; font-size: .92rem; color: var(--text-muted); }
+.mod-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; padding: .9rem 1.2rem; }
+.mod-filters .form-group { margin: 0; min-width: 150px; }
+.mod-table tr.is-past { opacity: .55; }
