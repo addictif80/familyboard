@@ -11,6 +11,16 @@ H],
         ],
     ],
     'sections' => [
+        ['id' => 'aujourdhui', 'title' => 'À faire aujourd\'hui', 'html' => <<<'H'
+<p>En tête du tableau de bord, la carte <strong>À faire aujourd'hui</strong> rassemble ce qui demande une action de votre part, <strong>tous modules confondus</strong>, par ordre d'urgence (en retard, aujourd'hui, bientôt) :</p>
+<ul>
+<li>vos <strong>tâches</strong> en retard ou du jour, ainsi que celles sans responsable (hors courses), à cocher directement depuis la carte ;</li>
+<li>les <strong>événements</strong> du jour et les <strong>prises de médicaments</strong> à heure fixe ;</li>
+<li>les <strong>anniversaires</strong>, les <strong>dépenses récurrentes</strong> dans les 3 jours, le <strong>stock</strong> qui périme ;</li>
+<li>les <strong>garanties</strong> et <strong>documents</strong> qui arrivent à échéance dans les 14 jours, et vos <strong>messages privés</strong> non lus.</li>
+</ul>
+<p>Comme le menu, elle respecte les modules désactivés par la famille et les restrictions du rôle ado : vous ne voyez que ce qui vous concerne.</p>
+H],
         ['id' => 'haut', 'title' => 'Le haut de page', 'html' => <<<'H'
 <p>Le tableau de bord vous accueille avec un « Bonjour » et la date, la fête du jour et l'éphéméride. Quatre cartes résument votre journée :</p>
 <ul>
@@ -49,9 +59,24 @@ H],
 <li><strong>🐞 Signaler un problème</strong> : envoyer une description au support.</li>
 <li><strong>📣 Annonces</strong> : nouveautés publiées par l'équipe, avec un compteur de non lues.</li>
 <li><strong>☀️ / 🌙 Thème</strong> : basculer entre le mode clair et le mode sombre, pour vous seul.</li>
-<li><strong>🔔 Notifications</strong> : votre liste de notifications.</li>
+<li><strong>🔔 Notifications</strong> : le centre de notifications (voir <a href="{{app_url}}/aide/recherche-alertes">Recherche, alertes et notifications</a>).</li>
+<li><strong>📬 Messagerie</strong> (si elle est activée) : le compteur de courrier non lu de la famille, voir <a href="{{app_url}}/aide/mail">Messagerie</a>.</li>
+<li><strong>＋ Créer</strong> : ouvre directement le formulaire d'une tâche, d'un événement, d'une note…</li>
 <li><strong>🤖 Assistant</strong> : voir <a href="{{app_url}}/aide/ai_assistant">Assistant IA</a>.</li>
 </ul>
+H],
+        ['id' => 'menu', 'title' => 'Le menu de gauche : sections, favoris et récents', 'html' => <<<'H'
+<p>Le menu regroupe les modules en <strong>huit sections par usage</strong> : <em>Au quotidien, Échanges, Souvenirs & projets, Argent & papiers, Santé & sécurité, Maison & enfants, Garde partagée, Démarches & litiges</em>. Une section sans module visible pour vous n'apparaît pas.</p>
+<ul>
+<li><strong>Replier une section</strong> : cliquez sur son titre. Votre choix est mémorisé sur votre compte, d'un appareil à l'autre.</li>
+<li><strong>★ Favoris</strong> : l'étoile à droite de chaque module l'ajoute en tête du menu. L'ordre se règle dans <strong>Paramètres › Apparence</strong> ; sur mobile, la barre du bas reprend vos 3 premiers favoris.</li>
+<li><strong>Récents</strong> : vos 3 derniers modules ouverts sont rappelés sous les favoris.</li>
+<li><strong>Raccourcis clavier</strong> : <kbd>g</kbd> puis une lettre ouvre un module (voir <a href="{{app_url}}/aide/recherche-alertes">Recherche, alertes et notifications</a>).</li>
+</ul>
+H],
+        ['id' => 'fetes', 'title' => 'Les thèmes de fête', 'html' => <<<'H'
+<p>À l'occasion des grands événements (<strong>Nouvel an, Saint-Valentin, Pâques, Halloween, Noël</strong>), l'équipe de la plateforme peut habiller toute l'application : couleurs, logo, décor animé (neige, feux d'artifice, cœurs…), petit message de bienvenue. C'est le même pour <strong>tous les utilisateurs</strong>, du mode clair au mode sombre, et il n'est pas désactivable individuellement.</p>
+<p>Si vous avez activé « réduire les animations » dans votre système, le décor reste affiché mais immobile. Le thème revient au design habituel quand la fête est passée.</p>
 H],
     ],
 ];

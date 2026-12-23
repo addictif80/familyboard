@@ -17,13 +17,14 @@ class ModuleGuide
     {
         return [
             'global' => ['route' => null, 'icon' => '🏠', 'title' => 'FamilyBoard en un coup d\'œil', 'tagline' => 'Comment l\'application est organisée.', 'points' => [
-                'La barre de gauche regroupe les modules par thème : Quotidien, Souvenirs & famille, Garde partagée, Finances, Santé & sécurité, Juridique & administratif, Biens & déplacements',
-                'Le tableau de bord (icône 🏠) est votre page d\'accueil : widgets personnalisables, aperçu de la journée et des alertes',
+                'La barre de gauche regroupe les modules en 8 sections par usage (Au quotidien, Échanges, Souvenirs & projets, Argent & papiers, Santé & sécurité, Maison & enfants, Garde partagée, Démarches & litiges), avec vos favoris ★ et vos modules récents en tête',
+                'Le tableau de bord (icône 🏠) est votre page d\'accueil : « À faire aujourd\'hui », widgets personnalisables, aperçu de la journée et des alertes',
                 'L\'Assistant IA (icône 🤖) comprend une phrase écrite ou parlée pour créer une tâche, un événement ou un article de courses',
-                'Chaque module a son propre bouton d\'aide (icône ❓) pour revoir son fonctionnement à tout moment',
+                'La recherche rapide (Ctrl+K), le bouton ＋ Créer et les raccourcis clavier vous mènent partout en un geste ; chaque module a son bouton d\'aide (icône ❓)',
                 'Le réglage du compte (icône profil) donne accès aux membres, à la facturation et aux options de confidentialité',
             ]],
             'dashboard' => ['route' => '', 'icon' => '🏠', 'title' => 'Tableau de bord', 'tagline' => 'Une vue d\'ensemble sur mesure, dès la connexion.', 'points' => [
+                '« À faire aujourd\'hui » en tête : tâches, événements, médicaments, anniversaires, échéances et courrier à traiter, tous modules confondus',
                 'Widgets personnalisables : tâches du jour, prochains événements, derniers messages…',
                 'Réorganisation des widgets en glisser-déposer',
                 'Accès rapide à tous les modules activés pour votre famille',
@@ -242,12 +243,77 @@ class ModuleGuide
                 'Chiffrement de bout en bout : même un administrateur ne peut pas lire vos mots de passe',
                 'Fonctionne comme une extension de navigateur ou une app classique de gestion de mots de passe',
             ]],
-            'ai_assistant' => ['route' => 'ai-assistant', 'icon' => '🤖', 'title' => 'Assistant IA', 'tagline' => 'Un assistant auto-hébergé qui ajoute vos tâches, courses et événements pour vous.', 'points' => [
-                'Ajoutez une tâche, un article de courses ou un événement en une phrase',
-                'Fonctionne sur un serveur Ollama auto-hébergé : aucune donnée envoyée à un tiers',
+            'notes' => ['route' => 'notes', 'icon' => '🗒️', 'title' => 'Notes', 'tagline' => 'Un bloc-notes personnel, partageable en un clic.', 'points' => [
+                'Éditeur riche avec enregistrement automatique : plus jamais de note perdue',
+                'Personnelles par défaut, partagées uniquement avec les membres que vous choisissez',
+                'Notes épinglées en tête de liste, retrouvées par la recherche rapide',
+            ]],
+            'mail' => ['route' => 'messagerie', 'icon' => '📬', 'title' => 'Messagerie de la famille', 'tagline' => 'Une adresse e-mail partagée et une adresse de scan qui range vos papiers.', 'badge' => 'Nouveau', 'points' => [
+                'Une boîte e-mail commune à toute la famille, ouverte en un clic, sans mot de passe à retenir',
+                'Une adresse de scan : transférez un PDF, une photo ou un document Office, le texte est lu (OCR) et rangé dans Documents',
+                'Seuls les e-mails envoyés depuis l\'adresse d\'un membre sont acceptés ; fichiers à macros refusés',
+                'Compteur de non lus dans la barre du haut, widget sur le tableau de bord et notification à chaque nouveau courrier',
+            ]],
+            'annual_recap' => ['route' => 'annual-recap', 'icon' => '🎞️', 'title' => 'Récap annuel', 'tagline' => 'L\'année de la famille, résumée en un diaporama.', 'points' => [
+                'Un diaporama PowerPoint généré en un clic : événements, tâches, budget, photos du mur et anniversaires',
+                'Assemblé dans votre navigateur : rien n\'est envoyé ailleurs que vers votre téléchargement',
+                'Choisissez l\'année, rouvrez les précédentes quand vous voulez',
+            ]],
+            'sitter' => ['route' => null, 'icon' => '👶', 'title' => 'Accès baby-sitter', 'tagline' => 'Un lien temporaire, sans compte, avec le strict nécessaire.', 'points' => [
+                'Contacts, consignes et suivi bébé, en lecture seule',
+                'Le lien s\'ouvre sur n\'importe quel téléphone, sans inscription',
+                'Révocable à tout moment par un administrateur',
+            ]],
+            'kiosk' => ['route' => null, 'icon' => '🖥️', 'title' => 'Écran mural (kiosque)', 'tagline' => 'Une tablette ou une télé accrochée au mur, toujours à jour.', 'points' => [
+                'Tâches, courses, agenda et repas affichés en permanence, sans compte',
+                'Se met à jour tout seul, sans rechargement',
+                'Accès créé par un administrateur, révocable à tout moment',
+            ]],
+            'ai_assistant' => ['route' => 'ai-assistant', 'icon' => '🤖', 'title' => 'Assistant IA', 'tagline' => 'Un assistant qui ajoute vos tâches, courses et événements pour vous.', 'points' => [
+                'Ajoutez une tâche, un article de courses ou un événement en une phrase, écrite ou dite',
+                'Hébergement de l\'IA choisi par la plateforme : un serveur auto-hébergé est possible, pour que vos données ne quittent pas l\'infrastructure',
                 'Actions toujours tracées et visibles de toute la famille',
             ]],
         ];
+    }
+
+    /** Univers affichés sur la landing page (même découpage que le menu de l'application) : clé => [icône, libellé, accroche]. */
+    public const CATEGORIES = [
+        'quotidien' => ['📅', 'Au quotidien',          'Calendrier, tâches, repas : le fil de la semaine.'],
+        'echanges'  => ['💬', 'Échanges',               'Chat, mur, messagerie : toute la famille se parle.'],
+        'souvenirs' => ['📸', 'Souvenirs & projets',    'Photos, cadeaux, voyages et projets à plusieurs.'],
+        'argent'    => ['💰', 'Argent & papiers',       'Budget, documents, garanties, coffre-fort.'],
+        'sante'     => ['🏥', 'Santé & sécurité',       'Traitements, urgences et tranquillité d\'esprit.'],
+        'maison'    => ['🏡', 'Maison & enfants',       'Bébé, scolarité, véhicules, animaux, compteurs.'],
+        'garde'     => ['👶', 'Garde partagée',         'Planning, journal et accès co-parent cloisonné.'],
+        'demarches' => ['⚖️', 'Démarches & litiges',    'Dossiers, démarches administratives, suivi salarié.'],
+        'ecrans'    => ['🖥️', 'Écrans & assistant',     'Tableau de bord, écran mural, baby-sitter, IA.'],
+    ];
+
+    /** Catégorie de chaque guide (les modules absents d'ici n'apparaissent pas sur la landing). */
+    private const CATEGORY_OF = [
+        'calendar' => 'quotidien', 'tasks' => 'quotidien', 'meals' => 'quotidien', 'stock' => 'quotidien', 'notes' => 'quotidien', 'birthdays' => 'quotidien',
+        'wall' => 'echanges', 'messages' => 'echanges', 'mail' => 'echanges', 'chat' => 'echanges', 'contacts' => 'echanges', 'links' => 'echanges',
+        'albums' => 'souvenirs', 'annual_recap' => 'souvenirs', 'wishlist' => 'souvenirs', 'polls' => 'souvenirs', 'travels' => 'souvenirs', 'projects' => 'souvenirs',
+        'budget' => 'argent', 'deals' => 'argent', 'additions' => 'argent', 'loyalty_cards' => 'argent', 'documents' => 'argent', 'warranties' => 'argent',
+        'letters' => 'argent', 'vault' => 'argent', 'vault_passwords' => 'argent',
+        'health' => 'sante', 'medication' => 'sante', 'emergency' => 'sante', 'location' => 'sante',
+        'baby' => 'maison', 'school' => 'maison', 'nanny' => 'maison', 'vehicles' => 'maison', 'pets' => 'maison', 'meters' => 'maison', 'leave' => 'maison',
+        'custody' => 'garde', 'coparent' => 'garde', 'commlog' => 'garde',
+        'disputes' => 'demarches', 'admin_procedures' => 'demarches', 'employment' => 'demarches',
+        'dashboard' => 'ecrans', 'familywall' => 'ecrans', 'kiosk' => 'ecrans', 'sitter' => 'ecrans', 'ai_assistant' => 'ecrans',
+    ];
+
+    /** Guides regroupés par catégorie, dans l'ordre de CATEGORIES (catégories vides omises). */
+    public static function byCategory(): array
+    {
+        $out = [];
+        foreach (self::CATEGORIES as $cat => $_) $out[$cat] = [];
+        foreach (self::all() as $key => $g) {
+            $cat = self::CATEGORY_OF[$key] ?? null;
+            if ($cat !== null) $out[$cat][$key] = $g;
+        }
+        return array_filter($out);
     }
 
     public static function get(string $key): ?array

@@ -3,6 +3,15 @@ return [
     'summary' => 'Votre profil, la sécurité du compte, les notifications, l\'installation de l\'application et vos données personnelles.',
     'who' => ['Tous les membres'],
     'sections' => [
+        ['id' => 'parametres', 'title' => '🧭 S\'y retrouver dans les Paramètres', 'html' => <<<'H'
+<p>Les paramètres sont rangés en pages thématiques, accessibles depuis le menu de votre profil (avec un moteur de recherche en haut de la page d'accueil des paramètres) :</p>
+<ul>
+<li><strong>Mon compte</strong> : <em>Profil</em> (photo, nom, couleur, téléphone, anniversaire) · <em>Sécurité</em> (mot de passe, double authentification, <strong>appareils connectés</strong>, activité récente) · <em>Notifications</em> (quels rappels et résumés recevoir, <strong>par push ou par e-mail</strong>, catégorie par catégorie) · <em>Apparence et application</em> (thème clair/sombre, installation de l'application, <strong>favoris du menu</strong>, raccourcis clavier, calendrier sur le mobile) · <em>Données et confidentialité</em> (consentements, <strong>export de vos données</strong>, avis, suppression du compte) ;</li>
+<li><strong>Famille</strong> (administrateur) : <em>Ma famille</em> · <em>Membres et rôles</em> · <em>Modules</em> · <em>Partage et écrans</em> (baby-sitter, écran mural, familles amies) ;</li>
+<li><strong>Abonnement</strong> : <em>Offre et facturation</em> · <em>Stockage</em>.</li>
+</ul>
+<p>Les sections ci-dessous détaillent chaque réglage ; la page <a href="{{app_url}}/aide/famille">Gérer la famille</a> couvre la partie réservée à l'administrateur.</p>
+H],
         ['id' => 'profil', 'title' => '👤 Mon profil', 'html' => <<<'H'
 <p>Dans <strong>Réglages › Mon compte</strong> : changer l'<strong>avatar</strong>, le <strong>nom</strong>, la <strong>couleur</strong>, l'<strong>e-mail</strong>, la <strong>date de naissance</strong> (elle sert aux rappels d'anniversaire par la famille), le <strong>téléphone</strong> (montré à une baby-sitter pendant un accès actif, nulle part ailleurs) et le <strong>mot de passe</strong> (laisser vide pour ne pas changer ; le mot de passe actuel est exigé pour le modifier).</p>
 <p><strong>Suivi de position pour les minuteurs</strong> : si vous le cochez, l'application sait si quelqu'un est à la maison quand un minuteur se termine (voir <a href="{{app_url}}/aide/kiosk">Écran mural</a>). La position est mise à jour pendant que l'application est ouverte, jamais conservée en historique, et désactivable à tout moment.</p>
