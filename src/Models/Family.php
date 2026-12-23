@@ -141,6 +141,31 @@ class Family
         );
     }
 
+    /**
+     * Slug de messagerie + suffixe de l'adresse de scan, générés UNE fois puis figés : renommer la
+     * famille ne doit jamais casser une adresse déjà communiquée à des tiers.
+     * @return array{slug:string,suffix:string}
+     */
+    public static function ensureMailIdentity(int $id): array
+    {
+        $row = Database::fetch('SELECT name, mail_slug, mail_scan_suffix FROM families WHERE id = ?', [$id]);
+        if (!$row) throw new \RuntimeException('Famille introuvable.');
+        if (!empty($row['mail_slug']) && !empty($row['mail_scan_suffix'])) {
+            return ['slug' => $row['mail_slug'], 'suffix' => $row['mail_scan_suffix']];
+        }
+        $base = \App\Core\MailSlug::fromName($row['name']);
+        $suffix = $row['mail_scan_suffix'] ?: \App\Core\MailSlug::randomSuffix();
+        $slug = $row['mail_slug'] ?: null;
+        for ($i = 0; $slug === null && $i < 50; $i++) {
+            $candidate = $i === 0 ? $base : substr($base, 0, 30 - strlen((string)$i) - 1) . '-' . ($i + 1);
+            if (!Database::fetch('SELECT id FROM families WHERE mail_slug = ?', [$candidate])) $slug = $candidate;
+        }
+        if ($slug === null) throw new \RuntimeException('Impossible de générer un identifiant de messagerie unique.');
+        Database::execute('UPDATE families SET mail_slug = ?, mail_scan_suffix = ? WHERE id = ? AND mail_slug IS NULL', [$slug, $suffix, $id]);
+        $row = Database::fetch('SELECT mail_slug, mail_scan_suffix FROM families WHERE id = ?', [$id]);
+        return ['slug' => $row['mail_slug'], 'suffix' => $row['mail_scan_suffix']];
+    }
+
     public static function update(int $id, string $name, array $settings = []): void
     {
         $schoolZone = isset($settings['school_zone']) ? (trim($settings['school_zone']) ?: null) : null;

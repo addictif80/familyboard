@@ -52,6 +52,7 @@ use App\Controllers\PortalLinkController;
 use App\Controllers\HighlightController;
 use App\Controllers\AdminController;
 use App\Controllers\NextcloudInboxController;
+use App\Controllers\MailScanController;
 use App\Controllers\ShareTargetController;
 use App\Controllers\SupportController;
 use App\Controllers\WarrantyController;
@@ -347,6 +348,8 @@ $router->post('/abonnement/confirm-free', [SubscriptionController::class, 'confi
 $router->post('/api/subscription/checkout', [SubscriptionController::class, 'checkout']);
 $router->post('/api/subscription/portal', [SubscriptionController::class, 'portal']);
 $router->post('/stripe/webhook', [SubscriptionController::class, 'webhook']);
+// Messagerie par famille : scans reçus d'abmailserver (signature HMAC, désactivé par défaut)
+$router->post('/api/mail-scan/ingest', [MailScanController::class, 'ingest']);
 $router->post('/api/storage/checkout', [MemberStorageController::class, 'checkout']);
 $router->post('/api/storage/request', [MemberStorageController::class, 'requestStorage']);
 $router->post('/api/storage/requests/:id/approve', [MemberStorageController::class, 'approveAndPay']);

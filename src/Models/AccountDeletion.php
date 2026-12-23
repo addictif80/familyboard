@@ -305,6 +305,7 @@ class AccountDeletion
      *  App\Core\FileStore::save(), jamais saveImage(). */
     private const OWNED_FILE_TABLES = [
         'documents'         => 'file_path',
+        'mail_scan_files'   => 'file_path',
         'warranties'        => 'file_path',
         'messages'          => 'audio_path',
         'comm_log_messages' => 'audio_path',
