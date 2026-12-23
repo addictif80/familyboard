@@ -34,7 +34,7 @@ foreach (R::ITEMS as $i) {
         $usedSections[$i['section']] = true;
     }
     if ($i['module'] !== null) $check(isset(Family::MODULES[$i['module']]), "{$i['slug']} : module « {$i['module']} » absent de Family::MODULES");
-    if (isset($i['when'])) $check(in_array($i['when'], ['custody_access', 'vault_admin', 'vaultwarden', 'ai_ready'], true), "{$i['slug']} : condition « {$i['when']} » inconnue");
+    if (isset($i['when'])) $check(in_array($i['when'], ['custody_access', 'vault_admin', 'vaultwarden', 'ai_ready', 'mail_ready'], true), "{$i['slug']} : condition « {$i['when']} » inconnue");
     if (isset($i['route'])) $check(str_starts_with($i['route'], '/'), "{$i['slug']} : route sans « / » initial");
 }
 foreach (array_keys(R::SECTIONS) as $s) $check(isset($usedSections[$s]), "section « $s » sans aucune entrée");
@@ -68,7 +68,7 @@ $slugsOf = function (array $nav): array {
     foreach ($nav['sections'] as $s) $out = array_merge($out, array_column($s['items'], 'slug'));
     return $out;
 };
-$all = $slugsOf(R::navigation([], 'admin', ['custody_access' => true, 'vaultwarden' => true, 'ai_ready' => true]));
+$all = $slugsOf(R::navigation([], 'admin', ['custody_access' => true, 'vaultwarden' => true, 'ai_ready' => true, 'mail_ready' => true]));
 $check(count($all) === count(R::ITEMS), 'admin avec tous les drapeaux : toutes les entrées visibles (' . count($all) . '/' . count(R::ITEMS) . ')');
 $base = $slugsOf(R::navigation([], 'member', []));
 $check(!in_array('coparent', $base, true) && !in_array('vault_passwords', $base, true) && !in_array('ai_assistant', $base, true), 'garde partagée / mots de passe / IA absents sans leur condition');

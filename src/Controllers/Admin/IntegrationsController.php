@@ -155,6 +155,33 @@ class IntegrationsController extends AdminBaseController
         $this->json(fn() => Vaultwarden::testConnection());
     }
 
+    public function updateAbmailSettings(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $url = trim($_POST['url'] ?? '');
+        $token = trim($_POST['api_token'] ?? '');
+        $secret = trim($_POST['secret'] ?? '');
+        $enabled = !empty($_POST['enabled']);
+        // Un champ vide = « panneau non rouvert » : on conserve la valeur enregistrée.
+        \App\Models\AbmailSettings::save($enabled, $url, $token !== '' ? $token : null, $secret !== '' ? $secret : null);
+        if ($enabled && !str_starts_with($url, 'https://')) {
+            $this->redirect('/admin/integrations/abmailserver?msg=abmail_saved&warn=https');
+        }
+        $this->redirect('/admin/integrations/abmailserver?msg=abmail_saved');
+    }
+
+    public function testAbmailConnection(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $this->json(function () {
+            $r = \App\Core\Abmail::ping();
+            if (!$r['ok']) return ['ok' => false, 'error' => $r['error']];
+            $note = '';
+            foreach ($r['details'] as $k => $v) $note .= ($note ? ' · ' : '') . $k . ' : ' . $v;
+            return ['ok' => true, 'note' => $note];
+        });
+    }
+
     public function updateOllamaSettings(array $params): void
     {
         $this->requireSuperAdmin();

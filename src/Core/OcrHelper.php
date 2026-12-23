@@ -80,7 +80,13 @@ class OcrHelper
         if (!is_dir($dir)) mkdir($dir, 0755, true);
 
         $dest = $dir . '/' . $filename;
-        if (!move_uploaded_file($file['tmp_name'], $dest)) {
+        // 'local_trusted' : fichier produit par le serveur lui-même (scan reçu par e-mail, conversion
+        // Office → PDF), jamais un envoi HTTP direct — move_uploaded_file() le refuserait. Cette clé
+        // n'existe pas dans un vrai $_FILES (PHP ne la produit pas), un client ne peut donc pas l'injecter.
+        $moved = !empty($file['local_trusted'])
+            ? @rename($file['tmp_name'], $dest)
+            : move_uploaded_file($file['tmp_name'], $dest);
+        if (!$moved) {
             throw new \RuntimeException('Erreur lors de l\'enregistrement du fichier.');
         }
 

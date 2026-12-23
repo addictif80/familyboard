@@ -24,8 +24,8 @@ use App\Models\Family;
  *   route    chemin (sans BASE_URL) ; absent pour une entrée qui est un bouton (champ « action »)
  *   exact    true : n'est active que sur cette route exacte (« / »)
  *   also     routes supplémentaires qui doivent activer l'entrée
- *   when     condition particulière : custody_access | vault_admin | vaultwarden | ai_ready
- *   badge    compteur affiché dans le menu : dm_unread
+ *   when     condition particulière : custody_access | vault_admin | vaultwarden | ai_ready | mail_ready (messagerie configurée)
+ *   badge    compteur affiché dans le menu : dm_unread | mail_unread
  *   key      lettre du raccourci clavier « g puis lettre » (voir shortcuts())
  */
 final class ModuleRegistry
@@ -53,6 +53,7 @@ final class ModuleRegistry
         ['slug' => 'notes', 'label' => 'Notes', 'icon' => '🗒️', 'section' => 'quotidien', 'module' => 'notes', 'route' => '/notes', 'key' => 'n'],
         ['slug' => 'wall', 'label' => 'Mur familial', 'icon' => '📸', 'section' => 'echanges', 'module' => 'wall', 'route' => '/wall', 'key' => 'w'],
         ['slug' => 'messages', 'label' => 'Messages privés', 'icon' => '✉️', 'section' => 'echanges', 'module' => 'wall', 'route' => '/messages', 'badge' => 'dm_unread', 'key' => 'm'],
+        ['slug' => 'mail', 'label' => 'Messagerie', 'icon' => '📬', 'section' => 'echanges', 'module' => 'mail', 'route' => '/messagerie', 'when' => 'mail_ready', 'badge' => 'mail_unread'],
         ['slug' => 'chat', 'label' => 'Chat familial', 'icon' => '💬', 'section' => 'echanges', 'module' => 'chat', 'route' => '/chat'],
         ['slug' => 'contacts', 'label' => 'Répertoire', 'icon' => '📒', 'section' => 'echanges', 'module' => 'contacts', 'route' => '/contacts', 'key' => 'o'],
         ['slug' => 'links', 'label' => 'Portail de liens', 'icon' => '🔗', 'section' => 'echanges', 'module' => 'links', 'route' => '/links'],
@@ -159,7 +160,7 @@ final class ModuleRegistry
      * Une section sans entrée visible n'apparaît pas (l'ancien menu répétait cette règle à la main, avec une
      * condition par section qu'il fallait tenir à jour à chaque ajout de module).
      *
-     * $flags : custody_access (bool), vaultwarden (bool), ai_ready (bool).
+     * $flags : custody_access (bool), vaultwarden (bool), ai_ready (bool), mail_ready (bool).
      */
     public static function navigation(array $disabledModules, string $role, array $flags = []): array
     {
@@ -171,6 +172,7 @@ final class ModuleRegistry
                 'vault_admin'    => $role === 'admin',
                 'vaultwarden'    => !empty($flags['vaultwarden']),
                 'ai_ready'       => !empty($flags['ai_ready']),
+                'mail_ready'     => !empty($flags['mail_ready']),
                 default          => false,
             };
         };

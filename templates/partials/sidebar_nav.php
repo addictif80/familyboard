@@ -18,6 +18,7 @@ $_nav = ModuleRegistry::navigation($_disabledModules, $currentUser['role'], [
     'custody_access' => !empty($_hasCustodyAccess),
     'vaultwarden'    => !empty($_vaultwarden),
     'ai_ready'       => !empty($_ollamaConfigured),
+    'mail_ready'     => \App\Models\AbmailSettings::configured(),
 ]);
 $_activeSlug  = ModuleRegistry::activeSlug($currentPath, BASE_URL);
 $_navPrefs    = NavPreferences::load((int)$currentUser['id']);
@@ -48,9 +49,11 @@ $_renderNavItem = function (array $item, ?string $section, bool $dup = false) us
     $isFav = in_array($item['slug'], $_favSlugs, true);
     $hasBadge = ($item['badge'] ?? null) === 'dm_unread';
     $dmUnread = $hasBadge ? (int)\App\Models\DirectMessage::getUnreadTotal($currentUser['id']) : 0;
+    $isMail = ($item['badge'] ?? null) === 'mail_unread';
+    $mailUnread = $isMail ? (int)\App\Core\FamilyMail::unreadCached($family ?? []) : 0;
     $classes = ['nav-item'];
     if ($isActive) $classes[] = 'active';
-    if ($dmUnread > 0) $classes[] = 'has-badge';
+    if ($dmUnread > 0 || $mailUnread > 0) $classes[] = 'has-badge';
     if ($section !== null && in_array($section, $_collapsedKeys, true)) $classes[] = 'nav-section-collapsed';
     ?>
             <li class="<?= implode(' ', $classes) ?>"<?= $section !== null ? ' data-section="' . htmlspecialchars($section) . '"' : '' ?><?= $dup ? ' data-dup="1"' : '' ?><?= isset($item['route']) ? ' data-slug="' . htmlspecialchars($item['slug']) . '"' : '' ?>>
@@ -62,6 +65,7 @@ $_renderNavItem = function (array $item, ?string $section, bool $dup = false) us
                     <span class="nav-icon"><?= $item['icon'] ?></span>
                     <span class="nav-label"><?= htmlspecialchars($item['label']) ?></span>
                     <?php if ($dmUnread > 0): ?><span class="badge-dot"><?= $dmUnread ?></span><?php endif; ?>
+                    <?php if ($isMail): ?><span class="badge-dot" id="nav-mail-unread"<?= $mailUnread ? '' : ' style="display:none"' ?>><?= $mailUnread ?></span><?php endif; ?>
                 <?php if (isset($item['action'])): ?></button><?php else: ?></a><?php endif; ?>
                 <?php if (isset($item['route'])): ?>
                 <button type="button" class="nav-fav-btn<?= $isFav ? ' is-fav' : '' ?>" data-fav-slug="<?= htmlspecialchars($item['slug']) ?>"
@@ -94,3 +98,15 @@ $_renderExtraBlock = function (string $key, string $label, array $items) use ($_
                 <?php foreach ($_section['items'] as $_item) $_renderNavItem($_item, $_sectionKey); ?>
             <?php endforeach; ?>
         </ul>
+<?php if (in_array('mail', array_column(ModuleRegistry::flatten($_nav), 'module'), true)): ?>
+<script>
+(function () { // rafraîchit le badge de la messagerie sans jamais retarder l'affichage de la page
+    fetch(<?= json_encode(BASE_URL) ?> + '/api/mail/unread', {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (d) {
+        document.querySelectorAll('#nav-mail-unread').forEach(function (b) {
+            if (d.unread === null || d.unread === undefined) return;
+            b.textContent = d.unread; b.style.display = d.unread > 0 ? '' : 'none';
+        });
+    }).catch(function () {});
+})();
+</script>
+<?php endif; ?>

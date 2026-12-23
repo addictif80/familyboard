@@ -282,6 +282,9 @@ class AccountDeletion
         Database::execute('DELETE FROM event_shares WHERE origin_family_id=? OR target_family_id=?', [$familyId, $familyId]);
         Database::execute('DELETE FROM family_friends WHERE requester_family_id=? OR target_family_id=?', [$familyId, $familyId]);
 
+        // Avant la cascade sur `families` : demande la suppression différée des boîtes e-mail de la famille.
+        \App\Core\FamilyMail::onFamilyDeleted($familyId);
+
         Database::execute('DELETE FROM families WHERE id=?', [$familyId]);
 
         self::deleteFiles(array_merge($filePaths, $storedFilePaths));
@@ -305,6 +308,7 @@ class AccountDeletion
      *  App\Core\FileStore::save(), jamais saveImage(). */
     private const OWNED_FILE_TABLES = [
         'documents'         => 'file_path',
+        'mail_scan_files'   => 'file_path',
         'warranties'        => 'file_path',
         'messages'          => 'audio_path',
         'comm_log_messages' => 'audio_path',
