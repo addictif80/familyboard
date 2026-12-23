@@ -2,13 +2,11 @@
 $pageTitle = 'Annonces';
 ob_start();
 
+use App\Core\Ui;
+
 use App\Models\Announcement;
 ?>
-<div class="tasks-main" style="width:100%;max-width:760px;margin:0 auto">
-    <div class="tasks-header">
-        <h2>📣 Annonces</h2>
-    </div>
-
+<?php Ui::pageStart('Annonces', '📣'); ?>
     <?php foreach ($announcements as $a): ?>
         <?php $t = Announcement::TYPES[$a['type']]; ?>
         <div class="card settings-section">
@@ -22,7 +20,7 @@ use App\Models\Announcement;
     <?php if (empty($announcements)): ?>
         <p class="empty-state">Aucune annonce pour le moment.</p>
     <?php endif; ?>
-</div>
+<?php Ui::pageEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

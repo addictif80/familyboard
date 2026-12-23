@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Additions';
-$extraJs   = ['additions.js'];
+$extraJs = ['wizard.js', 'additions.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1.25rem">
     Partagez une dépense (restaurant, cadeau commun, activité...) avec des membres de la famille,
@@ -43,7 +45,7 @@ ob_start();
 </div>
 <?php endif; ?>
 
-<div class="tasks-container">
+<div class="tasks-container mod-masterchips">
     <div class="tasks-sidebar">
         <div class="tasks-sidebar-header">
             <h3>Additions</h3>
@@ -173,34 +175,30 @@ ob_start();
 </div>
 
 <!-- Créer une addition / cagnotte -->
-<div class="modal-overlay" id="addition-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="addition-modal-title">Nouvelle addition</h3>
-            <button onclick="closeModal('addition-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="addition-is-cagnotte" value="0">
-            <div class="form-group">
-                <label>Titre</label>
-                <input type="text" id="addition-title" placeholder="Restaurant, cadeau commun, activité…" required>
+<?php Ui::wizardStart('addition-modal', 'Nouvelle addition', 'saveAddition()', ['icon' => '🧾']); ?>
+<input type="hidden" id="addition-is-cagnotte" value="0">
+<?php Ui::wizardStep('Quelle addition ?', 'Un titre et, si besoin, une description.', 'Addition'); ?>
+<div class="form-group">
+                <label for="addition-title">Titre</label>
+                <input type="text" id="addition-title" placeholder="Restaurant, cadeau commun, activité…" required data-recap="Titre">
             </div>
-            <div class="form-group">
-                <label>Description (optionnel)</label>
-                <textarea id="addition-description" rows="2"></textarea>
+<div class="form-group">
+                <label for="addition-description">Description (optionnel)</label>
+                <textarea id="addition-description" rows="2" data-recap="Description"></textarea>
             </div>
-            <div class="form-group" id="addition-amount-wrap">
-                <label>Montant total (€)</label>
-                <input type="number" id="addition-total-amount" min="0" step="0.01">
+<?php Ui::wizardStep('Combien, et comment partager ?', 'Le montant total et la répartition.', 'Montant'); ?>
+<div class="form-group" id="addition-amount-wrap">
+                <label for="addition-total-amount">Montant total (€)</label>
+                <input type="number" id="addition-total-amount" min="0" step="0.01" data-recap="Montant total (€)">
             </div>
-            <div class="form-group" id="addition-split-wrap">
-                <label>Répartition</label>
-                <select id="addition-split-mode">
+<div class="form-group" id="addition-split-wrap">
+                <label for="addition-split-mode">Répartition</label>
+                <select id="addition-split-mode" data-recap="Répartition">
                     <option value="percentage">En pourcentage</option>
                     <option value="amount">En montant libre</option>
                 </select>
             </div>
-            <div id="addition-cagnotte-fields" style="display:none">
+<div id="addition-cagnotte-fields" style="display:none">
                 <div class="form-group">
                     <label>Objectif (€, optionnel)</label>
                     <input type="number" id="addition-cagnotte-goal" min="0" step="0.01">
@@ -220,26 +218,16 @@ ob_start();
                     <input type="text" id="addition-cagnotte-wero" placeholder="06...">
                 </div>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('addition-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveAddition()">Créer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Inviter un participant -->
-<div class="modal-overlay" id="invite-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Inviter un participant</h3>
-            <button onclick="closeModal('invite-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="invite-addition-id">
-            <div class="form-group">
-                <label>Membre existant</label>
-                <select id="invite-user-select">
+<?php Ui::wizardStart('invite-modal', 'Inviter un participant', 'submitInvite()', ['icon' => '👥']); ?>
+<input type="hidden" id="invite-addition-id">
+<?php Ui::wizardStep('Qui invitez-vous ?', 'Un membre de la famille, ou une personne sans compte (par e-mail).', 'Participant'); ?>
+<div class="form-group">
+                <label for="invite-user-select">Membre existant</label>
+                <select id="invite-user-select" data-recap="Membre existant">
                     <option value="">— Choisir —</option>
                     <?php foreach ($invitableUsers as $iu): ?>
                         <option value="<?= (int)$iu['id'] ?>">
@@ -248,69 +236,56 @@ ob_start();
                     <?php endforeach; ?>
                 </select>
             </div>
-            <p style="text-align:center;color:var(--text-muted);font-size:.85rem;margin:.5rem 0">— ou —</p>
-            <div class="form-group">
-                <label>E-mail d'une personne sans compte</label>
-                <input type="email" id="invite-email" placeholder="prenom@exemple.fr">
+<p style="text-align:center;color:var(--text-muted);font-size:.85rem;margin:.5rem 0">— ou —</p>
+<div class="form-group">
+                <label for="invite-email">E-mail d'une personne sans compte</label>
+                <input type="email" id="invite-email" placeholder="prenom@exemple.fr" data-recap="E-mail d&#x27;une personne sans compte">
             </div>
-            <div class="form-group">
-                <label>Nom (si e-mail renseigné)</label>
-                <input type="text" id="invite-name">
+<div class="form-group">
+                <label for="invite-name">Nom (si e-mail renseigné)</label>
+                <input type="text" id="invite-name" data-recap="Nom (si e-mail renseigné)">
             </div>
-            <div class="form-group" id="invite-share-wrap">
+<?php Ui::wizardStep('Quelle part ?', 'Sa part du total, en pourcentage.', 'Part'); ?>
+<div class="form-group" id="invite-share-wrap">
                 <label>Part <span id="invite-share-unit">(%)</span></label>
-                <input type="number" id="invite-share-value" min="0" step="0.01">
+                <input type="number" id="invite-share-value" min="0" step="0.01" data-recap="Part (%)">
             </div>
-            <p id="invite-modal-error" style="color:var(--danger,#E74C3C);font-size:.82rem;display:none"></p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('invite-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="submitInvite()">Inviter</button>
-        </div>
-    </div>
-</div>
-
+<p id="invite-modal-error" style="color:var(--danger,#E74C3C);font-size:.82rem;display:none"></p>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Enregistrer une perception (cagnotte) -->
-<div class="modal-overlay" id="payment-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Enregistrer une perception</h3>
-            <button onclick="closeModal('payment-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="payment-addition-id">
-            <div class="form-group">
-                <label>Qui a payé</label>
-                <input type="text" id="payment-payer-name" required>
+<?php Ui::wizardStart('payment-modal', 'Enregistrer une perception', 'submitPayment()', ['icon' => '💶']); ?>
+<input type="hidden" id="payment-addition-id">
+<?php Ui::wizardStep('Qui a payé, combien ?', '', 'Paiement'); ?>
+<div class="form-group">
+                <label for="payment-payer-name">Qui a payé</label>
+                <input type="text" id="payment-payer-name" required data-recap="Qui a payé">
             </div>
-            <div class="form-group">
-                <label>Montant (€)</label>
-                <input type="number" id="payment-amount" min="0" step="0.01" required>
+<div class="form-group">
+                <label for="payment-amount">Montant (€)</label>
+                <input type="number" id="payment-amount" min="0" step="0.01" required data-recap="Montant (€)">
             </div>
-            <div class="form-group">
-                <label>Moyen de paiement</label>
-                <select id="payment-method">
+<?php Ui::wizardStep('Comment et quand ?', 'Moyen de paiement, date et note.', 'Détails'); ?>
+<div class="form-group">
+                <label for="payment-method">Moyen de paiement</label>
+                <select id="payment-method" data-recap="Moyen de paiement">
                     <option value="cash">Espèces</option>
                     <option value="transfer">Virement</option>
                     <option value="wero">Wero</option>
                 </select>
             </div>
-            <div class="form-group">
-                <label>Date</label>
-                <input type="date" id="payment-date" value="<?= date('Y-m-d') ?>">
+<div class="form-group">
+                <label for="payment-date">Date</label>
+                <input type="date" id="payment-date" value="<?= date('Y-m-d') ?>" data-recap="Date">
             </div>
-            <div class="form-group">
-                <label>Note (optionnel)</label>
-                <input type="text" id="payment-note">
+<div class="form-group">
+                <label for="payment-note">Note (optionnel)</label>
+                <input type="text" id="payment-note" data-recap="Note">
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('payment-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="submitPayment()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <script>
 function selectAddition(id) {
     document.querySelectorAll('.addition-detail').forEach(function (el) {

@@ -1,15 +1,15 @@
 <?php
 $pageTitle = 'Bons plans';
-$extraJs = ['deals.js'];
+$extraJs = ['wizard.js', 'deals.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Models\Deal;
 
 $today = date('Y-m-d');
 ?>
-<div class="tasks-main" style="width:100%">
-    <div class="tasks-header">
-        <h2>🏷️ Bons plans</h2>
+<?php ob_start(); ?>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap">
             <select id="deal-filter-category" onchange="filterDeals()">
                 <option value="">— Toutes les catégories —</option>
@@ -22,8 +22,8 @@ $today = date('Y-m-d');
             </label>
             <button class="btn btn-primary btn-sm" onclick="openNewDealModal()">+ Nouveau bon plan</button>
         </div>
-    </div>
-
+    
+<?php $__ph = ob_get_clean(); Ui::pageStart('Bons plans', '🏷️', '', $__ph); ?>
     <div id="deals-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem">
         <?php foreach ($deals as $d): ?>
         <?php
@@ -68,69 +68,57 @@ $today = date('Y-m-d');
     <?php if (empty($deals)): ?>
         <p class="empty-state">Aucun bon plan enregistré. Ajoutez le premier avec le bouton ci-dessus.</p>
     <?php endif; ?>
-</div>
+<?php Ui::pageEnd(); ?>
 
 <!-- Nouveau/modifier bon plan -->
-<div class="modal-overlay" id="deal-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="deal-modal-title">Nouveau bon plan</h3>
-            <button onclick="closeModal('deal-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="deal-id">
-            <div class="form-group">
-                <label>Titre <span style="color:var(--danger)">*</span></label>
-                <input type="text" id="deal-title" placeholder="Réduction piscine municipale…">
+<?php Ui::wizardStart('deal-modal', 'Nouveau bon plan', 'saveDeal()', ['icon' => '🏷️']); ?>
+<input type="hidden" id="deal-id">
+<?php Ui::wizardStep('Quel est le bon plan ?', 'Un titre clair, quelques détails et une catégorie.', 'Le bon plan'); ?>
+<div class="form-group">
+                <label for="deal-title">Titre</label>
+                <input type="text" id="deal-title" placeholder="Réduction piscine municipale…" data-recap="Titre" required>
             </div>
-            <div class="form-group">
-                <label>Description</label>
-                <textarea id="deal-description" rows="3"></textarea>
+<div class="form-group">
+                <label for="deal-description">Description</label>
+                <textarea id="deal-description" rows="3" data-recap="Description"></textarea>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Catégorie</label>
-                    <select id="deal-category">
+<div class="form-group">
+                    <label for="deal-category">Catégorie</label>
+                    <select id="deal-category" data-recap="Catégorie">
                         <?php foreach (Deal::CATEGORIES as $slug => $c): ?>
                             <option value="<?= $slug ?>"><?= $c['icon'] ?> <?= htmlspecialchars($c['label']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Date de validité</label>
-                    <input type="date" id="deal-expires">
+<?php Ui::wizardStep('Quelle offre ?', 'Réduction, code promo et date limite.', 'Offre'); ?>
+<div class="form-group">
+                    <label for="deal-expires">Date de validité</label>
+                    <input type="date" id="deal-expires" data-recap="Date de validité">
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Réduction</label>
-                    <input type="text" id="deal-discount" placeholder="-20%, 2 achetés = 1 offert…">
+<div class="form-group">
+                    <label for="deal-discount">Réduction</label>
+                    <input type="text" id="deal-discount" placeholder="-20%, 2 achetés = 1 offert…" data-recap="Réduction">
                 </div>
-                <div class="form-group">
-                    <label>Code promo</label>
-                    <input type="text" id="deal-promo-code" placeholder="ETE2026">
+<div class="form-group">
+                    <label for="deal-promo-code">Code promo</label>
+                    <input type="text" id="deal-promo-code" placeholder="ETE2026" data-recap="Code promo">
                 </div>
+<?php Ui::wizardStep('Où le trouver ?', 'Le lien et, si vous en avez une, une pièce jointe.', 'Lien'); ?>
+<div class="form-group">
+                <label for="deal-url">Lien</label>
+                <input type="text" id="deal-url" placeholder="www.exemple.fr" data-recap="Lien">
             </div>
-            <div class="form-group">
-                <label>Lien</label>
-                <input type="text" id="deal-url" placeholder="www.exemple.fr">
-            </div>
-            <div class="form-group">
+<div class="form-group">
                 <label>Pièce jointe (image ou PDF)</label>
                 <div id="deal-current-file" style="display:none;margin-bottom:.4rem;font-size:.85rem">
                     <a href="#" id="deal-current-file-link" target="_blank" rel="noopener">📎 Fichier actuel</a>
                     <label style="font-weight:normal;margin-left:.6rem"><input type="checkbox" id="deal-remove-file"> Supprimer</label>
                 </div>
-                <input type="file" id="deal-file" accept="image/*,application/pdf">
+                <input type="file" id="deal-file" accept="image/*,application/pdf" data-recap="Pièce jointe (image ou PDF)">
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('deal-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveDeal()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

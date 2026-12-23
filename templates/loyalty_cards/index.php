@@ -1,11 +1,13 @@
 <?php
 $pageTitle = 'Cartes de fidélité';
-$extraJs = ['vendor/qrcode.min.js', 'vendor/jsbarcode.min.js', 'loyalty_cards.js'];
+$extraJs = ['wizard.js', 'vendor/qrcode.min.js', 'vendor/jsbarcode.min.js', 'loyalty_cards.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Models\LoyaltyCard;
 ?>
-<div class="tasks-container">
+<div class="tasks-container mod-masterchips">
     <div class="tasks-sidebar">
         <div class="tasks-sidebar-header">
             <h3>Mes cartes</h3>
@@ -64,54 +66,42 @@ use App\Models\LoyaltyCard;
 </div>
 
 <!-- Nouvelle/modifier carte -->
-<div class="modal-overlay" id="loyalty-card-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="loyalty-card-modal-title">Nouvelle carte</h3>
-            <button onclick="closeModal('loyalty-card-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="loyalty-card-id">
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Magasin / enseigne <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="loyalty-card-store" list="loyalty-brand-list" placeholder="Carrefour, Fnac, Sephora…" oninput="LoyaltyCards.matchBrandColor(this.value)">
+<?php Ui::wizardStart('loyalty-card-modal', 'Nouvelle carte', 'LoyaltyCards.save()', ['icon' => '💳']); ?>
+<input type="hidden" id="loyalty-card-id">
+<?php Ui::wizardStep('Quelle enseigne ?', 'Le magasin et une couleur pour reconnaître la carte.', 'Enseigne'); ?>
+<div class="form-group flex-2">
+                    <label for="loyalty-card-store">Magasin / enseigne</label>
+                    <input type="text" id="loyalty-card-store" list="loyalty-brand-list" placeholder="Carrefour, Fnac, Sephora…" oninput="LoyaltyCards.matchBrandColor(this.value)" data-recap="Magasin / enseigne" required>
                     <datalist id="loyalty-brand-list"></datalist>
                 </div>
-                <div class="form-group">
-                    <label>Couleur</label>
-                    <input type="color" id="loyalty-card-color" value="#7C5CFF" onchange="LoyaltyCards.markColorTouched()">
+<div class="form-group">
+                    <label for="loyalty-card-color">Couleur</label>
+                    <input type="color" id="loyalty-card-color" value="#7C5CFF" onchange="LoyaltyCards.markColorTouched()" data-recap="Couleur">
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Numéro de carte <span style="color:var(--danger)">*</span></label>
+<?php Ui::wizardStep('Quel est le numéro ?', 'Saisissez-le ou scannez le code-barres.', 'Numéro'); ?>
+<div class="form-group flex-2">
+                    <label>Numéro de carte</label>
                     <div style="display:flex;gap:.4rem">
-                        <input type="text" id="loyalty-card-barcode" placeholder="Numéro inscrit sous le code-barres" style="flex:1">
+                        <input type="text" id="loyalty-card-barcode" placeholder="Numéro inscrit sous le code-barres" style="flex:1" data-recap="Numéro de carte" required>
                         <button type="button" class="btn btn-secondary" id="loyalty-card-scan-btn" onclick="LoyaltyCards.openScanner()" style="display:none" title="Scanner avec l'appareil photo">📷</button>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Type de code</label>
-                    <select id="loyalty-card-format">
+<div class="form-group">
+                    <label for="loyalty-card-format">Type de code</label>
+                    <select id="loyalty-card-format" data-recap="Type de code">
                         <?php foreach (LoyaltyCard::FORMATS as $slug => $label): ?>
                             <option value="<?= $slug ?>"><?= htmlspecialchars($label) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
+<?php Ui::wizardStep('Une note ?', 'Optionnel.', 'Notes'); ?>
+<div class="form-group">
+                <label for="loyalty-card-notes">Notes</label>
+                <textarea id="loyalty-card-notes" rows="2" placeholder="Numéro de cagnotte, avantages, conditions…" data-recap="Notes"></textarea>
             </div>
-            <div class="form-group">
-                <label>Notes</label>
-                <textarea id="loyalty-card-notes" rows="2" placeholder="Numéro de cagnotte, avantages, conditions…"></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('loyalty-card-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="LoyaltyCards.save()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Scanner caméra (BarcodeDetector natif — n'apparaît que si le navigateur le supporte) -->
 <div class="modal-overlay" id="loyalty-scanner-modal" style="display:none">
     <div class="modal">

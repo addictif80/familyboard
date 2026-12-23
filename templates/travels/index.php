@@ -1,11 +1,13 @@
 <?php
 $pageTitle = 'Voyages & réservations';
-$extraJs = ['travels.js'];
+$extraJs = ['wizard.js', 'travels.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Models\Travel;
 ?>
-<div class="tasks-container">
+<div class="tasks-container mod-masterchips">
     <div class="tasks-sidebar">
         <div class="tasks-sidebar-header">
             <h3>Voyages</h3>
@@ -118,50 +120,38 @@ use App\Models\Travel;
 </div>
 
 <!-- Nouveau/modifier voyage -->
-<div class="modal-overlay" id="travel-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="travel-modal-title">Nouveau voyage</h3>
-            <button onclick="closeModal('travel-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="travel-id">
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Titre <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="travel-title" placeholder="Vacances d'été…">
+<?php Ui::wizardStart('travel-modal', 'Nouveau voyage', 'saveTravel()', ['icon' => '✈️']); ?>
+<input type="hidden" id="travel-id">
+<?php Ui::wizardStep('Où partez-vous ?', 'Le nom du voyage et la destination.', 'Destination'); ?>
+<div class="form-group flex-2">
+                    <label for="travel-title">Titre</label>
+                    <input type="text" id="travel-title" placeholder="Vacances d'été…" data-recap="Titre" required>
                 </div>
-                <div class="form-group">
-                    <label>Destination</label>
-                    <input type="text" id="travel-destination">
+<div class="form-group">
+                    <label for="travel-destination">Destination</label>
+                    <input type="text" id="travel-destination" data-recap="Destination">
                 </div>
+<?php Ui::wizardStep('Quand ?', 'Dates de départ et de retour.', 'Dates'); ?>
+<div class="form-group">
+                    <label for="travel-start">Du</label>
+                    <input type="date" id="travel-start" data-recap="Du">
+                </div>
+<div class="form-group">
+                    <label for="travel-end">Au</label>
+                    <input type="date" id="travel-end" data-recap="Au">
+                </div>
+<?php Ui::wizardStep('Budget et notes', 'Optionnel.', 'Budget'); ?>
+<div class="form-group">
+                    <label for="travel-budget">Budget (€)</label>
+                    <input type="text" id="travel-budget" data-recap="Budget (€)">
+                </div>
+<div class="form-group">
+                <label for="travel-notes">Notes</label>
+                <textarea id="travel-notes" rows="2" data-recap="Notes"></textarea>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Du</label>
-                    <input type="date" id="travel-start">
-                </div>
-                <div class="form-group">
-                    <label>Au</label>
-                    <input type="date" id="travel-end">
-                </div>
-                <div class="form-group">
-                    <label>Budget (€)</label>
-                    <input type="text" id="travel-budget">
-                </div>
-            </div>
-            <div class="form-group">
-                <label>Notes</label>
-                <textarea id="travel-notes" rows="2"></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('travel-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveTravel()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <script>
 const TRAVEL_ID = <?= json_encode($selected['id'] ?? null) ?>;
 </script>

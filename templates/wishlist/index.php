@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Liste de cadeaux';
-$extraJs   = ['wishlist.js'];
+$extraJs = ['wizard.js', 'wishlist.js'];
 ob_start();
+
+use App\Core\Ui;
 
 $byOwner = [];
 foreach ($members as $m) $byOwner[$m['id']] = ['owner' => $m, 'items' => []];
@@ -27,10 +29,10 @@ foreach ($friendItems as $it) {
     $friendByFamily[$fid]['byOwner'][$uid]['items'][] = $it;
 }
 ?>
-<div class="content-header">
-    <h2>🎁 Liste de cadeaux</h2>
+<?php ob_start(); ?>
     <button class="btn btn-primary" data-quick-add onclick="openWishlistModal()">+ Ajouter un souhait</button>
-</div>
+<?php $__ph = ob_get_clean(); Ui::pageStart('Liste de cadeaux', '🎁', '', $__ph); ?>
+
 <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1.25rem">
     Notez ce qui vous ferait plaisir : les autres membres de la famille peuvent réserver un cadeau
     en secret pour éviter les doublons — <strong>vous ne voyez jamais si l'un de vos souhaits est
@@ -205,83 +207,66 @@ foreach ($friendItems as $it) {
 </div>
 <?php endforeach; ?>
 
+<?php Ui::pageEnd(); ?>
+
 <!-- Add/edit modal -->
-<div class="modal-overlay" id="wishlist-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="wishlist-modal-title">Ajouter un souhait</h3>
-            <button onclick="closeModal('wishlist-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="wl-id">
-            <input type="hidden" id="wl-family-child-id">
-            <div class="form-group">
-                <label>Lien du produit</label>
-                <input type="url" id="wl-url" placeholder="https://...">
+<?php Ui::wizardStart('wishlist-modal', 'Ajouter un souhait', 'saveWishlistItem()', ['icon' => '🎁']); ?>
+<input type="hidden" id="wl-id">
+<input type="hidden" id="wl-family-child-id">
+<?php Ui::wizardStep('Avez-vous un lien ?', 'Collez l\'adresse du produit : on cherche l\'image pour vous.', 'Produit'); ?>
+<div class="form-group">
+                <label for="wl-url">Lien du produit</label>
+                <input type="url" id="wl-url" placeholder="https://..." data-recap="Lien du produit">
                 <p style="color:var(--text-muted);font-size:.78rem;margin:.3rem 0 0">
                     Collez le lien d'un article en ligne : le titre, le prix, la description et
                     l'image sont récupérés automatiquement si vous laissez les champs ci-dessous vides.
                 </p>
             </div>
-            <div id="wl-image-preview" style="display:none;margin-bottom:.5rem">
+<div id="wl-image-preview" style="display:none;margin-bottom:.5rem">
                 <img id="wl-image-preview-img" src="" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:8px">
                 <label style="display:flex;align-items:center;gap:.4rem;font-size:.8rem;margin-top:.3rem;font-weight:normal">
                     <input type="checkbox" id="wl-remove-image"> Retirer cette image
                 </label>
             </div>
-            <div class="form-group">
-                <label>Image (si elle n'a pas pu être récupérée automatiquement)</label>
-                <input type="file" id="wl-image-file" accept="image/*">
+<div class="form-group">
+                <label for="wl-image-file">Image (si elle n'a pas pu être récupérée automatiquement)</label>
+                <input type="file" id="wl-image-file" accept="image/*" data-recap="Image (si elle n&#x27;a pas pu être récupérée automatiquement)">
             </div>
-            <div class="form-group">
-                <label>Titre</label>
-                <input type="text" id="wl-title" placeholder="Un livre, une console... (ou laissez vide si un lien est collé)">
+<?php Ui::wizardStep('Quel est le souhait ?', 'Un titre et une description.', 'Souhait'); ?>
+<div class="form-group">
+                <label for="wl-title">Titre</label>
+                <input type="text" id="wl-title" placeholder="Un livre, une console... (ou laissez vide si un lien est collé)" data-recap="Titre">
             </div>
-            <div class="form-group">
-                <label>Description</label>
-                <textarea id="wl-description" rows="2" placeholder="Couleur, taille, référence..."></textarea>
+<div class="form-group">
+                <label for="wl-description">Description</label>
+                <textarea id="wl-description" rows="2" placeholder="Couleur, taille, référence..." data-recap="Description"></textarea>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Prix approximatif (€)</label>
-                    <input type="number" id="wl-price" min="0" step="0.01">
+<?php Ui::wizardStep('Prix et priorité', 'Pour aider ceux qui offrent.', 'Priorité'); ?>
+<div class="form-group">
+                    <label for="wl-price">Prix approximatif (€)</label>
+                    <input type="number" id="wl-price" min="0" step="0.01" data-recap="Prix approximatif (€)">
                 </div>
-                <div class="form-group">
-                    <label>Priorité</label>
-                    <select id="wl-priority">
+<div class="form-group">
+                    <label for="wl-priority">Priorité</label>
+                    <select id="wl-priority" data-recap="Priorité">
                         <option value="low">Envie</option>
                         <option value="medium" selected>Souhaité</option>
                         <option value="high">Coup de cœur</option>
                     </select>
                 </div>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-primary" onclick="saveWishlistItem()">Enregistrer</button>
-            <button class="btn btn-secondary" onclick="closeModal('wishlist-modal')">Annuler</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Nouvel enfant -->
-<div class="modal-overlay" id="wishlist-child-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Ajouter un enfant</h3>
-            <button onclick="closeModal('wishlist-child-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="form-group">
-                <label>Prénom</label>
-                <input type="text" id="wlc-name" placeholder="Prénom de l'enfant">
+<?php Ui::wizardStart('wishlist-child-modal', 'Ajouter un enfant', 'saveWishlistChild()', ['icon' => '👶']); ?>
+<?php Ui::wizardStep('Pour quel enfant ?', 'Son prénom.', 'Enfant'); ?>
+<div class="form-group">
+                <label for="wlc-name">Prénom</label>
+                <input type="text" id="wlc-name" placeholder="Prénom de l'enfant" data-recap="Prénom">
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-primary" onclick="saveWishlistChild()">Enregistrer</button>
-            <button class="btn btn-secondary" onclick="closeModal('wishlist-child-modal')">Annuler</button>
-        </div>
-    </div>
-</div>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

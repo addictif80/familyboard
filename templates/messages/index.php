@@ -1,11 +1,12 @@
 <?php
 $pageTitle = 'Messages privés';
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="wall-container">
-    <div class="content-header">
-        <h2>✉️ Messages privés</h2>
-    </div>
+    <?php Ui::pageStart('Messages privés', '✉️'); ?>
+
     <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1.25rem">
         Réservé aux membres qui se suivent mutuellement sur le mur familial — abonnez-vous
         depuis <a href="<?= BASE_URL ?>/wall">le mur</a> pour pouvoir démarrer une conversation.
@@ -33,6 +34,8 @@ ob_start();
     </div>
     <?php endif; ?>
 </div>
+<?php Ui::pageEnd(); ?>
+
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

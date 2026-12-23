@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Projets';
-$extraJs = ['projects.js'];
+$extraJs = ['wizard.js', 'projects.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="projects-container">
     <div class="projects-header">
@@ -71,43 +73,33 @@ ob_start();
 </div>
 
 <!-- Project Modal -->
-<div class="modal-overlay" id="project-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Nouveau projet</h3>
-            <button onclick="closeModal('project-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="form-group">
-                <label>Nom du projet *</label>
-                <input type="text" id="proj-name" placeholder="Rénovation cuisine, Voyage…">
+<?php Ui::wizardStart('project-modal', 'Nouveau projet', 'createProject()', ['icon' => '📋']); ?>
+<?php Ui::wizardStep('Quel est ce projet ?', 'Un nom et quelques mots pour le décrire.', 'Projet'); ?>
+<div class="form-group">
+                <label for="proj-name">Nom du projet *</label>
+                <input type="text" id="proj-name" placeholder="Rénovation cuisine, Voyage…" data-recap="Nom du projet" required>
             </div>
-            <div class="form-group">
-                <label>Description</label>
-                <textarea id="proj-desc" rows="3"></textarea>
+<div class="form-group">
+                <label for="proj-desc">Description</label>
+                <textarea id="proj-desc" rows="3" data-recap="Description"></textarea>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Budget (€)</label>
-                    <input type="number" id="proj-budget" step="0.01" placeholder="Optionnel">
+<?php Ui::wizardStep('Budget et échéance', 'Optionnel.', 'Budget'); ?>
+<div class="form-group">
+                    <label for="proj-budget">Budget (€)</label>
+                    <input type="number" id="proj-budget" step="0.01" placeholder="Optionnel" data-recap="Budget (€)">
                 </div>
-                <div class="form-group">
-                    <label>Échéance</label>
-                    <input type="date" id="proj-deadline">
+<div class="form-group">
+                    <label for="proj-deadline">Échéance</label>
+                    <input type="date" id="proj-deadline" data-recap="Échéance">
                 </div>
+<?php Ui::wizardStep('Une couleur ?', 'Pour le repérer dans la liste.', 'Couleur'); ?>
+<div class="form-group">
+                <label for="proj-color">Couleur</label>
+                <input type="color" id="proj-color" value="#4A90D9" data-recap="Couleur">
             </div>
-            <div class="form-group">
-                <label>Couleur</label>
-                <input type="color" id="proj-color" value="#4A90D9">
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('project-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="createProject()">Créer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <script>
 
 // ---- Project mini-calendar ----

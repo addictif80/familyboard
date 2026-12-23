@@ -2,11 +2,10 @@
 $pageTitle = 'À rattacher';
 $extraJs = ['nextcloud-inbox.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
-<div class="tasks-main" style="width:100%">
-    <div class="tasks-header">
-        <h2>📂 À rattacher</h2>
-    </div>
+<?php Ui::pageStart('À rattacher', '📂'); ?>
     <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
         Fichiers déposés directement dans Nextcloud (hors FamilyBoard), dans le dossier
         <code>a-rattacher</code> de l'espace familial partagé. Choisissez où rattacher chacun, ou ignorez-le
@@ -74,7 +73,7 @@ ob_start();
         <?php endforeach; ?>
     </div>
     <?php endif; ?>
-</div>
+<?php Ui::pageEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

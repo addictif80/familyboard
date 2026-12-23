@@ -2,12 +2,10 @@
 $pageTitle = 'Récap annuel';
 $extraJs = ['vendor/pptxgen.bundle.js', 'annual_recap.js'];
 ob_start();
-?>
-<div class="tasks-main" style="width:100%">
-    <div class="tasks-header">
-        <h2>🎞️ Récap annuel</h2>
-    </div>
 
+use App\Core\Ui;
+?>
+<?php Ui::pageStart('Récap annuel', '🎞️'); ?>
     <div class="card settings-section" style="max-width:560px">
         <p style="color:var(--text-muted)">
             Générez un diaporama PowerPoint (.pptx) qui résume l'année de la famille : calendrier,
@@ -26,7 +24,7 @@ ob_start();
         <button class="btn btn-primary" id="recap-generate-btn" onclick="generateAnnualRecap()">🎬 Générer le PowerPoint</button>
         <p id="recap-status" style="margin-top:1rem;font-size:.85rem;color:var(--text-muted)"></p>
     </div>
-</div>
+<?php Ui::pageEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

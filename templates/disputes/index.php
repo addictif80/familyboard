@@ -1,13 +1,15 @@
 <?php
 $pageTitle = 'Dossiers de litige';
-$extraJs = ['vendor/qrcode.min.js', 'disputes.js'];
+$extraJs = ['wizard.js', 'vendor/qrcode.min.js', 'disputes.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Core\DateHelper;
 
 $exchangeTypeLabel = ['telephone' => '📞 Téléphone', 'email' => '✉️ E-mail', 'courrier' => '📮 Courrier'];
 ?>
-<div class="tasks-container">
+<div class="tasks-container mod-masterchips">
     <div class="tasks-sidebar">
         <div class="tasks-sidebar-header">
             <h3>Dossiers</h3>
@@ -154,40 +156,29 @@ $exchangeTypeLabel = ['telephone' => '📞 Téléphone', 'email' => '✉️ E-ma
 </div>
 
 <!-- New/Edit Dispute Modal -->
-<div class="modal-overlay" id="dispute-modal" style="display:none">
-    <div class="modal modal-lg">
-        <div class="modal-header">
-            <h3 id="dispute-modal-title">Nouveau dossier</h3>
-            <button onclick="closeModal('dispute-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="dispute-id">
-            <div class="form-group">
-                <label>Titre <span style="color:var(--danger)">*</span></label>
-                <input type="text" id="dispute-title" placeholder="Litige avec le voisin, Réclamation opérateur…">
+<?php Ui::wizardStart('dispute-modal', 'Nouveau dossier', 'saveDispute()', ['icon' => '⚖️']); ?>
+<input type="hidden" id="dispute-id">
+<?php Ui::wizardStep('De quel litige s\'agit-il ?', 'Un titre et la partie adverse.', 'Litige'); ?>
+<div class="form-group">
+                <label for="dispute-title">Titre</label>
+                <input type="text" id="dispute-title" placeholder="Litige avec le voisin, Réclamation opérateur…" data-recap="Titre" required>
             </div>
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Partie adverse <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="dispute-opposing-party">
+<div class="form-group flex-2">
+                    <label for="dispute-opposing-party">Partie adverse</label>
+                    <input type="text" id="dispute-opposing-party" data-recap="Partie adverse" required>
                 </div>
-                <div class="form-group">
-                    <label>Date de début du litige <span style="color:var(--danger)">*</span></label>
-                    <input type="date" id="dispute-start-date">
+<?php Ui::wizardStep('Depuis quand, et que s\'est-il passé ?', 'Date de début et détails.', 'Détails'); ?>
+<div class="form-group">
+                    <label for="dispute-start-date">Date de début du litige</label>
+                    <input type="date" id="dispute-start-date" data-recap="Date de début du litige" required>
                 </div>
+<div class="form-group">
+                <label for="dispute-details">Détails</label>
+                <textarea id="dispute-details" rows="6" placeholder="Contexte, faits, demandes en cours…" data-recap="Détails"></textarea>
             </div>
-            <div class="form-group">
-                <label>Détails</label>
-                <textarea id="dispute-details" rows="6" placeholder="Contexte, faits, demandes en cours…"></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('dispute-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveDispute()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Share Modal -->
 <div class="modal-overlay" id="share-dispute-modal" style="display:none">
     <div class="modal">

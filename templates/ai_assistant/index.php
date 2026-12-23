@@ -1,10 +1,11 @@
 <?php
 $pageTitle = 'Historique — Assistant IA';
 ob_start();
+
+use App\Core\Ui;
 ?>
-<div class="tasks-header">
-    <h2>🤖 Historique de l'assistant</h2>
-</div>
+<?php Ui::pageStart('Historique de l\'assistant', '🤖'); ?>
+
 <p style="color:var(--text-muted);font-size:.85rem;margin-top:-.5rem">
     Pour discuter avec l'assistant, utilisez la bulle 🤖 dans le menu (ou 🎤 dans la barre du bas
     sur mobile) — cette page est une vue en lecture seule de l'historique complet.
@@ -52,6 +53,8 @@ ob_start();
         </tbody>
     </table>
 </div>
+<?php Ui::pageEnd(); ?>
+
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

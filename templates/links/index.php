@@ -1,8 +1,10 @@
 <?php
 $pageTitle = 'Portail de liens';
-$extraJs   = ['links.js'];
+$extraJs = ['wizard.js', 'links.js'];
 $isAdmin   = $user['role'] === 'admin';
 ob_start();
+
+use App\Core\Ui;
 
 $approved = array_values(array_filter($links, fn($l) => $l['status'] === 'approved'));
 $pending  = array_values(array_filter($links, fn($l) => $l['status'] === 'pending'));
@@ -68,10 +70,10 @@ function _linkCard(array $l, bool $isAdmin, bool $showStatus): string
     return ob_get_clean();
 }
 ?>
-<div class="content-header">
-    <h2>🔗 Portail de liens</h2>
+<?php ob_start(); ?>
     <button class="btn btn-primary" onclick="openLinkModal()"><?= $isAdmin ? '+ Ajouter un lien' : '+ Proposer un lien' ?></button>
-</div>
+<?php $__ph = ob_get_clean(); Ui::pageStart('Portail de liens', '🔗', '', $__ph); ?>
+
 <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1.25rem">
     <?php if ($isAdmin): ?>
         Les liens que vous ajoutez sont publiés immédiatement. Les liens proposés par les membres
@@ -109,28 +111,27 @@ function _linkCard(array $l, bool $isAdmin, bool $showStatus): string
 </div>
 <?php endif; ?>
 
+<?php Ui::pageEnd(); ?>
+
 <!-- Add/propose modal -->
-<div class="modal-overlay" id="link-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3><?= $isAdmin ? 'Ajouter un lien' : 'Proposer un lien' ?></h3>
-            <button onclick="closeModal('link-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="form-group">
-                <label>Adresse du site</label>
-                <input type="url" id="link-url" placeholder="https://exemple.fr" required>
+<?php Ui::wizardStart('link-modal', 'Nouveau lien', 'submitLink()', ['icon' => '🔗']); ?>
+<?php Ui::wizardStep('Quelle est l\'adresse du site ?', 'Collez le lien : on récupère le titre pour vous.', 'Adresse'); ?>
+<div class="form-group">
+                <label for="link-url">Adresse du site</label>
+                <input type="url" id="link-url" placeholder="https://exemple.fr" required data-recap="Adresse du site">
             </div>
-            <div class="form-group">
-                <label>Titre</label>
-                <input type="text" id="link-title" placeholder="Portail de l'école, mutuelle...">
+<?php Ui::wizardStep('Comment l\'appeler ?', 'Un titre et, si besoin, une description.', 'Titre'); ?>
+<div class="form-group">
+                <label for="link-title">Titre</label>
+                <input type="text" id="link-title" placeholder="Portail de l'école, mutuelle..." data-recap="Titre">
                 <small style="color:var(--text-muted)">Laissez vide pour utiliser le titre détecté automatiquement.</small>
             </div>
-            <div class="form-group">
-                <label>Description (optionnel)</label>
-                <textarea id="link-description" rows="2"></textarea>
+<div class="form-group">
+                <label for="link-description">Description (optionnel)</label>
+                <textarea id="link-description" rows="2" data-recap="Description"></textarea>
             </div>
-            <div class="form-group">
+<?php Ui::wizardStep('Qui peut le voir ?', '', 'Visibilité'); ?>
+<div class="form-group">
                 <label class="radio-option">
                     <input type="checkbox" id="link-coparent" onchange="toggleLinkCoparentChildren()">
                     <span>Visible par un accès co-parent</span>
@@ -147,14 +148,10 @@ function _linkCard(array $l, bool $isAdmin, bool $showStatus): string
                 </div>
                 <?php endif; ?>
             </div>
-            <p id="link-modal-error" style="color:var(--danger,#E74C3C);font-size:.82rem;display:none"></p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-primary" id="link-modal-submit" onclick="submitLink()"><?= $isAdmin ? 'Ajouter' : 'Proposer' ?></button>
-            <button class="btn btn-secondary" onclick="closeModal('link-modal')">Annuler</button>
-        </div>
-    </div>
-</div>
+<p id="link-modal-error" style="color:var(--danger,#E74C3C);font-size:.82rem;display:none"></p>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

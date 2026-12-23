@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Garanties & Factures';
-$extraJs   = ['warranty.js'];
+$extraJs = ['wizard.js', 'warranty.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Core\DateHelper;
 
@@ -108,17 +110,11 @@ $statusLabel = [
 </div>
 
 <!-- ── Add / Edit Modal ───────────────────────────────────────────────── -->
-<div class="modal-overlay" id="warranty-modal" style="display:none">
-    <div class="modal modal-lg">
-        <div class="modal-header">
-            <h3 id="wm-title">Ajouter une garantie</h3>
-            <button onclick="closeModal('warranty-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="wm-id">
-
-            <!-- File upload + OCR -->
-            <div class="wm-upload-zone" id="wm-drop-zone"
+<?php Ui::wizardStart('warranty-modal', 'Ajouter une garantie', 'saveWarranty()', ['icon' => '🛡️', 'titleId' => 'wm-title']); ?>
+<input type="hidden" id="wm-id">
+<?php Ui::wizardStep('Qu\'avez-vous acheté ?', 'Déposez la facture : les champs se remplissent tout seuls.', 'Achat'); ?>
+<!-- File upload + OCR -->
+<div class="wm-upload-zone" id="wm-drop-zone"
                  ondragover="event.preventDefault();this.classList.add('drag-over')"
                  ondragleave="this.classList.remove('drag-over')"
                  ondrop="handleWarrantyDrop(event)">
@@ -130,47 +126,40 @@ $statusLabel = [
                 </div>
                 <div id="wm-file-preview" style="display:none"></div>
             </div>
-
-            <div id="wm-ocr-status" style="display:none;margin:.5rem 0;font-size:.8rem;color:var(--text-muted)"></div>
-
-            <div class="form-row" style="margin-top:.75rem">
-                <div class="form-group" style="flex:2">
-                    <label>Désignation <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="wm-name" placeholder="Lave-linge Samsung, TV LG…">
+<div id="wm-ocr-status" style="display:none;margin:.5rem 0;font-size:.8rem;color:var(--text-muted)"></div>
+<div class="form-group" style="flex:2">
+                    <label for="wm-name">Désignation</label>
+                    <input type="text" id="wm-name" placeholder="Lave-linge Samsung, TV LG…" data-recap="Désignation" required>
                 </div>
-                <div class="form-group">
-                    <label>Prix d'achat (€)</label>
-                    <input type="number" id="wm-price" step="0.01" min="0" placeholder="499.00">
+<div class="form-group">
+                    <label for="wm-price">Prix d'achat (€)</label>
+                    <input type="number" id="wm-price" step="0.01" min="0" placeholder="499.00" data-recap="Prix d&#x27;achat (€)">
                 </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Marque</label>
-                    <input type="text" id="wm-brand" placeholder="Samsung, Bosch…">
+<?php Ui::wizardStep('Marque, modèle, numéro de série', 'Pratique pour le SAV.', 'Produit'); ?>
+<div class="form-group">
+                    <label for="wm-brand">Marque</label>
+                    <input type="text" id="wm-brand" placeholder="Samsung, Bosch…" data-recap="Marque">
                 </div>
-                <div class="form-group">
-                    <label>Modèle</label>
-                    <input type="text" id="wm-model" placeholder="WW90T684DLH…">
+<div class="form-group">
+                    <label for="wm-model">Modèle</label>
+                    <input type="text" id="wm-model" placeholder="WW90T684DLH…" data-recap="Modèle">
                 </div>
-                <div class="form-group">
-                    <label>N° de série</label>
-                    <input type="text" id="wm-serial" placeholder="SN-XXXXXXXXX">
+<div class="form-group">
+                    <label for="wm-serial">N° de série</label>
+                    <input type="text" id="wm-serial" placeholder="SN-XXXXXXXXX" data-recap="N° de série">
                 </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Magasin / Vendeur</label>
-                    <input type="text" id="wm-store" placeholder="Fnac, Amazon…">
+<?php Ui::wizardStep('Où et quand ?', 'Le magasin, la date d\'achat et la durée de garantie.', 'Garantie'); ?>
+<div class="form-group">
+                    <label for="wm-store">Magasin / Vendeur</label>
+                    <input type="text" id="wm-store" placeholder="Fnac, Amazon…" data-recap="Magasin / Vendeur">
                 </div>
-                <div class="form-group">
-                    <label>Date d'achat</label>
-                    <input type="date" id="wm-purchase-date">
+<div class="form-group">
+                    <label for="wm-purchase-date">Date d'achat</label>
+                    <input type="date" id="wm-purchase-date" data-recap="Date d&#x27;achat">
                 </div>
-                <div class="form-group">
-                    <label>Durée garantie (mois)</label>
-                    <select id="wm-months">
+<div class="form-group">
+                    <label for="wm-months">Durée garantie (mois)</label>
+                    <select id="wm-months" data-recap="Durée garantie (mois)">
                         <option value="6">6 mois</option>
                         <option value="12">12 mois</option>
                         <option value="24" selected>2 ans (24 mois)</option>
@@ -181,24 +170,18 @@ $statusLabel = [
                         <option value="0">Illimitée / inconnue</option>
                     </select>
                 </div>
+<?php Ui::wizardStep('Une note ?', 'Optionnel.', 'Notes'); ?>
+<div class="form-group">
+                <label for="wm-notes">Notes</label>
+                <textarea id="wm-notes" rows="2" placeholder="Conditions particulières, extensions…" data-recap="Notes"></textarea>
             </div>
-
-            <div class="form-group">
-                <label>Notes</label>
-                <textarea id="wm-notes" rows="2" placeholder="Conditions particulières, extensions…"></textarea>
-            </div>
-
-            <details id="wm-ocr-details" style="display:none">
+<details id="wm-ocr-details" style="display:none">
                 <summary style="cursor:pointer;font-size:.8rem;color:var(--text-muted)">Texte extrait par OCR (cliquez pour voir / modifier)</summary>
                 <textarea id="wm-ocr-text" rows="6" style="font-size:.75rem;font-family:monospace;margin-top:.4rem"></textarea>
             </details>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('warranty-modal')">Annuler</button>
-            <button class="btn btn-primary" id="wm-save-btn" onclick="saveWarranty()">Enregistrer</button>
-        </div>
-    </div>
-</div>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

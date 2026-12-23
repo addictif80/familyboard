@@ -1,42 +1,35 @@
 <?php
 $pageTitle = 'Sondages familiaux';
-$extraJs   = ['polls.js'];
+$extraJs = ['wizard.js', 'polls.js'];
 ob_start();
-?>
-<div class="content-header">
-    <h2>🗳️ Sondages familiaux</h2>
-    <button class="btn btn-primary" onclick="openPollModal()">+ Nouveau sondage</button>
-</div>
-<p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1.25rem">
-    Proposez une question, chacun vote pour son option préférée — utile pour décider
-    rapidement en famille (« on mange où ce soir ? », « destination des vacances ? »).
-</p>
 
+use App\Core\Ui;
+?>
+<?php
+Ui::pageStart('Sondages familiaux', '🗳️', 'Proposez une question, chacun vote : idéal pour décider vite (« on mange où ce soir ? »)',
+    '<button class="btn btn-primary" data-quick-add onclick="openPollModal()">+ Nouveau sondage</button>');
+?>
 <?php if (empty($polls)): ?>
-    <div class="empty-state-full">
-        <div style="font-size:3rem">🗳️</div>
-        <p>Aucun sondage pour le moment.</p>
-        <button class="btn btn-primary" onclick="openPollModal()">Créer le premier sondage</button>
-    </div>
+    <?php Ui::emptyState('🗳️', 'Aucun sondage pour le moment', 'Lancez une question à la famille et suivez les votes en direct.', '<button class="btn btn-primary" onclick="openPollModal()">Créer le premier sondage</button>'); ?>
 <?php else: foreach ($polls as $poll): ?>
-<div class="poll-card <?= $poll['is_closed'] ? 'wishlist-purchased' : '' ?>">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem">
+<div class="poll-card mod-poll <?= $poll['is_closed'] ? 'wishlist-purchased' : '' ?>">
+    <div class="mod-card-head">
         <div>
-            <h3 style="margin:0 0 .2rem"><?= htmlspecialchars($poll['question']) ?></h3>
-            <span style="color:var(--text-muted);font-size:.78rem">
+            <h3 class="u-m-0"><?= htmlspecialchars($poll['question']) ?></h3>
+            <span class="u-muted-xs">
                 Par <?= htmlspecialchars($poll['author_name']) ?> · <?= (int)$poll['vote_count'] ?> vote(s)
                 <?= $poll['is_closed'] ? ' · Clos' : '' ?>
             </span>
         </div>
         <?php if ((int)$poll['user_id'] === (int)$user['id'] || $user['role'] === 'admin'): ?>
-        <div style="display:flex;gap:.35rem;flex-shrink:0">
+        <div class="mod-card-actions">
             <button class="btn btn-secondary btn-sm" onclick="togglePollClosed(<?= (int)$poll['id'] ?>)"><?= $poll['is_closed'] ? '🔓 Rouvrir' : '🔒 Clore' ?></button>
             <button class="btn btn-danger btn-sm" onclick="deletePoll(<?= (int)$poll['id'] ?>)">🗑️</button>
         </div>
         <?php endif; ?>
     </div>
 
-    <div style="margin-top:.75rem">
+    <div class="u-mt-md">
         <?php foreach ($poll['options'] as $opt):
             $pct = $poll['vote_count'] > 0 ? round($opt['votes'] / $poll['vote_count'] * 100) : 0;
             $voted = $poll['my_vote'] === (int)$opt['id'];
@@ -46,7 +39,7 @@ ob_start();
             <div class="poll-option-bar" style="width:<?= $pct ?>%"></div>
             <div class="poll-option-content">
                 <span><?= $voted ? '✓ ' : '' ?><?= htmlspecialchars($opt['label']) ?></span>
-                <span style="color:var(--text-muted);font-size:.82rem"><?= $pct ?>% (<?= (int)$opt['votes'] ?>)</span>
+                <span class="u-muted-xs"><?= $pct ?>% (<?= (int)$opt['votes'] ?>)</span>
             </div>
         </div>
         <?php endforeach; ?>
@@ -61,7 +54,7 @@ ob_start();
         <?php elseif ($winner): ?>
         <div class="poll-decision">
             <span>🏆 <strong><?= htmlspecialchars($winner['label']) ?></strong> gagne</span>
-            <div style="display:flex;gap:.4rem">
+            <div class="u-row-wrap">
                 <button class="btn btn-secondary btn-sm" onclick="actOnPoll(<?= (int)$poll['id'] ?>, 'event')">📅 Créer un événement</button>
                 <button class="btn btn-secondary btn-sm" onclick="actOnPoll(<?= (int)$poll['id'] ?>, 'task')">✅ Créer une tâche</button>
             </div>
@@ -70,34 +63,27 @@ ob_start();
     <?php endif; ?>
 </div>
 <?php endforeach; endif; ?>
+<?php Ui::pageEnd(); ?>
 
 <!-- New poll modal -->
-<div class="modal-overlay" id="poll-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Nouveau sondage</h3>
-            <button onclick="closeModal('poll-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="form-group">
-                <label>Question</label>
-                <input type="text" id="poll-question" placeholder="On mange où ce soir ?">
+<?php Ui::wizardStart('poll-modal', 'Nouveau sondage', 'createPoll()', ['icon' => '🗳️', 'submitLabel' => 'Lancer le sondage']); ?>
+<?php Ui::wizardStep('Quelle question posez-vous ?', 'Une décision à prendre en famille.', 'Question'); ?>
+<div class="form-group">
+                <label for="poll-question">Question</label>
+                <input type="text" id="poll-question" placeholder="On mange où ce soir ?" data-recap="Question" required>
             </div>
-            <div class="form-group">
+<?php Ui::wizardStep('Quelles sont les options ?', 'Au moins deux choix possibles.', 'Options'); ?>
+<div class="form-group">
                 <label>Options (au moins 2)</label>
-                <div id="poll-options-wrap">
-                    <input type="text" class="poll-option-input" placeholder="Option 1" style="margin-bottom:.4rem">
-                    <input type="text" class="poll-option-input" placeholder="Option 2" style="margin-bottom:.4rem">
+                <div id="poll-options-wrap" class="mod-stack">
+                    <input type="text" class="poll-option-input" placeholder="Option 1">
+                    <input type="text" class="poll-option-input" placeholder="Option 2">
                 </div>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="addPollOptionField()">+ Ajouter une option</button>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-primary" onclick="createPoll()">Créer</button>
-            <button class="btn btn-secondary" onclick="closeModal('poll-modal')">Annuler</button>
-        </div>
-    </div>
-</div>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

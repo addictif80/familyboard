@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Repas';
-$extraJs   = ['meals.js'];
+$extraJs = ['wizard.js', 'meals.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="page-head">
     <div class="page-head-main">
@@ -87,76 +89,55 @@ ob_start();
 <?php endif; ?>
 
 <!-- Recipe modal -->
-<div class="modal-overlay" id="recipe-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="recipe-modal-title">Nouvelle recette</h3>
-            <button onclick="closeModal('recipe-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="recipe-id">
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Titre *</label>
-                    <input type="text" id="recipe-title">
+<?php Ui::wizardStart('recipe-modal', 'Nouvelle recette', 'saveRecipe()', ['icon' => '📖']); ?>
+<input type="hidden" id="recipe-id">
+<?php Ui::wizardStep('Quelle recette ?', 'Son titre et le nombre de portions.', 'Recette'); ?>
+<div class="form-group flex-2">
+                    <label for="recipe-title">Titre *</label>
+                    <input type="text" id="recipe-title" data-recap="Titre" required>
                 </div>
-                <div class="form-group">
-                    <label>Portions</label>
-                    <input type="number" id="recipe-servings" value="4" min="1">
+<div class="form-group">
+                    <label for="recipe-servings">Portions</label>
+                    <input type="number" id="recipe-servings" value="4" min="1" data-recap="Portions">
                 </div>
+<?php Ui::wizardStep('Ingrédients et préparation', 'Un ingrédient par ligne.', 'Préparation'); ?>
+<div class="form-group">
+                <label for="recipe-ingredients">Ingrédients * (un par ligne)</label>
+                <textarea id="recipe-ingredients" rows="6" placeholder="200g de pâtes&#10;2 œufs&#10;100g de lardons" data-recap="Ingrédients (un par ligne)" required></textarea>
             </div>
-            <div class="form-group">
-                <label>Ingrédients * (un par ligne)</label>
-                <textarea id="recipe-ingredients" rows="6" placeholder="200g de pâtes&#10;2 œufs&#10;100g de lardons"></textarea>
+<div class="form-group">
+                <label for="recipe-instructions">Préparation (optionnel)</label>
+                <textarea id="recipe-instructions" rows="4" data-recap="Préparation"></textarea>
             </div>
-            <div class="form-group">
-                <label>Préparation (optionnel)</label>
-                <textarea id="recipe-instructions" rows="4"></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('recipe-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveRecipe()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Meal assignment modal -->
-<div class="modal-overlay" id="meal-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="meal-modal-title">Repas</h3>
-            <button onclick="closeModal('meal-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="meal-date">
-            <input type="hidden" id="meal-type">
-            <div class="form-group">
-                <label>Recette</label>
-                <select id="meal-recipe-select" onchange="document.getElementById('meal-custom-title').disabled = !!this.value">
+<?php Ui::wizardStart('meal-modal', 'Repas', 'saveMeal()', ['icon' => '🍽️']); ?>
+<input type="hidden" id="meal-date">
+<input type="hidden" id="meal-type">
+<?php Ui::wizardStep('Que mange-t-on ?', 'Choisissez une recette, ou écrivez un texte libre.', 'Repas'); ?>
+<div class="form-group">
+                <label for="meal-recipe-select">Recette</label>
+                <select id="meal-recipe-select" onchange="document.getElementById('meal-custom-title').disabled = !!this.value" data-recap="Recette">
                     <option value="">— Aucune (texte libre) —</option>
                     <?php foreach ($recipes as $r): ?>
                         <option value="<?= $r['id'] ?>"><?= htmlspecialchars($r['title']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="form-group">
-                <label>Ou texte libre</label>
-                <input type="text" id="meal-custom-title" placeholder="Ex : Restes d'hier">
+<div class="form-group">
+                <label for="meal-custom-title">Ou texte libre</label>
+                <input type="text" id="meal-custom-title" placeholder="Ex : Restes d'hier" data-recap="Ou texte libre">
             </div>
-            <div class="form-group">
+<?php Ui::wizardStep('Pour combien ?', 'Laissez vide pour les portions de base.', 'Convives'); ?>
+<div class="form-group">
                 <label>Convives <small style="color:var(--text-muted)">(vide = portions de base de la recette)</small></label>
-                <input type="number" id="meal-servings" min="1" placeholder="Ex : 4">
+                <input type="number" id="meal-servings" min="1" placeholder="Ex : 4" data-recap="Convives (vide = portions de base de la recette)">
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-danger" onclick="clearMeal()">Effacer</button>
-            <button class="btn btn-secondary" onclick="closeModal('meal-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveMeal()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <style>
 .meal-planner { padding: 1.1rem; }
 .meal-grid-scroll { overflow-x: auto; }

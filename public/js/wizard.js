@@ -94,5 +94,15 @@
         if (root) init(root).reset();
         return r;
     };
-    document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.wiz').forEach(init));
+    // Ouverture par un autre chemin que openModal() (style.display écrit par un script de page) : même remise à zéro.
+    function watch(root) {
+        const overlay = root.parentElement;
+        let was = overlay.style.display !== 'none';
+        new MutationObserver(() => {
+            const now = overlay.style.display !== 'none';
+            if (now && !was) init(root).reset();
+            was = now;
+        }).observe(overlay, { attributes: true, attributeFilter: ['style'] });
+    }
+    document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.wiz').forEach(r => { init(r); watch(r); }));
 })();

@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Suivi salarié';
-$extraJs = ['employment.js'];
+$extraJs = ['wizard.js', 'employment.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Core\DateHelper;
 
@@ -12,7 +14,7 @@ $contractLabels = ['cdi' => 'CDI', 'cdd' => 'CDD', 'temps_partiel' => 'Temps par
 $monthNames = [1 => 'Janvier', 2 => 'Février', 3 => 'Mars', 4 => 'Avril', 5 => 'Mai', 6 => 'Juin', 7 => 'Juillet', 8 => 'Août', 9 => 'Septembre', 10 => 'Octobre', 11 => 'Novembre', 12 => 'Décembre'];
 $euros = fn($cents) => number_format(((int)$cents) / 100, 2, ',', ' ') . ' €';
 ?>
-<div class="tasks-container">
+<div class="tasks-container mod-masterchips">
     <div class="tasks-sidebar">
         <div class="tasks-sidebar-header">
             <h3>Salariés</h3>
@@ -319,46 +321,36 @@ $euros = fn($cents) => number_format(((int)$cents) / 100, 2, ',', ' ') . ' €';
 </div>
 
 <!-- Modal Profil -->
-<div class="modal-overlay" id="profile-modal" style="display:none">
-    <div class="modal" style="max-width:640px">
-        <div class="modal-header">
-            <h3 id="profile-modal-title">Nouveau profil salarié</h3>
-            <button onclick="closeModal('profile-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="profile-id">
-            <div class="form-group">
-                <label>Membre de la famille <span style="color:var(--danger)">*</span></label>
-                <select id="profile-user-id">
+<?php Ui::wizardStart('profile-modal', 'Nouveau profil salarié', 'saveProfile()', ['icon' => '💼']); ?>
+<input type="hidden" id="profile-id">
+<?php Ui::wizardStep('Qui est le salarié ?', 'Le membre de la famille concerné.', 'Salarié'); ?>
+<div class="form-group">
+                <label for="profile-user-id">Membre de la famille</label>
+                <select id="profile-user-id" data-recap="Membre de la famille" required>
                     <?php foreach ($familyMembers as $m): ?>
                         <?php if ($m['role'] === 'coparent') continue; ?>
                         <option value="<?= $m['id'] ?>"><?= htmlspecialchars($m['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-
-            <h4>Employeur</h4>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>SIREN</label>
-                    <input type="text" id="profile-siren" maxlength="9" placeholder="9 chiffres">
+<?php Ui::wizardStep('Qui est l\'employeur ?', 'Avec le SIREN, l\'entreprise se remplit toute seule.', 'Employeur'); ?>
+<h4>Employeur</h4>
+<div class="form-group">
+                    <label for="profile-siren">SIREN</label>
+                    <input type="text" id="profile-siren" maxlength="9" placeholder="9 chiffres" data-recap="SIREN">
                 </div>
-                <div class="form-group" style="align-self:flex-end">
+<div class="form-group" style="align-self:flex-end">
                     <button type="button" class="btn btn-secondary btn-sm" onclick="lookupSiren()">🔍 Rechercher</button>
                 </div>
-            </div>
-            <div id="siren-lookup-result" style="margin-bottom:.5rem"></div>
-            <div class="form-row">
-                <div class="form-group flex-2"><label>Nom de l'entreprise</label><input type="text" id="profile-employer-name"></div>
-                <div class="form-group flex-2"><label>Adresse</label><input type="text" id="profile-employer-address"></div>
-            </div>
-
-            <h4>Contrat</h4>
-            <div class="form-row">
-                <div class="form-group flex-2"><label>Intitulé du poste</label><input type="text" id="profile-job-title"></div>
-                <div class="form-group">
-                    <label>Type de contrat</label>
-                    <select id="profile-contract-type">
+<div id="siren-lookup-result" style="margin-bottom:.5rem"></div>
+<div class="form-group flex-2"><label>Nom de l'entreprise</label><input type="text" id="profile-employer-name" data-recap="Nom de l&#x27;entreprise"></div>
+<div class="form-group flex-2"><label>Adresse</label><input type="text" id="profile-employer-address" data-recap="Adresse"></div>
+<?php Ui::wizardStep('Quel contrat ?', 'Poste, type de contrat et dates clés.', 'Contrat'); ?>
+<h4>Contrat</h4>
+<div class="form-group flex-2"><label>Intitulé du poste</label><input type="text" id="profile-job-title" data-recap="Intitulé du poste"></div>
+<div class="form-group">
+                    <label for="profile-contract-type">Type de contrat</label>
+                    <select id="profile-contract-type" data-recap="Type de contrat">
                         <option value="cdi">CDI</option>
                         <option value="cdd">CDD</option>
                         <option value="temps_partiel">Temps partiel</option>
@@ -366,59 +358,41 @@ $euros = fn($cents) => number_format(((int)$cents) / 100, 2, ',', ' ') . ' €';
                         <option value="autre">Autre</option>
                     </select>
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group"><label>Date d'embauche</label><input type="date" id="profile-hire-date"></div>
-                <div class="form-group"><label>Fin de période d'essai</label><input type="date" id="profile-trial-end"></div>
-                <div class="form-group"><label>Couleur</label><input type="color" id="profile-color" value="#7C5CFF"></div>
-            </div>
-
-            <h4>Rémunération</h4>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Mode de rémunération</label>
-                    <select id="profile-pay-mode" onchange="toggleMonthlyGrossField()">
+<div class="form-group"><label>Date d'embauche</label><input type="date" id="profile-hire-date" data-recap="Date d&#x27;embauche"></div>
+<div class="form-group"><label>Fin de période d'essai</label><input type="date" id="profile-trial-end" data-recap="Fin de période d&#x27;essai"></div>
+<div class="form-group"><label>Couleur</label><input type="color" id="profile-color" value="#7C5CFF" data-recap="Couleur"></div>
+<?php Ui::wizardStep('Quelle rémunération ?', 'Salaire, heures contractuelles et majorations.', 'Rémunération'); ?>
+<h4>Rémunération</h4>
+<div class="form-group">
+                    <label for="profile-pay-mode">Mode de rémunération</label>
+                    <select id="profile-pay-mode" onchange="toggleMonthlyGrossField()" data-recap="Mode de rémunération">
                         <option value="hourly">Taux horaire</option>
                         <option value="monthly">Salaire mensuel fixe</option>
                     </select>
                 </div>
-                <div class="form-group"><label>Taux horaire brut (€) <span style="color:var(--danger)">*</span></label><input type="text" id="profile-hourly-rate" placeholder="11.65"></div>
-                <div class="form-group" id="profile-monthly-gross-wrap" style="display:none"><label>Salaire mensuel brut fixe (€)</label><input type="text" id="profile-monthly-gross"></div>
-            </div>
-            <div class="form-row">
-                <div class="form-group"><label>Heures contractuelles/semaine</label><input type="number" id="profile-weekly-hours" value="35" step="0.5"></div>
-                <div class="form-group"><label>Seuil heures sup. tranche 2 (h/sem.)</label><input type="number" id="profile-overtime-threshold" value="8" step="0.5"></div>
-            </div>
-            <div class="form-row">
-                <div class="form-group"><label>Majoration tranche 1 (%)</label><input type="number" id="profile-overtime-rate1" value="25"></div>
-                <div class="form-group"><label>Majoration tranche 2 (%)</label><input type="number" id="profile-overtime-rate2" value="50"></div>
-            </div>
-
-            <h4>Congés &amp; RTT</h4>
-            <div class="form-row">
-                <div class="form-group"><label>Remise à zéro — jour</label><input type="number" id="profile-reset-day" value="1" min="1" max="31"></div>
-                <div class="form-group"><label>Remise à zéro — mois</label>
-                    <select id="profile-reset-month">
+<div class="form-group"><label>Taux horaire brut (€)</label><input type="text" id="profile-hourly-rate" placeholder="11.65" data-recap="Taux horaire brut (€)" required></div>
+<div class="form-group" id="profile-monthly-gross-wrap" style="display:none"><label>Salaire mensuel brut fixe (€)</label><input type="text" id="profile-monthly-gross" data-recap="Salaire mensuel brut fixe (€)"></div>
+<div class="form-group"><label>Heures contractuelles/semaine</label><input type="number" id="profile-weekly-hours" value="35" step="0.5" data-recap="Heures contractuelles/semaine"></div>
+<div class="form-group"><label>Seuil heures sup. tranche 2 (h/sem.)</label><input type="number" id="profile-overtime-threshold" value="8" step="0.5" data-recap="Seuil heures sup. tranche 2 (h/sem.)"></div>
+<div class="form-group"><label>Majoration tranche 1 (%)</label><input type="number" id="profile-overtime-rate1" value="25" data-recap="Majoration tranche 1 (%)"></div>
+<div class="form-group"><label>Majoration tranche 2 (%)</label><input type="number" id="profile-overtime-rate2" value="50" data-recap="Majoration tranche 2 (%)"></div>
+<?php Ui::wizardStep('Congés et RTT', 'Acquisition et remise à zéro.', 'Congés'); ?>
+<h4>Congés &amp; RTT</h4>
+<div class="form-group"><label>Remise à zéro — jour</label><input type="number" id="profile-reset-day" value="1" min="1" max="31" data-recap="Remise à zéro — jour"></div>
+<div class="form-group"><label>Remise à zéro — mois</label>
+                    <select id="profile-reset-month" data-recap="Remise à zéro — mois">
                         <?php foreach ($monthNames as $n => $label): ?><option value="<?= $n ?>" <?= $n === 6 ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group"><label>Congés acquis / mois</label><input type="number" id="profile-leave-accrual" value="2.5" step="0.1"></div>
-                <div class="form-group"><label>RTT / an</label><input type="number" id="profile-rtt-per-year" value="0" step="0.5"></div>
-            </div>
-
-            <h4>Estimation de paie</h4>
-            <div class="form-row">
-                <div class="form-group"><label>Taux de cotisations salariales (%)</label><input type="number" id="profile-cotisation-rate" step="0.1" placeholder="ex. 23"></div>
-                <div class="form-group"><label>Taux de prélèvement à la source (%)</label><input type="number" id="profile-pas-rate" step="0.1" placeholder="ex. 5"></div>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('profile-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveProfile()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<div class="form-group"><label>Congés acquis / mois</label><input type="number" id="profile-leave-accrual" value="2.5" step="0.1" data-recap="Congés acquis / mois"></div>
+<div class="form-group"><label>RTT / an</label><input type="number" id="profile-rtt-per-year" value="0" step="0.5" data-recap="RTT / an"></div>
+<?php Ui::wizardStep('Estimation de paie', 'Taux utilisés pour estimer le net.', 'Paie'); ?>
+<h4>Estimation de paie</h4>
+<div class="form-group"><label>Taux de cotisations salariales (%)</label><input type="number" id="profile-cotisation-rate" step="0.1" placeholder="ex. 23" data-recap="Taux de cotisations salariales (%)"></div>
+<div class="form-group"><label>Taux de prélèvement à la source (%)</label><input type="number" id="profile-pas-rate" step="0.1" placeholder="ex. 5" data-recap="Taux de prélèvement à la source (%)"></div>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <script>
 const PROFILE_ID = <?= json_encode($selected['id'] ?? null) ?>;
 const SELECTED_PROFILE = <?= json_encode($selected) ?>;

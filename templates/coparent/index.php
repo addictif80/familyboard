@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Garde partagée';
-$extraJs = ['coparent.js'];
+$extraJs = ['wizard.js', 'coparent.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <?php if (empty($schedules)): ?>
     <div class="card" style="padding:1.5rem">
@@ -178,44 +180,35 @@ ob_start();
 </div>
 
 <!-- Propose link modal -->
-<div class="modal-overlay" id="cp-link-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Proposer un lien</h3>
-            <button onclick="closeModal('cp-link-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <?php if (count($schedules) > 1): ?>
+<?php Ui::wizardStart('cp-link-modal', 'Proposer un lien', 'cpSubmitLink()', ['icon' => '🔗']); ?>
+<?php Ui::wizardStep('Quel lien proposez-vous ?', 'Pour qui, et l\'adresse du site.', 'Lien'); ?>
+<?php if (count($schedules) > 1): ?>
             <div class="form-group">
-                <label>Concerne</label>
-                <select id="cp-link-schedule">
+                <label for="cp-link-schedule">Concerne</label>
+                <select id="cp-link-schedule" data-recap="Concerne">
                     <?php foreach ($schedules as $s): ?>
                         <option value="<?= (int)$s['id'] ?>"><?= htmlspecialchars($s['child_name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <?php endif; ?>
-            <div class="form-group">
-                <label>Adresse du site</label>
-                <input type="url" id="cp-link-url" placeholder="https://exemple.fr" required>
+<div class="form-group">
+                <label for="cp-link-url">Adresse du site</label>
+                <input type="url" id="cp-link-url" placeholder="https://exemple.fr" required data-recap="Adresse du site">
             </div>
-            <div class="form-group">
-                <label>Titre</label>
-                <input type="text" id="cp-link-title" placeholder="Laissez vide pour le détecter automatiquement">
+<?php Ui::wizardStep('Comment le présenter ?', 'Un titre et une description.', 'Titre'); ?>
+<div class="form-group">
+                <label for="cp-link-title">Titre</label>
+                <input type="text" id="cp-link-title" placeholder="Laissez vide pour le détecter automatiquement" data-recap="Titre">
             </div>
-            <div class="form-group">
-                <label>Description (optionnel)</label>
-                <textarea id="cp-link-description" rows="2"></textarea>
+<div class="form-group">
+                <label for="cp-link-description">Description (optionnel)</label>
+                <textarea id="cp-link-description" rows="2" data-recap="Description"></textarea>
             </div>
-            <p id="cp-link-modal-error" style="color:var(--danger,#E74C3C);font-size:.82rem;display:none"></p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-primary" id="cp-link-modal-submit" onclick="cpSubmitLink()">Proposer</button>
-            <button class="btn btn-secondary" onclick="closeModal('cp-link-modal')">Annuler</button>
-        </div>
-    </div>
-</div>
-
+<p id="cp-link-modal-error" style="color:var(--danger,#E74C3C);font-size:.82rem;display:none"></p>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Détail d'un évènement (lecture seule) -->
 <div class="modal-overlay" id="cp-event-detail-modal" style="display:none">
     <div class="modal">
@@ -306,28 +299,18 @@ ob_start();
 </div>
 
 <!-- Create family modal -->
-<div class="modal-overlay" id="cp-create-family-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Créer ma propre famille</h3>
-            <button onclick="closeModal('cp-create-family-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem">
+<?php Ui::wizardStart('cp-create-family-modal', 'Créer ma propre famille', 'cpCreateFamily()', []); ?>
+<?php Ui::wizardStep('Comment s\'appelle votre famille ?', '', 'Famille'); ?>
+<p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem">
                 Vous garderez votre accès de garde partagée actuel après la création de votre famille.
             </p>
-            <div class="form-group">
-                <label>Nom de la famille</label>
-                <input type="text" id="cp-family-name" placeholder="Famille Martin…">
+<div class="form-group">
+                <label for="cp-family-name">Nom de la famille</label>
+                <input type="text" id="cp-family-name" placeholder="Famille Martin…" data-recap="Nom de la famille">
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('cp-create-family-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="cpCreateFamily()">Créer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <style>
 .cp-proposal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .cp-proposal-day {

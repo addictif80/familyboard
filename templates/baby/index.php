@@ -1,6 +1,9 @@
 <?php
 $pageTitle = 'Bébé 👶';
+$extraJs = ['wizard.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="baby-module">
 
@@ -167,150 +170,97 @@ ob_start();
 <!-- ── Modals ────────────────────────────────────────────────── -->
 
 <!-- Add / Edit Baby -->
-<div id="modal-baby" class="modal-overlay" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="modal-baby-title">Nouveau bébé</h3>
-            <button class="modal-close" onclick="BabyApp.closeModal('modal-baby')">✕</button>
-        </div>
-        <div class="modal-body">
-            <form id="form-baby" onsubmit="BabyApp.saveBaby(event)">
-                <div class="form-group">
-                    <label>Prénom *</label>
-                    <input type="text" id="baby-form-name" class="form-control" required>
+<form id="form-baby" onsubmit="BabyApp.saveBaby(event)"></form>
+<?php Ui::wizardStart('modal-baby', 'Nouveau bébé', 'document.getElementById(\'form-baby\').requestSubmit()', ['icon' => '🍼']); ?>
+<?php Ui::wizardStep('Comment s\'appelle le bébé ?', 'Son prénom suffit pour commencer.', 'Prénom'); ?>
+<div class="form-group">
+                    <label for="baby-form-name">Prénom *</label>
+                    <input form="form-baby" type="text" id="baby-form-name" class="form-control" required data-recap="Prénom">
                 </div>
-            </form>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="BabyApp.closeModal('modal-baby')">Annuler</button>
-            <button class="btn btn-primary" onclick="document.getElementById('form-baby').requestSubmit()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardEnd(); ?>
 <!-- Birth form -->
-<div id="modal-birth" class="modal-overlay" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Informations de naissance</h3>
-            <button class="modal-close" onclick="BabyApp.closeModal('modal-birth')">✕</button>
-        </div>
-        <div class="modal-body">
-            <form id="form-birth" onsubmit="BabyApp.saveBirth(event)">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Date de naissance</label>
-                        <input type="date" id="birth-date" class="form-control">
+<form id="form-birth" onsubmit="BabyApp.saveBirth(event)"></form>
+<?php Ui::wizardStart('modal-birth', 'Informations de naissance', 'document.getElementById(\'form-birth\').requestSubmit()', ['icon' => '👶']); ?>
+<?php Ui::wizardStep('Quand est-il né ?', 'La date et l\'heure de la naissance.', 'Naissance'); ?>
+<div class="form-group">
+                        <label for="birth-date">Date de naissance</label>
+                        <input form="form-birth" type="date" id="birth-date" class="form-control" data-recap="Date de naissance">
                     </div>
-                    <div class="form-group">
-                        <label>Heure</label>
-                        <input type="time" id="birth-time" class="form-control">
+<div class="form-group">
+                        <label for="birth-time">Heure</label>
+                        <input form="form-birth" type="time" id="birth-time" class="form-control" data-recap="Heure">
                     </div>
+<?php Ui::wizardStep('Quelles sont ses mensurations ?', 'Poids et taille à la naissance.', 'Mensurations'); ?>
+<div class="form-group">
+                        <label for="birth-weight">Poids (kg)</label>
+                        <input form="form-birth" type="number" id="birth-weight" class="form-control" step="0.01" min="0" max="10" placeholder="3.50" data-recap="Poids (kg)">
+                    </div>
+<div class="form-group">
+                        <label for="birth-height">Taille (cm)</label>
+                        <input form="form-birth" type="number" id="birth-height" class="form-control" step="0.1" min="0" max="70" placeholder="50.0" data-recap="Taille (cm)">
+                    </div>
+<?php Ui::wizardStep('Un mot sur la naissance ?', 'Optionnel.', 'Détails'); ?>
+<div class="form-group">
+                    <label for="birth-details">Détails</label>
+                    <textarea form="form-birth" id="birth-details" class="form-control" rows="3" data-recap="Détails"></textarea>
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Poids (kg)</label>
-                        <input type="number" id="birth-weight" class="form-control" step="0.01" min="0" max="10" placeholder="3.50">
-                    </div>
-                    <div class="form-group">
-                        <label>Taille (cm)</label>
-                        <input type="number" id="birth-height" class="form-control" step="0.1" min="0" max="70" placeholder="50.0">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Détails</label>
-                    <textarea id="birth-details" class="form-control" rows="3"></textarea>
-                </div>
-            </form>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="BabyApp.closeModal('modal-birth')">Annuler</button>
-            <button class="btn btn-primary" onclick="document.getElementById('form-birth').requestSubmit()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Pregnancy form -->
-<div id="modal-pregnancy" class="modal-overlay" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Informations de grossesse</h3>
-            <button class="modal-close" onclick="BabyApp.closeModal('modal-pregnancy')">✕</button>
-        </div>
-        <div class="modal-body">
-            <form id="form-pregnancy" onsubmit="BabyApp.savePregnancy(event)">
-                <div class="form-group">
-                    <label>Date des dernières règles (DDR)</label>
-                    <input type="date" id="preg-lmp" class="form-control" onchange="BabyApp.calcDueDate()">
+<form id="form-pregnancy" onsubmit="BabyApp.savePregnancy(event)"></form>
+<?php Ui::wizardStart('modal-pregnancy', 'Informations de grossesse', 'document.getElementById(\'form-pregnancy\').requestSubmit()', ['icon' => '🤰']); ?>
+<?php Ui::wizardStep('Quelles sont les dates clés ?', 'Date des dernières règles et date prévue d\'accouchement.', 'Dates'); ?>
+<div class="form-group">
+                    <label for="preg-lmp">Date des dernières règles (DDR)</label>
+                    <input form="form-pregnancy" type="date" id="preg-lmp" class="form-control" onchange="BabyApp.calcDueDate()" data-recap="Date des dernières règles (DDR)">
                 </div>
-                <div class="form-group">
-                    <label>Date prévisionnelle d'accouchement (DPA)</label>
-                    <input type="date" id="preg-due" class="form-control">
+<div class="form-group">
+                    <label for="preg-due">Date prévisionnelle d'accouchement (DPA)</label>
+                    <input form="form-pregnancy" type="date" id="preg-due" class="form-control" data-recap="Date prévisionnelle d&#x27;accouchement (DPA)">
                     <small class="text-muted">Calculée automatiquement (DDR + 280 jours) si laissée vide.</small>
                 </div>
-                <div class="form-group">
-                    <label>Notes</label>
-                    <textarea id="preg-notes" class="form-control" rows="3"></textarea>
+<?php Ui::wizardStep('Des notes ?', 'Optionnel.', 'Notes'); ?>
+<div class="form-group">
+                    <label for="preg-notes">Notes</label>
+                    <textarea form="form-pregnancy" id="preg-notes" class="form-control" rows="3" data-recap="Notes"></textarea>
                 </div>
-            </form>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="BabyApp.closeModal('modal-pregnancy')">Annuler</button>
-            <button class="btn btn-primary" onclick="document.getElementById('form-pregnancy').requestSubmit()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Pregnancy consultation form -->
-<div id="modal-preg-consult" class="modal-overlay" style="display:none">
-    <div class="modal modal-wide">
-        <div class="modal-header">
-            <h3>Consultation prénatale</h3>
-            <button class="modal-close" onclick="BabyApp.closeModal('modal-preg-consult')">✕</button>
-        </div>
-        <div class="modal-body">
-            <form id="form-preg-consult" onsubmit="BabyApp.savePregnancyConsultation(event)" enctype="multipart/form-data">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Date et heure *</label>
-                        <input type="datetime-local" id="pc-date" class="form-control" required>
+<form id="form-preg-consult" onsubmit="BabyApp.savePregnancyConsultation(event)" enctype="multipart/form-data"></form>
+<?php Ui::wizardStart('modal-preg-consult', 'Consultation prénatale', 'BabyApp.savePregnancyConsultation()', ['icon' => '🩺']); ?>
+<?php Ui::wizardStep('Quelle consultation ?', 'La date, l\'heure et le praticien.', 'Consultation'); ?>
+<div class="form-group">
+                        <label for="pc-date">Date et heure *</label>
+                        <input form="form-preg-consult" type="datetime-local" id="pc-date" class="form-control" required data-recap="Date et heure">
                     </div>
-                    <div class="form-group">
-                        <label>Praticien</label>
-                        <input type="text" id="pc-practitioner" class="form-control" placeholder="Dr. Martin">
+<div class="form-group">
+                        <label for="pc-practitioner">Praticien</label>
+                        <input form="form-preg-consult" type="text" id="pc-practitioner" class="form-control" placeholder="Dr. Martin" data-recap="Praticien">
                     </div>
+<?php Ui::wizardStep('Compte rendu et images', 'Détails et échographies.', 'Détails'); ?>
+<div class="form-group">
+                    <label for="pc-details">Détails</label>
+                    <textarea form="form-preg-consult" id="pc-details" class="form-control" rows="3" data-recap="Détails"></textarea>
                 </div>
-                <div class="form-group">
-                    <label>Détails</label>
-                    <textarea id="pc-details" class="form-control" rows="3"></textarea>
-                </div>
-                <div class="form-group">
+<div class="form-group">
                     <label>Images (échographies)</label>
                     <div id="pc-images-preview" class="images-preview"></div>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="BabyApp.addImageField()">+ Ajouter une image</button>
                     <div id="pc-image-inputs"></div>
                 </div>
-            </form>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="BabyApp.closeModal('modal-preg-consult')">Annuler</button>
-            <button class="btn btn-primary" id="btn-save-pc" onclick="BabyApp.savePregnancyConsultation()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Baby event form -->
-<div id="modal-event" class="modal-overlay" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="modal-event-title">Ajouter un événement</h3>
-            <button class="modal-close" onclick="BabyApp.closeModal('modal-event')">✕</button>
-        </div>
-        <div class="modal-body">
-            <form id="form-event" onsubmit="BabyApp.saveEvent(event)">
-                <div class="form-group">
-                    <label>Type *</label>
-                    <select id="event-type" class="form-control" onchange="BabyApp.toggleQuantity()">
+<form id="form-event" onsubmit="BabyApp.saveEvent(event)"></form>
+<?php Ui::wizardStart('modal-event', 'Ajouter un événement', 'document.getElementById(\'form-event\').requestSubmit()', ['icon' => '🍼']); ?>
+<?php Ui::wizardStep('Que s\'est-il passé ?', 'Le type d\'événement et le moment.', 'Événement'); ?>
+<div class="form-group">
+                    <label for="event-type">Type *</label>
+                    <select form="form-event" id="event-type" class="form-control" onchange="BabyApp.toggleQuantity()" data-recap="Type" required>
                         <option value="feeding">🍼 Repas</option>
                         <option value="stool">💩 Selles</option>
                         <option value="urine">💧 Pipi</option>
@@ -318,91 +268,62 @@ ob_start();
                         <option value="bath">🛁 Lavage</option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Date et heure</label>
-                    <input type="datetime-local" id="event-at" class="form-control">
+<div class="form-group">
+                    <label for="event-at">Date et heure</label>
+                    <input form="form-event" type="datetime-local" id="event-at" class="form-control" data-recap="Date et heure">
                 </div>
-                <div class="form-group" id="event-quantity-group">
-                    <label>Quantité (ml)</label>
-                    <input type="number" id="event-quantity" class="form-control" step="1" min="0" max="500" placeholder="120">
+<?php Ui::wizardStep('Des précisions ?', 'Quantité et notes.', 'Détails'); ?>
+<div class="form-group" id="event-quantity-group">
+                    <label for="event-quantity">Quantité (ml)</label>
+                    <input form="form-event" type="number" id="event-quantity" class="form-control" step="1" min="0" max="500" placeholder="120" data-recap="Quantité (ml)">
                 </div>
-                <div class="form-group">
-                    <label>Notes</label>
-                    <textarea id="event-notes" class="form-control" rows="2"></textarea>
+<div class="form-group">
+                    <label for="event-notes">Notes</label>
+                    <textarea form="form-event" id="event-notes" class="form-control" rows="2" data-recap="Notes"></textarea>
                 </div>
-            </form>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="BabyApp.closeModal('modal-event')">Annuler</button>
-            <button class="btn btn-primary" onclick="document.getElementById('form-event').requestSubmit()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Sleep form -->
-<div id="modal-sleep" class="modal-overlay" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="modal-sleep-title">Sommeil</h3>
-            <button class="modal-close" onclick="BabyApp.closeModal('modal-sleep')">✕</button>
-        </div>
-        <div class="modal-body">
-            <form id="form-sleep" onsubmit="BabyApp.saveSleep(event)">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Début *</label>
-                        <input type="datetime-local" id="sleep-start" class="form-control" required>
+<form id="form-sleep" onsubmit="BabyApp.saveSleep(event)"></form>
+<?php Ui::wizardStart('modal-sleep', 'Sommeil', 'document.getElementById(\'form-sleep\').requestSubmit()', ['icon' => '😴']); ?>
+<?php Ui::wizardStep('Quelle période de sommeil ?', 'Début et fin.', 'Sommeil'); ?>
+<div class="form-group">
+                        <label for="sleep-start">Début *</label>
+                        <input form="form-sleep" type="datetime-local" id="sleep-start" class="form-control" required data-recap="Début">
                     </div>
-                    <div class="form-group">
-                        <label>Fin</label>
-                        <input type="datetime-local" id="sleep-end" class="form-control">
+<div class="form-group">
+                        <label for="sleep-end">Fin</label>
+                        <input form="form-sleep" type="datetime-local" id="sleep-end" class="form-control" data-recap="Fin">
                     </div>
+<?php Ui::wizardStep('Une remarque ?', 'Optionnel.', 'Notes'); ?>
+<div class="form-group">
+                    <label for="sleep-notes">Notes</label>
+                    <textarea form="form-sleep" id="sleep-notes" class="form-control" rows="2" data-recap="Notes"></textarea>
                 </div>
-                <div class="form-group">
-                    <label>Notes</label>
-                    <textarea id="sleep-notes" class="form-control" rows="2"></textarea>
-                </div>
-            </form>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="BabyApp.closeModal('modal-sleep')">Annuler</button>
-            <button class="btn btn-primary" onclick="document.getElementById('form-sleep').requestSubmit()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Post-birth consultation form -->
-<div id="modal-consult" class="modal-overlay" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="modal-consult-title">Consultation médicale</h3>
-            <button class="modal-close" onclick="BabyApp.closeModal('modal-consult')">✕</button>
-        </div>
-        <div class="modal-body">
-            <form id="form-consult" onsubmit="BabyApp.saveConsultation(event)">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Date et heure *</label>
-                        <input type="datetime-local" id="consult-at" class="form-control" required>
+<form id="form-consult" onsubmit="BabyApp.saveConsultation(event)"></form>
+<?php Ui::wizardStart('modal-consult', 'Consultation médicale', 'document.getElementById(\'form-consult\').requestSubmit()', ['icon' => '🩺']); ?>
+<?php Ui::wizardStep('Quelle consultation ?', 'La date, l\'heure et le praticien.', 'Consultation'); ?>
+<div class="form-group">
+                        <label for="consult-at">Date et heure *</label>
+                        <input form="form-consult" type="datetime-local" id="consult-at" class="form-control" required data-recap="Date et heure">
                     </div>
-                    <div class="form-group">
-                        <label>Praticien</label>
-                        <input type="text" id="consult-practitioner" class="form-control" placeholder="Dr. Martin">
+<div class="form-group">
+                        <label for="consult-practitioner">Praticien</label>
+                        <input form="form-consult" type="text" id="consult-practitioner" class="form-control" placeholder="Dr. Martin" data-recap="Praticien">
                     </div>
+<?php Ui::wizardStep('Que retenir ?', 'Compte rendu, prescriptions…', 'Détails'); ?>
+<div class="form-group">
+                    <label for="consult-details">Détails</label>
+                    <textarea form="form-consult" id="consult-details" class="form-control" rows="4" data-recap="Détails"></textarea>
                 </div>
-                <div class="form-group">
-                    <label>Détails</label>
-                    <textarea id="consult-details" class="form-control" rows="4"></textarea>
-                </div>
-            </form>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="BabyApp.closeModal('modal-consult')">Annuler</button>
-            <button class="btn btn-primary" onclick="document.getElementById('form-consult').requestSubmit()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Image lightbox -->
 <div id="modal-lightbox" class="modal-overlay" style="display:none" onclick="BabyApp.closeModal('modal-lightbox')">
     <div class="lightbox-wrap">

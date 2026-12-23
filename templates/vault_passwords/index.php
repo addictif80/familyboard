@@ -1,12 +1,11 @@
 <?php
 $pageTitle = 'Coffre-fort de mots de passe';
-$extraJs = ['bw-crypto.js', 'vaultwarden-vault.js'];
+$extraJs = ['wizard.js', 'bw-crypto.js', 'vaultwarden-vault.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
-<div class="tasks-main" style="width:100%">
-    <div class="tasks-header">
-        <h2>🔐 Coffre-fort de mots de passe</h2>
-    </div>
+<?php Ui::pageStart('Coffre-fort de mots de passe', '🔐'); ?>
     <p style="color:var(--text-muted);font-size:.85rem;margin-top:-.5rem">
         Un coffre-fort chiffré pour vos mots de passe et codes de double authentification,
         hébergé séparément de FamilyBoard (comme Bitwarden) — votre mot de passe maître n'est
@@ -54,7 +53,7 @@ ob_start();
         </div>
         <?php endif; ?>
     </div>
-</div>
+<?php Ui::pageEnd(); ?>
 
 <!-- Déverrouiller le coffre Vaultwarden -->
 <div class="modal-overlay" id="bw-unlock-modal" style="display:none">
@@ -83,33 +82,25 @@ ob_start();
 </div>
 
 <!-- Ajouter/modifier un identifiant -->
-<div class="modal-overlay" id="bw-item-modal" style="display:none">
-    <div class="modal modal-sm">
-        <div class="modal-header">
-            <h3 id="bw-item-modal-title">Nouvel identifiant</h3>
-            <button onclick="closeModal('bw-item-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="bw-item-idx">
-            <div class="form-group">
-                <label>Nom <span style="color:var(--danger)">*</span></label>
-                <input type="text" id="bw-item-name" placeholder="Netflix, impôts.gouv.fr…">
+<?php Ui::wizardStart('bw-item-modal', 'Nouvel identifiant', 'bwSaveItem()', ['icon' => '🔑']); ?>
+<input type="hidden" id="bw-item-idx">
+<?php Ui::wizardStep('Quel compte ?', 'Le nom du service et votre identifiant.', 'Compte'); ?>
+<div class="form-group">
+                <label for="bw-item-name">Nom</label>
+                <input type="text" id="bw-item-name" placeholder="Netflix, impôts.gouv.fr…" data-recap="Nom" required>
             </div>
-            <div class="form-group">
-                <label>Identifiant / e-mail</label>
-                <input type="text" id="bw-item-username">
+<div class="form-group">
+                <label for="bw-item-username">Identifiant / e-mail</label>
+                <input type="text" id="bw-item-username" data-recap="Identifiant / e-mail">
             </div>
-            <div class="form-group">
-                <label>Mot de passe</label>
-                <input type="text" id="bw-item-password" style="font-family:monospace">
+<?php Ui::wizardStep('Quel mot de passe ?', 'Il est chiffré avant l\'envoi.', 'Mot de passe'); ?>
+<div class="form-group">
+                <label for="bw-item-password">Mot de passe</label>
+                <input type="text" id="bw-item-password" style="font-family:monospace" data-recap="Mot de passe">
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('bw-item-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="bwSaveItem()">Enregistrer</button>
-        </div>
-    </div>
-</div>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <script>
 const BW_USER_EMAIL = <?= json_encode($user['email']) ?>;
 

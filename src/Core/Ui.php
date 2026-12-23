@@ -219,8 +219,9 @@ final class Ui
     {
         self::$wizStepOpen = false;
         echo '<div class="modal-overlay" id="' . self::e($id) . '" style="display:none">';
-        echo '<div class="modal modal-lg wiz" role="dialog" aria-modal="true" aria-labelledby="' . self::e($id) . '-title" data-submit="' . self::e($submitJs) . '" data-submit-label="' . self::e($opts['submitLabel'] ?? 'Enregistrer') . '">';
-        echo '<div class="wiz-top"><div class="wiz-top-row"><h3 id="' . self::e($id) . '-title">'
+        $tid = $opts['titleId'] ?? ($id . '-title');
+        echo '<div class="modal modal-lg wiz" role="dialog" aria-modal="true" aria-labelledby="' . self::e($tid) . '" data-submit="' . self::e($submitJs) . '" data-submit-label="' . self::e($opts['submitLabel'] ?? 'Enregistrer') . '">';
+        echo '<div class="wiz-top"><div class="wiz-top-row"><h3 id="' . self::e($tid) . '">'
             . (!empty($opts['icon']) ? '<span aria-hidden="true">' . self::e($opts['icon']) . '</span> ' : '') . self::e($title) . '</h3>';
         echo '<button type="button" class="wiz-close" onclick="closeModal(\'' . self::e($id) . '\')" aria-label="Fermer">✕</button></div>';
         echo '<div class="wiz-progress" role="progressbar" aria-valuemin="1"><div class="wiz-progress-bar"></div></div>';

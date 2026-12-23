@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Tâches & Courses';
-$extraJs = ['vendor/qrcode.min.js', 'tasks.js'];
+$extraJs = ['wizard.js', 'vendor/qrcode.min.js', 'tasks.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="tasks-container">
     <div class="tasks-sidebar">
@@ -152,44 +154,42 @@ ob_start();
 <?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- Task Modal -->
-<?php \App\Core\Ui::modalStart('task-modal', 'Nouvelle tâche'); ?>
-            <input type="hidden" id="task-id">
-            <div class="form-group">
-                <label>Titre *</label>
-                <input type="text" id="task-title" required placeholder="Acheter du lait…">
+<?php Ui::wizardStart('task-modal', 'Nouvelle tâche', 'saveTask()', ['icon' => '✅']); ?>
+<input type="hidden" id="task-id">
+<?php Ui::wizardStep('Quelle tâche ?', 'Un titre, et des notes si besoin.', 'Tâche'); ?>
+<div class="form-group">
+                <label for="task-title">Titre *</label>
+                <input type="text" id="task-title" required placeholder="Acheter du lait…" data-recap="Titre">
             </div>
-            <div class="form-group">
-                <label>Notes</label>
-                <textarea id="task-notes" rows="2"></textarea>
+<div class="form-group">
+                <label for="task-notes">Notes</label>
+                <textarea id="task-notes" rows="2" data-recap="Notes"></textarea>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Assigné à</label>
-                    <select id="task-assigned">
+<?php Ui::wizardStep('Qui, et pour quand ?', 'Assignation, priorité et échéance.', 'Organisation'); ?>
+<div class="form-group">
+                    <label for="task-assigned">Assigné à</label>
+                    <select id="task-assigned" data-recap="Assigné à">
                         <option value="">— Personne —</option>
                         <?php foreach ($members as $m): ?>
                             <option value="<?= $m['id'] ?>"><?= htmlspecialchars($m['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Priorité</label>
-                    <select id="task-priority">
+<div class="form-group">
+                    <label for="task-priority">Priorité</label>
+                    <select id="task-priority" data-recap="Priorité">
                         <option value="low">🟢 Basse</option>
                         <option value="medium" selected>🟡 Moyenne</option>
                         <option value="high">🔴 Haute</option>
                     </select>
                 </div>
+<div class="form-group">
+                <label for="task-due">Échéance</label>
+                <input type="date" id="task-due" data-recap="Échéance">
             </div>
-            <div class="form-group">
-                <label>Échéance</label>
-                <input type="date" id="task-due">
-            </div>
-<?php \App\Core\Ui::modalFooter(); ?>
-            <button class="btn btn-secondary" onclick="closeModal('task-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveTask()">Enregistrer</button>
-<?php \App\Core\Ui::modalEnd(); ?>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Share Modal -->
 <?php \App\Core\Ui::modalStart('share-list-modal', 'Partager la liste', ['bodyClass' => 'u-center']); ?>
             <p class="u-muted-sm u-mb-md">

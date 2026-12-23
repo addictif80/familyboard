@@ -1,8 +1,10 @@
 <?php
 $pageTitle = 'Courriers';
 $extraCss  = ['quill.snow.css'];
-$extraJs   = ['quill.min.js', 'letters.js'];
+$extraJs = ['wizard.js', 'quill.min.js', 'letters.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Core\DateHelper;
 ?>
@@ -51,20 +53,13 @@ use App\Core\DateHelper;
 </div>
 
 <!-- Add/Edit Modal -->
-<div class="modal-overlay" id="letter-modal" style="display:none">
-    <div class="modal modal-lg">
-        <div class="modal-header">
-            <h3 id="lm-title">Nouveau courrier</h3>
-            <button onclick="closeModal('letter-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="lm-id">
-
-            <div class="form-row">
-                <div class="form-group flex-2">
+<?php Ui::wizardStart('letter-modal', 'Nouveau courrier', 'saveLetter()', ['icon' => '✉️', 'titleId' => 'lm-title']); ?>
+<input type="hidden" id="lm-id">
+<?php Ui::wizardStep('Partir d\'un modèle ?', 'Chargez un modèle existant, ou sauvegardez celui-ci pour plus tard.', 'Modèle'); ?>
+<div class="form-group flex-2">
                     <label>Charger un modèle</label>
                     <div style="display:flex;gap:.4rem">
-                        <select id="lm-template-select" style="flex:1">
+                        <select id="lm-template-select" style="flex:1" data-recap="Charger un modèle">
                             <option value="">-- Choisir un modèle --</option>
                             <?php foreach ($templates as $t): ?>
                             <option value="<?= $t['id'] ?>"><?= htmlspecialchars($t['name']) ?></option>
@@ -73,73 +68,64 @@ use App\Core\DateHelper;
                         <button type="button" class="btn btn-secondary btn-sm" onclick="loadLetterTemplate()">Charger</button>
                     </div>
                 </div>
-                <div class="form-group flex-2">
+<div class="form-group flex-2">
                     <label>Sauvegarder comme modèle</label>
                     <div style="display:flex;gap:.4rem">
-                        <input type="text" id="lm-template-name" placeholder="Nom du modèle…" style="flex:1">
+                        <input type="text" id="lm-template-name" placeholder="Nom du modèle…" style="flex:1" data-recap="Sauvegarder comme modèle">
                         <button type="button" class="btn btn-secondary btn-sm" onclick="saveLetterTemplate()">Sauver</button>
                     </div>
                 </div>
-            </div>
-
-            <hr style="margin:1rem 0;border-color:var(--border)">
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Civilité <span style="color:var(--danger)">*</span></label>
-                    <select id="lm-civility" onchange="toggleLetterRecipientType()">
+<?php Ui::wizardStep('Qui écrit ?', 'L\'expéditeur du courrier.', 'Expéditeur'); ?>
+<hr style="margin:1rem 0;border-color:var(--border)">
+<div class="form-group">
+                    <label for="lm-civility">Civilité</label>
+                    <select id="lm-civility" onchange="toggleLetterRecipientType()" data-recap="Civilité" required>
                         <option value="">--</option>
                         <option value="Madame">Madame</option>
                         <option value="Monsieur">Monsieur</option>
                         <option value="Société">Société</option>
                     </select>
                 </div>
-                <div class="form-group flex-2">
-                    <label id="lm-last-name-label">Nom <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="lm-last-name">
+<div class="form-group flex-2">
+                    <label id="lm-last-name-label">Nom</label>
+                    <input type="text" id="lm-last-name" data-recap="Nom" required>
                 </div>
-                <div class="form-group flex-2" id="lm-first-name-group">
-                    <label>Prénom</label>
-                    <input type="text" id="lm-first-name">
+<div class="form-group flex-2" id="lm-first-name-group">
+                    <label for="lm-first-name">Prénom</label>
+                    <input type="text" id="lm-first-name" data-recap="Prénom">
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Complément (titre, service…)</label>
-                    <input type="text" id="lm-complement">
+<div class="form-group flex-2">
+                    <label for="lm-complement">Complément (titre, service…)</label>
+                    <input type="text" id="lm-complement" data-recap="Complément (titre, service…)">
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Adresse <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="lm-address">
+<?php Ui::wizardStep('À quelle adresse ?', 'L\'adresse qui figurera sur le courrier.', 'Adresse'); ?>
+<div class="form-group flex-2">
+                    <label for="lm-address">Adresse</label>
+                    <input type="text" id="lm-address" data-recap="Adresse" required>
                 </div>
-                <div class="form-group flex-2">
-                    <label>Complément d'adresse</label>
-                    <input type="text" id="lm-address-complement">
+<div class="form-group flex-2">
+                    <label for="lm-address-complement">Complément d'adresse</label>
+                    <input type="text" id="lm-address-complement" data-recap="Complément d&#x27;adresse">
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Code postal et ville <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="lm-postal-city">
+<div class="form-group flex-2">
+                    <label for="lm-postal-city">Code postal et ville</label>
+                    <input type="text" id="lm-postal-city" data-recap="Code postal et ville" required>
                 </div>
-                <div class="form-group">
-                    <label>Lieu de rédaction</label>
-                    <input type="text" id="lm-place" value="<?= htmlspecialchars(trim(preg_replace('/^\d+\s*/', '', $family['sender_postal_city'] ?? ''))) ?>">
+<?php Ui::wizardStep('Quand et où ?', 'Lieu et date de rédaction.', 'Date'); ?>
+<div class="form-group">
+                    <label for="lm-place">Lieu de rédaction</label>
+                    <input type="text" id="lm-place" value="<?= htmlspecialchars(trim(preg_replace('/^\d+\s*/', '', $family['sender_postal_city'] ?? ''))) ?>" data-recap="Lieu de rédaction">
                 </div>
-                <div class="form-group">
+<div class="form-group">
                     <label>Date</label>
-                    <input type="text" value="<?= date('d/m/Y') ?>" disabled>
+                    <input type="text" value="<?= date('d/m/Y') ?>" disabled data-recap="Date">
                 </div>
+<?php Ui::wizardStep('Que dit le courrier ?', 'L\'objet puis le corps du courrier.', 'Contenu'); ?>
+<div class="form-group">
+                <label for="lm-subject">Objet</label>
+                <input type="text" id="lm-subject" data-recap="Objet" required>
             </div>
-
-            <div class="form-group">
-                <label>Objet <span style="color:var(--danger)">*</span></label>
-                <input type="text" id="lm-subject">
-            </div>
-
-            <div class="form-group">
+<div class="form-group">
                 <div class="letter-variables-header">
                     <label style="margin:0">Variables dynamiques</label>
                     <button type="button" class="btn-chip" onclick="addLetterVariableRow()">+ Ajouter une variable</button>
@@ -155,19 +141,13 @@ use App\Core\DateHelper;
                 </div>
                 <div id="lm-variables-container"></div>
             </div>
-
-            <div class="form-group">
-                <label>Corps du courrier <span style="color:var(--danger)">*</span></label>
+<div class="form-group">
+                <label>Corps du courrier</label>
                 <div id="lm-quill-editor" style="background:var(--bg)"></div>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('letter-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveLetter()">Enregistrer le courrier</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Detail Modal -->
 <div class="modal-overlay" id="letter-detail-modal" style="display:none">
     <div class="modal modal-lg">

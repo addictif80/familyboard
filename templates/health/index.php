@@ -247,52 +247,52 @@ $custodyBlock = function (string $prefix, string $hint) use ($custodySchedules) 
 <?php Ui::wizardEnd(); ?>
 
 <!-- Nouveau/modifier médecin -->
-<?php Ui::modalStart('doctor-modal', 'Nouveau médecin', ['size' => 'lg']); ?>
-    <input type="hidden" id="doctor-id">
-    <div class="form-grid">
-        <div class="form-group">
+<?php Ui::wizardStart('doctor-modal', 'Nouveau médecin', 'saveDoctor()', ['icon' => '🩺']); ?>
+<input type="hidden" id="doctor-id">
+<?php Ui::wizardStep('Qui consulte, et chez qui ?', 'La personne concernée, la spécialité et le nom du médecin.', 'Médecin'); ?>
+<div class="form-group">
             <label for="doctor-subject">Concerne</label>
-            <select id="doctor-subject">
+            <select id="doctor-subject" data-recap="Concerne">
                 <?php foreach ($subjects as $s): ?>
                     <option value="<?= $s['type'] ?>:<?= $s['id'] ?>"><?= htmlspecialchars($s['name']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
-        <div class="form-group">
+<div class="form-group">
             <label for="doctor-specialty">Spécialité</label>
-            <input type="text" id="doctor-specialty" placeholder="Généraliste, dentiste…">
+            <input type="text" id="doctor-specialty" placeholder="Généraliste, dentiste…" data-recap="Spécialité">
         </div>
-        <div class="form-group span-all">
+<div class="form-group span-all">
             <label for="doctor-name">Nom</label>
-            <input type="text" id="doctor-name">
+            <input type="text" id="doctor-name" data-recap="Nom">
         </div>
-        <div class="form-group">
+<?php Ui::wizardStep('Comment le joindre ?', 'Téléphone et adresse.', 'Coordonnées'); ?>
+<div class="form-group">
             <label for="doctor-phone">Téléphone</label>
-            <input type="tel" id="doctor-phone">
+            <input type="tel" id="doctor-phone" data-recap="Téléphone">
         </div>
-        <div class="form-group">
+<div class="form-group">
             <label for="doctor-address">Adresse</label>
-            <input type="text" id="doctor-address">
+            <input type="text" id="doctor-address" data-recap="Adresse">
         </div>
-        <div class="form-group">
+<?php Ui::wizardStep('Rendez-vous et ordonnance', 'Prochain RDV et renouvellement.', 'Suivi'); ?>
+<div class="form-group">
             <label for="doctor-next-appointment">Prochain rendez-vous</label>
-            <input type="date" id="doctor-next-appointment">
+            <input type="date" id="doctor-next-appointment" data-recap="Prochain rendez-vous">
         </div>
-        <div class="form-group">
+<div class="form-group">
             <label for="doctor-renewal">Renouvellement ordonnance</label>
-            <input type="date" id="doctor-renewal">
+            <input type="date" id="doctor-renewal" data-recap="Renouvellement ordonnance">
         </div>
-        <div class="form-group span-all">
+<?php Ui::wizardStep('Une note ?', 'Optionnel, puis on vérifie.', 'Notes'); ?>
+<div class="form-group span-all">
             <label for="doctor-notes">Notes</label>
-            <input type="text" id="doctor-notes">
+            <input type="text" id="doctor-notes" data-recap="Notes">
         </div>
-        <?php $custodyBlock('doctor', 'Ce médecin sera visible par le(s) co-parent(s) à accès restreint des enfants sélectionnés.'); ?>
-    </div>
-<?php Ui::modalFooter(); ?>
-    <button class="btn btn-secondary" onclick="closeModal('doctor-modal')">Annuler</button>
-    <button class="btn btn-primary" onclick="saveDoctor()">Enregistrer</button>
-<?php Ui::modalEnd(); ?>
-
+<?php $custodyBlock('doctor', 'Ce médecin sera visible par le(s) co-parent(s) à accès restreint des enfants sélectionnés.'); ?>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Partager avec un médecin -->
 <?php Ui::modalStart('health-share-modal', '🔗 Partager avec un médecin', ['size' => 'sm']); ?>
     <p class="u-muted-sm u-mb-lg">Génère un lien public et temporaire vers le carnet de santé d'un seul membre — à transmettre par SMS ou email. Ce lien expirera automatiquement.</p>

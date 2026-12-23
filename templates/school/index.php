@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Suivi scolaire';
-$extraJs = ['school.js'];
+$extraJs = ['wizard.js', 'school.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Core\DateHelper;
 
@@ -11,7 +13,7 @@ foreach ($timetable as $slot) {
     $timetableByDay[(int)$slot['day_of_week']][] = $slot;
 }
 ?>
-<div class="tasks-container">
+<div class="tasks-container mod-masterchips">
     <div class="tasks-sidebar">
         <div class="tasks-sidebar-header">
             <h3>Élèves</h3>
@@ -408,49 +410,39 @@ foreach ($timetable as $slot) {
 </div>
 
 <!-- New/Edit Student Modal -->
-<div class="modal-overlay" id="student-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="student-modal-title">Nouvel élève</h3>
-            <button onclick="closeModal('student-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="student-id">
-            <div class="form-group" id="student-child-select-group">
-                <label>Enfant <span style="color:var(--danger)">*</span></label>
-                <select id="student-child-select" onchange="onStudentChildSelect()">
+<?php Ui::wizardStart('student-modal', 'Nouvel élève', 'saveStudent()', ['icon' => '🎓']); ?>
+<input type="hidden" id="student-id">
+<?php Ui::wizardStep('Quel élève ?', 'L\'enfant concerné.', 'Élève'); ?>
+<div class="form-group" id="student-child-select-group">
+                <label for="student-child-select">Enfant</label>
+                <select id="student-child-select" onchange="onStudentChildSelect()" data-recap="Enfant" required>
                     <?php foreach ($familyChildren as $fc): ?>
                         <option value="<?= $fc['id'] ?>" data-color="<?= htmlspecialchars($fc['color']) ?>"><?= htmlspecialchars($fc['name']) ?></option>
                     <?php endforeach; ?>
                     <option value="__new__" selected>+ Nouvel enfant…</option>
                 </select>
             </div>
-            <div class="form-group" id="student-name-group">
-                <label>Nom <span style="color:var(--danger)">*</span></label>
-                <input type="text" id="student-name">
+<div class="form-group" id="student-name-group">
+                <label for="student-name">Nom</label>
+                <input type="text" id="student-name" data-recap="Nom" required>
             </div>
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>École / établissement</label>
-                    <input type="text" id="student-school">
+<?php Ui::wizardStep('Où étudie-t-il ?', 'École et classe.', 'École'); ?>
+<div class="form-group flex-2">
+                    <label for="student-school">École / établissement</label>
+                    <input type="text" id="student-school" data-recap="École / établissement">
                 </div>
-                <div class="form-group">
-                    <label>Classe</label>
-                    <input type="text" id="student-class" placeholder="CM2, 6ème…">
+<div class="form-group">
+                    <label for="student-class">Classe</label>
+                    <input type="text" id="student-class" placeholder="CM2, 6ème…" data-recap="Classe">
                 </div>
-                <div class="form-group">
-                    <label>Couleur</label>
-                    <input type="color" id="student-color" value="#7C5CFF">
+<?php Ui::wizardStep('Une couleur ?', 'Pour le repérer.', 'Couleur'); ?>
+<div class="form-group">
+                    <label for="student-color">Couleur</label>
+                    <input type="color" id="student-color" value="#7C5CFF" data-recap="Couleur">
                 </div>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('student-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveStudent()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <?php if (!$isCoparent && $selected): ?>
 <!-- Liens (compte membre, co-parent, liste de tâches, documents) -->
 <div class="modal-overlay" id="links-modal" style="display:none">

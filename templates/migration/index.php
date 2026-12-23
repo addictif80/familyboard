@@ -2,12 +2,10 @@
 $pageTitle = 'Migrer vers FamilyBoard';
 $extraJs = ['migration.js'];
 ob_start();
-?>
-<div class="tasks-main" style="width:100%">
-    <div class="tasks-header">
-        <h2>🚚 Vous veniez de FamilyWall, 2houses ou d'une autre app ?</h2>
-    </div>
 
+use App\Core\Ui;
+?>
+<?php Ui::pageStart('Vous veniez de FamilyWall, 2houses ou d\'une autre app ?', '🚚'); ?>
     <div class="card settings-section" style="max-width:720px">
         <p style="color:var(--text-muted)">
             Pas besoin de tout ressaisir à la main. Voici les trois données qu'on peut récupérer
@@ -98,7 +96,7 @@ ob_start();
         <p id="migration-list-status" style="margin-top:.6rem;font-size:.85rem;color:var(--text-muted)"></p>
         <?php endif; ?>
     </div>
-</div>
+<?php Ui::pageEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

@@ -1,6 +1,9 @@
 <?php
 $pageTitle = 'Support';
+$extraJs = ['wizard.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="support-page">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem">
@@ -40,31 +43,16 @@ ob_start();
     <?php endif; ?>
 </div>
 
-<!-- New ticket modal -->
-<div class="modal-overlay" id="new-ticket-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Nouveau ticket de support</h3>
-            <button onclick="closeModal('new-ticket-modal')">✕</button>
-        </div>
-        <form method="POST" action="<?= BASE_URL ?>/support"><?= \App\Core\Csrf::field() ?>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label>Sujet *</label>
-                    <input type="text" name="subject" required placeholder="Décrivez brièvement votre problème…">
-                </div>
-                <div class="form-group">
-                    <label>Message *</label>
-                    <textarea name="message" rows="5" required placeholder="Décrivez en détail votre problème ou question…"></textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeModal('new-ticket-modal')">Annuler</button>
-                <button type="submit" class="btn btn-primary">Envoyer</button>
-            </div>
-        </form>
-    </div>
-</div>
+<!-- Nouveau ticket (assistant) -->
+<form id="new-ticket-form" method="POST" action="<?= BASE_URL ?>/support"><?= \App\Core\Csrf::field() ?></form>
+<?php Ui::wizardStart('new-ticket-modal', 'Nouveau ticket de support', "document.getElementById('new-ticket-form').requestSubmit()", ['icon' => '🎫', 'submitLabel' => 'Envoyer']); ?>
+<?php Ui::wizardStep('Quel est le sujet ?', 'Résumez votre problème ou votre question en une phrase.', 'Sujet'); ?>
+    <div class="form-group"><label for="ticket-subject">Sujet</label><input type="text" id="ticket-subject" form="new-ticket-form" name="subject" data-recap="Sujet" required placeholder="Décrivez brièvement votre problème…"></div>
+<?php Ui::wizardStep('Dites-nous tout', 'Plus vous donnez de détails, plus vite nous pourrons vous aider.', 'Message'); ?>
+    <div class="form-group"><label for="ticket-message">Message</label><textarea id="ticket-message" form="new-ticket-form" name="message" rows="6" data-recap="Message" required placeholder="Décrivez en détail votre problème ou question…"></textarea></div>
+<?php Ui::wizardStep('On vérifie ?', 'Votre message part à l\'équipe support.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

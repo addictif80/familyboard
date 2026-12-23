@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Garde alternée';
-$extraJs = ['custody.js'];
+$extraJs = ['wizard.js', 'custody.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="custody-container">
     <div class="custody-toolbar">
@@ -91,41 +93,32 @@ ob_start();
 </div>
 
 <!-- Schedule Modal -->
-<div class="modal-overlay" id="schedule-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="schedule-modal-title">Ajouter un enfant</h3>
-            <button onclick="closeModal('schedule-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="schedule-id">
-
-            <div class="form-group" id="schedule-child-select-group">
-                <label>Enfant</label>
-                <select id="schedule-child-select" onchange="onScheduleChildSelect()">
+<?php Ui::wizardStart('schedule-modal', 'Ajouter un enfant', 'saveSchedule()', ['icon' => '👶']); ?>
+<input type="hidden" id="schedule-id">
+<?php Ui::wizardStep('Quel enfant ?', 'Choisissez l\'enfant et une couleur.', 'Enfant'); ?>
+<div class="form-group" id="schedule-child-select-group">
+                <label for="schedule-child-select">Enfant</label>
+                <select id="schedule-child-select" onchange="onScheduleChildSelect()" data-recap="Enfant">
                     <?php foreach ($familyChildren as $fc): ?>
                         <option value="<?= $fc['id'] ?>" data-color="<?= htmlspecialchars($fc['color']) ?>"><?= htmlspecialchars($fc['name']) ?></option>
                     <?php endforeach; ?>
                     <option value="__new__" selected>+ Nouvel enfant…</option>
                 </select>
             </div>
-            <div class="form-row">
-                <div class="form-group flex-2" id="schedule-child-name-group">
-                    <label>Prénom de l'enfant</label>
-                    <input type="text" id="schedule-child-name" placeholder="Emma, Lucas…">
+<div class="form-group flex-2" id="schedule-child-name-group">
+                    <label for="schedule-child-name">Prénom de l'enfant</label>
+                    <input type="text" id="schedule-child-name" placeholder="Emma, Lucas…" data-recap="Prénom de l&#x27;enfant">
                 </div>
-                <div class="form-group">
-                    <label>Couleur</label>
-                    <input type="color" id="schedule-color" value="#E67E22">
+<div class="form-group">
+                    <label for="schedule-color">Couleur</label>
+                    <input type="color" id="schedule-color" value="#E67E22" data-recap="Couleur">
                 </div>
-            </div>
-
-            <hr class="divider">
-            <p class="section-label">Périodicité automatique</p>
-
-            <div class="form-group">
-                <label>Type de récurrence</label>
-                <select id="schedule-recurrence-type" onchange="toggleRecurrenceFields(this.value)">
+<?php Ui::wizardStep('Quelle alternance ?', 'Le rythme de passage, avec l\'heure.', 'Rythme'); ?>
+<hr class="divider">
+<p class="section-label">Périodicité automatique</p>
+<div class="form-group">
+                <label for="schedule-recurrence-type">Type de récurrence</label>
+                <select id="schedule-recurrence-type" onchange="toggleRecurrenceFields(this.value)" data-recap="Type de récurrence">
                     <option value="none">Aucune (saisie manuelle)</option>
                     <option value="every_other_day">1 jour sur 2</option>
                     <option value="every_other_week">1 semaine sur 2</option>
@@ -138,14 +131,12 @@ ob_start();
                     </optgroup>
                 </select>
             </div>
-
-            <div class="form-group">
-                <label>Heure de passage</label>
-                <input type="time" id="schedule-handover-time" value="18:00">
+<div class="form-group">
+                <label for="schedule-handover-time">Heure de passage</label>
+                <input type="time" id="schedule-handover-time" value="18:00" data-recap="Heure de passage">
                 <small class="field-hint">L'heure à laquelle la garde bascule d'un parent à l'autre (ex. 18h) — s'applique à tous les passages de ce planning, week-ends comme semaine. Un week-end "1 sur 2" commence ainsi vendredi à cette heure et se termine lundi à cette heure, pas à minuit.</small>
             </div>
-
-            <div id="recurrence-fields" style="display:none">
+<div id="recurrence-fields" style="display:none">
                 <div class="form-group">
                     <label>Date de début de la périodicité</label>
                     <input type="date" id="schedule-recurrence-start">
@@ -230,78 +221,61 @@ ob_start();
                     💡 Les périodes récurrentes s'affichent automatiquement. Utilisez <strong>"+ Exception de garde"</strong> pour modifier une période spécifique (vacances, échange ponctuel…).
                 </div>
             </div>
-
-            <div class="form-group" style="margin-top:.75rem">
-                <label>Notes</label>
-                <textarea id="schedule-notes" rows="2"></textarea>
+<?php Ui::wizardStep('Une note ?', 'Optionnel.', 'Notes'); ?>
+<div class="form-group" style="margin-top:.75rem">
+                <label for="schedule-notes">Notes</label>
+                <textarea id="schedule-notes" rows="2" data-recap="Notes"></textarea>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('schedule-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveSchedule()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Custody Event Modal (exceptions / manual) -->
-<div class="modal-overlay" id="custody-event-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="custody-event-modal-title">Exception / période manuelle</h3>
-            <button onclick="closeModal('custody-event-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="custody-event-id">
-            <div class="form-group">
-                <label>Enfant</label>
-                <select id="custody-schedule-id">
+<?php Ui::wizardStart('custody-event-modal', 'Exception / période manuelle', 'saveCustodyEvent()', ['icon' => '📅']); ?>
+<input type="hidden" id="custody-event-id">
+<?php Ui::wizardStep('Pour quel enfant, chez qui ?', '', 'Garde'); ?>
+<div class="form-group">
+                <label for="custody-schedule-id">Enfant</label>
+                <select id="custody-schedule-id" data-recap="Enfant">
                     <option value="">— Choisir un enfant —</option>
                     <?php foreach ($schedules as $s): ?>
                         <option value="<?= $s['id'] ?>"><?= htmlspecialchars($s['child_name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="form-group">
-                <label>Parent gardien</label>
-                <select id="custody-parent">
+<div class="form-group">
+                <label for="custody-parent">Parent gardien</label>
+                <select id="custody-parent" data-recap="Parent gardien">
                     <?php foreach ($members as $m): ?>
                         <option value="<?= $m['id'] ?>" style="color:<?= htmlspecialchars($m['color']) ?>"><?= htmlspecialchars($m['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Date d'arrivée</label>
-                    <input type="date" id="custody-start">
+<?php Ui::wizardStep('Quand arrive-t-il ?', 'Date et heure d\'arrivée.', 'Arrivée'); ?>
+<div class="form-group">
+                    <label for="custody-start">Date d'arrivée</label>
+                    <input type="date" id="custody-start" data-recap="Date d&#x27;arrivée">
                 </div>
-                <div class="form-group">
-                    <label>Heure d'arrivée</label>
-                    <input type="time" id="custody-arrival-time">
+<div class="form-group">
+                    <label for="custody-arrival-time">Heure d'arrivée</label>
+                    <input type="time" id="custody-arrival-time" data-recap="Heure d&#x27;arrivée">
                 </div>
+<?php Ui::wizardStep('Quand repart-il ?', 'Date et heure de départ.', 'Départ'); ?>
+<div class="form-group">
+                    <label for="custody-end">Date de départ</label>
+                    <input type="date" id="custody-end" data-recap="Date de départ">
+                </div>
+<div class="form-group">
+                    <label for="custody-departure-time">Heure de départ</label>
+                    <input type="time" id="custody-departure-time" data-recap="Heure de départ">
+                </div>
+<?php Ui::wizardStep('Une note ?', 'Optionnel.', 'Notes'); ?>
+<div class="form-group">
+                <label for="custody-notes">Notes</label>
+                <textarea id="custody-notes" rows="2" placeholder="Vacances, échange de week-end…" data-recap="Notes"></textarea>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Date de départ</label>
-                    <input type="date" id="custody-end">
-                </div>
-                <div class="form-group">
-                    <label>Heure de départ</label>
-                    <input type="time" id="custody-departure-time">
-                </div>
-            </div>
-            <div class="form-group">
-                <label>Notes</label>
-                <textarea id="custody-notes" rows="2" placeholder="Vacances, échange de week-end…"></textarea>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('custody-event-modal')">Annuler</button>
-            <button class="btn btn-danger" id="custody-event-delete-btn" style="display:none" onclick="deleteCustodyEvent()">Supprimer</button>
-            <button class="btn btn-primary" onclick="saveCustodyEvent()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Proposal Modal -->
 <div class="modal-overlay" id="proposal-modal" style="display:none">
     <div class="modal modal-xl">
@@ -372,84 +346,63 @@ ob_start();
 </div>
 
 <!-- Vacation periods modal -->
-<div class="modal-overlay" id="vacation-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="vacation-modal-title">Périodes de vacances</h3>
-            <button onclick="closeModal('vacation-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="vacation-schedule-id">
-            <div id="vacation-list" style="margin-bottom:1rem"></div>
-            <hr class="divider">
-            <p class="section-label">Ajouter une période</p>
-            <input type="hidden" id="vacation-id">
-            <div class="form-group">
-                <label>Libellé</label>
-                <input type="text" id="vacation-label" placeholder="Grandes vacances 2026…">
+<?php Ui::wizardStart('vacation-modal', 'Périodes de vacances', 'saveVacationPeriod()', ['icon' => '🏖️']); ?>
+<input type="hidden" id="vacation-schedule-id">
+<input type="hidden" id="vacation-id">
+<?php Ui::wizardStep('Quelle période de vacances ?', 'Un libellé et les dates.', 'Période'); ?>
+<div id="vacation-list" style="margin-bottom:1rem"></div>
+<hr class="divider">
+<p class="section-label">Ajouter une période</p>
+<div class="form-group">
+                <label for="vacation-label">Libellé</label>
+                <input type="text" id="vacation-label" placeholder="Grandes vacances 2026…" data-recap="Libellé">
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Du</label>
-                    <input type="date" id="vacation-start">
+<div class="form-group">
+                    <label for="vacation-start">Du</label>
+                    <input type="date" id="vacation-start" data-recap="Du">
                 </div>
-                <div class="form-group">
-                    <label>Au</label>
-                    <input type="date" id="vacation-end">
+<div class="form-group">
+                    <label for="vacation-end">Au</label>
+                    <input type="date" id="vacation-end" data-recap="Au">
                 </div>
-            </div>
-            <div class="form-group">
-                <label>Répartition</label>
-                <select id="vacation-distribution">
+<?php Ui::wizardStep('Comment la répartir ?', 'Répartition et premier parent.', 'Répartition'); ?>
+<div class="form-group">
+                <label for="vacation-distribution">Répartition</label>
+                <select id="vacation-distribution" data-recap="Répartition">
                     <option value="1week_2">1 semaine sur 2</option>
                     <option value="2weeks_4">2 semaines sur 4</option>
                     <option value="odd_even_weeks">Semaines paires / impaires</option>
                 </select>
             </div>
-            <div class="form-group">
-                <label>Commence chez</label>
-                <select id="vacation-starting-parent">
+<div class="form-group">
+                <label for="vacation-starting-parent">Commence chez</label>
+                <select id="vacation-starting-parent" data-recap="Commence chez">
                     <option value="1">Parent 1</option>
                     <option value="2">Parent 2</option>
                 </select>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="resetVacationForm()">Nouvelle période</button>
-            <button class="btn btn-primary" onclick="saveVacationPeriod()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Invite co-parent modal -->
-<div class="modal-overlay" id="invite-coparent-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Inviter un co-parent 🔒</h3>
-            <button onclick="closeModal('invite-coparent-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem">
+<?php Ui::wizardStart('invite-coparent-modal', 'Inviter un co-parent 🔒', 'sendCoparentInvite()', []); ?>
+<?php Ui::wizardStep('Qui inviter ?', 'L\'e-mail du co-parent et les enfants concernés.', 'Invitation'); ?>
+<p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem">
                 Cette personne pourra se connecter avec un accès limité au calendrier de garde, aux
                 propositions de garde, au journal parental et aux documents/évènements des enfants
                 sélectionnés — pas au reste de vos données familiales.
             </p>
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="invite-coparent-email" placeholder="autre-parent@email.fr">
+<div class="form-group">
+                <label for="invite-coparent-email">Email</label>
+                <input type="email" id="invite-coparent-email" placeholder="autre-parent@email.fr" data-recap="Email">
             </div>
-            <div class="form-group">
+<div class="form-group">
                 <label>Enfants concernés</label>
                 <div id="invite-coparent-children"></div>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('invite-coparent-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="sendCoparentInvite()">Envoyer l'invitation</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Manage co-parent access modal -->
 <div class="modal-overlay" id="manage-access-modal" style="display:none">
     <div class="modal">
