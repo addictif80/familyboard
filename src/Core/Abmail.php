@@ -82,6 +82,33 @@ class Abmail
         return ['ok' => false, 'status' => $r['status'], 'addresses' => null, 'error' => $msg, 'conflict' => $r['status'] === 409];
     }
 
+    /**
+     * Test de connexion : jeton accepté et intégration prête côté abmailserver ? (GET /ping, droit familyboard:read)
+     * @return array{ok:bool,error:?string,details:array<string,string>}
+     */
+    public static function ping(): array
+    {
+        $r = self::request('GET', '/ping');
+        $fail = fn(string $e) => ['ok' => false, 'error' => $e, 'details' => []];
+        if ($r['error']) return $fail($r['error']);
+        $code = is_array($r['json']) ? (string)($r['json']['error'] ?? '') : '';
+        switch (true) {
+            case in_array($r['status'], [401, 403], true): return $fail('Jeton refusé par abmailserver (droit familyboard:read requis).');
+            case $r['status'] === 503 && $code === 'disabled': return $fail("Intégration désactivée côté abmailserver (Console → Réglages → « Intégration FamilyBoard »).");
+            case $r['status'] === 409 && $code === 'domain_not_configured': return $fail("Domaine des familles non choisi (ou inactif) côté abmailserver.");
+            case $r['status'] === 404: return $fail('Route /ping absente : mettre abmailserver à jour.');
+            case $r['status'] !== 200: return $fail('Réponse inattendue (HTTP ' . $r['status'] . ').');
+        }
+        // Détails d'état : seulement des booléens ou de courts textes, jamais une valeur dont le nom évoque un secret.
+        $details = [];
+        foreach ((array)$r['json'] as $k => $v) {
+            if ($k === 'ok' || !is_string($k)) continue;
+            if (is_bool($v)) $details[$k] = $v ? 'oui' : 'non';
+            elseif (is_string($v) && strlen($v) <= 80 && !preg_match('/secret|token|key|password/i', $k)) $details[$k] = $v;
+        }
+        return ['ok' => true, 'error' => null, 'details' => $details];
+    }
+
     /** Messages non lus de la boîte de la famille ; null si indisponible. */
     public static function unread(string $slug): ?int
     {

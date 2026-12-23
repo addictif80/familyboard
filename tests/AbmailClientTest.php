@@ -57,6 +57,18 @@ check('formes de réponse acceptées', [
     Abmail::extractAddresses(['family_address' => 'pas une adresse', 'scan_address' => 'scan@x.fr']),
 ], ['scan-a-12345@x.fr', 'famille-a@x.fr', 'famille-a@x.fr', null]);
 
+// Test de connexion (/ping)
+$p = Abmail::ping();
+check('ping ok + détails sûrs', [$p['ok'], $p['details']], [true, ['domain' => 'mail.test', 'secret_configured' => 'oui', 'scan_address_ready' => 'oui']]);
+file_put_contents($log . '.mode', 'disabled');
+check('ping désactivé', Abmail::ping()['error'], "Intégration désactivée côté abmailserver (Console → Réglages → « Intégration FamilyBoard »).");
+file_put_contents($log . '.mode', 'nodomain');
+check('ping domaine non configuré', Abmail::ping()['error'], 'Domaine des familles non choisi (ou inactif) côté abmailserver.');
+@unlink($log . '.mode');
+AppSetting::set('abmail_api_token', 'abm_mauvais');
+check('ping jeton refusé', Abmail::ping()['error'], 'Jeton refusé par abmailserver (droit familyboard:read requis).');
+AppSetting::set('abmail_api_token', 'abm_test');
+
 // Provisionnement d'une vraie famille (lazy) + conflit de slug
 $f1 = Database::insert('INSERT INTO families (name, invite_code) VALUES (?,?)', ['Famille Pris', 'P' . bin2hex(random_bytes(4))]);
 $res = FamilyMail::ensureProvisioned($f1);
@@ -95,6 +107,6 @@ check('jeton SSO jti uniques', Abmail::ssoToken($secret, 's-s-s', 'u1', $now) !=
 check('jeton SSO sans « = » ni « + / »', (bool)preg_match('/^v1\.[A-Za-z0-9_-]+\.[0-9a-f]{64}$/', $t), true);
 
 Database::execute('DELETE FROM families WHERE id = ?', [$f1]);
-proc_terminate($proc); @unlink($log);
+proc_terminate($proc); @unlink($log); @unlink($log . '.mode');
 echo $fail ? "$fail échec(s)\n" : "OK\n";
 exit($fail ? 1 : 0);

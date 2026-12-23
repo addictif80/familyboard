@@ -174,13 +174,11 @@ class IntegrationsController extends AdminBaseController
     {
         $this->requireSuperAdmin();
         $this->json(function () {
-            // Famille volontairement inexistante : seule la réponse du serveur nous intéresse.
-            $r = \App\Core\Abmail::request('GET', '/families/test-connexion-fb');
-            if ($r['error']) return ['ok' => false, 'error' => $r['error']];
-            if (in_array($r['status'], [401, 403], true)) return ['ok' => false, 'error' => 'Jeton refusé par abmailserver (droits familyboard:read requis).'];
-            if ($r['status'] === 404) return ['ok' => true, 'note' => 'Serveur joignable, jeton accepté. (Si les créations échouent : vérifier que « Intégration FamilyBoard » est activée dans la console d\'abmailserver.)'];
-            if ($r['status'] === 200) return ['ok' => true];
-            return ['ok' => false, 'error' => 'Réponse inattendue (HTTP ' . $r['status'] . ').'];
+            $r = \App\Core\Abmail::ping();
+            if (!$r['ok']) return ['ok' => false, 'error' => $r['error']];
+            $note = '';
+            foreach ($r['details'] as $k => $v) $note .= ($note ? ' · ' : '') . $k . ' : ' . $v;
+            return ['ok' => true, 'note' => $note];
         });
     }
 
