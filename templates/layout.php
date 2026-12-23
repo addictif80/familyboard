@@ -367,7 +367,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
                     <?php endif; ?>
                 </button>
 
-                <button class="btn-icon" onclick="toggleNotifications()" title="Notifications">
+                <button class="btn-icon" id="notif-bell" onclick="toggleNotifications()" title="Notifications" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false">
                     🔔
                     <?php if ($unreadCount > 0): ?>
                         <span class="badge-dot" id="notif-badge"><?= $unreadCount ?></span>
@@ -377,12 +377,20 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
         </header>
 
         <!-- Notifications panel -->
-        <div class="notifications-panel" id="notifications-panel" style="display:none">
+        <div class="notifications-panel" id="notifications-panel" role="dialog" aria-label="Notifications" style="display:none">
             <div class="notif-header">
                 <span>Notifications</span>
                 <button onclick="markAllRead()" class="btn-text">Tout lire</button>
             </div>
+            <div class="notif-tabs" role="tablist">
+                <button type="button" role="tab" class="notif-tab" data-filter="unread" aria-selected="true" onclick="setNotifFilter('unread')">Non lues <span class="notif-tab-count" id="notif-tab-count"></span></button>
+                <button type="button" role="tab" class="notif-tab" data-filter="all" aria-selected="false" onclick="setNotifFilter('all')">Toutes</button>
+            </div>
             <div id="notif-list"></div>
+            <div class="notif-footer">
+                <a href="<?= BASE_URL ?>/notifications">Voir tout →</a>
+                <a href="<?= BASE_URL ?>/settings/notifications">⚙️ Préférences</a>
+            </div>
         </div>
 
         <!-- Prévisualisation lecture seule d'une notification — voir readNotif() dans app.js.
@@ -514,6 +522,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
 </div>
 
 <script>
+window.NOTIF_TYPES = <?= json_encode(\App\Core\NotificationTypes::TYPES, JSON_UNESCAPED_UNICODE) ?>;
 const BASE_URL = <?= json_encode(BASE_URL) ?>;
 const APP_TIMEZONE = <?= json_encode(defined('APP_TIMEZONE') ? APP_TIMEZONE : 'Europe/Paris') ?>;
 const APP_VERSION = <?= json_encode((string)APP_VERSION) ?>;

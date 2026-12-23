@@ -105,6 +105,12 @@ class DashboardController extends \App\Controllers\BaseController
             $widgetData[$w['slug']] = $this->fetchWidgetData($w['slug'], $familyId, $user);
         }
 
+        try {
+            $todayAgenda = \App\Core\TodayAgenda::forUser($user, $disabledModules);
+        } catch (\Throwable $e) {
+            error_log('TodayAgenda: ' . $e->getMessage());
+            $todayAgenda = ['items' => [], 'total' => 0, 'overdue' => 0];
+        }
         $headerStats  = $this->computeHeaderStats($familyId, (int)$user['id'], $disabledModules);
         $timelineDays = $this->computeTimeline($familyId);
         $familyMembers = User::getByFamily($familyId);

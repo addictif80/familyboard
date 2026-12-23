@@ -695,9 +695,16 @@ let notifOpen = false;
 function toggleNotifications() {
     const panel = document.getElementById('notifications-panel');
     notifOpen = !notifOpen;
-    panel.style.display = notifOpen ? 'block' : 'none';
+    panel.style.display = notifOpen ? 'flex' : 'none';
+    document.getElementById('notif-bell')?.setAttribute('aria-expanded', notifOpen ? 'true' : 'false');
     if (notifOpen) loadNotifications();
 }
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && notifOpen && !document.querySelector('.nav-search-overlay, .kbd-help-overlay')) {
+        toggleNotifications();
+        document.getElementById('notif-bell')?.focus();
+    }
+});
 
 // Badge natif sur l'icône de l'app (Badging API) — non supporté partout (Firefox, Safari en
 // dehors d'iOS 16.4+...), toujours vérifié avant usage ; échec silencieux sinon (confort en
@@ -712,64 +719,113 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('notifications-panel')) loadNotifications();
 });
 
-// Un type par origine de notification, pour que l'utilisateur distingue au premier coup d'œil
-// une annonce système (tous utilisateurs), une annonce de son admin famille, et les
-// notifications automatiques de chaque module (icône + couleur + libellé de niveau).
-const NOTIF_TYPES = {
-    system:       { icon: '🛡️', color: '#8E44AD', level: 'Annonce système' },
-    family_admin: { icon: '📣', color: '#E67E22', level: 'Admin famille' },
-    calendar:     { icon: '📅', color: '#2E86DE', level: 'Calendrier' },
-    task:         { icon: '✅', color: '#27AE60', level: 'Tâches' },
-    wall:         { icon: '📝', color: '#D6336C', level: 'Mur familial' },
-    chat:         { icon: '💬', color: '#16A2A2', level: 'Chat' },
-    custody:      { icon: '👨‍👧', color: '#4A5FC1', level: 'Garde partagée' },
-    comm_log:     { icon: '📓', color: '#4A5FC1', level: 'Journal parental' },
-    location:     { icon: '📍', color: '#E74C3C', level: 'Position' },
-    documents:    { icon: '📄', color: '#7F8C8D', level: 'Documents' },
-    projects:     { icon: '🗂️', color: '#8E44AD', level: 'Projets' },
-    warranties:   { icon: '🧾', color: '#A0692B', level: 'Garanties' },
-    addition:     { icon: '💶', color: '#27AE60', level: 'Additions' },
-};
+// Un type par origine de notification (icône + couleur + libellé de niveau) : défini côté serveur dans
+// App\Core\NotificationTypes et injecté par layout.php (window.NOTIF_TYPES) ; un type inconnu prend l'aspect par défaut.
+const NOTIF_TYPES = window.NOTIF_TYPES || {};
 const NOTIF_TYPE_DEFAULT = { icon: '🔔', color: 'var(--accent)', level: null };
 
+// ---- Centre de notifications : rendu et actions partagés par le panneau de la cloche et la page /notifications ----
+function notifDayKey(date) { return date.toLocaleDateString('fr-CA', { timeZone: APP_TIMEZONE }); }
+function notifParseUtc(datetime) {
+    const iso = String(datetime).replace(' ', 'T');
+    return new Date(/[Z+]|-\d{2}:\d{2}$/.test(iso) ? iso : iso + 'Z');
+}
+function notifDayLabel(datetime) {
+    const d = notifParseUtc(datetime);
+    const key = notifDayKey(d);
+    const now = new Date();
+    if (key === notifDayKey(now)) return "Aujourd'hui";
+    if (key === notifDayKey(new Date(now.getTime() - 86400000))) return 'Hier';
+    const label = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: APP_TIMEZONE });
+    return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/** HTML d'une liste de notifications, regroupée par jour. $lastHeader : en-tête déjà affiché au bas de la liste (page suivante). */
+function notifItemsHtml(items, lastHeader) {
+    let last = lastHeader || null, html = '';
+    items.forEach(n => {
+        const day = notifDayLabel(n.created_at);
+        if (day !== last) { html += `<div class="notif-day">${escapeHtml(day)}</div>`; last = day; }
+        const t = NOTIF_TYPES[n.type] || NOTIF_TYPE_DEFAULT;
+        const read = !!Number(n.is_read);
+        html += `
+        <div class="notif-item ${read ? 'notif-read' : 'notif-unread'}" data-notif-id="${n.id}" data-notif-link="${escapeHtml(n.link || '#')}" data-read="${read ? 1 : 0}" style="--notif-color:${t.color}">
+            <button type="button" class="notif-open">
+                <span class="notif-title"><span class="notif-icon" aria-hidden="true">${t.icon}</span>${escapeHtml(n.title)}</span>
+                ${t.level ? `<span class="notif-level">${escapeHtml(t.level)}</span>` : ''}
+                <span class="notif-msg">${escapeHtml(n.message)}</span>
+                <span class="notif-time">${formatTime(n.created_at)}</span>
+            </button>
+            <span class="notif-actions">
+                <button type="button" class="notif-act" data-act="toggle" title="${read ? 'Marquer comme non lue' : 'Marquer comme lue'}" aria-label="${read ? 'Marquer comme non lue' : 'Marquer comme lue'}">${read ? '●' : '✓'}</button>
+                <button type="button" class="notif-act" data-act="delete" title="Supprimer" aria-label="Supprimer cette notification">✕</button>
+            </span>
+        </div>`;
+    });
+    return html;
+}
+
+function notifUpdateBadge(unread) {
+    updateAppBadge(unread || 0);
+    let badge = document.getElementById('notif-badge');
+    if (!unread) { badge?.remove(); return; }
+    if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'badge-dot';
+        badge.id = 'notif-badge';
+        document.getElementById('notif-bell')?.appendChild(badge);
+    }
+    badge.textContent = unread;
+}
+
+/** Actions d'une liste de notifications (délégation) : ouvrir, lue / non lue, supprimer. $reload : recharge la liste après un changement. */
+function notifBind(container, reload) {
+    if (!container || container.dataset.notifBound) return;
+    container.dataset.notifBound = '1';
+    container.addEventListener('click', async e => {
+        const item = e.target.closest('.notif-item');
+        if (!item) return;
+        const id = item.dataset.notifId;
+        const act = e.target.closest('.notif-act');
+        if (act) {
+            e.stopPropagation();
+            if (act.dataset.act === 'delete') await apiFetch(BASE_URL + '/api/notifications/' + id + '/delete', { method: 'POST' });
+            else await apiFetch(BASE_URL + '/api/notifications/' + id + (item.dataset.read === '1' ? '/unread' : '/read'), { method: 'POST' });
+            reload();
+            return;
+        }
+        if (e.target.closest('.notif-open')) readNotif(id, item.dataset.notifLink);
+    });
+}
+
+let notifFilter = 'unread';
+function setNotifFilter(filter) {
+    notifFilter = filter;
+    document.querySelectorAll('#notifications-panel .notif-tab').forEach(b => b.setAttribute('aria-selected', b.dataset.filter === filter ? 'true' : 'false'));
+    loadNotifications();
+}
+
 function loadNotifications() {
-    fetch(BASE_URL + '/api/notifications')
+    const list = document.getElementById('notif-list');
+    if (!list) return Promise.resolve();
+    notifBind(list, loadNotifications);
+    return fetch(BASE_URL + '/api/notifications?filter=' + notifFilter + '&limit=15')
         .then(r => r.json())
         .then(data => {
-            const list = document.getElementById('notif-list');
-            const badge = document.getElementById('notif-badge');
-            if (badge) badge.textContent = data.unread || '';
-            if (!data.unread) document.getElementById('notif-badge')?.remove();
-            updateAppBadge(data.unread || 0);
-
-            // Only show unread notifications — once read (or after "Tout lire"),
-            // they disappear from the panel. They stay marked read in the DB.
-            const unread = data.notifications.filter(n => !n.is_read);
-
-            if (!unread.length) {
-                list.innerHTML = '<p style="padding:.75rem 1rem;color:var(--text-muted);font-size:.8rem">Aucune notification.</p>';
+            notifUpdateBadge(data.unread || 0);
+            const count = document.getElementById('notif-tab-count');
+            if (count) count.textContent = data.unread || '';
+            if (!data.notifications.length) {
+                list.innerHTML = `<p class="notif-empty">${notifFilter === 'unread' ? 'Aucune notification non lue. 🎉' : 'Aucune notification.'}</p>`;
                 return;
             }
-            list.innerHTML = unread.map(n => {
-                const t = NOTIF_TYPES[n.type] || NOTIF_TYPE_DEFAULT;
-                return `
-                <div class="notif-item notif-unread" data-notif-id="${n.id}" data-notif-link="${escapeHtml(n.link || '#')}" style="--notif-color:${t.color}">
-                    <div class="notif-title"><span class="notif-icon">${t.icon}</span>${escapeHtml(n.title)}</div>
-                    ${t.level ? `<div class="notif-level">${escapeHtml(t.level)}</div>` : ''}
-                    <div class="notif-msg">${escapeHtml(n.message)}</div>
-                    <div class="notif-time">${formatTime(n.created_at)}</div>
-                </div>
-            `;
-            }).join('');
-            list.querySelectorAll('.notif-item').forEach(el => {
-                el.addEventListener('click', () => readNotif(el.dataset.notifId, el.dataset.notifLink));
-            });
+            list.innerHTML = notifItemsHtml(data.notifications);
         });
 }
 
 async function readNotif(id, link) {
-    apiFetch(BASE_URL + '/api/notifications/' + id + '/read', { method: 'POST' }).then(() => loadNotifications());
-    toggleNotifications();
+    apiFetch(BASE_URL + '/api/notifications/' + id + '/read', { method: 'POST' }).then(() => (window.notifPageReload || loadNotifications)());
+    if (notifOpen) toggleNotifications();
     openNotifPreview(id, link);
 }
 
@@ -955,20 +1011,7 @@ async function checkPwaOnboardingBanner() {
 }
 checkPwaOnboardingBanner();
 
-// Add notification styles
-const style = document.createElement('style');
-style.textContent = `
-.notif-item { padding: .75rem 1rem; cursor: pointer; border-bottom: 1px solid var(--border); font-size: .8rem; border-left: 3px solid transparent; transition: background .15s; }
-.notif-item:hover { background: var(--bg); }
-.notif-unread { background: color-mix(in srgb, var(--notif-color, var(--accent)) 8%, var(--card-bg)); border-left-color: var(--notif-color, var(--accent)); }
-.notif-title { font-weight: 600; margin-bottom: .15rem; display: flex; align-items: center; gap: .4rem; }
-.notif-icon { flex-shrink: 0; }
-.notif-unread .notif-title::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--notif-color, var(--accent)); flex-shrink: 0; margin-left: auto; }
-.notif-level { color: var(--notif-color, var(--accent)); font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .25rem; }
-.notif-msg { color: var(--text-muted); }
-.notif-time { color: var(--text-muted); font-size: .7rem; margin-top: .2rem; }
-`;
-document.head.appendChild(style);
+// Les styles des notifications vivent dans public/css/app.css (section « Centre de notifications »).
 
 // Close notifications on outside click
 document.addEventListener('click', function(e) {
@@ -976,6 +1019,7 @@ document.addEventListener('click', function(e) {
     if (panel && notifOpen && !panel.contains(e.target) && !e.target.closest('.btn-icon')) {
         notifOpen = false;
         panel.style.display = 'none';
+        document.getElementById('notif-bell')?.setAttribute('aria-expanded', 'false');
     }
     const userMenu = document.getElementById('user-menu');
     if (userMenu && userMenuOpen && !userMenu.contains(e.target)) {

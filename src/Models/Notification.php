@@ -38,6 +38,50 @@ class Notification
         );
     }
 
+    /**
+     * Une page de notifications pour le centre de notifications (plus récentes d'abord).
+     * $filter : 'unread' | 'all' ; $type : un type précis ou null ; $beforeId : curseur (id de la dernière reçue).
+     * @return array{items: array, has_more: bool}
+     */
+    public static function getPage(int $userId, string $filter = 'all', ?string $type = null, ?int $beforeId = null, int $limit = 20): array
+    {
+        $limit = max(1, min(50, $limit));
+        $sql = 'SELECT * FROM notifications WHERE user_id = ?';
+        $args = [$userId];
+        if ($filter === 'unread') $sql .= ' AND is_read = 0';
+        if ($type !== null && $type !== '') { $sql .= ' AND type = ?'; $args[] = $type; }
+        if ($beforeId !== null && $beforeId > 0) { $sql .= ' AND id < ?'; $args[] = $beforeId; }
+        $sql .= ' ORDER BY id DESC LIMIT ' . ($limit + 1);
+        $rows = Database::fetchAll($sql, $args);
+        $hasMore = count($rows) > $limit;
+        return ['items' => array_slice($rows, 0, $limit), 'has_more' => $hasMore];
+    }
+
+    /** Types présents dans les notifications de l'utilisateur, avec le nombre de non lues : alimente les filtres. */
+    public static function typeCounts(int $userId): array
+    {
+        return Database::fetchAll(
+            'SELECT type, COUNT(*) AS total, SUM(is_read = 0) AS unread FROM notifications WHERE user_id = ? GROUP BY type ORDER BY total DESC',
+            [$userId]
+        );
+    }
+
+    public static function markUnread(int $id, int $userId): void
+    {
+        Database::execute('UPDATE notifications SET is_read = 0 WHERE id = ? AND user_id = ?', [$id, $userId]);
+    }
+
+    public static function delete(int $id, int $userId): void
+    {
+        Database::execute('DELETE FROM notifications WHERE id = ? AND user_id = ?', [$id, $userId]);
+    }
+
+    /** Efface les notifications déjà lues (les non lues sont conservées). */
+    public static function deleteRead(int $userId): int
+    {
+        return Database::execute('DELETE FROM notifications WHERE user_id = ? AND is_read = 1', [$userId]);
+    }
+
     public static function markRead(int $id, int $userId): void
     {
         Database::execute('UPDATE notifications SET is_read=1 WHERE id=? AND user_id=?', [$id, $userId]);

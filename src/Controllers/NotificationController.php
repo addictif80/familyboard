@@ -8,6 +8,18 @@ use App\Models\SystemNotification;
 
 class NotificationController extends BaseController
 {
+    /** Page du centre de notifications : historique complet, filtres par type et par état (voir public/js/notifications.js). */
+    public function index(array $params): void
+    {
+        $this->requireAuth();
+        $user = Session::user();
+        $types = \App\Models\Notification::typeCounts((int)$user['id']);
+        $unread = \App\Models\Notification::getUnreadCount((int)$user['id']);
+        $pageTitle = 'Notifications';
+        $extraJs = ['notifications.js'];
+        require BASE_PATH . '/templates/notifications/index.php';
+    }
+
     public function show(array $params): void
     {
         $this->requireAuth(true);

@@ -881,6 +881,10 @@ $router->get('/settings/export', [\App\Controllers\Settings\PrivacyController::c
 $router->post('/settings/delete-account', [\App\Controllers\Settings\PrivacyController::class, 'deleteAccount']);
 $router->get('/api/notifications', [\App\Controllers\Settings\NotificationsController::class, 'getNotifications']);
 $router->post('/api/notifications/:id/read', [\App\Controllers\Settings\NotificationsController::class, 'markNotificationRead']);
+$router->post('/api/notifications/:id/unread', [\App\Controllers\Settings\NotificationsController::class, 'markNotificationUnread']);
+$router->post('/api/notifications/:id/delete', [\App\Controllers\Settings\NotificationsController::class, 'deleteNotification']);
+$router->post('/api/notifications/clear-read', [\App\Controllers\Settings\NotificationsController::class, 'clearReadNotifications']);
+$router->get('/notifications', [NotificationController::class, 'index']);
 $router->post('/api/notifications/read-all', [\App\Controllers\Settings\NotificationsController::class, 'markAllNotificationsRead']);
 $router->get('/api/notifications/:id/preview', [NotificationController::class, 'preview']);
 $router->post('/settings/notify', [\App\Controllers\Settings\MembersController::class, 'sendNotification']);

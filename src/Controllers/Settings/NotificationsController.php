@@ -18,14 +18,54 @@ use App\Models\FamilyTimer;
 
 class NotificationsController extends SettingsBaseController
 {
+    /**
+     * GET /api/notifications?filter=unread|all&type=&before=<id>&limit=20 — centre de notifications (cloche et page).
+     * Sans paramètre : les 20 dernières (comportement historique), avec le compteur de non lues.
+     */
     public function getNotifications(array $params): void
     {
         $this->requireAuth();
         $this->json(function () {
             $user = Session::user();
-            $notifications = Notification::getByUser($user['id'], 20);
-            $unread = Notification::getUnreadCount($user['id']);
-            return ['notifications' => $notifications, 'unread' => $unread];
+            $uid = (int)$user['id'];
+            $filter = ($_GET['filter'] ?? 'all') === 'unread' ? 'unread' : 'all';
+            $type = isset($_GET['type']) ? preg_replace('/[^a-z_]/', '', (string)$_GET['type']) : null;
+            $before = isset($_GET['before']) ? (int)$_GET['before'] : null;
+            $page = Notification::getPage($uid, $filter, $type ?: null, $before, (int)($_GET['limit'] ?? 20));
+            $out = [
+                'notifications' => $page['items'],
+                'has_more'      => $page['has_more'],
+                'unread'        => Notification::getUnreadCount($uid),
+            ];
+            if (!empty($_GET['with_types'])) $out['types'] = Notification::typeCounts($uid);
+            return $out;
+        });
+    }
+
+    public function markNotificationUnread(array $params): void
+    {
+        $this->requireAuth();
+        $this->json(function () use ($params) {
+            Notification::markUnread((int)$params['id'], (int)Session::user()['id']);
+            return ['success' => true];
+        });
+    }
+
+    public function deleteNotification(array $params): void
+    {
+        $this->requireAuth();
+        $this->json(function () use ($params) {
+            Notification::delete((int)$params['id'], (int)Session::user()['id']);
+            return ['success' => true];
+        });
+    }
+
+    /** Efface toutes les notifications déjà lues ; les non lues restent. */
+    public function clearReadNotifications(array $params): void
+    {
+        $this->requireAuth();
+        $this->json(function () {
+            return ['success' => true, 'deleted' => Notification::deleteRead((int)Session::user()['id'])];
         });
     }
 
