@@ -5,11 +5,11 @@ use App\Core\Database;
 
 class AuthToken
 {
-    public static function create(int $userId, string $selector, string $validatorHash, string $expiresAt): void
+    public static function create(int $userId, string $selector, string $validatorHash, string $expiresAt, ?string $deviceId = null): void
     {
         Database::execute(
-            'INSERT INTO auth_tokens (user_id, selector, validator_hash, expires_at) VALUES (?,?,?,?)',
-            [$userId, $selector, $validatorHash, $expiresAt]
+            'INSERT INTO auth_tokens (user_id, selector, validator_hash, expires_at, device_id) VALUES (?,?,?,?,?)',
+            [$userId, $selector, $validatorHash, $expiresAt, $deviceId]
         );
     }
 

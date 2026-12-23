@@ -16,23 +16,23 @@ ob_start();
         </div>
         <div class="calendar-actions">
             <?php if (!empty($custodySchedules)): ?>
-            <label class="member-filter" style="--color:#E67E22">
+            <label class="member-filter" data-tone="orange">
                 <input type="checkbox" id="custody-toggle" onchange="loadEvents()">
                 👶 Garde alternée
             </label>
             <?php endif; ?>
             <?php if (!empty($hasProjects)): ?>
-            <label class="member-filter" style="--color:#27AE60">
+            <label class="member-filter" data-tone="green">
                 <input type="checkbox" id="projects-toggle" onchange="loadEvents()">
                 📋 Projets
             </label>
             <?php endif; ?>
-            <label class="member-filter" style="--color:#0EA5E9">
+            <label class="member-filter" data-tone="blue">
                 <input type="checkbox" id="vacations-toggle" checked onchange="loadEvents()">
                 🏖 Congés
             </label>
             <?php if (!empty($schoolZone)): ?>
-            <label class="member-filter" style="--color:#7C3AED">
+            <label class="member-filter" data-tone="violet">
                 <input type="checkbox" id="school-toggle" checked onchange="loadEvents()">
                 🎓 Vacances scolaires
             </label>
@@ -43,7 +43,7 @@ ob_start();
             <button class="btn btn-secondary btn-sm" onclick="openCalDAVModal()">
                 🔗 CalDAV
             </button>
-            <button class="btn btn-primary btn-sm" onclick="openEventModal()">
+            <button class="btn btn-primary btn-sm" data-quick-add onclick="openEventModal()">
                 + Événement
             </button>
         </div>
@@ -53,7 +53,7 @@ ob_start();
     <div id="cal-mobile-agenda" class="cal-agenda" style="display:none"></div>
 
     <?php if (!empty($caldavSources)): ?>
-    <div class="caldav-list card" style="margin-top:1rem">
+    <div class="caldav-list card u-mt-lg">
         <h4>Calendriers CalDAV</h4>
         <?php foreach ($caldavSources as $source): ?>
             <div class="caldav-item">
@@ -72,15 +72,9 @@ ob_start();
 </div>
 
 <!-- Event Modal -->
-<div class="modal-overlay" id="event-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="event-modal-title">Nouvel événement</h3>
-            <button onclick="closeModal('event-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('event-modal', 'Nouvel événement'); ?>
             <input type="hidden" id="event-id">
-            <div id="event-share-status" style="display:none;margin-bottom:.75rem;font-size:.85rem"></div>
+            <div id="event-share-status" class="share-status" style="display:none"></div>
             <div class="form-group">
                 <label>Titre *</label>
                 <input type="text" id="event-title" required placeholder="Anniversaire, réunion…">
@@ -126,7 +120,7 @@ ob_start();
                     <input type="checkbox" id="event-custody-toggle" onchange="document.getElementById('event-custody-select-wrap').style.display = this.checked ? '' : 'none'">
                     Garde alternée
                 </label>
-                <div id="event-custody-select-wrap" style="display:none;margin-top:.4rem">
+                <div id="event-custody-select-wrap" class="u-mt-sm" style="display:none">
                     <?php foreach ($custodySchedules as $cs): ?>
                         <label class="radio-option">
                             <input type="checkbox" class="event-custody-child-cb" value="<?= (int)$cs['id'] ?>">
@@ -143,13 +137,13 @@ ob_start();
                     <input type="checkbox" id="event-employment-toggle" onchange="document.getElementById('event-employment-select-wrap').style.display = this.checked ? '' : 'none'">
                     Congé / absence salarié
                 </label>
-                <div id="event-employment-select-wrap" style="display:none;margin-top:.4rem">
+                <div id="event-employment-select-wrap" class="u-mt-sm" style="display:none">
                     <select id="event-employment-profile">
                         <?php foreach ($employmentProfiles as $ep): ?>
                             <option value="<?= (int)$ep['id'] ?>"><?= htmlspecialchars($ep['user_name']) ?><?= $ep['employer_name'] ? ' — ' . htmlspecialchars($ep['employer_name']) : '' ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <select id="event-employment-leave-type" style="margin-top:.4rem">
+                    <select id="event-employment-leave-type" class="u-mt-sm">
                         <option value="paid_leave">Congé payé</option>
                         <option value="rtt">RTT</option>
                         <option value="unpaid">Absence non payée</option>
@@ -164,7 +158,7 @@ ob_start();
                     <input type="checkbox" id="event-share-toggle" onchange="document.getElementById('event-share-select-wrap').style.display = this.checked ? '' : 'none'">
                     Inviter une famille amie
                 </label>
-                <div id="event-share-select-wrap" style="display:none;margin-top:.4rem">
+                <div id="event-share-select-wrap" class="u-mt-sm" style="display:none">
                     <?php foreach ($friendFamilies as $ff): ?>
                         <label class="radio-option">
                             <input type="checkbox" class="event-share-family-cb" value="<?= (int)$ff['family_id'] ?>">
@@ -198,40 +192,22 @@ ob_start();
                     </div>
                 </div>
             </details>
-        </div>
-        <div class="modal-footer">
+<?php \App\Core\Ui::modalFooter(); ?>
             <button class="btn btn-secondary" onclick="closeModal('event-modal')">Annuler</button>
             <button class="btn btn-danger" id="event-delete-btn" style="display:none" onclick="deleteEvent()">Supprimer</button>
             <button class="btn btn-primary" onclick="saveEvent()">Enregistrer</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- Day details Modal — liste tous les événements d'une journée (desktop) -->
-<div class="modal-overlay" id="day-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="day-modal-title">Journée</h3>
-            <button onclick="closeModal('day-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('day-modal', 'Journée'); ?>
             <div id="day-modal-list" class="cal-day-list"></div>
-        </div>
-        <div class="modal-footer">
+<?php \App\Core\Ui::modalFooter(); ?>
             <button class="btn btn-secondary" onclick="closeModal('day-modal')">Fermer</button>
             <button class="btn btn-primary" id="day-modal-add">+ Ajouter un événement</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- CalDAV Modal -->
-<div class="modal-overlay" id="caldav-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Ajouter un calendrier CalDAV</h3>
-            <button onclick="closeModal('caldav-modal')">✕</button>
-        </div>
-        <div class="modal-body">
+<?php \App\Core\Ui::modalStart('caldav-modal', 'Ajouter un calendrier CalDAV'); ?>
             <div class="form-group">
                 <label>Nom</label>
                 <input type="text" id="caldav-name" placeholder="Mon calendrier Google">
@@ -254,13 +230,10 @@ ob_start();
                 <label>Couleur</label>
                 <input type="color" id="caldav-color" value="#4A90D9">
             </div>
-        </div>
-        <div class="modal-footer">
+<?php \App\Core\Ui::modalFooter(); ?>
             <button class="btn btn-secondary" onclick="closeModal('caldav-modal')">Annuler</button>
             <button class="btn btn-primary" onclick="addCalDAV()">Ajouter et synchroniser</button>
-        </div>
-    </div>
-</div>
+<?php \App\Core\Ui::modalEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

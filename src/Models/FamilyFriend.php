@@ -47,7 +47,7 @@ class FamilyFriend
             (int)$target['id'], 0, 'family_friend',
             'Demande de mise en relation',
             'Une famille souhaite devenir famille amie avec vous.',
-            BASE_URL . '/settings#friends'
+            BASE_URL . '/settings/partage#friends'
         );
 
         return ['success' => true, 'id' => $id];
@@ -122,7 +122,7 @@ class FamilyFriend
             (int)$row['requester_family_id'], 0, 'family_friend',
             'Demande acceptée',
             'Votre demande de mise en relation a été acceptée.',
-            BASE_URL . '/settings#friends'
+            BASE_URL . '/settings/partage#friends'
         );
         // Ouvre la visibilité croisée Nextcloud (recherche de personnes, Talk, calendrier...)
         // entre les deux familles désormais amies — voir NextcloudVisibilityService.

@@ -10,7 +10,7 @@ use App\Models\StorageSettings;
  *
  * Le calendrier dédié ("familyboard") est créé et possédé par le membre lui-même, avec son
  * propre mot de passe d'application (voir users.nextcloud_app_password /
- * SettingsController::connectNextcloudStorage) — jamais par le compte admin partagé : il
+ * Settings\StorageController::connectNextcloudStorage) — jamais par le compte admin partagé : il
  * apparaît directement dans son espace personnel, sans aucun partage à mettre en place.
  */
 class NextcloudCalDavClient

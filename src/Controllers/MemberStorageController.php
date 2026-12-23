@@ -12,7 +12,7 @@ use App\Models\User;
 
 /**
  * Consultation + achat de stockage additionnel, côté membre ("Mon stockage", perso) et côté
- * admin de famille ("Stockage familial") — voir templates/settings/index.php, onglet Stockage.
+ * admin de famille ("Stockage familial") — voir templates/settings/pages/stockage.php.
  * Même pattern Stripe que SubscriptionController (abonnement familial de base) : le palier
  * n'est jamais activé avant confirmation du paiement par le webhook (voir
  * SubscriptionController::webhook, qui dispatche désormais aussi vers ce domaine).
@@ -34,7 +34,7 @@ class MemberStorageController extends BaseController
         $user = Session::user();
         if (!Majority::isAdult($user['birthday'] ?? null)) {
             Session::flash('error', "Vous devez être majeur (date de naissance confirmée) pour acheter du stockage directement — demandez à un adulte de votre famille d'approuver un palier pour vous.");
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         $this->startStripeCheckout(
@@ -57,17 +57,17 @@ class MemberStorageController extends BaseController
         $product = StorageProduct::findById($productId);
         if (!$product || $product['scope'] !== 'member' || !$product['active']) {
             Session::flash('error', 'Palier invalide.');
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         if (StorageRequest::countRecentForBeneficiary((int)$user['id'], 24) >= self::RATE_LIMIT_PER_24H) {
             Session::flash('error', 'Trop de demandes récentes — réessayez plus tard.');
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         StorageRequest::create((int)$user['id'], $productId);
         Session::flash('success', 'Demande envoyée — un adulte de votre famille doit l\'approuver et la régler.');
-        $this->redirect('/settings#tab-stockage');
+        $this->redirect('/settings/stockage');
     }
 
     /** Un adulte approuve la demande d'un mineur de sa famille ET devient le payeur dans la
@@ -79,19 +79,19 @@ class MemberStorageController extends BaseController
         $user = Session::user();
         if (!Majority::isAdult($user['birthday'] ?? null)) {
             Session::flash('error', 'Seul un adulte peut approuver et régler une demande de stockage.');
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         $requestId = (int)$params['id'];
         $request = StorageRequest::findById($requestId);
         if (!$request || $request['status'] !== 'pending') {
             Session::flash('error', 'Demande introuvable ou déjà traitée.');
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
         $beneficiary = User::findById((int)$request['beneficiary_id']);
         if (!$beneficiary || (int)$beneficiary['family_id'] !== (int)$user['family_id']) {
             Session::flash('error', 'Demande introuvable.');
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         $this->startStripeCheckout(
@@ -109,7 +109,7 @@ class MemberStorageController extends BaseController
         $user = Session::user();
         if (!Majority::isAdult($user['birthday'] ?? null)) {
             Session::flash('error', 'Seul un adulte peut refuser une demande de stockage.');
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         $requestId = (int)$params['id'];
@@ -120,7 +120,7 @@ class MemberStorageController extends BaseController
                 StorageRequest::markRejected($requestId, (int)$user['id']);
             }
         }
-        $this->redirect('/settings#tab-stockage');
+        $this->redirect('/settings/stockage');
     }
 
     // ── Achat familial (admin de famille) ────────────────────────────
@@ -131,14 +131,14 @@ class MemberStorageController extends BaseController
         $user = Session::user();
         if ($user['role'] !== 'admin') {
             Session::flash('error', "Seul l'administrateur de la famille peut gérer le stockage familial.");
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         $productId = (int)($_POST['product_id'] ?? 0);
         $product = StorageProduct::findById($productId);
         if (!$product || $product['scope'] !== 'family' || !$product['active']) {
             Session::flash('error', 'Palier invalide.');
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         $this->startStripeCheckout($productId, 'storage_family', (int)$user['family_id'], (int)$user['id'], null);
@@ -154,17 +154,17 @@ class MemberStorageController extends BaseController
         $stripe = StripeGateway::client();
         if (!$stripe || !$fresh['stripe_customer_id']) {
             Session::flash('error', 'Aucun abonnement de stockage Stripe actif.');
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         try {
             $portalSession = $stripe->billingPortal->sessions->create([
                 'customer' => $fresh['stripe_customer_id'],
-                'return_url' => BASE_URL . '/settings#tab-stockage',
+                'return_url' => BASE_URL . '/settings/stockage',
             ]);
         } catch (\Throwable $e) {
             Session::flash('error', "Impossible de contacter Stripe pour le moment.");
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         header('Location: ' . $portalSession->url);
@@ -184,13 +184,13 @@ class MemberStorageController extends BaseController
         $product = StorageProduct::findById($productId);
         if (!$product || !$product['active'] || !$product['stripe_price_id_monthly']) {
             Session::flash('error', "Ce palier n'est pas encore relié à Stripe (configuration admin incomplète).");
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         $stripe = StripeGateway::client();
         if (!$stripe) {
             Session::flash('error', 'La facturation n\'est pas encore configurée.');
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         $payer = User::findById($payerId);
@@ -222,13 +222,13 @@ class MemberStorageController extends BaseController
                 'customer' => $customerId,
                 'line_items' => [['price' => $product['stripe_price_id_monthly'], 'quantity' => 1]],
                 'subscription_data' => ['metadata' => $metadata],
-                'success_url' => BASE_URL . '/settings?storage_success=1#tab-stockage',
-                'cancel_url' => BASE_URL . '/settings?storage_canceled=1#tab-stockage',
+                'success_url' => BASE_URL . '/settings/stockage?storage_success=1',
+                'cancel_url' => BASE_URL . '/settings/stockage?storage_canceled=1',
                 'metadata' => $metadata,
             ]);
         } catch (\Throwable $e) {
             Session::flash('error', "Impossible de contacter Stripe pour le moment.");
-            $this->redirect('/settings#tab-stockage');
+            $this->redirect('/settings/stockage');
         }
 
         header('Location: ' . $session->url);

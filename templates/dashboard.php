@@ -36,6 +36,37 @@ ob_start();
     <?php $placement = 'dashboard'; require BASE_PATH . '/templates/partials/abhd_spotlight.php'; ?>
 </div>
 
+<!-- À faire aujourd'hui : ce qui demande une action de l'utilisateur (retards compris), tous modules confondus -->
+<section class="today-card" id="today-card" aria-labelledby="today-title">
+    <div class="today-head">
+        <h2 id="today-title">À faire aujourd'hui <span class="today-count" id="today-count"><?= (int)$todayAgenda['total'] ?></span></h2>
+        <?php if ($todayAgenda['overdue'] > 0): ?><span class="today-late"><?= (int)$todayAgenda['overdue'] ?> en retard</span><?php endif; ?>
+    </div>
+    <?php if (!$todayAgenda['items']): ?>
+        <p class="today-empty">🎉 Rien d'urgent aujourd'hui. Profitez-en !</p>
+    <?php else: ?>
+    <ul class="today-list">
+        <?php foreach ($todayAgenda['items'] as $_t): ?>
+        <li class="today-item today-<?= htmlspecialchars($_t['urgency']) ?>" <?= isset($_t['task_id']) ? 'data-task-id="' . (int)$_t['task_id'] . '"' : '' ?>>
+            <?php if (isset($_t['task_id'])): ?>
+            <input type="checkbox" class="today-check" aria-label="Terminer : <?= htmlspecialchars($_t['title']) ?>" onchange="completeTodayTask(this)">
+            <?php else: ?>
+            <span class="today-icon" aria-hidden="true"><?= $_t['icon'] ?></span>
+            <?php endif; ?>
+            <a class="today-main" href="<?= BASE_URL . htmlspecialchars($_t['url']) ?>">
+                <span class="today-title"><?= htmlspecialchars($_t['title']) ?></span>
+                <?php if ($_t['detail'] !== ''): ?><span class="today-detail"><?= htmlspecialchars($_t['detail']) ?></span><?php endif; ?>
+            </a>
+            <span class="today-pill"><?= ['overdue' => 'En retard', 'today' => "Aujourd'hui", 'soon' => 'Bientôt'][$_t['urgency']] ?></span>
+        </li>
+        <?php endforeach; ?>
+    </ul>
+    <?php if ($todayAgenda['total'] > count($todayAgenda['items'])): ?>
+    <p class="today-more">+ <?= $todayAgenda['total'] - count($todayAgenda['items']) ?> autre(s) élément(s) : ouvrez les modules concernés.</p>
+    <?php endif; ?>
+    <?php endif; ?>
+</section>
+
 <!-- Chiffres clés du jour -->
 <div class="dash-stats">
     <div class="dash-stat-card">
@@ -112,7 +143,7 @@ ob_start();
             </div>
             <?php endforeach; ?>
         </div>
-        <a href="<?= BASE_URL ?>/settings#members" class="dash-chip dash-chip-light">+ Inviter un membre</a>
+        <a href="<?= BASE_URL ?>/settings/membres" class="dash-chip dash-chip-light">+ Inviter un membre</a>
     </div>
 
     <div class="dash-card">

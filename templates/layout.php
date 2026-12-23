@@ -8,6 +8,10 @@
     <script>
     (function () {
         try {
+            // Thème du compte (Paramètres › Apparence) : s'il est explicite, il suit l'utilisateur d'un appareil à l'autre ;
+            // « auto » = choix local du navigateur, sinon préférence du système.
+            var account = <?= json_encode(\App\Core\Session::isLoggedIn() ? (\App\Core\Session::user()['theme'] ?? 'auto') : 'auto') ?>;
+            if (account === 'light' || account === 'dark') localStorage.setItem('fb-theme', account);
             var stored = localStorage.getItem('fb-theme');
             var theme = stored || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
             document.documentElement.setAttribute('data-theme', theme);
@@ -70,7 +74,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
-<body>
+<body<?= \App\Core\Session::isLoggedIn() ? ' data-auth="1"' : '' ?>>
 
 <?php
 // Splash animé dans l'app (Lot PWA, Phase A artefact "Splash" figé) : reprend exactement le
@@ -128,7 +132,7 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
     if (!empty($_tfaStatus['enforced']) && empty($_tfaStatus['blocked'])): ?>
 <div class="impersonation-banner" style="background:#B8860B">
     🔐 La double authentification devient obligatoire dans <strong><?= (int)$_tfaStatus['days_left'] ?> jour<?= $_tfaStatus['days_left'] > 1 ? 's' : '' ?></strong>.
-    <a href="<?= BASE_URL ?>/settings" class="btn btn-sm">Activer maintenant</a>
+    <a href="<?= BASE_URL ?>/settings/securite" class="btn btn-sm">Activer maintenant</a>
 </div>
 <?php endif; endif; ?>
 
@@ -137,7 +141,7 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
     if ($_billingAlert): ?>
 <div class="impersonation-banner" style="background:<?= $_billingAlert['type'] === 'grace' ? '#B33A3A' : '#B8860B' ?>">
     <?= $_billingAlert['type'] === 'grace' ? '💳' : '⏳' ?> <?= htmlspecialchars($_billingAlert['message']) ?>
-    <a href="<?= BASE_URL ?>/settings#tab-abonnement" class="btn btn-sm">Gérer mon abonnement</a>
+    <a href="<?= BASE_URL ?>/settings/offre" class="btn btn-sm">Gérer mon abonnement</a>
 </div>
 <?php endif; endif; ?>
 
@@ -146,14 +150,14 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
     if ($_storageOverQuota): ?>
 <div class="impersonation-banner" style="background:#B8860B">
     📦 Stockage familial dépassé : <?= number_format($_storageOverQuota['used_gb'], 1, ',', ' ') ?> Go utilisés pour <?= $_storageOverQuota['quota_gb'] ?> Go autorisés — les fichiers déjà là restent accessibles, mais aucun nouvel envoi n'est possible tant que l'espace n'est pas libéré ou augmenté.
-    <a href="<?= BASE_URL ?>/settings#tab-stockage" class="btn btn-sm">Gérer le stockage</a>
+    <a href="<?= BASE_URL ?>/settings/stockage" class="btn btn-sm">Gérer le stockage</a>
 </div>
 <?php endif; endif; ?>
 
 <?php if (\App\Core\Session::isLoggedIn() && (\App\Core\Session::user()['role'] ?? null) !== 'coparent'): ?>
 <div class="impersonation-banner" id="pwa-onboarding-banner" style="background:#2E6E4A;display:none">
     <span id="pwa-onboarding-text"></span>
-    <a href="<?= BASE_URL ?>/settings#pwa-install-section" id="pwa-onboarding-link" class="btn btn-sm">Voir comment faire</a>
+    <a href="<?= BASE_URL ?>/settings/apparence#pwa-install-section" id="pwa-onboarding-link" class="btn btn-sm">Voir comment faire</a>
 </div>
 <?php endif; ?>
 </div>
@@ -215,8 +219,7 @@ $unreadAnnouncements = \App\Models\Announcement::unreadCountForUser($currentUser
 $family = \App\Models\Family::findById($currentUser['family_id']);
 $_disabledModules = \App\Models\Family::getDisabledModules($family ?? []);
 $_hasCustodyAccess = \App\Models\Custody::getSchedulesForUser($currentUser['id']);
-$_navEnabled = fn (string $module) => !in_array($module, $_disabledModules)
-    && !($currentUser['role'] === 'ado' && in_array($module, \App\Models\Family::ADO_RESTRICTED_MODULES, true));
+$_navEnabled = fn (string $module) => \App\Core\ModuleRegistry::moduleEnabled($module, $_disabledModules, $currentUser['role']);
 $_vaultwarden = \App\Models\VaultwardenSettings::get();
 $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
 ?>
@@ -242,424 +245,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
         </div>
         <p class="sidebar-search-empty" id="sidebar-search-empty" style="display:none">Aucun résultat.</p>
 
-        <ul class="nav-menu">
-            <li class="nav-item <?= $currentPath === BASE_URL . '/' || $currentPath === BASE_URL ? 'active' : '' ?>">
-                <a href="<?= BASE_URL ?>/" class="nav-link">
-                    <span class="nav-icon">🏠</span>
-                    <span class="nav-label">Tableau de bord</span>
-                </a>
-            </li>
-            <?php if ($_navEnabled('family-wall')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/family-wall') ? 'active' : '' ?>">
-                <a href="<?= BASE_URL ?>/family-wall" class="nav-link">
-                    <span class="nav-icon">📺</span>
-                    <span class="nav-label">Écran mural</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('ai_assistant') && $_ollamaConfigured): ?>
-            <li class="nav-item">
-                <button type="button" onclick="toggleAiAssistantPanel()" class="nav-link" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;font-family:inherit">
-                    <span class="nav-icon">🤖</span>
-                    <span class="nav-label">Assistant IA</span>
-                </button>
-            </li>
-            <?php endif; ?>
-
-            <?php if ($_navEnabled('wall') || $_navEnabled('chat') || $_navEnabled('calendar') || $_navEnabled('tasks') || $_navEnabled('notes') || $_navEnabled('contacts') || $_navEnabled('meals') || $_navEnabled('stock') || $_navEnabled('links')): ?>
-            <li class="nav-section-label" data-section-toggle="quotidien" role="button" tabindex="0">
-                <span>Quotidien</span><span class="nav-section-chevron">▾</span>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('wall')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/wall') && !str_contains($currentPath, '/family-wall') ? 'active' : '' ?>" data-section="quotidien">
-                <a href="<?= BASE_URL ?>/wall" class="nav-link">
-                    <span class="nav-icon">📸</span>
-                    <span class="nav-label">Mur familial</span>
-                </a>
-            </li>
-            <li class="nav-item <?= str_contains($currentPath, '/messages') ? 'active' : '' ?>" data-section="quotidien">
-                <a href="<?= BASE_URL ?>/messages" class="nav-link">
-                    <span class="nav-icon">✉️</span>
-                    <span class="nav-label">Messages privés</span>
-                    <?php $_dmUnread = \App\Models\DirectMessage::getUnreadTotal($currentUser['id']); ?>
-                    <?php if ($_dmUnread > 0): ?><span class="badge-dot"><?= $_dmUnread ?></span><?php endif; ?>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('chat')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/chat') ? 'active' : '' ?>" data-section="quotidien">
-                <a href="<?= BASE_URL ?>/chat" class="nav-link">
-                    <span class="nav-icon">💬</span>
-                    <span class="nav-label">Chat familial</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('calendar')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/calendar') ? 'active' : '' ?>" data-section="quotidien">
-                <a href="<?= BASE_URL ?>/calendar" class="nav-link">
-                    <span class="nav-icon">📅</span>
-                    <span class="nav-label">Calendrier</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('tasks')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/tasks') ? 'active' : '' ?>" data-section="quotidien">
-                <a href="<?= BASE_URL ?>/tasks" class="nav-link">
-                    <span class="nav-icon">✅</span>
-                    <span class="nav-label">Tâches & Courses</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('notes')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/notes') ? 'active' : '' ?>" data-section="quotidien">
-                <a href="<?= BASE_URL ?>/notes" class="nav-link">
-                    <span class="nav-icon">🗒️</span>
-                    <span class="nav-label">Notes</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('contacts')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/contacts') ? 'active' : '' ?>" data-section="quotidien">
-                <a href="<?= BASE_URL ?>/contacts" class="nav-link">
-                    <span class="nav-icon">📒</span>
-                    <span class="nav-label">Répertoire</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('meals')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/meals') ? 'active' : '' ?>" data-section="quotidien">
-                <a href="<?= BASE_URL ?>/meals" class="nav-link">
-                    <span class="nav-icon">🍽️</span>
-                    <span class="nav-label">Repas</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('stock')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/stock') ? 'active' : '' ?>" data-section="quotidien">
-                <a href="<?= BASE_URL ?>/stock" class="nav-link">
-                    <span class="nav-icon">🧊</span>
-                    <span class="nav-label">Stock frigo/congélo</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('links')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/links') ? 'active' : '' ?>" data-section="quotidien">
-                <a href="<?= BASE_URL ?>/links" class="nav-link">
-                    <span class="nav-icon">🔗</span>
-                    <span class="nav-label">Portail de liens</span>
-                </a>
-            </li>
-            <?php endif; ?>
-
-            <?php if ($_navEnabled('albums') || $_navEnabled('wishlist') || $_navEnabled('polls') || $_navEnabled('baby')): ?>
-            <li class="nav-section-label" data-section-toggle="souvenirs" role="button" tabindex="0">
-                <span>Souvenirs & famille</span><span class="nav-section-chevron">▾</span>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('albums')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/albums') ? 'active' : '' ?>" data-section="souvenirs">
-                <a href="<?= BASE_URL ?>/albums" class="nav-link">
-                    <span class="nav-icon">🖼️</span>
-                    <span class="nav-label">Albums photo</span>
-                </a>
-            </li>
-            <li class="nav-item <?= str_contains($currentPath, '/annual-recap') ? 'active' : '' ?>" data-section="souvenirs">
-                <a href="<?= BASE_URL ?>/annual-recap" class="nav-link">
-                    <span class="nav-icon">🎞️</span>
-                    <span class="nav-label">Récap annuel</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('wishlist')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/wishlist') ? 'active' : '' ?>" data-section="souvenirs">
-                <a href="<?= BASE_URL ?>/wishlist" class="nav-link">
-                    <span class="nav-icon">🎁</span>
-                    <span class="nav-label">Liste de cadeaux</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('polls')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/polls') ? 'active' : '' ?>" data-section="souvenirs">
-                <a href="<?= BASE_URL ?>/polls" class="nav-link">
-                    <span class="nav-icon">🗳️</span>
-                    <span class="nav-label">Sondages</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('baby')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/baby') ? 'active' : '' ?>" data-section="souvenirs">
-                <a href="<?= BASE_URL ?>/baby" class="nav-link">
-                    <span class="nav-icon">🍼</span>
-                    <span class="nav-label">Bébé</span>
-                </a>
-            </li>
-            <?php endif; ?>
-
-            <?php if ($_navEnabled('custody') || $_hasCustodyAccess || $_navEnabled('comm_log')): ?>
-            <li class="nav-section-label" data-section-toggle="garde-partagee" role="button" tabindex="0">
-                <span>Garde partagée</span><span class="nav-section-chevron">▾</span>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('custody')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/custody') ? 'active' : '' ?>" data-section="garde-partagee">
-                <a href="<?= BASE_URL ?>/custody" class="nav-link">
-                    <span class="nav-icon">👶</span>
-                    <span class="nav-label">Garde alternée</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_hasCustodyAccess): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/coparent') ? 'active' : '' ?>" data-section="garde-partagee">
-                <a href="<?= BASE_URL ?>/coparent" class="nav-link">
-                    <span class="nav-icon">🔒</span>
-                    <span class="nav-label">Garde partagée</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('comm_log')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/comm-log') ? 'active' : '' ?>" data-section="garde-partagee">
-                <a href="<?= BASE_URL ?>/comm-log" class="nav-link">
-                    <span class="nav-icon">📝</span>
-                    <span class="nav-label">Journal parental</span>
-                </a>
-            </li>
-            <?php endif; ?>
-
-            <?php if ($_navEnabled('budget') || $_navEnabled('deals') || $_navEnabled('additions') || $_navEnabled('loyalty_cards')): ?>
-            <li class="nav-section-label" data-section-toggle="finances" role="button" tabindex="0">
-                <span>Finances</span><span class="nav-section-chevron">▾</span>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('budget')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/budget') ? 'active' : '' ?>" data-section="finances">
-                <a href="<?= BASE_URL ?>/budget" class="nav-link">
-                    <span class="nav-icon">💰</span>
-                    <span class="nav-label">Budget</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('deals')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/deals') ? 'active' : '' ?>" data-section="finances">
-                <a href="<?= BASE_URL ?>/deals" class="nav-link">
-                    <span class="nav-icon">🏷️</span>
-                    <span class="nav-label">Bons plans</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('additions')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/additions') ? 'active' : '' ?>" data-section="finances">
-                <a href="<?= BASE_URL ?>/additions" class="nav-link">
-                    <span class="nav-icon">🧾</span>
-                    <span class="nav-label">Additions</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('loyalty_cards')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/loyalty-cards') ? 'active' : '' ?>" data-section="finances">
-                <a href="<?= BASE_URL ?>/loyalty-cards" class="nav-link">
-                    <span class="nav-icon">💳</span>
-                    <span class="nav-label">Cartes de fidélité</span>
-                </a>
-            </li>
-            <?php endif; ?>
-
-            <?php if ($_navEnabled('health') || $_navEnabled('medication') || $_navEnabled('emergency') || $_navEnabled('location')): ?>
-            <li class="nav-section-label" data-section-toggle="sante-securite" role="button" tabindex="0">
-                <span>Santé & sécurité</span><span class="nav-section-chevron">▾</span>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('health')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/health') ? 'active' : '' ?>" data-section="sante-securite">
-                <a href="<?= BASE_URL ?>/health" class="nav-link">
-                    <span class="nav-icon">🏥</span>
-                    <span class="nav-label">Santé</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('medication')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/medication') ? 'active' : '' ?>" data-section="sante-securite">
-                <a href="<?= BASE_URL ?>/medication" class="nav-link">
-                    <span class="nav-icon">💊</span>
-                    <span class="nav-label">Traitement médical</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('emergency')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/emergency') ? 'active' : '' ?>" data-section="sante-securite">
-                <a href="<?= BASE_URL ?>/emergency" class="nav-link">
-                    <span class="nav-icon">🚑</span>
-                    <span class="nav-label">Fiches urgence</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('location')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/location') ? 'active' : '' ?>" data-section="sante-securite">
-                <a href="<?= BASE_URL ?>/location" class="nav-link">
-                    <span class="nav-icon">📍</span>
-                    <span class="nav-label">Position</span>
-                </a>
-            </li>
-            <?php endif; ?>
-
-            <?php if ($_navEnabled('documents') || $_navEnabled('warranties') || $_navEnabled('mail') || $_navEnabled('letters') || $_navEnabled('disputes') || $_navEnabled('admin_procedures') || ($_navEnabled('vault') && $currentUser['role'] === 'admin') || $_vaultwarden || $_navEnabled('school') || $_navEnabled('employment') || $_navEnabled('nanny') || $_navEnabled('leave')): ?>
-            <li class="nav-section-label" data-section-toggle="juridique-administratif" role="button" tabindex="0">
-                <span>Juridique & administratif</span><span class="nav-section-chevron">▾</span>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('documents')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/documents') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/documents" class="nav-link">
-                    <span class="nav-icon">🗂️</span>
-                    <span class="nav-label">Documents</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('warranties')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/warranties') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/warranties" class="nav-link">
-                    <span class="nav-icon">🛡️</span>
-                    <span class="nav-label">Garanties</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('mail') && \App\Models\AbmailSettings::configured()): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/messagerie') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/messagerie" class="nav-link">
-                    <span class="nav-icon">📬</span>
-                    <span class="nav-label">Messagerie</span>
-                    <?php $_mailUnread = \App\Core\FamilyMail::unreadCached($family ?? []); ?>
-                    <span class="badge-dot" id="nav-mail-unread" <?= $_mailUnread ? '' : 'style="display:none"' ?>><?= (int)$_mailUnread ?></span>
-                </a>
-            </li>
-            <script>
-            (function () { // rafraîchit le badge sans jamais retarder l'affichage de la page
-                fetch('<?= BASE_URL ?>/api/mail/unread', {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (d) {
-                    var b = document.getElementById('nav-mail-unread'); if (!b || d.unread === null || d.unread === undefined) return;
-                    b.textContent = d.unread; b.style.display = d.unread > 0 ? '' : 'none';
-                }).catch(function () {});
-            })();
-            </script>
-            <?php endif; ?>
-            <?php if ($_navEnabled('letters')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/letters') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/letters" class="nav-link">
-                    <span class="nav-icon">✉️</span>
-                    <span class="nav-label">Courriers</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('disputes')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/disputes') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/disputes" class="nav-link">
-                    <span class="nav-icon">⚖️</span>
-                    <span class="nav-label">Dossiers de litige</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('admin_procedures')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/admin-procedures') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/admin-procedures" class="nav-link">
-                    <span class="nav-icon">🪪</span>
-                    <span class="nav-label">Démarches admin.</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('vault') && $currentUser['role'] === 'admin'): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/vault') && !str_contains($currentPath, '/vault-passwords') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/vault" class="nav-link">
-                    <span class="nav-icon">🔐</span>
-                    <span class="nav-label">Coffre-fort numérique</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_vaultwarden): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/vault-passwords') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/vault-passwords" class="nav-link">
-                    <span class="nav-icon">🔑</span>
-                    <span class="nav-label">Gestionnaire de mots de passe</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('school')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/school') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/school" class="nav-link">
-                    <span class="nav-icon">🎓</span>
-                    <span class="nav-label">Suivi scolaire</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('employment')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/employment') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/employment" class="nav-link">
-                    <span class="nav-icon">💼</span>
-                    <span class="nav-label">Suivi salarié</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('nanny')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/nanny') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/nanny" class="nav-link">
-                    <span class="nav-icon">🕒</span>
-                    <span class="nav-label">Suivi nounou</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('leave')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/leave') ? 'active' : '' ?>" data-section="juridique-administratif">
-                <a href="<?= BASE_URL ?>/leave" class="nav-link">
-                    <span class="nav-icon">🏖️</span>
-                    <span class="nav-label">Congés familiaux</span>
-                </a>
-            </li>
-            <?php endif; ?>
-
-            <?php if ($_navEnabled('vehicles') || $_navEnabled('pets') || $_navEnabled('meters') || $_navEnabled('travels') || $_navEnabled('projects')): ?>
-            <li class="nav-section-label" data-section-toggle="biens-deplacements" role="button" tabindex="0">
-                <span>Biens & déplacements</span><span class="nav-section-chevron">▾</span>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('vehicles')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/vehicles') ? 'active' : '' ?>" data-section="biens-deplacements">
-                <a href="<?= BASE_URL ?>/vehicles" class="nav-link">
-                    <span class="nav-icon">🚗</span>
-                    <span class="nav-label">Véhicules</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('pets')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/pets') ? 'active' : '' ?>" data-section="biens-deplacements">
-                <a href="<?= BASE_URL ?>/pets" class="nav-link">
-                    <span class="nav-icon">🐾</span>
-                    <span class="nav-label">Animaux</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('meters')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/meters') ? 'active' : '' ?>" data-section="biens-deplacements">
-                <a href="<?= BASE_URL ?>/meters" class="nav-link">
-                    <span class="nav-icon">📊</span>
-                    <span class="nav-label">Compteurs</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('travels')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/travels') ? 'active' : '' ?>" data-section="biens-deplacements">
-                <a href="<?= BASE_URL ?>/travels" class="nav-link">
-                    <span class="nav-icon">✈️</span>
-                    <span class="nav-label">Voyages & réservations</span>
-                </a>
-            </li>
-            <?php endif; ?>
-            <?php if ($_navEnabled('projects')): ?>
-            <li class="nav-item <?= str_contains($currentPath, '/projects') ? 'active' : '' ?>" data-section="biens-deplacements">
-                <a href="<?= BASE_URL ?>/projects" class="nav-link">
-                    <span class="nav-icon">📋</span>
-                    <span class="nav-label">Projets</span>
-                </a>
-            </li>
-            <?php endif; ?>
-        </ul>
+<?php require BASE_PATH . '/templates/partials/sidebar_nav.php'; ?>
 
         <!-- Le contenu trouvé (tâches, contacts...) vient APRÈS la liste des modules — un module
              qui correspond à la recherche doit toujours apparaître en premier. -->
@@ -687,7 +273,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
                         <span class="user-menu-item-icon">⚙️</span> Paramètres
                     </a>
                     <?php if ($currentUser['role'] === 'admin'): ?>
-                    <a href="<?= BASE_URL ?>/settings#tab-abonnement" class="user-menu-item">
+                    <a href="<?= BASE_URL ?>/settings/offre" class="user-menu-item">
                         <span class="user-menu-item-icon">💳</span> Abonnement
                     </a>
                     <?php endif; ?>
@@ -719,32 +305,25 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
     </nav>
 
     <?php if ($currentUser['role'] !== 'coparent'):
-        // Barre de navigation rapide (mobile/PWA uniquement, voir CSS) : Accueil + jusqu'à 3
-        // modules choisis par l'utilisateur (Paramètres → Barre rapide) ou, à défaut, une
-        // sélection par défaut — jamais recalculée automatiquement depuis l'usage réel, pour
-        // ne pas casser la mémoire musculaire d'une barre qui changerait toute seule.
-        $_availableQuickModules = array_values(array_filter(
-            array_keys(\App\Models\Family::QUICK_NAV_ROUTES),
-            fn($slug) => $_navEnabled($slug)
-        ));
-        $_quickNavStored = array_values(array_intersect(
-            array_filter(explode(',', $currentUser['quick_nav'] ?? '')),
-            $_availableQuickModules
-        ));
-        $_quickNavSlugs = array_slice($_quickNavStored ?: \App\Models\Family::defaultQuickNav($_availableQuickModules), 0, 3);
+        // Barre du bas (mobile/PWA uniquement, voir CSS) : Accueil + les 3 premiers favoris de l'utilisateur (étoile du
+        // menu ; ordre réglable dans Paramètres › Apparence) ou, à défaut, une sélection par défaut — jamais recalculée
+        // depuis l'usage réel, pour ne pas casser la mémoire musculaire d'une barre qui changerait toute seule.
+        // $_nav, $_favItems et $_activeSlug viennent de templates/partials/sidebar_nav.php.
+        $_barItems = array_slice($_favItems, 0, 3);
+        if (!$_barItems) {
+            $_routed = array_column(array_filter(\App\Core\ModuleRegistry::flatten($_nav), fn ($i) => isset($i['route'])), 'slug');
+            $_barItems = \App\Core\ModuleRegistry::pick($_nav, \App\Models\Family::defaultQuickNav($_routed));
+        }
     ?>
     <nav class="bottom-nav" aria-label="Navigation rapide">
-        <a href="<?= BASE_URL ?>/" class="bottom-nav-item <?= $currentPath === BASE_URL . '/' || $currentPath === BASE_URL ? 'active' : '' ?>">
+        <a href="<?= BASE_URL ?>/" class="bottom-nav-item <?= $_activeSlug === 'dashboard' ? 'active' : '' ?>">
             <span class="bottom-nav-icon">🏠</span>
             <span class="bottom-nav-label">Accueil</span>
         </a>
-        <?php foreach ($_quickNavSlugs as $_slug):
-            $_meta = \App\Models\Family::MODULES[$_slug];
-            $_route = \App\Models\Family::QUICK_NAV_ROUTES[$_slug];
-        ?>
-        <a href="<?= BASE_URL . $_route ?>" class="bottom-nav-item <?= str_contains($currentPath, $_route) ? 'active' : '' ?>">
-            <span class="bottom-nav-icon"><?= $_meta['icon'] ?></span>
-            <span class="bottom-nav-label"><?= htmlspecialchars($_meta['label']) ?></span>
+        <?php foreach ($_barItems as $_barItem): ?>
+        <a href="<?= BASE_URL . htmlspecialchars($_barItem['route']) ?>" class="bottom-nav-item <?= $_barItem['slug'] === $_activeSlug ? 'active' : '' ?>">
+            <span class="bottom-nav-icon"><?= $_barItem['icon'] ?></span>
+            <span class="bottom-nav-label"><?= htmlspecialchars($_barItem['label']) ?></span>
         </a>
         <?php endforeach; ?>
         <button type="button" class="bottom-nav-item bottom-nav-more" onclick="toggleSidebar()">
@@ -769,6 +348,12 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
                 <div class="alert-banner-track" id="alert-banner-track"></div>
             </div>
             <div class="topbar-actions">
+                <?php if (!empty($_quickActions)): ?>
+                <button type="button" class="btn btn-primary btn-sm topbar-create" id="quick-add-trigger" onclick="toggleQuickAdd()"
+                        aria-haspopup="menu" aria-expanded="false" aria-controls="quick-add-popover" title="Créer (touche n)">
+                    <span aria-hidden="true">＋</span><span class="topbar-create-label"> Créer</span>
+                </button>
+                <?php endif; ?>
                 <button class="nav-search-trigger" onclick="openNavSearch()" title="Recherche rapide (Ctrl/Cmd+K)">
                     <span>🔎 Rechercher…</span>
                     <span class="nav-search-kbd">Ctrl K</span>
@@ -782,7 +367,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
                     <?php endif; ?>
                 </button>
 
-                <button class="btn-icon" onclick="toggleNotifications()" title="Notifications">
+                <button class="btn-icon" id="notif-bell" onclick="toggleNotifications()" title="Notifications" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false">
                     🔔
                     <?php if ($unreadCount > 0): ?>
                         <span class="badge-dot" id="notif-badge"><?= $unreadCount ?></span>
@@ -792,12 +377,20 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
         </header>
 
         <!-- Notifications panel -->
-        <div class="notifications-panel" id="notifications-panel" style="display:none">
+        <div class="notifications-panel" id="notifications-panel" role="dialog" aria-label="Notifications" style="display:none">
             <div class="notif-header">
                 <span>Notifications</span>
                 <button onclick="markAllRead()" class="btn-text">Tout lire</button>
             </div>
+            <div class="notif-tabs" role="tablist">
+                <button type="button" role="tab" class="notif-tab" data-filter="unread" aria-selected="true" onclick="setNotifFilter('unread')">Non lues <span class="notif-tab-count" id="notif-tab-count"></span></button>
+                <button type="button" role="tab" class="notif-tab" data-filter="all" aria-selected="false" onclick="setNotifFilter('all')">Toutes</button>
+            </div>
             <div id="notif-list"></div>
+            <div class="notif-footer">
+                <a href="<?= BASE_URL ?>/notifications">Voir tout →</a>
+                <a href="<?= BASE_URL ?>/settings/notifications">⚙️ Préférences</a>
+            </div>
         </div>
 
         <!-- Prévisualisation lecture seule d'une notification — voir readNotif() dans app.js.
@@ -874,6 +467,17 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
 </div>
 <?php endif; ?>
 
+<?php if (!empty($_quickActions)): ?>
+<!-- Menu « Créer » : même principe que le menu « ⋯ » (hors du DOM de .topbar, positionné en JS). -->
+<div class="topbar-menu-popover" id="quick-add-popover" role="menu" aria-label="Créer" style="display:none">
+    <?php foreach ($_quickActions as $_qa): ?>
+    <a href="<?= BASE_URL . htmlspecialchars($_qa['route']) ?>" class="topbar-menu-item" role="menuitem" data-action-slug="<?= htmlspecialchars($_qa['slug']) ?>" data-keywords="<?= htmlspecialchars($_qa['keywords']) ?>">
+        <span class="topbar-menu-item-icon" aria-hidden="true"><?= $_qa['icon'] ?></span> <?= htmlspecialchars($_qa['label']) ?>
+    </a>
+    <?php endforeach; ?>
+</div>
+<?php endif; ?>
+
 <!-- Menu "⋯" de la topbar (Annonces, thème, signaler un problème, comment ça marche) — hors du
      DOM de .topbar, qui a overflow:hidden + backdrop-filter (containing block pour
      position:fixed) : dedans, ce menu serait tronqué/mal empilé quel que soit son z-index. -->
@@ -918,6 +522,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
 </div>
 
 <script>
+window.NOTIF_TYPES = <?= json_encode(\App\Core\NotificationTypes::TYPES, JSON_UNESCAPED_UNICODE) ?>;
 const BASE_URL = <?= json_encode(BASE_URL) ?>;
 const APP_TIMEZONE = <?= json_encode(defined('APP_TIMEZONE') ? APP_TIMEZONE : 'Europe/Paris') ?>;
 const APP_VERSION = <?= json_encode((string)APP_VERSION) ?>;
@@ -925,6 +530,7 @@ const LOCATION_TRACKING_ENABLED = <?= json_encode(\App\Core\Session::isLoggedIn(
 const CURRENT_USER_NAME = <?= json_encode(\App\Core\Session::isLoggedIn() ? (\App\Core\Session::user()['name'] ?? '') : '') ?>;
 </script>
 <script src="<?= ASSETS_URL ?>/js/app.js?v=<?= APP_VERSION ?>"></script>
+<?php if (isset($_nav)): ?><script src="<?= ASSETS_URL ?>/js/quick-actions.js?v=<?= APP_VERSION ?>"></script><?php endif; ?>
 <script>
 if ('serviceWorker' in navigator) {
     // Register as early as possible so .ready resolves before initPushSubscription runs

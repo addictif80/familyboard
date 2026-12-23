@@ -141,7 +141,7 @@ class FileStore
      * membre (mot de passe d'application, voir users.nextcloud_app_password) plutôt qu'avec le
      * compte admin partagé — réduit la portée d'une éventuelle fuite des identifiants admin
      * stockés à seulement les membres n'ayant pas encore connecté leur espace (voir
-     * SettingsController::connectNextcloudStorage). null = repli sur le compte admin (membre pas
+     * Settings\StorageController::connectNextcloudStorage). null = repli sur le compte admin (membre pas
      * encore connecté, ou $userId absent — ex. action système sans utilisateur courant).
      */
     private static function actorFor(?int $userId): ?array

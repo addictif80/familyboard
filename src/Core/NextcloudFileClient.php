@@ -29,7 +29,7 @@ class NextcloudFileClient
      * admin partagé — un Group Folder se monte dans l'espace DAV de TOUT compte membre du groupe
      * assigné, pas seulement l'admin (voir docblock de classe), donc le contenu accédé est le
      * même quel que soit l'acteur. Repli sur le compte admin si non fourni ou si le membre n'a
-     * pas encore connecté son espace (voir SettingsController::connectNextcloudStorage).
+     * pas encore connecté son espace (voir Settings\StorageController::connectNextcloudStorage).
      */
     private static function baseUrl(string $mountPoint, ?array $actAs = null): ?string
     {

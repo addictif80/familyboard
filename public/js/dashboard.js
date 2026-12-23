@@ -252,3 +252,32 @@ var Dashboard = (() => {
 
     return { toggleWidget, openWidgetManager, closeWidgetManager, saveWidgets, dismissWeeklyDigest, openQuickAdd, closeQuickAdd, openQuickAccessEditor, closeQuickAccessEditor, saveQuickAccessSelection };
 })();
+
+// ---- « À faire aujourd'hui » : terminer une tâche sur place ----
+async function completeTodayTask(box) {
+    const li = box.closest('.today-item');
+    if (!li) return;
+    box.disabled = true;
+    const r = await apiFetch(BASE_URL + '/api/tasks/task/' + li.dataset.taskId + '/toggle', { method: 'POST' });
+    if (!r.success || r.completed === false) {
+        // Échec, ou la tâche était déjà terminée ailleurs et vient d'être rouverte : on revient à l'état affiché.
+        box.checked = false; box.disabled = false;
+        Dialog.toast(r.success ? 'Cette tâche était déjà terminée : elle a été rouverte.' : 'Impossible de terminer la tâche.', 'error');
+        return;
+    }
+    li.classList.add('is-done');
+    setTimeout(() => {
+        li.remove();
+        const left = document.querySelectorAll('#today-card .today-item').length;
+        const count = document.getElementById('today-count');
+        if (count) count.textContent = String(Math.max(0, (parseInt(count.textContent, 10) || 1) - 1));
+        if (left === 0) {
+            document.querySelector('#today-card .today-list')?.remove();
+            document.querySelector('#today-card .today-more')?.remove();
+            const empty = document.createElement('p');
+            empty.className = 'today-empty';
+            empty.textContent = "🎉 Rien d'urgent aujourd'hui. Profitez-en !";
+            document.getElementById('today-card').appendChild(empty);
+        }
+    }, 450);
+}

@@ -1,0 +1,106 @@
+/* Paramètres client : accueil, menu des sections, pages. Garde l'identité visuelle de l'application
+   (variables de app.css : violet/corail, arrondis, cartes) ; ne reprend pas le style sobre de /admin. */
+
+.settings-container.settings-layout { max-width: 1040px; display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+.settings-container.settings-hub { max-width: 760px; }
+.settings-body { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+
+/* Menu des sections (bureau) */
+.settings-nav { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: 1.1rem; }
+.settings-nav-home { font-size: .85rem; font-weight: 600; color: var(--text-muted); text-decoration: none; padding: .3rem .6rem; border-radius: var(--radius-sm); }
+.settings-nav-home:hover { background: var(--primary-soft); color: var(--primary-dark); }
+.settings-nav-title { font: 600 .72rem var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); padding: 0 .6rem .35rem; }
+.settings-nav-link { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: var(--radius-sm); color: var(--text); text-decoration: none; font-size: .92rem; transition: background .15s; }
+.settings-nav-link:hover { background: var(--primary-soft); }
+.settings-nav-link.active { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; font-weight: 600; box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 30%, transparent); }
+.settings-nav-icon { width: 1.4rem; text-align: center; }
+
+.settings-back { display: none; font-weight: 600; font-size: .9rem; text-decoration: none; color: var(--primary-dark); }
+.settings-head h2 { margin: 0 0 .2rem; font-family: var(--font-display); font-size: 1.5rem; }
+.settings-head p { margin: 0; color: var(--text-muted); font-size: .92rem; }
+
+/* Accueil */
+.settings-search input { width: 100%; box-sizing: border-box; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); color: var(--text); font-size: 1rem; }
+.settings-search-empty { color: var(--text-muted); text-align: center; }
+.settings-hub-group h3 { margin: 0 0 .6rem; font-size: 1rem; }
+.settings-hub-list { display: flex; flex-direction: column; background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.settings-hub-item { display: flex; align-items: center; gap: .9rem; padding: .85rem 1rem; text-decoration: none; color: var(--text); border-bottom: 1px solid var(--border); }
+.settings-hub-item:last-child { border-bottom: 0; }
+.settings-hub-item:hover { background: var(--primary-soft); }
+.settings-hub-item[hidden], .settings-hub-group[hidden] { display: none; }
+.settings-hub-icon { width: 2.4rem; height: 2.4rem; border-radius: 10px; background: var(--primary-soft); display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0; }
+.settings-hub-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.settings-hub-text small { color: var(--text-muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.settings-hub-chevron { color: var(--text-muted); font-size: 1.4rem; }
+
+/* Éléments communs aux pages (remplacent des styles en ligne répétés) */
+.set-intro { color: var(--text-muted); font-size: .85rem; margin: 0 0 1rem; }
+.set-note { color: var(--text-muted); font-size: .8rem; margin: .4rem 0 0; }
+.set-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .75rem; }
+.set-divider { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.badge-here { background: var(--success-bg); color: var(--success-text); border-radius: 20px; padding: .05rem .5rem; font-size: .7rem; font-weight: 700; }
+
+/* Appareils connectés */
+.device-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.device-item { display: flex; align-items: center; gap: .9rem; padding: .8rem 0; border-bottom: 1px solid var(--border); }
+.device-item:last-child { border-bottom: 0; }
+.device-icon { width: 2.4rem; height: 2.4rem; border-radius: 10px; background: var(--primary-soft); display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0; }
+.device-main { flex: 1; min-width: 0; }
+.device-main strong { display: block; }
+.device-meta { color: var(--text-muted); font-size: .8rem; line-height: 1.45; }
+.event-table { width: 100%; font-size: .82rem; border-collapse: collapse; }
+.event-table th { text-align: left; color: var(--text-muted); font-weight: 600; padding: .4rem .5rem; border-bottom: 2px solid var(--border); }
+.event-table td { padding: .45rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.event-bad { color: var(--danger-text); font-weight: 600; }
+
+/* Préférences de notification */
+.pref-group { margin-bottom: 1.25rem; }
+.pref-group > h4 { margin: 0 0 .4rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+.pref-row { display: grid; grid-template-columns: minmax(0, 1fr) 4.2rem 4.2rem; gap: .5rem; align-items: center; padding: .65rem 0; border-bottom: 1px solid var(--border); }
+.pref-row.pref-head { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); padding: .2rem 0; border-bottom: 2px solid var(--border); }
+.pref-row.pref-head span:not(:first-child) { text-align: center; }
+.pref-label strong { display: block; font-size: .92rem; }
+.pref-label small { color: var(--text-muted); font-size: .78rem; }
+.pref-cell { text-align: center; }
+.pref-cell input { width: 1.2rem; height: 1.2rem; accent-color: var(--primary); }
+.pref-na { color: var(--text-muted); opacity: .5; }
+.pref-urgent { color: var(--warning-text); font-size: .72rem; }
+.quiet-fields { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; }
+
+/* Thème */
+.theme-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.theme-choice { border: 2px solid var(--border); border-radius: var(--radius); padding: .9rem .5rem; text-align: center; background: var(--card-bg); cursor: pointer; font: inherit; color: var(--text); }
+.theme-choice:hover { border-color: var(--primary-light); }
+.theme-choice.active { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+.theme-choice span { display: block; font-size: 1.6rem; margin-bottom: .2rem; }
+
+/* Usage du plan */
+.usage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+.usage-item .usage-label { font-size: .8rem; color: var(--text-muted); }
+.usage-item .usage-value { font-size: 1.3rem; font-weight: 700; }
+.usage-bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; margin-top: .35rem; }
+.usage-bar > span { display: block; height: 100%; background: var(--primary); border-radius: 4px; }
+.usage-bar.warn > span { background: var(--warning); }
+.usage-bar.full > span { background: var(--danger); }
+
+/* Consentements */
+.consent-row { display: flex; gap: .75rem; align-items: flex-start; padding: .75rem 0; border-bottom: 1px solid var(--border); }
+.consent-row:last-of-type { border-bottom: 0; }
+.consent-row input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; accent-color: var(--primary); }
+.consent-row small { color: var(--text-muted); display: block; font-size: .78rem; }
+
+/* Mobile : on retire le menu latéral ; la page d'accueil « Paramètres » en tient lieu (liste → page). */
+@media (max-width: 860px) {
+    .settings-container.settings-layout { display: block; }
+    .settings-nav { display: none; }
+    .settings-back { display: inline-block; margin-bottom: .75rem; }
+    .pref-row { grid-template-columns: minmax(0, 1fr) 3.4rem 3.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .settings-nav-link { transition: none; } }
+
+/* Utilitaires remplaçant des styles en ligne répétés */
+.set-muted { color: var(--text-muted); }
+.set-muted-sm { color: var(--text-muted); font-size: .85rem; }
+.set-muted-xs { color: var(--text-muted); font-size: .8rem; }
+.set-mt { margin-top: 1rem; }
+.set-nowrap { white-space: nowrap; }

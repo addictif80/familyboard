@@ -29,7 +29,7 @@ foreach ($friendItems as $it) {
 ?>
 <div class="content-header">
     <h2>🎁 Liste de cadeaux</h2>
-    <button class="btn btn-primary" onclick="openWishlistModal()">+ Ajouter un souhait</button>
+    <button class="btn btn-primary" data-quick-add onclick="openWishlistModal()">+ Ajouter un souhait</button>
 </div>
 <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1.25rem">
     Notez ce qui vous ferait plaisir : les autres membres de la famille peuvent réserver un cadeau

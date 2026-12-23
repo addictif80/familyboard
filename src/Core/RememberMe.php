@@ -20,7 +20,7 @@ class RememberMe
         $validator = bin2hex(random_bytes(33));
         $expiresAt = gmdate('Y-m-d H:i:s', time() + self::LIFETIME_DAYS * 86400);
 
-        AuthToken::create($userId, $selector, hash('sha256', $validator), $expiresAt);
+        AuthToken::create($userId, $selector, hash('sha256', $validator), $expiresAt, UserSessions::currentDeviceId());
         self::setCookie($selector . '.' . $validator, time() + self::LIFETIME_DAYS * 86400);
     }
 
@@ -47,7 +47,7 @@ class RememberMe
         }
 
         AuthToken::deleteBySelector($selector);
-        Session::login($user);
+        Session::login($user, true);
         self::issue($user['id']);
         return true;
     }

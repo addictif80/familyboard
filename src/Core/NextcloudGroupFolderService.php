@@ -280,7 +280,7 @@ class NextcloudGroupFolderService
      * restent créés par ailleurs (voir LdapService) pour l'annuaire admin et une éventuelle
      * utilisation future, mais ne sont plus le chemin dont dépend Nextcloud ici.
      */
-    /** Point d'entrée public — appelé par SettingsController lors d'une promotion/rétrogradation,
+    /** Point d'entrée public — appelé par Settings\MembersController lors d'une promotion/rétrogradation,
      *  pour que la délégation Nextcloud suive immédiatement le changement de rôle sans attendre
      *  le prochain passage de "Resynchroniser les groupes Nextcloud". Sans effet si la famille
      *  n'a pas encore de Group Folder provisionné (rien à déléguer). */

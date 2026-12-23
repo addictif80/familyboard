@@ -2,16 +2,16 @@
 $pageTitle = $list ? $list['name'] : 'Liste introuvable';
 ob_start();
 ?>
-<div class="card" style="max-width:480px;margin:2rem auto;padding:1.5rem">
+<div class="card public-card">
 <?php if (!$list): ?>
     <h2>🔗 Lien introuvable</h2>
-    <p style="color:var(--text-muted)">Ce lien de partage est invalide ou a été révoqué.</p>
+    <p class="u-muted">Ce lien de partage est invalide ou a été révoqué.</p>
 <?php else: ?>
     <h2><?= $list['type'] === 'shopping' ? '🛒' : '✅' ?> <?= htmlspecialchars($list['name']) ?></h2>
-    <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
+    <p class="u-muted-sm u-mb-md">
         Cochez ou décochez un élément : la liste vue par la famille se met à jour immédiatement.
     </p>
-    <ul id="public-task-list" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.4rem"></ul>
+    <ul id="public-task-list" class="public-list"></ul>
 <?php endif; ?>
 </div>
 <?php if ($list): ?>
@@ -23,13 +23,13 @@ function publicEscapeHtml(s) { const d = document.createElement('div'); d.textCo
 function renderPublicTasks(tasks) {
     const ul = document.getElementById('public-task-list');
     if (!tasks.length) {
-        ul.innerHTML = '<li style="color:var(--text-muted);font-size:.9rem;padding:.5rem 0">Aucun élément.</li>';
+        ul.innerHTML = '<li class="public-empty">Aucun élément.</li>';
         return;
     }
     ul.innerHTML = tasks.map(t => `
-        <li style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="togglePublicTask(${t.id})">
-            <span style="font-size:1.2rem">${t.is_completed ? '✅' : '⬜'}</span>
-            <span style="${t.is_completed ? 'text-decoration:line-through;color:var(--text-muted)' : ''}">${publicEscapeHtml(t.title)}</span>
+        <li class="public-task" onclick="togglePublicTask(${t.id})">
+            <span class="public-task-icon">${t.is_completed ? '✅' : '⬜'}</span>
+            <span class="${t.is_completed ? 'public-task-done' : ''}">${publicEscapeHtml(t.title)}</span>
         </li>
     `).join('');
 }

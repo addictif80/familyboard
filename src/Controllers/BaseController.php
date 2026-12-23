@@ -53,6 +53,18 @@ class BaseController
                 exit;
             }
         }
+        // Appareil déconnecté depuis Paramètres › Sécurité (voir App\Core\UserSessions).
+        if (!\App\Core\UserSessions::stillValid((int)$user['id'])) {
+            \App\Core\RememberMe::clear();
+            Session::destroy();
+            if ($this->isAjax()) {
+                http_response_code(401);
+                echo json_encode(['error' => 'Cet appareil a été déconnecté.']);
+                exit;
+            }
+            header('Location: ' . BASE_URL . '/login');
+            exit;
+        }
         if (!$allowCoparent && $user['role'] === 'coparent') {
             if ($this->isAjax()) {
                 http_response_code(403);
@@ -72,7 +84,7 @@ class BaseController
                 exit;
             }
             Session::flash('error', 'La double authentification est désormais obligatoire. Activez-la ci-dessous pour continuer.');
-            header('Location: ' . BASE_URL . '/settings');
+            header('Location: ' . BASE_URL . '/settings/securite');
             exit;
         }
 
@@ -149,7 +161,7 @@ class BaseController
     /**
      * Affiche l'écran "Connecter mon espace de stockage" à la place du module si ce membre n'a
      * pas encore connecté son propre accès Nextcloud (voir FileStore::actorFor()/
-     * SettingsController::connectNextcloudStorage) — sans quoi ses écritures passeraient par le
+     * Settings\StorageController::connectNextcloudStorage) — sans quoi ses écritures passeraient par le
      * compte admin partagé plutôt que sa propre identité. Sans effet si le backend fichiers
      * Nextcloud n'est pas actif (stockage local — pas de notion d'identité par membre).
      *

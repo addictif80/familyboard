@@ -7,10 +7,23 @@ return [
 <p>Appuyez sur <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> sur Mac), ou cliquez sur la loupe 🔎, puis tapez quelques lettres. La recherche porte sur :</p>
 <ul>
 <li>les <strong>pages et modules</strong> de l'application (aller directement quelque part) ;</li>
-<li>le <strong>contenu réel</strong> que vous avez le droit de voir : tâches, événements, contacts, documents…</li>
+<li>les <strong>actions</strong> pour créer quelque chose (« ajouter une tâche », « nouvel événement »…) : tapez <kbd>+</kbd> pour ne voir que celles-ci ;</li>
+<li>le <strong>contenu réel</strong> que vous avez le droit de voir : tâches, événements, contacts, documents, notes, stock…</li>
 </ul>
+<p>Sans rien saisir, la fenêtre propose d'abord les actions, puis vos favoris et vos modules récents.</p>
 <p>Elle ne montre que ce qui vous est accessible : un module désactivé ou masqué pour votre rôle n'apparaît pas. Un accès co-parent n'a pas cette recherche.</p>
 <p>Une barre de recherche équivalente est aussi disponible en haut de la barre de gauche (« Rechercher un module ou un enregistrement… »).</p>
+H],
+        ['id' => 'creer', 'title' => 'Créer rapidement et raccourcis clavier', 'html' => <<<'H'
+<p>Le bouton <strong>＋ Créer</strong> en haut de l'écran ouvre directement le formulaire d'une nouvelle tâche, d'un événement, d'une note, d'une dépense, d'un contact, d'un document, d'une recette, d'un souhait ou d'un article de stock, sans passer par le module. Il ne propose que ce que votre rôle et les modules activés de la famille permettent.</p>
+<p>Sur ordinateur, quelques raccourcis (hors saisie de texte) :</p>
+<ul>
+<li><kbd>n</kbd> : ouvrir le menu Créer ;</li>
+<li><kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>K</kbd> : rechercher ;</li>
+<li><kbd>g</kbd> puis une lettre : aller à un module (<kbd>g</kbd> <kbd>c</kbd> calendrier, <kbd>g</kbd> <kbd>t</kbd> tâches, <kbd>g</kbd> <kbd>s</kbd> paramètres…) ;</li>
+<li><kbd>?</kbd> : afficher la liste complète.</li>
+</ul>
+<p>Les raccourcis à une touche se désactivent dans <strong>Paramètres › Apparence et application</strong>.</p>
 H],
         ['id' => 'notifications', 'title' => 'Notifications dans l\'application', 'html' => <<<'H'
 <p>La cloche 🔔 liste les événements qui vous concernent (nouvel événement, nouveau message, publication à valider…).</p>

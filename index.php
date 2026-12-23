@@ -36,7 +36,6 @@ use App\Controllers\ChatController;
 use App\Controllers\BudgetController;
 use App\Controllers\CustodyController;
 use App\Controllers\ProjectController;
-use App\Controllers\SettingsController;
 use App\Controllers\VaultwardenProxyController;
 use App\Controllers\VaultPasswordsController;
 use App\Controllers\FamilyChildController;
@@ -181,12 +180,13 @@ register_shutdown_function(function () {
 });
 
 // ── IP block check ────────────────────────────────────────────
-// REMOTE_ADDR uniquement (jamais X-Forwarded-For, librement falsifiable par le client et
-// trivialement contournable) — cohérent avec LoginAttempt/ImpersonationLog qui utilisent déjà
-// REMOTE_ADDR partout ailleurs. S'applique aussi à /admin : une IP bloquée par l'admin doit
-// l'être partout, sinon un attaquant bloqué continue de pouvoir marteler /admin/login.
+// ClientIp::resolve() ne croit X-Forwarded-For / X-Real-IP que si la connexion vient d'un proxy de
+// confiance (nginx proxy manager sur le Tailnet…) : derrière lui, REMOTE_ADDR vaut l'IP du proxy,
+// donc bloquer REMOTE_ADDR ne bloquait personne d'utile (et bloquer l'IP du proxy bloquerait tout
+// le monde). S'applique aussi à /admin : une IP bloquée doit l'être partout, sinon un attaquant
+// bloqué continue de pouvoir marteler /admin/login.
 try {
-    $clientIp = $_SERVER['REMOTE_ADDR'] ?? '';
+    $clientIp = \App\Core\ClientIp::resolve() ?? '';
     if ($clientIp) {
         $blockedIp = \App\Core\Database::fetch('SELECT reason FROM blocked_ips WHERE ip=? LIMIT 1', [$clientIp]);
         if ($blockedIp) {
@@ -873,35 +873,38 @@ $router->post('/api/notes/:id/share', [NoteController::class, 'share']);
 $router->post('/api/notes/:id/delete', [NoteController::class, 'delete']);
 
 // Settings
-$router->get('/settings', [SettingsController::class, 'index']);
-$router->post('/settings/profile', [SettingsController::class, 'updateProfile']);
-$router->post('/settings/family',   [SettingsController::class, 'updateFamily']);
-$router->post('/settings/modules',  [SettingsController::class, 'updateModules']);
-$router->post('/settings/quick-nav', [SettingsController::class, 'updateQuickNav']);
-$router->post('/settings/family/code', [SettingsController::class, 'regenerateCode']);
+$router->get('/settings', [\App\Controllers\Settings\PagesController::class, 'hub']);
+$router->post('/settings/profile', [\App\Controllers\Settings\ProfileController::class, 'updateProfile']);
+$router->post('/settings/family',   [\App\Controllers\Settings\FamilyController::class, 'updateFamily']);
+$router->post('/settings/modules',  [\App\Controllers\Settings\FamilyController::class, 'updateModules']);
+$router->post('/settings/family/code', [\App\Controllers\Settings\FamilyController::class, 'regenerateCode']);
 $router->post('/api/children', [FamilyChildController::class, 'create']);
 $router->post('/api/children/:id', [FamilyChildController::class, 'update']);
 $router->post('/api/children/:id/delete', [FamilyChildController::class, 'delete']);
 $router->get('/onboarding', [OnboardingController::class, 'index']);
 $router->post('/onboarding/complete', [OnboardingController::class, 'complete']);
-$router->post('/settings/member/:id/remove', [SettingsController::class, 'removeMember']);
-$router->post('/settings/member/:id/promote', [SettingsController::class, 'promoteMember']);
-$router->post('/settings/member/:id/demote', [SettingsController::class, 'demoteMember']);
-$router->post('/settings/member/:id/set-ado', [SettingsController::class, 'setAdo']);
-$router->post('/settings/member/:id/unset-ado', [SettingsController::class, 'unsetAdo']);
-$router->get('/settings/export', [SettingsController::class, 'exportData']);
-$router->post('/settings/delete-account', [SettingsController::class, 'deleteAccount']);
-$router->get('/api/notifications', [SettingsController::class, 'getNotifications']);
-$router->post('/api/notifications/:id/read', [SettingsController::class, 'markNotificationRead']);
-$router->post('/api/notifications/read-all', [SettingsController::class, 'markAllNotificationsRead']);
+$router->post('/settings/member/:id/remove', [\App\Controllers\Settings\MembersController::class, 'removeMember']);
+$router->post('/settings/member/:id/promote', [\App\Controllers\Settings\MembersController::class, 'promoteMember']);
+$router->post('/settings/member/:id/demote', [\App\Controllers\Settings\MembersController::class, 'demoteMember']);
+$router->post('/settings/member/:id/set-ado', [\App\Controllers\Settings\MembersController::class, 'setAdo']);
+$router->post('/settings/member/:id/unset-ado', [\App\Controllers\Settings\MembersController::class, 'unsetAdo']);
+$router->get('/settings/export', [\App\Controllers\Settings\PrivacyController::class, 'exportData']);
+$router->post('/settings/delete-account', [\App\Controllers\Settings\PrivacyController::class, 'deleteAccount']);
+$router->get('/api/notifications', [\App\Controllers\Settings\NotificationsController::class, 'getNotifications']);
+$router->post('/api/notifications/:id/read', [\App\Controllers\Settings\NotificationsController::class, 'markNotificationRead']);
+$router->post('/api/notifications/:id/unread', [\App\Controllers\Settings\NotificationsController::class, 'markNotificationUnread']);
+$router->post('/api/notifications/:id/delete', [\App\Controllers\Settings\NotificationsController::class, 'deleteNotification']);
+$router->post('/api/notifications/clear-read', [\App\Controllers\Settings\NotificationsController::class, 'clearReadNotifications']);
+$router->get('/notifications', [NotificationController::class, 'index']);
+$router->post('/api/notifications/read-all', [\App\Controllers\Settings\NotificationsController::class, 'markAllNotificationsRead']);
 $router->get('/api/notifications/:id/preview', [NotificationController::class, 'preview']);
-$router->post('/settings/notify', [SettingsController::class, 'sendNotification']);
-$router->post('/settings/2fa/totp/start', [SettingsController::class, 'startTwoFactorTotp']);
-$router->post('/settings/2fa/totp/confirm', [SettingsController::class, 'confirmTwoFactorTotp']);
-$router->post('/settings/2fa/email/enable', [SettingsController::class, 'enableTwoFactorEmail']);
-$router->post('/settings/2fa/disable', [SettingsController::class, 'disableTwoFactor']);
-$router->post('/settings/logout-all-devices', [SettingsController::class, 'logoutAllDevices']);
-$router->post('/settings/vault/invite', [SettingsController::class, 'requestVaultInvite']);
+$router->post('/settings/notify', [\App\Controllers\Settings\MembersController::class, 'sendNotification']);
+$router->post('/settings/2fa/totp/start', [\App\Controllers\Settings\SecurityController::class, 'startTwoFactorTotp']);
+$router->post('/settings/2fa/totp/confirm', [\App\Controllers\Settings\SecurityController::class, 'confirmTwoFactorTotp']);
+$router->post('/settings/2fa/email/enable', [\App\Controllers\Settings\SecurityController::class, 'enableTwoFactorEmail']);
+$router->post('/settings/2fa/disable', [\App\Controllers\Settings\SecurityController::class, 'disableTwoFactor']);
+$router->post('/settings/logout-all-devices', [\App\Controllers\Settings\SecurityController::class, 'logoutAllDevices']);
+$router->post('/settings/vault/invite', [\App\Controllers\Settings\SecurityController::class, 'requestVaultInvite']);
 $router->get('/vault-passwords', [VaultPasswordsController::class, 'index']);
 $router->post('/api/vaultwarden/prelogin', [VaultwardenProxyController::class, 'prelogin']);
 $router->post('/api/vaultwarden/token', [VaultwardenProxyController::class, 'token']);
@@ -909,12 +912,25 @@ $router->get('/api/vaultwarden/sync', [VaultwardenProxyController::class, 'sync'
 $router->post('/api/vaultwarden/ciphers', [VaultwardenProxyController::class, 'createCipher']);
 $router->post('/api/vaultwarden/ciphers/:id/update', [VaultwardenProxyController::class, 'updateCipher']);
 $router->post('/api/vaultwarden/ciphers/:id/delete', [VaultwardenProxyController::class, 'deleteCipher']);
-$router->post('/settings/timers', [SettingsController::class, 'createTimer']);
-$router->post('/settings/timers/:id/delete', [SettingsController::class, 'deleteTimer']);
-$router->post('/settings/home-location', [SettingsController::class, 'updateHomeLocation']);
-$router->post('/settings/testimonial', [SettingsController::class, 'submitTestimonial']);
-$router->post('/settings/home-location/clear', [SettingsController::class, 'clearHomeLocation']);
-$router->post('/api/settings/connect-nextcloud-storage', [SettingsController::class, 'connectNextcloudStorage']);
+$router->post('/settings/timers', [\App\Controllers\Settings\SharingController::class, 'createTimer']);
+$router->post('/settings/timers/:id/delete', [\App\Controllers\Settings\SharingController::class, 'deleteTimer']);
+$router->post('/settings/home-location', [\App\Controllers\Settings\FamilyController::class, 'updateHomeLocation']);
+$router->post('/settings/testimonial', [\App\Controllers\Settings\PrivacyController::class, 'submitTestimonial']);
+$router->post('/settings/home-location/clear', [\App\Controllers\Settings\FamilyController::class, 'clearHomeLocation']);
+$router->get('/settings/:page', [\App\Controllers\Settings\PagesController::class, 'page']);
+$router->post('/settings/password', [\App\Controllers\Settings\SecurityController::class, 'changePassword']);
+$router->post('/settings/devices/:id/revoke', [\App\Controllers\Settings\SecurityController::class, 'revokeDevice']);
+$router->post('/settings/devices/revoke-others', [\App\Controllers\Settings\SecurityController::class, 'revokeOtherDevices']);
+$router->post('/settings/security/alerts', [\App\Controllers\Settings\SecurityController::class, 'updateAlerts']);
+$router->post('/settings/notifications', [\App\Controllers\Settings\NotificationsController::class, 'savePreferences']);
+$router->post('/settings/push-devices/:id/delete', [\App\Controllers\Settings\NotificationsController::class, 'removePushDevice']);
+$router->post('/api/nav/favorites', [\App\Controllers\NavController::class, 'saveFavorites']);
+$router->post('/api/nav/shortcuts', [\App\Controllers\NavController::class, 'saveShortcuts']);
+$router->post('/api/nav/collapsed', [\App\Controllers\NavController::class, 'saveCollapsed']);
+$router->post('/api/preferences/theme', [\App\Controllers\Settings\AppearanceController::class, 'setTheme']);
+$router->post('/settings/consents', [\App\Controllers\Settings\PrivacyController::class, 'updateConsents']);
+$router->get('/api/subscription/invoices', [\App\Controllers\Settings\BillingController::class, 'invoices']);
+$router->post('/api/settings/connect-nextcloud-storage', [\App\Controllers\Settings\StorageController::class, 'connectNextcloudStorage']);
 $router->get('/notifications/:id', [NotificationController::class, 'show']);
 $router->get('/api/alerts/active', [AlertController::class, 'active']);
 $router->get('/alertes/:category', [AlertController::class, 'category']);

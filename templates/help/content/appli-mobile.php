@@ -1,6 +1,6 @@
 <?php
 return [
-    'summary' => 'Installer {{app}} sur votre téléphone ou ordinateur comme une vraie application, avec notifications et barre rapide.',
+    'summary' => 'Installer {{app}} sur votre téléphone ou ordinateur comme une vraie application, avec notifications, barre rapide et favoris.',
     'who' => ['Tous les membres'],
     'sections' => [
         ['id' => 'installer', 'title' => 'Installer l\'application', 'html' => <<<'H'
@@ -22,8 +22,8 @@ H],
         ['id' => 'notifs', 'title' => 'Activer les notifications', 'html' => <<<'H'
 <p>Dans <strong>🔔 Notifications push</strong>, cliquez sur <span class="hg-ui">Activer les notifications push</span> sur chaque appareil. Sur iPhone, installez d'abord l'application.</p>
 H],
-        ['id' => 'barre', 'title' => '📱 Barre rapide', 'html' => <<<'H'
-<p>Sur mobile et dans l'application installée, une barre en bas de l'écran donne accès à l'<strong>accueil</strong>, à <strong>3 modules de votre choix</strong> et au reste du menu (« Plus »). Cochez vos 3 modules dans <strong>Réglages › Application › Barre rapide</strong> puis <span class="hg-ui">Enregistrer</span> : ils restent fixes tant que vous ne les changez pas.</p>
+        ['id' => 'barre', 'title' => '📱 Barre rapide et favoris', 'html' => <<<'H'
+<p>Sur mobile et dans l'application installée, une barre en bas de l'écran donne accès à l'<strong>accueil</strong>, à vos <strong>3 premiers favoris</strong> et au reste du menu (« Plus »). Ajoutez un favori avec l'étoile <strong>☆</strong> à droite de chaque module dans le menu ; réordonnez-les dans <strong>Paramètres › Apparence et application › Favoris du menu</strong>. Tant que vous n'avez aucun favori, la barre affiche une sélection par défaut.</p>
 H],
     ],
 ];

@@ -18,7 +18,7 @@ $expiringSoon = array_filter($items, fn($i) => in_array($i['status'], ['critical
 <div class="tasks-main" style="width:100%">
     <div class="tasks-header">
         <h2>🧊 Stock frigo/congélo</h2>
-        <button class="btn btn-primary" onclick="openStockModal()">+ Ajouter un article</button>
+        <button class="btn btn-primary" data-quick-add onclick="openStockModal()">+ Ajouter un article</button>
     </div>
 
     <?php if (!empty($expiringSoon)): ?>

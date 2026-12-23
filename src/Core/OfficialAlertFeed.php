@@ -113,7 +113,7 @@ class OfficialAlertFeed
                 );
             }
             foreach ($userIds as $row) {
-                Push::sendToUser((int)$row['id'], $label, $notifMsg, $link);
+                Push::sendToUser((int)$row['id'], $label, $notifMsg, $link, 'official_alerts');
             }
         } catch (\Throwable $e) {
             error_log('OfficialAlertFeed notify error: ' . $e->getMessage());

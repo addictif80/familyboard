@@ -77,6 +77,14 @@ function toggleTheme() {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('fb-theme', next); } catch {}
+    // Connecté : mémorise aussi le choix sur le compte, pour le retrouver sur les autres appareils.
+    if (document.body && document.body.dataset.auth === '1') {
+        fetch(BASE_URL + '/api/preferences/theme', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ theme: next })
+        }).catch(() => {});
+    }
 }
 
 // ---- Dialog system (replaces alert / confirm) ----
@@ -280,10 +288,31 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
 
 // ---- Sections repliables de la sidebar (état mémorisé par appareil) ----
 (function initNavSections() {
+    // État replié : mémorisé par utilisateur côté serveur (même menu sur tous ses appareils). Tant que rien n'est
+    // enregistré, on reprend l'ancien état local de l'appareil, puis on l'enregistre une fois.
     const STORAGE_KEY = 'fb-nav-collapsed';
+    const menu = document.querySelector('.nav-menu');
+    const serverSaved = !!menu && menu.dataset.navSaved === '1';
     let collapsed;
-    try { collapsed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY)) || []); }
-    catch { collapsed = new Set(); }
+    if (serverSaved) {
+        collapsed = new Set((menu.dataset.navCollapsed || '').split(',').filter(Boolean));
+    } else {
+        try { collapsed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY)) || []); }
+        catch { collapsed = new Set(); }
+    }
+    let saveTimer = null;
+    const persist = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...collapsed])); } catch {}
+        if (!menu) return;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+            fetch(BASE_URL + '/api/nav/collapsed', {
+                method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ collapsed: [...collapsed] })
+            }).catch(() => {});
+        }, 400);
+    };
 
     const apply = (id, isCollapsed) => {
         document.querySelectorAll(`[data-section="${id}"]`).forEach(li => li.classList.toggle('nav-section-collapsed', isCollapsed));
@@ -294,7 +323,7 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
     const toggle = (id) => {
         if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
         apply(id, collapsed.has(id));
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...collapsed])); } catch {}
+        persist();
     };
 
     // Palette de recherche rapide (Ctrl/Cmd+K) — construite depuis les liens déjà présents
@@ -302,24 +331,46 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
     window.__navSearchIndex = null;
     function buildNavSearchIndex() {
         const items = [];
+        const favSlugs = new Set(), recentSlugs = new Set();
+        document.querySelectorAll('#sidebar li[data-dup][data-slug]').forEach(li => {
+            (li.dataset.section === 'favoris' ? favSlugs : recentSlugs).add(li.dataset.slug);
+        });
+        // Actions rapides (« Créer ») : lues dans le menu « + Créer » déjà rendu côté serveur (mêmes règles de visibilité).
+        document.querySelectorAll('#quick-add-popover a[data-action-slug]').forEach(a => {
+            items.push({
+                kind: 'action',
+                label: Array.from(a.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim(),
+                icon: a.querySelector('.topbar-menu-item-icon')?.textContent.trim() || '＋',
+                href: a.getAttribute('href'),
+                group: 'Créer',
+                keywords: a.dataset.keywords || '',
+            });
+        });
         document.querySelectorAll('#sidebar .nav-link').forEach(a => {
             const li = a.closest('li');
+            if (li && li.dataset.dup) return; // doublon des blocs Favoris / Récents
             const group = li && li.dataset.section
                 ? (document.querySelector(`[data-section-toggle="${li.dataset.section}"] span`)?.textContent || 'Menu')
                 : 'Général';
             items.push({
+                kind: 'nav',
                 label: a.querySelector('.nav-label')?.textContent.trim() || a.textContent.trim(),
                 icon: a.querySelector('.nav-icon')?.textContent.trim() || '📄',
                 href: a.getAttribute('href'),
                 group,
+                keywords: '',
+                fav: !!li && favSlugs.has(li.dataset.slug),
+                recent: !!li && recentSlugs.has(li.dataset.slug),
             });
         });
         document.querySelectorAll('.user-menu-item[href]').forEach(a => {
             items.push({
+                kind: 'nav',
                 label: a.textContent.replace(a.querySelector('.user-menu-item-icon')?.textContent || '', '').trim(),
                 icon: a.querySelector('.user-menu-item-icon')?.textContent.trim() || '⚙️',
                 href: a.getAttribute('href'),
                 group: 'Compte',
+                keywords: '',
             });
         });
         return items;
@@ -343,14 +394,19 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
 
     function openNavSearchImpl() {
         if (!document.getElementById('sidebar')) return;
+        if (document.querySelector('.nav-search-overlay')) return; // déjà ouverte
         if (!window.__navSearchIndex) window.__navSearchIndex = buildNavSearchIndex();
+        const index = window.__navSearchIndex;
+        const opener = document.activeElement;
 
         const overlay = document.createElement('div');
         overlay.className = 'nav-search-overlay';
         overlay.innerHTML = `
-            <div class="nav-search-box">
-                <input type="text" class="nav-search-input" placeholder="Aller à… (calendrier, budget, paramètres…)" autocomplete="off">
-                <div class="nav-search-results"></div>
+            <div class="nav-search-box" role="dialog" aria-modal="true" aria-label="Recherche rapide">
+                <input type="text" class="nav-search-input" role="combobox" aria-expanded="true" aria-controls="nav-search-list"
+                       aria-label="Rechercher une page, un contenu ou une action" placeholder="Aller à… ou tapez + pour créer (tâche, événement, note…)" autocomplete="off">
+                <div class="nav-search-results" id="nav-search-list" role="listbox"></div>
+                <div class="nav-search-hint" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>↵</kbd> ouvrir</span><span><kbd>+</kbd> créer</span><span><kbd>Échap</kbd> fermer</span></div>
             </div>`;
         document.body.appendChild(overlay);
         const input = overlay.querySelector('.nav-search-input');
@@ -359,45 +415,91 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
         let shown = [];
         let requestToken = 0;
 
-        const paint = (items, loading) => {
-            shown = items;
-            selected = 0;
-            const rows = items.map((it, i) => `
-                <a href="${it.href}" class="nav-search-item ${i === 0 ? 'selected' : ''}" data-idx="${i}">
-                    <span class="nav-icon">${escapeHtml(it.icon)}</span><span>${escapeHtml(it.label)}</span>
-                    <span class="nav-search-item-group">${escapeHtml(it.group)}</span>
-                </a>`).join('');
-            results.innerHTML = rows || (loading ? '' : `<div class="nav-search-empty">Aucun résultat.</div>`);
+        // Tous les mots saisis doivent se retrouver (libellé, mots-clés, groupe) : « ajout tache » trouve « Ajouter une tâche ».
+        const matches = (it, tokens) => {
+            const hay = normalize(`${it.label} ${it.keywords || ''} ${it.group}`);
+            return tokens.every(t => hay.includes(t));
         };
+
+        const paint = (entries, loading) => {
+            // entries : [{ section, item }] — section = intitulé de groupe affiché au-dessus quand il change.
+            shown = entries.map(e => e.item);
+            selected = 0;
+            let html = '', last = null, i = 0;
+            entries.forEach(e => {
+                if (e.section !== last) { html += `<div class="nav-search-section" role="presentation">${escapeHtml(e.section)}</div>`; last = e.section; }
+                html += `<a href="${escapeHtml(e.item.href)}" id="nav-search-opt-${i}" role="option" aria-selected="${i === 0}" class="nav-search-item ${i === 0 ? 'selected' : ''}" data-idx="${i}">
+                    <span class="nav-icon" aria-hidden="true">${escapeHtml(e.item.icon)}</span><span>${escapeHtml(e.item.label)}</span>
+                    <span class="nav-search-item-group">${escapeHtml(e.item.kind === 'action' ? 'Créer' : e.item.group)}</span>
+                </a>`;
+                i++;
+            });
+            results.innerHTML = html || (loading ? '' : `<div class="nav-search-empty">Aucun résultat.</div>`);
+            input.setAttribute('aria-activedescendant', shown.length ? 'nav-search-opt-0' : '');
+        };
+
         let debounceTimer = null;
         const render = () => {
             const raw = input.value.trim();
-            const q = normalize(raw);
-            const navMatches = !q ? window.__navSearchIndex : window.__navSearchIndex.filter(it => normalize(it.label).includes(q));
-            paint(navMatches, raw.length >= 2);
+            const actionsOnly = /^[+>]/.test(raw);
+            const query = actionsOnly ? raw.replace(/^[+>]\s*/, '') : raw;
+            const tokens = normalize(query).split(/\s+/).filter(Boolean);
+            const actions = index.filter(it => it.kind === 'action' && matches(it, tokens));
+            let entries = [];
+            if (actionsOnly) {
+                entries = actions.map(item => ({ section: 'Créer', item }));
+                paint(entries, false);
+                return;
+            }
+            if (!tokens.length) {
+                // Palette ouverte sans saisie : créer, puis favoris, récents, puis tous les modules.
+                const navs = index.filter(it => it.kind === 'nav');
+                entries = [
+                    ...actions.map(item => ({ section: 'Créer', item })),
+                    ...navs.filter(it => it.fav).map(item => ({ section: 'Favoris', item })),
+                    ...navs.filter(it => it.recent && !it.fav).map(item => ({ section: 'Récents', item })),
+                    ...navs.filter(it => !it.fav && !it.recent).map(item => ({ section: 'Aller à', item })),
+                ];
+                paint(entries, false);
+                return;
+            }
+            const navMatches = index.filter(it => it.kind === 'nav' && matches(it, tokens));
+            const base = [
+                ...actions.map(item => ({ section: 'Créer', item })),
+                ...navMatches.map(item => ({ section: 'Aller à', item })),
+            ];
+            paint(base, raw.length >= 2);
 
             clearTimeout(debounceTimer);
             const token = ++requestToken;
             debounceTimer = setTimeout(() => {
                 fetchContentResults(raw).then(contentResults => {
                     if (token !== requestToken) return; // une frappe plus récente a déjà relancé une recherche
-                    // Le contenu trouvé (résultat concret d'une recherche) passe avant les pages/
-                    // modules : sinon, une recherche qui ne correspond à aucun module pousse ce
-                    // qu'on cherche vraiment tout en bas d'une liste de pages non pertinentes.
-                    paint([...contentResults, ...navMatches], false);
+                    // Le contenu trouvé (résultat concret d'une recherche) passe avant les pages/modules : sinon, une
+                    // recherche qui ne correspond à aucun module pousse ce qu'on cherche vraiment tout en bas.
+                    paint([
+                        ...actions.map(item => ({ section: 'Créer', item })),
+                        ...contentResults.map(item => ({ section: 'Contenu', item: { ...item, kind: 'content' } })),
+                        ...navMatches.map(item => ({ section: 'Aller à', item })),
+                    ], false);
                 });
             }, 200);
         };
         const updateSelection = () => {
-            results.querySelectorAll('.nav-search-item').forEach((el, i) => el.classList.toggle('selected', i === selected));
+            results.querySelectorAll('.nav-search-item').forEach((el, i) => {
+                el.classList.toggle('selected', i === selected);
+                el.setAttribute('aria-selected', i === selected ? 'true' : 'false');
+            });
+            input.setAttribute('aria-activedescendant', `nav-search-opt-${selected}`);
             results.querySelector('.nav-search-item.selected')?.scrollIntoView({ block: 'nearest' });
         };
-        const close = () => overlay.remove();
+        const close = () => { overlay.remove(); if (opener && opener.focus) opener.focus(); };
 
         overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
         input.addEventListener('input', render);
         input.addEventListener('keydown', e => {
             if (e.key === 'Escape') { close(); }
+            else if (e.key === 'Tab') { e.preventDefault(); } // le focus reste dans la boîte de dialogue
             else if (e.key === 'ArrowDown') { e.preventDefault(); if (selected < shown.length - 1) { selected++; updateSelection(); } }
             else if (e.key === 'ArrowUp') { e.preventDefault(); if (selected > 0) { selected--; updateSelection(); } }
             else if (e.key === 'Enter') { e.preventDefault(); const href = shown[selected]?.href; if (href) window.location.href = href; }
@@ -478,6 +580,75 @@ if (typeof isStandalonePWA === 'function' && isStandalonePWA()) {
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(id); }
         });
     });
+    // Ancien état local d'un appareil jamais enregistré : on le reprend une fois côté serveur.
+    if (!serverSaved && collapsed.size) persist();
+
+    // ---- Favoris : étoile à droite de chaque entrée du menu ----
+    const MAX_FAVORITES = 12;
+    let favorites = menu ? (menu.dataset.navFavorites || '').split(',').filter(Boolean) : [];
+
+    const refreshFavoritesBlock = () => {
+        if (!menu) return;
+        const label = menu.querySelector('[data-section-toggle="favoris"]');
+        if (!label) return;
+        menu.querySelectorAll('li[data-section="favoris"]').forEach(li => li.remove());
+        let anchor = label;
+        favorites.forEach(slug => {
+            const source = menu.querySelector(`li[data-slug="${slug}"]:not([data-dup])`);
+            if (!source) return;
+            const copy = source.cloneNode(true);
+            copy.dataset.section = 'favoris';
+            copy.dataset.dup = '1';
+            copy.classList.remove('nav-section-collapsed');
+            anchor.after(copy);
+            anchor = copy;
+        });
+        label.hidden = favorites.length === 0;
+        apply('favoris', collapsed.has('favoris'));
+    };
+
+    const syncFavoriteButtons = () => {
+        document.querySelectorAll('.nav-fav-btn').forEach(btn => {
+            const on = favorites.includes(btn.dataset.favSlug);
+            const name = btn.closest('li')?.querySelector('.nav-label')?.textContent.trim() || '';
+            btn.classList.toggle('is-fav', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.setAttribute('aria-label', (on ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') + name);
+            btn.title = on ? 'Retirer des favoris' : 'Ajouter aux favoris';
+            btn.textContent = on ? '★' : '☆';
+        });
+    };
+
+    if (menu) {
+        menu.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.nav-fav-btn');
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const slug = btn.dataset.favSlug;
+            const before = favorites.slice();
+            if (favorites.includes(slug)) {
+                favorites = favorites.filter(s => s !== slug);
+            } else {
+                if (favorites.length >= MAX_FAVORITES) { Dialog.toast(`${MAX_FAVORITES} favoris au maximum.`, 'error'); return; }
+                favorites = favorites.concat(slug);
+                // Un favori n'a plus besoin d'apparaître dans « Récents ».
+                menu.querySelectorAll(`li[data-section="recents"][data-slug="${slug}"]`).forEach(li => li.remove());
+            }
+            syncFavoriteButtons();
+            refreshFavoritesBlock();
+            try {
+                const r = await apiFetch(BASE_URL + '/api/nav/favorites', { method: 'POST', body: JSON.stringify({ slugs: favorites }) });
+                if (!r.success) throw new Error(r.error || 'Erreur');
+                favorites = r.favorites;
+            } catch (err) {
+                favorites = before;
+                syncFavoriteButtons();
+                refreshFavoritesBlock();
+                Dialog.toast('Impossible d\'enregistrer le favori.', 'error');
+            }
+        });
+    }
 })();
 
 // User menu (sidebar footer popover)
@@ -524,9 +695,16 @@ let notifOpen = false;
 function toggleNotifications() {
     const panel = document.getElementById('notifications-panel');
     notifOpen = !notifOpen;
-    panel.style.display = notifOpen ? 'block' : 'none';
+    panel.style.display = notifOpen ? 'flex' : 'none';
+    document.getElementById('notif-bell')?.setAttribute('aria-expanded', notifOpen ? 'true' : 'false');
     if (notifOpen) loadNotifications();
 }
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && notifOpen && !document.querySelector('.nav-search-overlay, .kbd-help-overlay')) {
+        toggleNotifications();
+        document.getElementById('notif-bell')?.focus();
+    }
+});
 
 // Badge natif sur l'icône de l'app (Badging API) — non supporté partout (Firefox, Safari en
 // dehors d'iOS 16.4+...), toujours vérifié avant usage ; échec silencieux sinon (confort en
@@ -541,64 +719,113 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('notifications-panel')) loadNotifications();
 });
 
-// Un type par origine de notification, pour que l'utilisateur distingue au premier coup d'œil
-// une annonce système (tous utilisateurs), une annonce de son admin famille, et les
-// notifications automatiques de chaque module (icône + couleur + libellé de niveau).
-const NOTIF_TYPES = {
-    system:       { icon: '🛡️', color: '#8E44AD', level: 'Annonce système' },
-    family_admin: { icon: '📣', color: '#E67E22', level: 'Admin famille' },
-    calendar:     { icon: '📅', color: '#2E86DE', level: 'Calendrier' },
-    task:         { icon: '✅', color: '#27AE60', level: 'Tâches' },
-    wall:         { icon: '📝', color: '#D6336C', level: 'Mur familial' },
-    chat:         { icon: '💬', color: '#16A2A2', level: 'Chat' },
-    custody:      { icon: '👨‍👧', color: '#4A5FC1', level: 'Garde partagée' },
-    comm_log:     { icon: '📓', color: '#4A5FC1', level: 'Journal parental' },
-    location:     { icon: '📍', color: '#E74C3C', level: 'Position' },
-    documents:    { icon: '📄', color: '#7F8C8D', level: 'Documents' },
-    projects:     { icon: '🗂️', color: '#8E44AD', level: 'Projets' },
-    warranties:   { icon: '🧾', color: '#A0692B', level: 'Garanties' },
-    addition:     { icon: '💶', color: '#27AE60', level: 'Additions' },
-};
+// Un type par origine de notification (icône + couleur + libellé de niveau) : défini côté serveur dans
+// App\Core\NotificationTypes et injecté par layout.php (window.NOTIF_TYPES) ; un type inconnu prend l'aspect par défaut.
+const NOTIF_TYPES = window.NOTIF_TYPES || {};
 const NOTIF_TYPE_DEFAULT = { icon: '🔔', color: 'var(--accent)', level: null };
 
+// ---- Centre de notifications : rendu et actions partagés par le panneau de la cloche et la page /notifications ----
+function notifDayKey(date) { return date.toLocaleDateString('fr-CA', { timeZone: APP_TIMEZONE }); }
+function notifParseUtc(datetime) {
+    const iso = String(datetime).replace(' ', 'T');
+    return new Date(/[Z+]|-\d{2}:\d{2}$/.test(iso) ? iso : iso + 'Z');
+}
+function notifDayLabel(datetime) {
+    const d = notifParseUtc(datetime);
+    const key = notifDayKey(d);
+    const now = new Date();
+    if (key === notifDayKey(now)) return "Aujourd'hui";
+    if (key === notifDayKey(new Date(now.getTime() - 86400000))) return 'Hier';
+    const label = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: APP_TIMEZONE });
+    return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/** HTML d'une liste de notifications, regroupée par jour. $lastHeader : en-tête déjà affiché au bas de la liste (page suivante). */
+function notifItemsHtml(items, lastHeader) {
+    let last = lastHeader || null, html = '';
+    items.forEach(n => {
+        const day = notifDayLabel(n.created_at);
+        if (day !== last) { html += `<div class="notif-day">${escapeHtml(day)}</div>`; last = day; }
+        const t = NOTIF_TYPES[n.type] || NOTIF_TYPE_DEFAULT;
+        const read = !!Number(n.is_read);
+        html += `
+        <div class="notif-item ${read ? 'notif-read' : 'notif-unread'}" data-notif-id="${n.id}" data-notif-link="${escapeHtml(n.link || '#')}" data-read="${read ? 1 : 0}" style="--notif-color:${t.color}">
+            <button type="button" class="notif-open">
+                <span class="notif-title"><span class="notif-icon" aria-hidden="true">${t.icon}</span>${escapeHtml(n.title)}</span>
+                ${t.level ? `<span class="notif-level">${escapeHtml(t.level)}</span>` : ''}
+                <span class="notif-msg">${escapeHtml(n.message)}</span>
+                <span class="notif-time">${formatTime(n.created_at)}</span>
+            </button>
+            <span class="notif-actions">
+                <button type="button" class="notif-act" data-act="toggle" title="${read ? 'Marquer comme non lue' : 'Marquer comme lue'}" aria-label="${read ? 'Marquer comme non lue' : 'Marquer comme lue'}">${read ? '●' : '✓'}</button>
+                <button type="button" class="notif-act" data-act="delete" title="Supprimer" aria-label="Supprimer cette notification">✕</button>
+            </span>
+        </div>`;
+    });
+    return html;
+}
+
+function notifUpdateBadge(unread) {
+    updateAppBadge(unread || 0);
+    let badge = document.getElementById('notif-badge');
+    if (!unread) { badge?.remove(); return; }
+    if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'badge-dot';
+        badge.id = 'notif-badge';
+        document.getElementById('notif-bell')?.appendChild(badge);
+    }
+    badge.textContent = unread;
+}
+
+/** Actions d'une liste de notifications (délégation) : ouvrir, lue / non lue, supprimer. $reload : recharge la liste après un changement. */
+function notifBind(container, reload) {
+    if (!container || container.dataset.notifBound) return;
+    container.dataset.notifBound = '1';
+    container.addEventListener('click', async e => {
+        const item = e.target.closest('.notif-item');
+        if (!item) return;
+        const id = item.dataset.notifId;
+        const act = e.target.closest('.notif-act');
+        if (act) {
+            e.stopPropagation();
+            if (act.dataset.act === 'delete') await apiFetch(BASE_URL + '/api/notifications/' + id + '/delete', { method: 'POST' });
+            else await apiFetch(BASE_URL + '/api/notifications/' + id + (item.dataset.read === '1' ? '/unread' : '/read'), { method: 'POST' });
+            reload();
+            return;
+        }
+        if (e.target.closest('.notif-open')) readNotif(id, item.dataset.notifLink);
+    });
+}
+
+let notifFilter = 'unread';
+function setNotifFilter(filter) {
+    notifFilter = filter;
+    document.querySelectorAll('#notifications-panel .notif-tab').forEach(b => b.setAttribute('aria-selected', b.dataset.filter === filter ? 'true' : 'false'));
+    loadNotifications();
+}
+
 function loadNotifications() {
-    fetch(BASE_URL + '/api/notifications')
+    const list = document.getElementById('notif-list');
+    if (!list) return Promise.resolve();
+    notifBind(list, loadNotifications);
+    return fetch(BASE_URL + '/api/notifications?filter=' + notifFilter + '&limit=15')
         .then(r => r.json())
         .then(data => {
-            const list = document.getElementById('notif-list');
-            const badge = document.getElementById('notif-badge');
-            if (badge) badge.textContent = data.unread || '';
-            if (!data.unread) document.getElementById('notif-badge')?.remove();
-            updateAppBadge(data.unread || 0);
-
-            // Only show unread notifications — once read (or after "Tout lire"),
-            // they disappear from the panel. They stay marked read in the DB.
-            const unread = data.notifications.filter(n => !n.is_read);
-
-            if (!unread.length) {
-                list.innerHTML = '<p style="padding:.75rem 1rem;color:var(--text-muted);font-size:.8rem">Aucune notification.</p>';
+            notifUpdateBadge(data.unread || 0);
+            const count = document.getElementById('notif-tab-count');
+            if (count) count.textContent = data.unread || '';
+            if (!data.notifications.length) {
+                list.innerHTML = `<p class="notif-empty">${notifFilter === 'unread' ? 'Aucune notification non lue. 🎉' : 'Aucune notification.'}</p>`;
                 return;
             }
-            list.innerHTML = unread.map(n => {
-                const t = NOTIF_TYPES[n.type] || NOTIF_TYPE_DEFAULT;
-                return `
-                <div class="notif-item notif-unread" data-notif-id="${n.id}" data-notif-link="${escapeHtml(n.link || '#')}" style="--notif-color:${t.color}">
-                    <div class="notif-title"><span class="notif-icon">${t.icon}</span>${escapeHtml(n.title)}</div>
-                    ${t.level ? `<div class="notif-level">${escapeHtml(t.level)}</div>` : ''}
-                    <div class="notif-msg">${escapeHtml(n.message)}</div>
-                    <div class="notif-time">${formatTime(n.created_at)}</div>
-                </div>
-            `;
-            }).join('');
-            list.querySelectorAll('.notif-item').forEach(el => {
-                el.addEventListener('click', () => readNotif(el.dataset.notifId, el.dataset.notifLink));
-            });
+            list.innerHTML = notifItemsHtml(data.notifications);
         });
 }
 
 async function readNotif(id, link) {
-    apiFetch(BASE_URL + '/api/notifications/' + id + '/read', { method: 'POST' }).then(() => loadNotifications());
-    toggleNotifications();
+    apiFetch(BASE_URL + '/api/notifications/' + id + '/read', { method: 'POST' }).then(() => (window.notifPageReload || loadNotifications)());
+    if (notifOpen) toggleNotifications();
     openNotifPreview(id, link);
 }
 
@@ -766,7 +993,7 @@ async function checkPwaOnboardingBanner() {
 
     if (typeof isStandalonePWA !== 'function' || !isStandalonePWA()) {
         text.textContent = "📲 Installez FamilyBoard sur votre écran d'accueil pour une meilleure expérience et les notifications.";
-        link.href = BASE_URL + '/settings#pwa-install-section';
+        link.href = BASE_URL + '/settings/apparence#pwa-install-section';
         banner.style.display = 'flex';
         syncBannersHeight?.();
         return;
@@ -774,7 +1001,7 @@ async function checkPwaOnboardingBanner() {
     const { state } = await checkPushStatus();
     if (state !== 'enabled') {
         text.textContent = '🔔 Activez les notifications pour ne rien manquer.';
-        link.href = BASE_URL + '/settings#push-notifications-section';
+        link.href = BASE_URL + '/settings/notifications#push-notifications-section';
         banner.style.display = 'flex';
         syncBannersHeight?.();
         return;
@@ -784,20 +1011,7 @@ async function checkPwaOnboardingBanner() {
 }
 checkPwaOnboardingBanner();
 
-// Add notification styles
-const style = document.createElement('style');
-style.textContent = `
-.notif-item { padding: .75rem 1rem; cursor: pointer; border-bottom: 1px solid var(--border); font-size: .8rem; border-left: 3px solid transparent; transition: background .15s; }
-.notif-item:hover { background: var(--bg); }
-.notif-unread { background: color-mix(in srgb, var(--notif-color, var(--accent)) 8%, var(--card-bg)); border-left-color: var(--notif-color, var(--accent)); }
-.notif-title { font-weight: 600; margin-bottom: .15rem; display: flex; align-items: center; gap: .4rem; }
-.notif-icon { flex-shrink: 0; }
-.notif-unread .notif-title::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--notif-color, var(--accent)); flex-shrink: 0; margin-left: auto; }
-.notif-level { color: var(--notif-color, var(--accent)); font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .25rem; }
-.notif-msg { color: var(--text-muted); }
-.notif-time { color: var(--text-muted); font-size: .7rem; margin-top: .2rem; }
-`;
-document.head.appendChild(style);
+// Les styles des notifications vivent dans public/css/app.css (section « Centre de notifications »).
 
 // Close notifications on outside click
 document.addEventListener('click', function(e) {
@@ -805,6 +1019,7 @@ document.addEventListener('click', function(e) {
     if (panel && notifOpen && !panel.contains(e.target) && !e.target.closest('.btn-icon')) {
         notifOpen = false;
         panel.style.display = 'none';
+        document.getElementById('notif-bell')?.setAttribute('aria-expanded', 'false');
     }
     const userMenu = document.getElementById('user-menu');
     if (userMenu && userMenuOpen && !userMenu.contains(e.target)) {
