@@ -3332,7 +3332,7 @@ kbd {
    Même identité visuelle (violet/corail, Baloo 2) ; ce qui change : la structure (en-tête, onglets, cartes, tableaux,
    formulaires, mobile) est la même partout. Les classes .mod-* ne s'appliquent qu'aux pages migrées.
    ============================================================ */
-.mod-page { display: flex; flex-direction: column; gap: 1.1rem; width: 100%; max-width: 1180px; }
+.mod-page { display: flex; flex-direction: column; gap: 1.1rem; width: 100%; }
 .mod-page > .page-head { margin-bottom: .1rem; }
 .mod-page .page-head-main { flex: 1 1 280px; }
 .mod-page .page-head-actions { margin-left: auto; }
