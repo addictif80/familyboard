@@ -48,7 +48,12 @@ class MailController extends BaseController
         if (!$prov['ok']) { http_response_code(503); echo 'Messagerie momentanément indisponible.'; return; }
 
         $slug = $prov['family']['mail_slug'];
-        $token = Abmail::ssoToken(AbmailSettings::webhookSecret(), $slug, 'u' . (int)$user['id']);
+        // Lien profond optionnel vers un message (liste du tableau de bord) : validé strictement, puis signé dans le jeton.
+        $open = null;
+        $folder = (string)($_POST['folder'] ?? '');
+        $uid = (int)($_POST['uid'] ?? 0);
+        if ($uid > 0 && Abmail::validFolder($folder)) $open = ['folder' => $folder, 'uid' => $uid];
+        $token = Abmail::ssoToken(AbmailSettings::webhookSecret(), $slug, 'u' . (int)$user['id'], null, $open);
         $target = AbmailSettings::baseUrl() . '/sso/familyboard';
 
         // La CSP globale limite form-action à 'self' : on autorise ici, et ici seulement, l'origine d'abmailserver.
@@ -76,6 +81,20 @@ class MailController extends BaseController
             $family = Database::fetch('SELECT mail_slug, mail_provisioned_at FROM families WHERE id = ?', [(int)$user['family_id']]);
             if (!$family || !AbmailSettings::configured()) return ['unread' => null];
             return ['unread' => FamilyMail::unreadCached($family)];
+        });
+    }
+
+    /** Derniers non lus pour le tableau de bord (chargés après l'affichage de la page : jamais bloquant). */
+    public function recent(array $params): void
+    {
+        $this->requireAuth();
+        $this->json(function () {
+            $user = Session::user();
+            if (!AbmailSettings::configured() || ($user['role'] ?? '') === 'ado') return ['unread' => null, 'messages' => [], 'supported' => false, 'csrf' => ''];
+            $family = Database::fetch('SELECT mail_slug, mail_provisioned_at FROM families WHERE id = ?', [(int)$user['family_id']]);
+            $data = $family ? FamilyMail::recentCached($family) : ['unread' => null, 'messages' => [], 'supported' => false];
+            // Le jeton CSRF permet au tableau de bord de construire les formulaires d'ouverture d'un message.
+            return $data + ['csrf' => \App\Core\Csrf::token()];
         });
     }
 

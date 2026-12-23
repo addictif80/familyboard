@@ -38,6 +38,7 @@ class DashboardController extends \App\Controllers\BaseController
         'stock'      => ['label' => 'Stock frigo/congélo',    'icon' => '🛒', 'cat' => 'quotidien'],
         'polls'      => ['label' => 'Sondages',               'icon' => '🗳️', 'cat' => 'quotidien'],
         'chat'       => ['label' => 'Chat',                   'icon' => '💬', 'cat' => 'quotidien'],
+        'mail'       => ['label' => 'Messagerie',             'icon' => '📬', 'cat' => 'quotidien'],
         'custody'    => ['label' => 'Garde alternée',         'icon' => '👶', 'cat' => 'famille'],
         'baby'       => ['label' => 'Bébé',                   'icon' => '🍼', 'cat' => 'famille'],
         'birthdays'  => ['label' => 'Anniversaires',          'icon' => '🎂', 'cat' => 'famille'],
@@ -89,7 +90,10 @@ class DashboardController extends \App\Controllers\BaseController
 
         $family          = Family::findById($familyId);
         $disabledModules = Family::getDisabledModules($family ?? []);
-        $widgetConfig    = $this->getUserWidgets($user, $disabledModules);
+        // Le widget Messagerie n'existe que si l'intégration abmailserver est prête (et jamais pour un compte ado).
+        $widgetDisabled  = $disabledModules;
+        if (!\App\Models\AbmailSettings::configured() || $user['role'] === 'ado') $widgetDisabled[] = 'mail';
+        $widgetConfig    = $this->getUserWidgets($user, $widgetDisabled);
         $todayNameDay    = NameDay::today();
 
         try {
@@ -256,6 +260,11 @@ class DashboardController extends \App\Controllers\BaseController
         }
 
         $config = $saved ?? $default;
+
+        // Nouveau widget Messagerie : affiché d'office (2e position) tant que la personne n'a pas fait son choix.
+        if (!in_array('mail', array_column($config, 'slug'), true)) {
+            array_splice($config, min(1, count($config)), 0, [['slug' => 'mail', 'enabled' => true]]);
+        }
 
         // Ensure all known widgets appear (append missing ones as disabled)
         $present = array_column($config, 'slug');

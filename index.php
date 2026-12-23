@@ -354,6 +354,7 @@ $router->post('/api/mail-scan/ingest', [MailScanController::class, 'ingest']);
 $router->get('/messagerie', [MailController::class, 'index']);
 $router->post('/messagerie/ouvrir', [MailController::class, 'open']);
 $router->get('/api/mail/unread', [MailController::class, 'unread']);
+$router->get('/api/mail/recent', [MailController::class, 'recent']);
 $router->post('/api/mail/scan/:id/adopt', [MailController::class, 'adopt']);
 $router->post('/api/mail/scan/:id/dismiss', [MailController::class, 'dismiss']);
 $router->post('/api/storage/checkout', [MemberStorageController::class, 'checkout']);

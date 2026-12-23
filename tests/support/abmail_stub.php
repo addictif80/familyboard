@@ -35,6 +35,18 @@ while ($c = @stream_socket_accept($srv, 300)) {
             $families[$slug] ??= ['family_address' => "famille-$slug@mail.test", 'scan_address' => "scan-$slug-k7q2x@mail.test"];
             $send($new ? 201 : 200, $families[$slug]);
         }
+    } elseif ($method === 'GET' && preg_match('#/families/([^/]+)/unread/messages\?limit=(\d+)$#', $path, $mm)) {
+        if (!isset($families[$mm[1]])) { $send(404, ['error' => 'unknown']); }
+        else $send(200, ['unread' => 7, 'messages' => [
+            ['folder' => 'INBOX', 'uid' => 101, 'subject' => '<script>alert(1)</script>  Facture   mars', 'from' => ['name' => 'EDF <b>Service</b>', 'address' => 'noreply@edf.fr'], 'date' => '2026-12-23T08:00:00+01:00'],
+            ['folder' => 'INBOX', 'uid' => 102, 'subject' => '', 'from' => 'ecole@exemple.fr'],
+            ['folder' => 'INBOX#evil', 'uid' => 103, 'subject' => 'dossier invalide', 'from' => 'x@y.fr'],
+            ['folder' => 'INBOX', 'uid' => 0, 'subject' => 'uid invalide', 'from' => 'x@y.fr'],
+            ['folder' => 'Archives/2026', 'uid' => 104, 'subject' => 'Quatrième', 'from' => ['address' => 'a@b.fr']],
+            ['folder' => 'INBOX', 'uid' => 105, 'subject' => 'Cinquième', 'from' => 'c@d.fr'],
+            ['folder' => 'INBOX', 'uid' => 106, 'subject' => 'Sixième', 'from' => 'c@d.fr'],
+            ['folder' => 'INBOX', 'uid' => 107, 'subject' => 'Septième', 'from' => 'c@d.fr'],
+        ]]);
     } elseif ($method === 'GET' && preg_match('#/families/([^/]+)/unread$#', $path, $mm)) {
         isset($families[$mm[1]]) ? $send(200, ['unread' => 3]) : $send(404, ['error' => 'unknown']);
     } elseif ($method === 'DELETE' && preg_match('#/families/([^/]+)$#', $path, $mm)) {

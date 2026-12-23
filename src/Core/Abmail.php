@@ -117,6 +117,43 @@ class Abmail
         return max(0, (int)$r['json']['unread']);
     }
 
+    /**
+     * Les plus récents messages non lus de la boîte de la famille (GET /families/{slug}/unread/messages?limit=n).
+     * Réponse attendue : {"unread":n,"messages":[{"folder","uid","subject","from":"…"|{name,address},"date"}]}.
+     * @return array{unread:?int,messages:?array<int,array{folder:string,uid:int,subject:string,from:string,date:?string}>}
+     *         messages = null si la route n'existe pas (serveur plus ancien) ou si le serveur ne répond pas.
+     */
+    public static function unreadMessages(string $slug, int $limit = 5): array
+    {
+        $r = self::request('GET', '/families/' . rawurlencode($slug) . '/unread/messages?limit=' . max(1, min(20, $limit)));
+        if ($r['status'] !== 200 || !is_array($r['json'])) return ['unread' => null, 'messages' => null];
+        $out = [];
+        foreach ((array)($r['json']['messages'] ?? []) as $m) {
+            if (!is_array($m)) continue;
+            $uid = (int)($m['uid'] ?? 0);
+            $folder = (string)($m['folder'] ?? 'INBOX');
+            if ($uid < 1 || !self::validFolder($folder)) continue;
+            $from = $m['from'] ?? '';
+            if (is_array($from)) $from = trim((string)($from['name'] ?? '')) ?: (string)($from['address'] ?? $from['email'] ?? '');
+            $subject = trim(preg_replace('/\s+/u', ' ', (string)($m['subject'] ?? '')));
+            $out[] = [
+                'folder'  => $folder,
+                'uid'     => $uid,
+                'subject' => mb_substr($subject !== '' ? $subject : '(sans objet)', 0, 140),
+                'from'    => mb_substr(trim((string)$from), 0, 100),
+                'date'    => isset($m['date']) && is_string($m['date']) ? mb_substr($m['date'], 0, 40) : null,
+            ];
+            if (count($out) >= $limit) break;
+        }
+        return ['unread' => isset($r['json']['unread']) ? max(0, (int)$r['json']['unread']) : null, 'messages' => $out];
+    }
+
+    /** Nom de dossier IMAP acceptable pour un lien profond (jamais de caractère de contrôle ni de « # »). */
+    public static function validFolder(string $folder): bool
+    {
+        return $folder !== '' && mb_strlen($folder) <= 80 && preg_match('/^[\p{L}\p{N} ._\/-]+$/u', $folder) === 1;
+    }
+
     /** Suppression différée des boîtes (délai de grâce du serveur) — best-effort. */
     public static function deleteFamily(string $slug): bool
     {
@@ -124,8 +161,8 @@ class Abmail
         return in_array($r['status'], [200, 202, 204, 404], true);
     }
 
-    /** Jeton de connexion unique : v1.<charge base64url>.<hex(HMAC-SHA256(secret, "v1." + charge))>. */
-    public static function ssoToken(string $secret, string $slug, string $uid, ?int $now = null): string
+    /** Jeton de connexion unique (avec lien profond optionnel vers un message) : v1.<charge base64url>.<hex(HMAC-SHA256(secret, "v1." + charge))>. */
+    public static function ssoToken(string $secret, string $slug, string $uid, ?int $now = null, ?array $open = null): string
     {
         $now ??= time();
         $payload = [
@@ -136,6 +173,10 @@ class Abmail
             'exp'  => $now + self::SSO_TTL,
             'jti'  => bin2hex(random_bytes(16)),
         ];
+        // Lien profond optionnel (signé) : ouvrir ce message du webmail après la connexion.
+        if ($open !== null && self::validFolder((string)($open['folder'] ?? '')) && (int)($open['uid'] ?? 0) > 0) {
+            $payload['open'] = ['folder' => (string)$open['folder'], 'uid' => (int)$open['uid']];
+        }
         $b = rtrim(strtr(base64_encode(json_encode($payload)), '+/', '-_'), '=');
         return 'v1.' . $b . '.' . hash_hmac('sha256', 'v1.' . $b, $secret);
     }

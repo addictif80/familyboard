@@ -36,17 +36,41 @@ class FamilyMail
         return ['ok' => false, 'error' => $lastError, 'family' => null];
     }
 
-    /** Non lus, mis en cache 60 s en session (le menu n'attend jamais le réseau). null = inconnu. */
-    public static function unreadCached(array $family, bool $refresh = false): ?int
+    /**
+     * Non lus, mis en cache 60 s en session. $network = false : ne lit QUE le cache (même périmé) — c'est le mode
+     * du menu, qui ne doit jamais attendre abmailserver ; le badge est ensuite rafraîchi par /api/mail/unread.
+     * null = inconnu.
+     */
+    public static function unreadCached(array $family, bool $refresh = false, bool $network = true): ?int
     {
         if (empty($family['mail_slug']) || empty($family['mail_provisioned_at'])) return null;
         $c = $_SESSION['mail_unread'] ?? null;
-        if (!$refresh && is_array($c) && ($c['slug'] ?? '') === $family['mail_slug']) {
-            if (time() - (int)$c['at'] < 60) return $c['n'];
-        }
+        $same = is_array($c) && ($c['slug'] ?? '') === $family['mail_slug'];
+        if (!$network) return $same ? $c['n'] : null;
+        if (!$refresh && $same && time() - (int)$c['at'] < 60) return $c['n'];
         $n = Abmail::unread($family['mail_slug']);
         $_SESSION['mail_unread'] = ['slug' => $family['mail_slug'], 'n' => $n, 'at' => time()];
         return $n;
+    }
+
+    /**
+     * Derniers non lus (titre + expéditeur), cache de 60 s en session. 'supported' = false si abmailserver
+     * n'offre pas encore la liste (on n'affiche alors que le compteur).
+     * @return array{unread:?int,messages:array,supported:bool}
+     */
+    public static function recentCached(array $family, bool $refresh = false): array
+    {
+        $none = ['unread' => null, 'messages' => [], 'supported' => false];
+        if (empty($family['mail_slug']) || empty($family['mail_provisioned_at'])) return $none;
+        $c = $_SESSION['mail_recent'] ?? null;
+        if (!$refresh && is_array($c) && ($c['slug'] ?? '') === $family['mail_slug'] && time() - (int)$c['at'] < 60) return $c['data'];
+
+        $r = Abmail::unreadMessages($family['mail_slug'], 5);
+        $unread = $r['unread'] ?? Abmail::unread($family['mail_slug']);
+        $data = ['unread' => $unread, 'messages' => $r['messages'] ?? [], 'supported' => $r['messages'] !== null];
+        $_SESSION['mail_recent'] = ['slug' => $family['mail_slug'], 'at' => time(), 'data' => $data];
+        $_SESSION['mail_unread'] = ['slug' => $family['mail_slug'], 'n' => $unread, 'at' => time()];
+        return $data;
     }
 
     /** À la suppression de la famille : demande la suppression différée des boîtes (jamais bloquant). */
