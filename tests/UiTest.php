@@ -57,9 +57,19 @@ $noFoot = $render(function () { Ui::modalStart('a', 'A', ['size' => 'lg']); echo
 $check($balanced($noFoot) && str_contains($noFoot, 'modal modal-lg'), 'modale sans pied : équilibrée');
 $check(str_contains($render(fn () => Ui::modalStart('quote"id', 'T')), 'id="quote&quot;id"'), 'modale : id échappé');
 
+// ── Modèles de page et assistant de saisie ──
+$w = $render(function () { Ui::wizardStart('w1', 'Titre', 'save()'); Ui::wizardStep('Q1 ?', 'aide'); echo '<input id="a">'; Ui::wizardStep('Q2 ?'); Ui::wizardRecap(); Ui::wizardEnd(); });
+$check($balanced($w) && substr_count($w, '<section') === 2 && substr_count($w, '</section>') === 2, 'assistant : 2 étapes, balises équilibrées');
+$check(str_contains($w, 'data-submit="save()"') && str_contains($w, 'id="w1"'), 'assistant : appel de soumission et id');
+$st = $render(fn () => Ui::stats([['label' => 'L<b>', 'value' => '3', 'tone' => 'warn'], ['label' => 'D', 'value' => '15/01']]));
+$check(str_contains($st, 'mod-stat-warn') && str_contains($st, 'L&lt;b&gt;') && str_contains($st, 'is-text'), 'stats : ton, échappement, valeur texte');
+$tb = $render(fn () => Ui::tabs([['key' => 'a', 'label' => 'A', 'count' => 2], ['key' => 'b', 'label' => 'B']], 'sw', 'b'));
+$check(str_contains($tb, "sw('a')") && substr_count($tb, ' active') === 1 && str_contains($tb, 'mod-tab-count'), 'tabs : fonction, onglet actif, compteur');
+
 // ── Templates migrés : plus de style="" statique, modales par le composant ──
 $root = __DIR__ . '/../templates';
-$migrated = ['calendar/index.php', 'tasks/index.php', 'tasks/public.php', 'notes/index.php', 'notes/show.php', 'budget/index.php', 'documents/index.php'];
+$migrated = ['calendar/index.php', 'tasks/index.php', 'tasks/public.php', 'notes/index.php', 'notes/show.php', 'budget/index.php', 'documents/index.php',
+    'health/index.php', 'medication/index.php', 'emergency/index.php', 'emergency/_card_form.php', 'location/index.php'];
 $handWritten = ['documents/index.php' => ['twodoc-camera-modal', 'doc-detail-modal'], 'tasks/index.php' => ['new-list-modal']]; // structure particulière (fermeture personnalisée, formulaire autour du corps)
 foreach ($migrated as $rel) {
     $src = file_get_contents("$root/$rel");

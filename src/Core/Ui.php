@@ -73,6 +73,150 @@ final class Ui
         echo '</div></div></div>';
     }
 
+    // ── Modèles de page de module (refonte « intérieur des modules ») ──────────────────────────────────────────────
+    // Une page de module = pageStart() (conteneur + en-tête) · [stats()] · [tabs() + tabPanelStart()/End()] · panelStart()/End()
+    // (cartes de contenu) · pageEnd(). Les scripts de page gardent leurs identifiants et leurs classes d'état
+    // (settings-tab-btn / settings-tab-panel + .active) : seule la présentation est centralisée.
+
+    /** Ouvre la page d'un module : conteneur .mod-page + en-tête. À refermer avec pageEnd(). */
+    public static function pageStart(string $title, string $icon = '', string $sub = '', string $actionsHtml = '', string $extraClass = ''): void
+    {
+        echo '<div class="' . self::e(trim('mod-page ' . $extraClass)) . '">';
+        self::pageHead($title, $icon, $sub, $actionsHtml);
+    }
+
+    public static function pageEnd(): void
+    {
+        echo '</div>';
+    }
+
+    /**
+     * Chiffres clés : $items = [['label' => '…', 'value' => '…', 'hint' => '…', 'icon' => '…', 'tone' => ''|'ok'|'warn'|'danger'], …].
+     * Les textes sont échappés.
+     */
+    public static function stats(array $items): void
+    {
+        if (!$items) return;
+        echo '<div class="mod-stats">';
+        foreach ($items as $it) {
+            $tone = in_array($it['tone'] ?? '', ['ok', 'warn', 'danger'], true) ? ' mod-stat-' . $it['tone'] : '';
+            echo '<div class="mod-stat' . $tone . '">';
+            if (!empty($it['icon'])) echo '<span class="mod-stat-icon" aria-hidden="true">' . self::e((string)$it['icon']) . '</span>';
+            $val = (string)($it['value'] ?? '');
+            echo '<div class="mod-stat-body"><span class="mod-stat-value' . (is_numeric($val) ? '' : ' is-text') . '">' . self::e($val) . '</span>';
+            echo '<span class="mod-stat-label">' . self::e((string)($it['label'] ?? '')) . '</span>';
+            if (!empty($it['hint'])) echo '<span class="mod-stat-hint">' . self::e((string)$it['hint']) . '</span>';
+            echo '</div></div>';
+        }
+        echo '</div>';
+    }
+
+    /**
+     * Onglets d'une page : $tabs = [['key' => 'carnet', 'label' => 'Carnet', 'icon' => '📋', 'count' => 3], …] ;
+     * $jsFn : fonction du script de page appelée avec la clé (ex. « switchHealthTab ») ; $active : clé active.
+     */
+    public static function tabs(array $tabs, string $jsFn, string $active = ''): void
+    {
+        if ($active === '' && $tabs) $active = (string)$tabs[0]['key'];
+        echo '<div class="mod-tabs settings-tabs" role="tablist">';
+        foreach ($tabs as $t) {
+            $key = (string)$t['key'];
+            echo '<button type="button" role="tab" class="mod-tab settings-tab-btn' . ($key === $active ? ' active' : '') . '" data-tab="' . self::e($key) . '"'
+                . ' onclick="' . self::e($jsFn) . '(\'' . self::e($key) . '\')">';
+            if (!empty($t['icon'])) echo '<span aria-hidden="true">' . self::e((string)$t['icon']) . '</span> ';
+            echo self::e((string)$t['label']);
+            if (isset($t['count']) && $t['count'] !== null && $t['count'] !== '') echo ' <span class="mod-tab-count">' . self::e((string)$t['count']) . '</span>';
+            echo '</button>';
+        }
+        echo '</div>';
+    }
+
+    /** Début d'un panneau d'onglet (affiché si $active). */
+    public static function tabPanelStart(string $key, bool $active = false): void
+    {
+        echo '<div class="mod-panel settings-tab-panel' . ($active ? ' active' : '') . '" data-tab="' . self::e($key) . '" role="tabpanel">';
+    }
+
+    public static function tabPanelEnd(): void
+    {
+        echo '</div>';
+    }
+
+    /**
+     * Début d'une carte de contenu avec titre (+ sous-titre et actions à droite). À refermer avec panelEnd().
+     * $opts : id, extraClass, hidden (masquée au chargement).
+     */
+    public static function panelStart(string $title = '', string $sub = '', string $actionsHtml = '', array $opts = []): void
+    {
+        echo '<section class="' . self::e(trim('card mod-panel-card ' . ($opts['extraClass'] ?? ''))) . '"'
+            . (!empty($opts['id']) ? ' id="' . self::e($opts['id']) . '"' : '') . (!empty($opts['hidden']) ? ' style="display:none"' : '') . '>';
+        if ($title !== '' || $actionsHtml !== '') {
+            echo '<header class="mod-panel-head"><div class="mod-panel-head-main">';
+            if ($title !== '') echo '<h3>' . self::e($title) . '</h3>';
+            if ($sub !== '') echo '<p>' . self::e($sub) . '</p>';
+            echo '</div>';
+            if ($actionsHtml !== '') echo '<div class="mod-panel-actions">' . $actionsHtml . '</div>';
+            echo '</header>';
+        }
+    }
+
+    public static function panelEnd(): void
+    {
+        echo '</section>';
+    }
+
+    /** Bandeau d'information (confidentialité, aide) : $tone = info | warn | ok. $html : HTML déjà sûr. */
+    public static function note(string $html, string $icon = 'ℹ️', string $tone = 'info'): void
+    {
+        $tone = in_array($tone, ['info', 'warn', 'ok'], true) ? $tone : 'info';
+        echo '<div class="mod-note mod-note-' . $tone . '"><span class="mod-note-icon" aria-hidden="true">' . self::e($icon) . '</span><div>' . $html . '</div></div>';
+    }
+
+    // ── Assistant de saisie (formulaire conversationnel en étapes) ─────────────────────────────────────────────────
+    // wizardStart() · wizardStep(question, aide) … · wizardEnd(). Les champs gardent leurs id : le script de la page lit
+    // et envoie les valeurs comme avant ($submitJs, ex. « addHealthEntry() »). public/js/wizard.js gère étapes,
+    // validation des champs [required], progression et récapitulatif (champs marqués data-recap="Libellé").
+
+    private static bool $wizStepOpen = false;
+
+    /** $opts : submitLabel (défaut « Enregistrer »), icon (emoji d'en-tête). */
+    public static function wizardStart(string $id, string $title, string $submitJs, array $opts = []): void
+    {
+        self::$wizStepOpen = false;
+        echo '<div class="modal-overlay" id="' . self::e($id) . '" style="display:none">';
+        echo '<div class="modal modal-lg wiz" role="dialog" aria-modal="true" aria-labelledby="' . self::e($id) . '-title" data-submit="' . self::e($submitJs) . '" data-submit-label="' . self::e($opts['submitLabel'] ?? 'Enregistrer') . '">';
+        echo '<div class="wiz-top"><div class="wiz-top-row"><h3 id="' . self::e($id) . '-title">'
+            . (!empty($opts['icon']) ? '<span aria-hidden="true">' . self::e($opts['icon']) . '</span> ' : '') . self::e($title) . '</h3>';
+        echo '<button type="button" class="wiz-close" onclick="closeModal(\'' . self::e($id) . '\')" aria-label="Fermer">✕</button></div>';
+        echo '<div class="wiz-progress" role="progressbar" aria-valuemin="1"><div class="wiz-progress-bar"></div></div>';
+        echo '<div class="wiz-count" aria-live="polite"></div></div>';
+        echo '<div class="wiz-body">';
+    }
+
+    /** Une étape = une question (+ phrase d'aide). Ferme l'étape précédente. */
+    public static function wizardStep(string $question, string $hint = '', string $label = ''): void
+    {
+        if (self::$wizStepOpen) echo '</div></section>';
+        self::$wizStepOpen = true;
+        echo '<section class="wiz-step" data-label="' . self::e($label !== '' ? $label : $question) . '"><h4 class="wiz-q">' . self::e($question) . '</h4>';
+        if ($hint !== '') echo '<p class="wiz-hint">' . self::e($hint) . '</p>';
+        echo '<div class="wiz-fields">';
+    }
+
+    /** Zone de récapitulatif remplie par le script à partir des champs data-recap. */
+    public static function wizardRecap(string $title = 'Récapitulatif'): void
+    {
+        echo '</div><div class="wiz-recap-wrap"><h5>' . self::e($title) . '</h5><dl class="wiz-recap"></dl></div><div class="wiz-fields">';
+    }
+
+    public static function wizardEnd(): void
+    {
+        if (self::$wizStepOpen) echo '</div></section>';
+        self::$wizStepOpen = false;
+        echo '</div><div class="wiz-foot"><button type="button" class="btn btn-ghost wiz-prev">← Retour</button>'
+            . '<button type="button" class="btn btn-primary wiz-next">Continuer →</button></div></div></div>';
+    }
+
     private static function e(string $s): string
     {
         return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');

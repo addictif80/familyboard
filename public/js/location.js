@@ -48,7 +48,7 @@ async function loadCurrentLocations() {
     const r = await apiFetch(BASE_URL + '/api/location/current');
     const current = r.current || [];
     if (!current.length) {
-        list.innerHTML = '<p style="color:var(--text-muted);font-size:.85rem">Personne ne partage sa position actuellement.</p>';
+        list.innerHTML = '<p class="u-muted-sm">Personne ne partage sa position actuellement.</p>';
         return;
     }
     list.innerHTML = current.map(c => `
@@ -85,7 +85,7 @@ async function addPlaceHere() {
                     <strong>${escapeHtml(r.place.name)}</strong>
                     <small>Rayon : ${r.place.radius_m} m</small>
                 </div>
-                <button class="btn btn-danger btn-sm" onclick="deletePlace(${r.place.id})">Retirer</button>
+                <button class="btn btn-ghost btn-sm u-danger" onclick="deletePlace(${r.place.id})">Retirer</button>
             `;
             list.appendChild(div);
             Dialog.toast('Lieu ajouté !');

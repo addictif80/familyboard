@@ -1698,7 +1698,6 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .badge-active { background: var(--success-bg); color: var(--success-text); }
 .badge-completed { background: var(--info-bg); color: var(--info-text); }
 .badge-archived { background: var(--bg); color: var(--text-muted); }
-.badge-ok { background: var(--success-bg); color: var(--success-text); }
 .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
 .budget-progress { margin-bottom: 1rem; }
 .kanban-column { margin-bottom: .75rem; }
@@ -3327,3 +3326,185 @@ kbd {
 .u-mt-0 { margin-top: 0; }
 .qr-box { display: inline-block; margin-bottom: 1rem; }
 .modal-body-flush { padding: 0; }
+
+/* ============================================================
+   Pages de modules (v4) — modèles de page communs (App\Core\Ui : pageStart, stats, tabs, panelStart, note…)
+   Même identité visuelle (violet/corail, Baloo 2) ; ce qui change : la structure (en-tête, onglets, cartes, tableaux,
+   formulaires, mobile) est la même partout. Les classes .mod-* ne s'appliquent qu'aux pages migrées.
+   ============================================================ */
+.mod-page { display: flex; flex-direction: column; gap: 1.1rem; width: 100%; max-width: 1180px; }
+.mod-page > .page-head { margin-bottom: .1rem; }
+.mod-page .page-head-main { flex: 1 1 280px; }
+.mod-page .page-head-actions { margin-left: auto; }
+.mod-page .page-head-title { font-size: 1.65rem; }
+
+/* Chiffres clés */
+.mod-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.mod-stat { display: flex; align-items: center; gap: .8rem; padding: .85rem 1rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.mod-stat-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--primary-soft); font-size: 1.25rem; }
+.mod-stat-ok .mod-stat-icon { background: var(--success-bg); }
+.mod-stat-warn .mod-stat-icon { background: var(--warning-bg); }
+.mod-stat-danger .mod-stat-icon { background: var(--danger-bg); }
+.mod-stat-body { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.mod-stat-value { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.mod-stat-value.is-text { font-size: 1.1rem; white-space: nowrap; }
+.mod-stat-label { font-size: .8rem; color: var(--text-muted); font-weight: 600; }
+.mod-stat-hint { font-size: .74rem; color: var(--text-muted); margin-top: .1rem; }
+
+/* Onglets : soulignés, défilables sur mobile (remplace les pastilles dégradées des paramètres) */
+.mod-tabs { display: flex; flex-wrap: nowrap; gap: .25rem; margin: 0; padding: 0; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.mod-tabs::-webkit-scrollbar { display: none; }
+.mod-tabs .mod-tab { background: none; border: none; border-bottom: 3px solid transparent; border-radius: var(--radius-xs) var(--radius-xs) 0 0; padding: .7rem 1rem; margin-bottom: -1px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--text-muted); box-shadow: none; transform: none; }
+.mod-tabs .mod-tab:hover { color: var(--text); background: var(--surface-2); transform: none; }
+.mod-tabs .mod-tab.active { color: var(--primary); background: none; border-bottom-color: var(--primary); box-shadow: none; }
+.mod-tab-count { display: inline-block; min-width: 1.35rem; padding: 0 .4rem; margin-left: .25rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); font-size: .72rem; line-height: 1.35rem; text-align: center; }
+.mod-panel { gap: 1.1rem; }
+.mod-panel.active { display: flex; flex-direction: column; }
+
+/* Cartes de contenu */
+.mod-panel-card { padding: 1.25rem 1.35rem; }
+.mod-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.mod-panel-head-main h3 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin: 0; padding: 0; border: 0; }
+.mod-panel-head-main p { margin: .2rem 0 0; font-size: .85rem; color: var(--text-muted); }
+.mod-panel-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.mod-panel-card .settings-section h3 { border: 0; }
+
+/* Bandeau d'information */
+.mod-note { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem 1rem; border-radius: var(--radius-sm); font-size: .86rem; line-height: 1.5; background: var(--info-bg); color: var(--info-text); }
+.mod-note-warn { background: var(--warning-bg); color: var(--warning-text); }
+.mod-note-ok { background: var(--success-bg); color: var(--success-text); }
+.mod-note-icon { font-size: 1.1rem; line-height: 1.4; }
+.mod-note p { margin: 0; }
+
+/* Grille de cartes-éléments (médecins, traitements, lieux…) */
+.mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1rem; }
+.mod-card { display: flex; flex-direction: column; gap: .55rem; padding: 1rem 1.1rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); transition: box-shadow .18s ease, transform .18s cubic-bezier(.2,1.4,.3,1); }
+.mod-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.mod-card.is-muted { opacity: .6; }
+.mod-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.mod-card-title { font-weight: 700; font-size: 1rem; color: var(--text); overflow-wrap: anywhere; }
+.mod-card-sub { font-size: .82rem; color: var(--text-muted); }
+.mod-card-actions { display: flex; gap: .25rem; flex-shrink: 0; }
+.mod-card-meta { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; }
+.mod-card-meta li { display: flex; gap: .5rem; align-items: baseline; }
+.mod-card-meta .mod-meta-icon { width: 1.2rem; text-align: center; flex-shrink: 0; }
+.mod-card-foot { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: auto; padding-top: .35rem; }
+
+/* Formulaires : grille adaptative, actions alignées */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .9rem 1rem; }
+.form-grid > .form-group { margin: 0; }
+.form-grid > .span-all { grid-column: 1 / -1; }
+.mod-form-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+.mod-check { display: flex; align-items: center; gap: .5rem; cursor: pointer; font-size: .9rem; padding: .3rem 0; }
+.mod-check input { width: auto; flex-shrink: 0; }
+.mod-sub-options { display: flex; flex-direction: column; gap: .4rem; margin-top: .5rem; padding: .7rem .85rem; background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); }
+
+/* Tableaux de données : lignes cliquables, passage en cartes sur mobile (td[data-label]) */
+.mod-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); }
+.mod-table-wrap .admin-table { border: 0; border-radius: 0; box-shadow: none; }
+.mod-table tr.is-clickable { cursor: pointer; }
+.mod-table .col-actions { width: 1%; white-space: nowrap; text-align: right; }
+
+/* Rangée de lien/jeton avec bouton (liens de partage, journal…) */
+.mod-inline-list { display: flex; flex-direction: column; gap: .35rem; margin-top: .75rem; }
+.mod-inline-item { display: flex; align-items: center; gap: .5rem; font-size: .84rem; color: var(--text-muted); }
+
+/* Identité d'une personne dans une liste (fiches urgence, position…) */
+.mod-person { display: flex; align-items: center; gap: .6rem; font-weight: 700; }
+.mod-person-icon { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--primary-soft); font-size: 1.1rem; }
+
+@media (max-width: 720px) {
+  .mod-page { gap: .9rem; }
+  .mod-page .page-head-title { font-size: 1.35rem; }
+  .mod-panel-card { padding: 1rem; }
+  .mod-stats { grid-template-columns: repeat(2, 1fr); }
+  .mod-stat { padding: .7rem .8rem; }
+  .mod-tabs .mod-tab { padding: .65rem .8rem; font-size: .86rem; white-space: nowrap; }
+  .mod-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .mod-form-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .mod-page .page-head-actions { margin-left: 0; }
+  .mod-page .page-head-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .mod-table-wrap { border: 0; background: none; overflow: visible; }
+  .mod-table-wrap .admin-table, .mod-table { background: none; box-shadow: none; border: 0; }
+  .mod-table thead { display: none; }
+  .mod-table, .mod-table tbody, .mod-table tr, .mod-table td { display: block; width: 100%; }
+  .mod-table tr { margin-bottom: .6rem; padding: .35rem .85rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); }
+  .mod-table td { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border: 0; text-align: right; }
+  .mod-table td::before { content: attr(data-label); color: var(--text-muted); font-weight: 600; font-size: .76rem; text-align: left; flex-shrink: 0; }
+  .mod-table td[data-label=""]::before { content: none; }
+  .mod-table td.col-actions { justify-content: flex-end; width: 100%; }
+  .mod-table td.mod-table-empty { display: block; text-align: center; }
+  .mod-table td.mod-table-empty::before { content: none; }
+}
+.u-maxw-sm { max-width: 280px; }
+.u-row-end { display: flex; justify-content: flex-end; }
+.mod-stack { display: flex; flex-direction: column; gap: .4rem; }
+.treatment-time-row { display: flex; gap: .4rem; align-items: center; }
+.treatment-time-row input { max-width: 160px; }
+.mod-inline-fields { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .9rem; }
+.mod-inline-fields input { width: auto; }
+.mod-input-xs { width: 4.5rem !important; }
+.mod-segmented { display: inline-flex; flex-wrap: wrap; gap: .35rem; padding: .25rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.mod-segment { display: inline-flex; cursor: pointer; margin: 0; }
+.mod-segment input { position: absolute; opacity: 0; pointer-events: none; }
+.mod-segment span { padding: .45rem .85rem; border-radius: var(--radius-xs); font-size: .86rem; font-weight: 600; color: var(--text-muted); transition: background .15s, color .15s; }
+.mod-segment input:checked + span { background: var(--card-bg); color: var(--primary); box-shadow: var(--shadow-sm); }
+.mod-segment input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 1px; }
+.empty-state-compact { padding: 1.1rem 1rem !important; }
+.empty-state-compact h4 { font-size: .95rem; margin: 0; }
+.form-grid .btn, .form-group .btn { width: auto; }
+
+/* Bloc repliable (fiche par personne, section longue) */
+.mod-fold { padding: 0; overflow: hidden; }
+.mod-fold-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; }
+.mod-fold-head::-webkit-details-marker { display: none; }
+.mod-fold-head::after { content: "▾"; margin-left: .25rem; color: var(--text-muted); transition: transform .2s; }
+.mod-fold[open] > .mod-fold-head::after { transform: rotate(180deg); }
+.mod-fold-head .mod-person { margin-right: auto; }
+.mod-fold-head:hover { background: var(--surface-2); }
+.mod-fold-body { padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); padding-top: 1.1rem; }
+.badge-ok { background: var(--success-bg); color: var(--success-text); }
+
+/* ============================================================
+   Assistant de saisie (formulaire conversationnel) — Ui::wizardStart / wizardStep / wizardEnd
+   ============================================================ */
+.modal.wiz { padding: 0; display: flex; flex-direction: column; max-height: min(92vh, 720px); overflow: hidden; }
+.wiz-top { padding: 1.1rem 1.5rem .9rem; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 12%, var(--card-bg)), color-mix(in srgb, var(--accent) 8%, var(--card-bg))); border-bottom: 1px solid var(--border); }
+.wiz-top-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.wiz-top h3 { font-family: var(--font-display); font-size: 1.15rem; margin: 0; }
+.wiz-close { background: none; border: 0; font-size: 1.05rem; color: var(--text-muted); cursor: pointer; width: 2rem; height: 2rem; border-radius: 50%; }
+.wiz-close:hover { background: var(--card-bg); color: var(--text); }
+.wiz-progress { height: 6px; margin-top: .85rem; background: color-mix(in srgb, var(--primary) 14%, transparent); border-radius: 99px; overflow: hidden; }
+.wiz-progress-bar { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width .45s cubic-bezier(.22,.61,.36,1); }
+.wiz-count { margin-top: .5rem; font-size: .8rem; color: var(--text-muted); }
+.wiz-count strong { color: var(--primary); }
+.wiz-body { flex: 1; overflow-y: auto; padding: 1.6rem 1.5rem 1rem; }
+.wiz-step { display: none; }
+.wiz-step.is-current { display: block; animation: wizIn .35s cubic-bezier(.22,.61,.36,1) both; }
+.wiz-step.is-current[data-dir="back"] { animation-name: wizInBack; }
+.wiz-q { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.2; margin: 0 0 .4rem; }
+.wiz-hint { color: var(--text-muted); font-size: .92rem; margin: 0 0 1.3rem; }
+.wiz-fields { display: flex; flex-direction: column; gap: 1rem; }
+.wiz-fields .form-group { margin: 0; }
+.wiz-fields input:not([type=checkbox]):not([type=radio]), .wiz-fields select, .wiz-fields textarea { font-size: 1.02rem; padding: .8rem .95rem; }
+.wiz-invalid { border-color: var(--danger) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent) !important; }
+.wiz-shake { animation: wizShake .35s; }
+.wiz-foot { display: flex; justify-content: space-between; gap: .75rem; padding: .9rem 1.5rem 1.2rem; border-top: 1px solid var(--border); background: var(--card-bg); }
+.wiz-foot .btn { min-width: 8.5rem; justify-content: center; }
+.wiz-recap-wrap { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem; }
+.wiz-recap-wrap h5 { margin: 0 0 .6rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+.wiz-recap { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; margin: 0; font-size: .92rem; }
+.wiz-recap dt { color: var(--text-muted); }
+.wiz-recap dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@keyframes wizIn { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+@keyframes wizInBack { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+@keyframes wizShake { 0%,100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .wiz-step.is-current, .wiz-shake { animation: none; } .wiz-progress-bar { transition: none; } }
+@media (max-width: 720px) {
+  .modal.wiz { max-height: 100dvh; height: 100dvh; border-radius: 0; }
+  .wiz-q { font-size: 1.35rem; }
+  .wiz-foot .btn { flex: 1; min-width: 0; }
+}
+.wiz-recap-wrap + .wiz-fields, .wiz-recap-wrap + div { margin-top: 1rem; }
+.w-70 { width: 70%; } .w-50 { width: 50%; }
