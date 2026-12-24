@@ -298,7 +298,7 @@ textarea, input, select, button { font-family: inherit; font-size: inherit; }
 }
 /* Les formes décoratives (::before/::after) sont positionnées, donc peintes au-dessus du
    contenu normal du flux par défaut — on repasse le vrai contenu devant explicitement. */
-.sidebar-header, .nav-menu, .sidebar-footer, .sidebar-search, .sidebar-search-empty,
+.sidebar-header, .sidebar-account, .nav-menu, .sidebar-search, .sidebar-search-empty,
 .sidebar-content-results, .sidebar-spotlight { position: relative; z-index: 1; }
 
 .sidebar-header {
@@ -456,13 +456,13 @@ textarea, input, select, button { font-family: inherit; font-size: inherit; }
 .nav-menu.searching .nav-item.nav-section-collapsed { display: list-item; }
 .nav-item.nav-search-hidden { display: none; }
 
-.sidebar-footer {
+.sidebar-account {
   padding: .9rem .75rem;
-  border-top: 1px solid color-mix(in srgb, white 10%, transparent);
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, white 6%, transparent));
+  border-bottom: 1px solid color-mix(in srgb, white 10%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, white 6%, transparent), transparent);
 }
 
-/* ---- User menu (popover triggered from the sidebar footer) ---- */
+/* ---- User menu (popover triggered just below the sidebar header) ---- */
 .user-menu { position: relative; }
 
 .user-menu-trigger {
@@ -493,7 +493,7 @@ textarea, input, select, button { font-family: inherit; font-size: inherit; }
 
 .user-menu-popover {
   position: absolute;
-  bottom: calc(100% + 8px); left: 0; right: 0;
+  top: calc(100% + 8px); left: 0; right: 0;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -2802,7 +2802,7 @@ p { text-wrap: pretty; }
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .sidebar-search { border-radius: 11px; }
-.sidebar-footer { padding: .7rem; }
+.sidebar-account { padding: .7rem; }
 
 /* ---- Shell : topbar ---- */
 .topbar {
