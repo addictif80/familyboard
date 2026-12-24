@@ -3600,3 +3600,55 @@ kbd {
 .u-flex-1 { flex: 1 !important; }
 .u-danger { color: var(--danger) !important; }
 .u-fs-85 { font-size: .85rem !important; }
+
+/* ============================================================
+   Pages publiques (liens partagés, baby-sitter, urgence, listes…) — Ui::publicStart / publicEnd
+   ============================================================ */
+.pub-page { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; padding: 1.5rem 1rem 2.5rem; }
+.pub-card { width: 100%; max-width: 640px; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; }
+.pub-card.pub-sm { max-width: 460px; }
+.pub-card.pub-lg { max-width: 940px; }
+.pub-hero { display: flex; align-items: center; gap: 1rem; padding: 1.4rem 1.6rem; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 14%, var(--card-bg)), color-mix(in srgb, var(--accent) 10%, var(--card-bg))); border-bottom: 1px solid var(--border); }
+.pub-danger .pub-hero { background: linear-gradient(135deg, var(--danger-bg), var(--card-bg)); }
+.pub-hero-icon { display: grid; place-items: center; flex-shrink: 0; width: 3.2rem; height: 3.2rem; border-radius: 16px; background: var(--card-bg); box-shadow: var(--shadow-sm); font-size: 1.7rem; }
+.pub-title { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.2; margin: 0; }
+.pub-sub { margin: .25rem 0 0; font-size: .86rem; color: var(--text-muted); }
+.pub-body { padding: 1.4rem 1.6rem 1.6rem; display: flex; flex-direction: column; gap: 1rem; }
+.pub-text { margin: 0; color: var(--text-muted); line-height: 1.6; }
+.pub-section { font-family: var(--font-display); font-size: 1.1rem; margin: .6rem 0 -.2rem; }
+.pub-rows { margin: 0; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.pub-row { display: grid; grid-template-columns: minmax(130px, 34%) 1fr; gap: .75rem; padding: .8rem 1rem; background: var(--card-bg); border-bottom: 1px solid var(--border); }
+.pub-row:last-child { border-bottom: 0; }
+.pub-row dt { font-size: .82rem; font-weight: 700; color: var(--text-muted); }
+.pub-row dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.pub-row-warn { background: var(--warning-bg); }
+.pub-row-warn dd { color: var(--warning-text); }
+.pub-tel { display: inline-block; padding: .15rem .65rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); text-decoration: none; font-weight: 700; }
+.pub-foot { padding: .9rem 1.6rem; border-top: 1px solid var(--border); background: var(--surface-2); text-align: center; font-size: .78rem; color: var(--text-muted); }
+.pub-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.pub-item { padding: .8rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card-bg); }
+.pub-item small { color: var(--text-muted); }
+.pub-status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .6rem; }
+.pub-status { display: flex; flex-direction: column; gap: .1rem; padding: .75rem .9rem; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); }
+.pub-status span { font-size: .78rem; color: var(--text-muted); font-weight: 600; }
+.pub-status strong { font-size: 1rem; }
+@media (max-width: 560px) { .pub-row { grid-template-columns: 1fr; gap: .15rem; } .pub-hero { padding: 1.1rem 1.2rem; } .pub-body { padding: 1.1rem 1.2rem 1.3rem; } }
+.public-task { padding: .85rem .6rem; border-radius: var(--radius-sm); }
+.public-task:hover { background: var(--surface-2); }
+.public-task-icon { font-size: 1.35rem; }
+:root[data-theme="dark"] .pub-tel { color: var(--primary-light); }
+
+/* Garde partagée (accès co-parent) : onglets soulignés, comme les modèles de page des modules */
+.coparent-tabs { flex-wrap: nowrap; overflow-x: auto; gap: .25rem; border-bottom: 1px solid var(--border); scrollbar-width: none; margin: 0 0 1.25rem; }
+.coparent-tabs::-webkit-scrollbar { display: none; }
+.coparent-tab { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: var(--radius-xs) var(--radius-xs) 0 0; padding: .7rem 1rem; margin-bottom: -1px; font-size: .9rem; color: var(--text-muted); white-space: nowrap; }
+.coparent-tab:hover { color: var(--text); background: var(--surface-2); }
+.coparent-tab.active { background: none; color: var(--primary); border-bottom-color: var(--primary); }
+.coparent-panel.active { display: flex; flex-direction: column; gap: 1rem; }
+
+/* Bienvenue co-parent : fonctionnalités en cartes */
+.mod-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .9rem; margin: 0; padding: 0; list-style: none; }
+.mod-feature { display: flex; gap: .85rem; padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); }
+.mod-feature-icon { display: grid; place-items: center; flex-shrink: 0; width: 2.6rem; height: 2.6rem; border-radius: var(--radius-sm); background: var(--primary-soft); font-size: 1.35rem; }
+.mod-feature strong { display: block; margin-bottom: .15rem; }
+.mod-feature p { margin: 0; font-size: .86rem; color: var(--text-muted); line-height: 1.5; }

@@ -4,57 +4,45 @@ ob_start();
 
 use App\Models\Vault;
 ?>
-<!-- .auth-wrapper (layout.php, visiteur non connecté) est un flex-row pensé pour une seule
-     carte centrée : ce wrapper column permet d'empiler la bannière promo au-dessus de la carte
-     principale plutôt qu'à côté. -->
-<div style="display:flex;flex-direction:column;align-items:center;gap:1rem;width:100%;margin-top:2rem">
-<?php if ($trustee): $bannerFamilyId = (int)$trustee['family_id']; require BASE_PATH . '/templates/partials/public_signup_banner.php'; endif; ?>
-<div class="card" style="max-width:640px;margin:0 auto;padding:1.5rem;width:100%">
-<?php if (!$trustee): ?>
-    <h2>⛔ Lien invalide</h2>
-    <p style="color:var(--text-muted)">Ce lien d'accès n'existe pas. Contactez la famille pour en obtenir un nouveau.</p>
-<?php else: ?>
-    <h2>🔐 Coffre-fort numérique — <?= htmlspecialchars($family['name'] ?? 'Famille') ?></h2>
-    <p style="color:var(--text-muted);font-size:.9rem">Bonjour <?= htmlspecialchars($trustee['name']) ?>, vous avez été désigné(e) comme personne de confiance.</p>
+<?php
+use App\Core\Ui;
+$vtoken = htmlspecialchars($params['token'] ?? '');
+if ($trustee) { $bannerFamilyId = (int)$trustee['family_id']; ?>
+<div class="pub-page pub-page-banner"><?php require BASE_PATH . '/templates/partials/public_signup_banner.php'; ?></div>
+<?php }
+if (!$trustee) {
+    Ui::publicInvalid('Lien invalide', 'Ce lien d\'accès n\'existe pas. Contactez la famille pour en obtenir un nouveau.', '🔐');
+} else {
+    Ui::publicStart('Coffre-fort numérique', '🔐', ($family['name'] ?? 'Famille') . ' — bonjour ' . $trustee['name'] . ', vous êtes la personne de confiance.');
+    if ($trustee['status'] === 'none' || $trustee['status'] === 'denied') {
+        Ui::note('En cas de décès ou d\'incapacité d\'un membre de cette famille, vous pouvez demander l\'accès au coffre-fort numérique. Un administrateur de la famille devra valider votre demande avant toute ouverture.', '🔐');
+        echo '<button class="btn btn-primary btn-lg" onclick="requestVaultAccess()">Demander l\'accès</button>';
+    } elseif ($trustee['status'] === 'requested') {
+        Ui::note('⏳ Votre demande d\'accès est en attente de validation par un administrateur de la famille.', '⏳', 'warn');
+    } elseif ($trustee['status'] === 'approved') {
+        Ui::note('Votre accès a été validé. Vous pouvez consulter le contenu du coffre-fort ci-dessous.', '✅', 'ok');
+        if (!empty($entries)) echo '<a class="btn btn-primary" href="' . BASE_URL . '/vault-access/' . $vtoken . '/download-all">⬇️ Tout télécharger (.zip)</a>';
+        foreach (\App\Models\Vault::CATEGORIES as $slug => $cat) {
+            $catEntries = array_values(array_filter($entries, fn($e) => $e['category'] === $slug));
+            if (empty($catEntries)) continue;
+            Ui::publicSection($cat['label'], $cat['icon']); ?>
+            <ul class="pub-list">
+            <?php foreach ($catEntries as $e): ?>
+                <li class="pub-item">
+                    <strong><?= htmlspecialchars($e['title']) ?></strong>
+                    <?php if ($e['content']): ?><div class="u-mt-sm"><?= nl2br(htmlspecialchars($e['content'])) ?></div><?php endif; ?>
+                    <?php if ($e['file_path']): ?><div class="u-mt-sm u-fs-85">📎 <a href="<?= BASE_URL ?>/vault-access/<?= $vtoken ?>/entries/<?= $e['id'] ?>/file" target="_blank">📥 <?= htmlspecialchars($e['file_original']) ?></a></div><?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+            </ul>
+        <?php }
+        if (empty($entries)) echo '<p class="pub-text">Le coffre-fort ne contient encore aucune entrée.</p>';
+    }
+    Ui::publicEnd('Accès réservé à la personne de confiance désignée — confidentiel');
+}
+?>
 
-    <?php if ($trustee['status'] === 'none' || $trustee['status'] === 'denied'): ?>
-        <div style="background:color-mix(in srgb, var(--accent) 12%, transparent);border-left:3px solid var(--accent);border-radius:6px;padding:.85rem 1rem;margin-top:1.25rem">
-            <p style="margin:0">En cas de décès ou d'incapacité d'un membre de cette famille, vous pouvez demander l'accès au coffre-fort numérique. Un administrateur de la famille devra valider votre demande avant toute ouverture.</p>
-        </div>
-        <button class="btn btn-primary" style="margin-top:1rem" onclick="requestVaultAccess()">Demander l'accès</button>
-    <?php elseif ($trustee['status'] === 'requested'): ?>
-        <div style="background:color-mix(in srgb, #E67E22 12%, transparent);border-left:3px solid #E67E22;border-radius:6px;padding:.85rem 1rem;margin-top:1.25rem">
-            <p style="margin:0">⏳ Votre demande d'accès est en attente de validation par un administrateur de la famille.</p>
-        </div>
-    <?php elseif ($trustee['status'] === 'approved'): ?>
-        <div style="background:color-mix(in srgb, var(--success) 12%, transparent);border-left:3px solid var(--success);border-radius:6px;padding:.85rem 1rem;margin:1.25rem 0">
-            <p style="margin:0">✅ Votre accès a été validé. Vous pouvez consulter le contenu du coffre-fort ci-dessous.</p>
-        </div>
-        <?php if (!empty($entries)): ?>
-        <a class="btn btn-primary" href="<?= BASE_URL ?>/vault-access/<?= htmlspecialchars($params['token'] ?? '') ?>/download-all">⬇️ Tout télécharger (.zip)</a>
-        <?php endif; ?>
-        <?php foreach (Vault::CATEGORIES as $slug => $cat): ?>
-            <?php $catEntries = array_values(array_filter($entries, fn($e) => $e['category'] === $slug)); ?>
-            <?php if (!empty($catEntries)): ?>
-                <h3 style="margin-top:1.5rem"><?= $cat['icon'] ?> <?= htmlspecialchars($cat['label']) ?></h3>
-                <ul style="padding-left:1.2rem">
-                    <?php foreach ($catEntries as $e): ?>
-                        <li style="margin-bottom:.6rem">
-                            <strong><?= htmlspecialchars($e['title']) ?></strong>
-                            <?php if ($e['content']): ?><div style="white-space:pre-wrap;font-size:.9rem"><?= htmlspecialchars($e['content']) ?></div><?php endif; ?>
-                            <?php if ($e['file_path']): ?><div style="font-size:.85rem">📎 <a href="<?= BASE_URL ?>/vault-access/<?= htmlspecialchars($params['token'] ?? '') ?>/entries/<?= $e['id'] ?>/file" target="_blank">📥 <?= htmlspecialchars($e['file_original']) ?></a></div><?php endif; ?>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-        <?php endforeach; ?>
-        <?php if (empty($entries)): ?>
-            <p class="empty-state">Le coffre-fort ne contient encore aucune entrée.</p>
-        <?php endif; ?>
-    <?php endif; ?>
-<?php endif; ?>
-</div>
-</div>
+<style>.pub-page-banner { padding-bottom: 0; }</style>
 
 <script>
 const VAULT_TOKEN = <?= json_encode($params['token'] ?? '') ?>;

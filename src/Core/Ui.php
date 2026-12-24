@@ -207,6 +207,64 @@ final class Ui
         echo '</section>';
     }
 
+    // ── Pages publiques (liens partagés, baby-sitter, urgence…) ────────────────────────────────────────────────────
+    // publicStart() · contenu · publicEnd() : même carte, même en-tête et même pied sur toutes les pages sans connexion.
+
+    /** $opts : width (sm | md | lg), tone (''|'danger'|'ok'), meta (ligne discrète sous le titre). */
+    public static function publicStart(string $title, string $icon = '', string $sub = '', array $opts = []): void
+    {
+        $w = in_array($opts['width'] ?? 'md', ['sm', 'md', 'lg'], true) ? $opts['width'] ?? 'md' : 'md';
+        $tone = in_array($opts['tone'] ?? '', ['danger', 'ok'], true) ? ' pub-' . $opts['tone'] : '';
+        echo '<div class="pub-page"><article class="pub-card pub-' . $w . $tone . '"><header class="pub-hero">';
+        if ($icon !== '') echo '<span class="pub-hero-icon" aria-hidden="true">' . self::e($icon) . '</span>';
+        echo '<div><h1 class="pub-title">' . self::e($title) . '</h1>';
+        if ($sub !== '') echo '<p class="pub-sub">' . self::e($sub) . '</p>';
+        echo '</div></header><div class="pub-body">';
+    }
+
+    public static function publicEnd(string $footer = 'Page partagée avec FamilyBoard'): void
+    {
+        echo '</div><footer class="pub-foot">🔒 ' . self::e($footer) . '</footer></article></div>';
+    }
+
+    /** Lien invalide / expiré / révoqué : une page entière, sobre et rassurante. */
+    public static function publicInvalid(string $title, string $text, string $icon = '⛔'): void
+    {
+        self::publicStart($title, $icon, '', ['width' => 'sm', 'tone' => 'danger']);
+        echo '<p class="pub-text">' . self::e($text) . '</p>';
+        self::publicEnd();
+    }
+
+    /** Titre de rubrique d'une page publique. */
+    public static function publicSection(string $title, string $icon = ''): void
+    {
+        echo '<h2 class="pub-section">' . ($icon !== '' ? '<span aria-hidden="true">' . self::e($icon) . '</span> ' : '') . self::e($title) . '</h2>';
+    }
+
+    /**
+     * Lignes « libellé — valeur » (contacts, fiche d'urgence) : $rows = [['label' => '', 'value' => '', 'tel' => '0612…', 'icon' => '', 'tone' => ''|'warn'], …].
+     * Une valeur vide est ignorée ; « tel » transforme la valeur en lien d'appel.
+     */
+    public static function publicRows(array $rows): void
+    {
+        $rows = array_filter($rows, fn($r) => trim((string)($r['value'] ?? '')) !== '' || trim((string)($r['tel'] ?? '')) !== '');
+        if (!$rows) return;
+        echo '<dl class="pub-rows">';
+        foreach ($rows as $r) {
+            $tone = ($r['tone'] ?? '') === 'warn' ? ' pub-row-warn' : '';
+            echo '<div class="pub-row' . $tone . '"><dt>' . (!empty($r['icon']) ? '<span aria-hidden="true">' . self::e((string)$r['icon']) . '</span> ' : '') . self::e((string)$r['label']) . '</dt><dd>';
+            $v = self::e((string)($r['value'] ?? ''));
+            if (!empty($r['tel'])) {
+                $tel = preg_replace('/[^+\d]/', '', (string)$r['tel']);
+                echo ($v !== '' ? $v . ' — ' : '') . '<a class="pub-tel" href="tel:' . self::e($tel) . '">' . self::e((string)$r['tel']) . '</a>';
+            } else {
+                echo nl2br($v);
+            }
+            echo '</dd></div>';
+        }
+        echo '</dl>';
+    }
+
     // ── Assistant de saisie (formulaire conversationnel en étapes) ─────────────────────────────────────────────────
     // wizardStart() · wizardStep(question, aide) … · wizardEnd(). Les champs gardent leurs id : le script de la page lit
     // et envoie les valeurs comme avant ($submitJs, ex. « addHealthEntry() »). public/js/wizard.js gère étapes,

@@ -6,11 +6,10 @@ ob_start();
 use App\Core\Ui;
 ?>
 <?php if (empty($schedules)): ?>
-    <div class="card" style="padding:1.5rem">
-        <h3>Aucun accès configuré</h3>
-        <p class="u-muted">Vous n'avez pour l'instant accès à aucun planning de garde partagée.</p>
-    </div>
+    <?php Ui::pageHead('Garde partagée', '🔒', 'Accès restreint au suivi de garde'); ?>
+    <?php Ui::emptyState('🔒', 'Aucun accès configuré', 'Vous n\'avez pour l\'instant accès à aucun planning de garde partagée.'); ?>
 <?php else: ?>
+<?php Ui::pageHead('Garde partagée', '🔒', 'Calendrier, journal, albums, documents et santé liés à la garde — rien d\'autre'); ?>
 
 <?php if ((\App\Core\Session::user()['role'] ?? null) === 'coparent'): ?>
 <div class="card" style="padding:1.25rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
@@ -60,7 +59,7 @@ use App\Core\Ui;
 </div>
 
 <div class="coparent-panel active" id="cp-panel-calendar">
-    <div class="card" style="padding:1.25rem;margin-bottom:1rem">
+    <div class="card mod-panel-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
             <h3 class="u-m-0">Prochains jours de garde</h3>
             <button class="btn btn-primary btn-sm" onclick="cpOpenProposalModal()">Proposer des jours</button>
@@ -70,7 +69,7 @@ use App\Core\Ui;
 </div>
 
 <div class="coparent-panel" id="cp-panel-journal">
-    <div class="card" style="padding:1.25rem">
+    <div class="card mod-panel-card">
         <div id="cp-journal-list" style="display:flex;flex-direction:column;gap:.6rem;max-height:400px;overflow-y:auto;margin-bottom:1rem"></div>
         <div style="display:flex;gap:.5rem;align-items:center">
             <input type="text" id="cp-journal-input" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')cpSendJournal()" class="u-flex-1">
@@ -82,7 +81,7 @@ use App\Core\Ui;
 </div>
 
 <div class="coparent-panel" id="cp-panel-albums">
-    <div class="card" style="padding:1.25rem">
+    <div class="card mod-panel-card">
         <h3 class="u-mt-0">Albums partagés</h3>
         <p style="color:var(--text-muted);font-size:.8rem;margin-top:-.5rem;margin-bottom:1rem">
             Vous pouvez ajouter vos propres photos aux albums partagés ci-dessous, et voir celles ajoutées par l'autre parent.
@@ -92,7 +91,7 @@ use App\Core\Ui;
 </div>
 
 <div class="coparent-panel" id="cp-panel-documents">
-    <div class="card" style="padding:1.25rem;margin-bottom:1rem">
+    <div class="card mod-panel-card">
         <h3 class="u-mt-0">Ajouter un document</h3>
         <div class="form-row">
             <div class="form-group flex-2">
@@ -106,32 +105,32 @@ use App\Core\Ui;
         </div>
         <button class="btn btn-primary btn-sm" onclick="cpUploadDocument()">Envoyer</button>
     </div>
-    <div class="card" style="padding:1.25rem">
+    <div class="card mod-panel-card">
         <h3 class="u-mt-0">Documents</h3>
         <div id="cp-documents-list"><div class="skel skel-text" aria-hidden="true" style="width:80%"></div><div class="skel skel-text" aria-hidden="true" style="width:60%"></div></div>
     </div>
 </div>
 
 <div class="coparent-panel" id="cp-panel-health">
-    <div class="card" style="padding:1.25rem;margin-bottom:1rem">
+    <div class="card mod-panel-card">
         <h3 class="u-mt-0">Carnet de santé</h3>
         <p style="color:var(--text-muted);font-size:.8rem;margin-top:-.5rem;margin-bottom:1rem">
             Seules les entrées explicitement partagées par l'administrateur de la famille apparaissent ici.
         </p>
         <div id="cp-health-entries-list"><div class="skel skel-text" aria-hidden="true" style="width:80%"></div><div class="skel skel-text" aria-hidden="true" style="width:60%"></div></div>
     </div>
-    <div class="card" style="padding:1.25rem;margin-bottom:1rem">
+    <div class="card mod-panel-card">
         <h3 class="u-mt-0">Médecins</h3>
         <div id="cp-health-doctors-list"><div class="skel skel-text" aria-hidden="true" style="width:70%"></div></div>
     </div>
-    <div class="card" style="padding:1.25rem">
+    <div class="card mod-panel-card">
         <h3 class="u-mt-0">Contacts</h3>
         <div id="cp-health-contacts-list"><div class="skel skel-text" aria-hidden="true" style="width:70%"></div></div>
     </div>
 </div>
 
 <div class="coparent-panel" id="cp-panel-events">
-    <div class="card" style="padding:1.25rem;margin-bottom:1rem">
+    <div class="card mod-panel-card">
         <h3 class="u-mt-0">Ajouter un évènement</h3>
         <div class="form-group">
             <label>Titre</label>
@@ -149,14 +148,14 @@ use App\Core\Ui;
         </div>
         <button class="btn btn-primary btn-sm" onclick="cpCreateEvent()">Ajouter</button>
     </div>
-    <div class="card" style="padding:1.25rem">
+    <div class="card mod-panel-card">
         <h3 class="u-mt-0">Évènements à venir</h3>
         <div id="cp-events-list"><div class="skel skel-text" aria-hidden="true" style="width:85%"></div><div class="skel skel-text" aria-hidden="true" style="width:65%"></div></div>
     </div>
 </div>
 
 <div class="coparent-panel" id="cp-panel-activity">
-    <div class="card" style="padding:1.25rem">
+    <div class="card mod-panel-card">
         <h3 class="u-mt-0">Journal d'activité</h3>
         <p style="color:var(--text-muted);font-size:.8rem;margin-top:-.5rem;margin-bottom:1rem">
             Historique horodaté (fuseau de la famille) et IP de toutes les actions liées à cet enfant, des deux côtés — visible par les deux parents.
@@ -166,7 +165,7 @@ use App\Core\Ui;
 </div>
 
 <div class="coparent-panel" id="cp-panel-links">
-    <div class="card" style="padding:1.25rem;margin-bottom:1rem">
+    <div class="card mod-panel-card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
             <h3 class="u-m-0">🔗 Liens utiles</h3>
             <button class="btn btn-primary btn-sm" onclick="cpOpenLinkModal()">+ Proposer un lien</button>
@@ -226,7 +225,7 @@ use App\Core\Ui;
 </div>
 
 <div class="coparent-panel" id="cp-panel-additions">
-    <div class="card" style="padding:1.25rem;margin-bottom:1rem">
+    <div class="card mod-panel-card">
         <h3 class="u-m-0">🧾 Additions</h3>
         <p style="color:var(--text-muted);font-size:.85rem;margin:.5rem 0 0">
             Additions et cagnottes partagées avec vous, en tant qu'entité indépendante (pas au
@@ -237,7 +236,7 @@ use App\Core\Ui;
 </div>
 
 <div class="coparent-panel" id="cp-panel-notifications">
-    <div class="card" style="padding:1.25rem">
+    <div class="card mod-panel-card">
         <h3 class="u-mt-0">🔔 Notifications push</h3>
         <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
             Recevez une notification directement sur cet appareil (ordinateur ou mobile) dès qu'un

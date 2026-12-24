@@ -2,18 +2,16 @@
 $pageTitle = $list ? $list['name'] : 'Liste introuvable';
 ob_start();
 ?>
-<div class="card public-card">
-<?php if (!$list): ?>
-    <h2>🔗 Lien introuvable</h2>
-    <p class="u-muted">Ce lien de partage est invalide ou a été révoqué.</p>
-<?php else: ?>
-    <h2><?= $list['type'] === 'shopping' ? '🛒' : '✅' ?> <?= htmlspecialchars($list['name']) ?></h2>
-    <p class="u-muted-sm u-mb-md">
-        Cochez ou décochez un élément : la liste vue par la famille se met à jour immédiatement.
-    </p>
-    <ul id="public-task-list" class="public-list"></ul>
-<?php endif; ?>
-</div>
+<?php
+use App\Core\Ui;
+if (!$list) {
+    Ui::publicInvalid('Lien introuvable', 'Ce lien de partage est invalide ou a été révoqué.', '🔗');
+} else {
+    Ui::publicStart($list['name'], $list['type'] === 'shopping' ? '🛒' : '✅', 'Cochez ou décochez un élément : la liste de la famille se met à jour immédiatement.', ['width' => 'sm']);
+    echo '<ul id="public-task-list" class="public-list"></ul>';
+    Ui::publicEnd('Liste partagée en direct avec FamilyBoard');
+}
+?>
 <?php if ($list): ?>
 <script>
 const SHARE_TOKEN = <?= json_encode($token) ?>;
