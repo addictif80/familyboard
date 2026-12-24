@@ -6,6 +6,7 @@ ob_start();
 use App\Core\Ui;
 ?>
 <div class="baby-module">
+    <?php Ui::pageHead('Bébé', '🍼', 'Repas, changes, sommeil, croissance et consultations — au même endroit'); ?>
 
     <!-- Header: baby selector + add -->
     <div class="baby-header">

@@ -6,6 +6,7 @@ ob_start();
 use App\Core\Ui;
 ?>
 <div class="custody-container">
+    <?php Ui::pageHead('Garde alternée', '👶', 'Le planning de chaque enfant, les exceptions et les vacances'); ?>
     <div class="custody-toolbar">
         <div class="schedule-list">
             <?php foreach ($schedules as $schedule): ?>

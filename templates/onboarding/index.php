@@ -5,12 +5,12 @@ ob_start();
 
 $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'coparent'));
 ?>
-<div class="tasks-main" style="width:100%;max-width:760px;margin:0 auto">
+<div class="mod-page onboarding-page">
 
     <div class="card settings-section u-mb-md">
         <h2 class="u-mt-0">🚀 Configurons votre espace</h2>
         <p class="u-muted">Quelques étapes pour démarrer du bon pied — tout est modifiable plus tard depuis les modules eux-mêmes, et vous pouvez passer à tout moment.</p>
-        <div id="onboarding-steps-nav" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:1rem">
+        <div id="onboarding-steps-nav" class="mod-tabs">
             <button type="button" class="settings-tab-btn active" data-step="children" onclick="goToStep('children')">🧒 Enfants</button>
             <button type="button" class="settings-tab-btn" data-step="members" onclick="goToStep('members')">✉️ Membres</button>
             <button type="button" class="settings-tab-btn" data-step="school" onclick="goToStep('school')">🎓 Scolarité<?= $schoolEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>

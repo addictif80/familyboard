@@ -66,6 +66,13 @@ $check(str_contains($st, 'mod-stat-warn') && str_contains($st, 'L&lt;b&gt;') && 
 $tb = $render(fn () => Ui::tabs([['key' => 'a', 'label' => 'A', 'count' => 2], ['key' => 'b', 'label' => 'B']], 'sw', 'b'));
 $check(str_contains($tb, "sw('a')") && substr_count($tb, ' active') === 1 && str_contains($tb, 'mod-tab-count'), 'tabs : fonction, onglet actif, compteur');
 
+// ── Pages publiques ──
+$pb = $render(function () { Ui::publicStart('Titre <x>', '🚑', 'Sous-titre', ['width' => 'sm', 'tone' => 'danger']); Ui::publicRows([['label' => 'Allergies', 'value' => 'Noix', 'tone' => 'warn'], ['label' => 'Vide', 'value' => ''], ['label' => 'Médecin', 'value' => 'Dr M', 'tel' => '01 23 45 67 89']]); Ui::publicEnd(); });
+$check($balanced($pb) && str_contains($pb, 'pub-sm pub-danger') && str_contains($pb, 'Titre &lt;x&gt;'), 'public : carte, largeur, ton, échappement');
+$check(str_contains($pb, 'href="tel:0123456789"') && !str_contains($pb, 'Vide') && str_contains($pb, 'pub-row-warn'), 'public : lien d\'appel, ligne vide ignorée, ligne d\'alerte');
+$pi = $render(fn () => Ui::publicInvalid('Lien invalide', 'Expiré.'));
+$check($balanced($pi) && str_contains($pi, 'pub-danger') && str_contains($pi, 'Expiré.'), 'publicInvalid : carte d\'erreur');
+
 // ── Templates migrés : plus de style="" statique, modales par le composant ──
 $root = __DIR__ . '/../templates';
 $migrated = ['calendar/index.php', 'tasks/index.php', 'tasks/public.php', 'notes/index.php', 'notes/show.php', 'budget/index.php', 'documents/index.php',
