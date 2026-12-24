@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Démarches administratives';
-$extraJs = ['admin_procedures.js'];
+$extraJs = ['wizard.js', 'admin_procedures.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Models\AdminProcedure;
 
@@ -14,14 +16,12 @@ $subjectLabel = function ($type, $id) use ($subjects) {
     return '—';
 };
 ?>
-<div class="tasks-main" style="width:100%">
-    <div class="tasks-header">
-        <h2>🪪 Démarches administratives</h2>
+<?php ob_start(); ?>
         <?php if (!empty($subjects)): ?>
         <button class="btn btn-primary btn-sm" onclick="openNewProcedureModal()">+ Nouvelle démarche</button>
         <?php endif; ?>
-    </div>
-
+    
+<?php $__ph = ob_get_clean(); Ui::pageStart('Démarches administratives', '🪪', '', $__ph); ?>
     <div class="card settings-section">
         <?php if (empty($subjects)): ?>
             <p class="empty-state">Ajoutez d'abord un enfant (Réglages → Famille) ou un membre.</p>
@@ -55,56 +55,43 @@ $subjectLabel = function ($type, $id) use ($subjects) {
         </table>
         <?php endif; ?>
     </div>
-</div>
+<?php Ui::pageEnd(); ?>
 
 <!-- Nouvelle démarche -->
-<div class="modal-overlay" id="procedure-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Nouvelle démarche</h3>
-            <button onclick="closeModal('procedure-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Concerne</label>
-                    <select id="proc-subject">
+<?php Ui::wizardStart('procedure-modal', 'Nouvelle démarche', 'saveProcedure()', ['icon' => '🪪']); ?>
+<?php Ui::wizardStep('Quelle démarche ?', 'Qui est concerné, le type de démarche et son titre.', 'Démarche'); ?>
+<div class="form-group">
+                    <label for="proc-subject">Concerne</label>
+                    <select id="proc-subject" data-recap="Concerne">
                         <?php foreach ($subjects as $s): ?>
                             <option value="<?= $s['type'] ?>:<?= $s['id'] ?>"><?= htmlspecialchars($s['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Type</label>
-                    <select id="proc-type">
+<div class="form-group">
+                    <label for="proc-type">Type</label>
+                    <select id="proc-type" data-recap="Type">
                         <?php foreach (AdminProcedure::TYPES as $slug => $t): ?>
                             <option value="<?= $slug ?>"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Titre</label>
-                    <input type="text" id="proc-title" placeholder="Renouvellement CNI">
+<div class="form-group flex-2">
+                    <label for="proc-title">Titre</label>
+                    <input type="text" id="proc-title" placeholder="Renouvellement CNI" data-recap="Titre">
                 </div>
-                <div class="form-group">
-                    <label>Échéance</label>
-                    <input type="date" id="proc-deadline">
+<?php Ui::wizardStep('Pour quand ?', 'Une échéance et des notes.', 'Échéance'); ?>
+<div class="form-group">
+                    <label for="proc-deadline">Échéance</label>
+                    <input type="date" id="proc-deadline" data-recap="Échéance">
                 </div>
+<div class="form-group">
+                <label for="proc-notes">Notes</label>
+                <input type="text" id="proc-notes" data-recap="Notes">
             </div>
-            <div class="form-group">
-                <label>Notes</label>
-                <input type="text" id="proc-notes">
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('procedure-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveProcedure()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

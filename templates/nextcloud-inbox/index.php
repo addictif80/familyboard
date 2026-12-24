@@ -2,11 +2,10 @@
 $pageTitle = 'À rattacher';
 $extraJs = ['nextcloud-inbox.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
-<div class="tasks-main" style="width:100%">
-    <div class="tasks-header">
-        <h2>📂 À rattacher</h2>
-    </div>
+<?php Ui::pageStart('À rattacher', '📂'); ?>
     <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
         Fichiers déposés directement dans Nextcloud (hors FamilyBoard), dans le dossier
         <code>a-rattacher</code> de l'espace familial partagé. Choisissez où rattacher chacun, ou ignorez-le
@@ -25,7 +24,7 @@ ob_start();
             <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem">
                 <div>
                     <strong>📄 <?= htmlspecialchars($f['original_name']) ?></strong>
-                    <div style="font-size:.8rem;color:var(--text-muted)">
+                    <div class="u-muted-xs">
                         <?= \App\Core\PlatformHealth::formatBytes((int)$f['size_bytes']) ?>
                         · déposé par <?= htmlspecialchars($f['uploader_name'] ?? 'quelqu\'un (non identifié)') ?>
                         · <?= \App\Core\DateHelper::fromUtc($f['discovered_at'], 'd/m/Y H:i') ?>
@@ -34,7 +33,7 @@ ob_start();
                 <button class="btn btn-secondary btn-sm" onclick="ncinboxDismiss(<?= (int)$f['id'] ?>)">Ignorer</button>
             </div>
 
-            <div class="form-row" style="margin-top:.75rem">
+            <div class="form-row u-mt-md">
                 <div class="form-group">
                     <label>Rattacher à</label>
                     <select id="ncinbox-module-<?= (int)$f['id'] ?>" onchange="ncinboxToggleFields(<?= (int)$f['id'] ?>)">
@@ -69,12 +68,12 @@ ob_start();
             <?php if (empty($students)): ?><p class="form-hint ncinbox-field-school" style="display:none;color:var(--danger)">Aucun élève enregistré dans le module Scolaire.</p><?php endif; ?>
             <?php if (empty($disputes)): ?><p class="form-hint ncinbox-field-disputes" style="display:none;color:var(--danger)">Aucun litige enregistré.</p><?php endif; ?>
 
-            <button class="btn btn-primary btn-sm ncinbox-attach-btn" style="margin-top:.5rem" onclick="ncinboxAttach(<?= (int)$f['id'] ?>)">Rattacher</button>
+            <button class="btn btn-primary btn-sm ncinbox-attach-btn u-mt-sm" onclick="ncinboxAttach(<?= (int)$f['id'] ?>)">Rattacher</button>
         </div>
         <?php endforeach; ?>
     </div>
     <?php endif; ?>
-</div>
+<?php Ui::pageEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

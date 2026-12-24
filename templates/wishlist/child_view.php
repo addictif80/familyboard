@@ -2,39 +2,29 @@
 $pageTitle = 'Liste de cadeaux';
 ob_start();
 ?>
-<!-- .auth-wrapper (layout.php, visiteur non connecté) est un flex-row pensé pour une seule
-     carte centrée : ce wrapper column permet d'empiler la carte principale et la bannière
-     promo en dessous plutôt qu'à côté. -->
-<div style="display:flex;flex-direction:column;align-items:center;gap:1rem;width:100%;margin-top:2rem">
-<?php if ($child): $bannerFamilyId = (int)$child['family_id']; require BASE_PATH . '/templates/partials/public_signup_banner.php'; endif; ?>
-<div class="card" style="max-width:1100px;margin:0 auto;padding:1.5rem;width:100%">
-<?php if (!$child): ?>
-    <h2>⛔ Lien invalide</h2>
-    <p style="color:var(--text-muted)">Ce lien de liste de cadeaux n'existe pas. Contactez la famille pour en obtenir un nouveau.</p>
-<?php else: ?>
-    <h2>🎁 Liste de cadeaux de <?= htmlspecialchars($child['name']) ?> — <?= htmlspecialchars($family['name'] ?? 'Famille') ?></h2>
-    <p style="color:var(--text-muted);font-size:.9rem">
-        Cliquez sur « Je le prends » pour réserver un cadeau — les autres visiteurs verront
-        immédiatement qu'il n'est plus disponible, pour éviter les doublons. La famille ne voit
-        jamais ce qui a été réservé : la surprise est garantie !
-    </p>
-
+<?php
+use App\Core\Ui;
+if ($child) { $bannerFamilyId = (int)$child['family_id']; ?>
+<div class="pub-page pub-page-banner"><?php require BASE_PATH . '/templates/partials/public_signup_banner.php'; ?></div>
+<?php }
+if (!$child) {
+    Ui::publicInvalid('Lien invalide', 'Ce lien de liste de cadeaux n\'existe pas. Contactez la famille pour en obtenir un nouveau.', '🎁');
+} else {
+    Ui::publicStart('Liste de cadeaux de ' . $child['name'], '🎁', $family['name'] ?? 'Famille', ['width' => 'lg']);
+    Ui::note('Cliquez sur « Je le prends » pour réserver un cadeau : les autres visiteurs voient aussitôt qu\'il n\'est plus disponible, pour éviter les doublons. <strong>La famille ne voit jamais ce qui a été réservé</strong> : la surprise est garantie !', '🎁');
+    ?>
     <div id="wishlist-child-items" class="gift-grid">
-        <?php foreach ($items as $item): ?>
-            <?php $reserved = !empty($item['reservation_token']); ?>
-            <div class="card" data-item-id="<?= $item['id'] ?>" style="padding:1rem;display:flex;flex-direction:column;gap:.5rem;<?= $reserved ? 'opacity:.6' : '' ?>">
-                <?php if ($item['image_path']): ?>
-                    <img src="<?= BASE_URL ?>/wishlist/<?= (int)$item['id'] ?>/image" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px">
-                <?php endif; ?>
+        <?php foreach ($items as $item): $reserved = !empty($item['reservation_token']); ?>
+            <div class="card gift-card <?= $reserved ? 'is-reserved' : '' ?>" data-item-id="<?= $item['id'] ?>">
+                <?php if ($item['image_path']): ?><img src="<?= BASE_URL ?>/wishlist/<?= (int)$item['id'] ?>/image" alt="" class="birth-item-img"><?php endif; ?>
                 <strong><?= htmlspecialchars($item['title']) ?></strong>
-                <?php if ($item['price']): ?><div style="color:var(--text-muted);font-size:.85rem"><?= number_format((float)$item['price'], 2, ',', ' ') ?> €</div><?php endif; ?>
-                <?php if ($item['description']): ?><div style="font-size:.85rem;white-space:pre-wrap"><?= htmlspecialchars($item['description']) ?></div><?php endif; ?>
-
+                <?php if ($item['price']): ?><div class="u-muted-sm"><?= number_format((float)$item['price'], 2, ',', ' ') ?> €</div><?php endif; ?>
+                <?php if ($item['description']): ?><div class="u-fs-85"><?= nl2br(htmlspecialchars($item['description'])) ?></div><?php endif; ?>
                 <div class="gift-actions">
                     <?php if ($item['url']): ?><a class="btn btn-secondary btn-sm" href="<?= htmlspecialchars($item['url']) ?>" target="_blank" rel="noopener noreferrer nofollow">🔗 Voir le produit</a><?php endif; ?>
                     <div class="item-status">
                         <?php if ($reserved): ?>
-                            <span style="color:var(--danger)">🎁 Réservé par <?= htmlspecialchars($item['reserved_by_name']) ?></span>
+                            <span class="u-danger">🎁 Réservé par <?= htmlspecialchars($item['reserved_by_name']) ?></span>
                         <?php else: ?>
                             <button class="btn btn-primary btn-sm" onclick="reserveChildWishlistItem(<?= $item['id'] ?>)">Je le prends</button>
                         <?php endif; ?>
@@ -43,18 +33,21 @@ ob_start();
             </div>
         <?php endforeach; ?>
         <?php if (empty($items)): ?>
-            <p class="empty-state">La liste ne contient encore aucun article.</p>
+            <?php Ui::emptyState('🎁', 'La liste est encore vide', 'Revenez bientôt : la famille ajoute ses envies.', '', extraClass: 'empty-state-wide'); ?>
         <?php endif; ?>
     </div>
-<?php endif; ?>
-</div>
-</div>
+    <?php Ui::publicEnd('Liste partagée avec FamilyBoard');
+}
+?>
 
 <style>
 /* minmax(0, 1fr) et non 1fr seul : un 1fr "nu" a un minimum implicite de auto, donc une
    colonne ne rétrécit jamais sous la taille de son contenu (titre long, image...) — c'est ce
    qui faisait déborder la dernière colonne hors du cadre blanc plutôt que de s'y adapter. */
-.gift-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.gift-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.gift-card { padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.gift-card.is-reserved { opacity: .6; }
+.pub-page-banner { padding-bottom: 0; }
 .gift-grid > .card { min-width: 0; animation: fbFadeInUp .4s cubic-bezier(.2,1.4,.3,1) both; }
 .gift-grid > .card:nth-child(4n+1) { animation-delay: .02s; }
 .gift-grid > .card:nth-child(4n+2) { animation-delay: .06s; }

@@ -1,20 +1,15 @@
 <?php
 $pageTitle = 'Répertoire';
-$extraJs   = ['contacts.js'];
+$extraJs = ['wizard.js', 'contacts.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="contacts-page">
-    <div class="contacts-toolbar">
-        <div class="contacts-search-wrap">
-            <input type="text" id="contact-search" class="form-control" placeholder="🔍 Rechercher un contact…" oninput="filterContacts()">
-        </div>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-            <a href="<?= BASE_URL ?>/contacts/export.vcf" class="btn btn-secondary btn-sm" title="Exporter tous les contacts pour import sur smartphone">
-                📲 Exporter .vcf
-            </a>
-            <button class="btn btn-primary" data-quick-add onclick="openContactModal()">+ Ajouter un contact</button>
-        </div>
-    </div>
+    <?php Ui::pageHead('Répertoire', '📒', 'Les contacts de la famille, avec export vers votre smartphone',
+    '<a href="' . BASE_URL . '/contacts/export.vcf" class="btn btn-secondary" title="Exporter tous les contacts pour import sur smartphone">📲 Exporter .vcf</a>'
+    . '<button class="btn btn-primary" data-quick-add onclick="openContactModal()">+ Ajouter un contact</button>'); ?>
+    <div class="mod-search"><input type="search" id="contact-search" class="form-control" placeholder="🔍 Rechercher un contact…" aria-label="Rechercher un contact" oninput="filterContacts()"></div>
 
     <?php
         $systemContacts  = array_values(array_filter($contacts, fn($c) => !empty($c['is_system'])));
@@ -111,17 +106,11 @@ ob_start();
 </div>
 
 <!-- Edit/Create modal -->
-<div class="modal-overlay" id="contact-edit-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="contact-edit-title">Nouveau contact</h3>
-            <button onclick="closeModal('contact-edit-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="ce-id">
-
-            <!-- Avatar upload -->
-            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+<?php Ui::wizardStart('contact-edit-modal', 'Nouveau contact', 'saveContact()', ['icon' => '📒', 'titleId' => 'contact-edit-title']); ?>
+<input type="hidden" id="ce-id">
+<?php Ui::wizardStep('Qui est-ce ?', 'Prénom et nom, avec une photo si vous voulez.', 'Identité'); ?>
+<!-- Avatar upload -->
+<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
                 <div class="contact-avatar" id="ce-avatar-preview" style="background:#4A90D9;cursor:pointer" onclick="document.getElementById('ce-avatar-file').click()" title="Cliquer pour choisir une photo">
                     <span id="ce-avatar-initial">?</span>
                 </div>
@@ -135,44 +124,42 @@ ob_start();
                     <input type="color" id="ce-color" value="#4A90D9" onchange="document.getElementById('ce-avatar-preview').style.background=this.value">
                 </div>
             </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Prénom *</label>
-                    <input type="text" id="ce-firstname" placeholder="Jean" oninput="updateAvatarInitial()">
+<div class="form-group">
+                    <label for="ce-firstname">Prénom *</label>
+                    <input type="text" id="ce-firstname" placeholder="Jean" oninput="updateAvatarInitial()" data-recap="Prénom" required>
                 </div>
-                <div class="form-group">
-                    <label>Nom</label>
-                    <input type="text" id="ce-lastname" placeholder="Dupont">
+<div class="form-group">
+                    <label for="ce-lastname">Nom</label>
+                    <input type="text" id="ce-lastname" placeholder="Dupont" data-recap="Nom">
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Téléphone</label>
-                    <input type="tel" id="ce-phone" placeholder="+33 6 12 34 56 78">
+<?php Ui::wizardStep('Comment le joindre ?', 'Téléphones et e-mail.', 'Coordonnées'); ?>
+<div class="form-group">
+                    <label for="ce-phone">Téléphone</label>
+                    <input type="tel" id="ce-phone" placeholder="+33 6 12 34 56 78" data-recap="Téléphone">
                 </div>
-                <div class="form-group">
-                    <label>Téléphone 2</label>
-                    <input type="tel" id="ce-phone2" placeholder="Fixe, travail…">
+<div class="form-group">
+                    <label for="ce-phone2">Téléphone 2</label>
+                    <input type="tel" id="ce-phone2" placeholder="Fixe, travail…" data-recap="Téléphone 2">
                 </div>
+<div class="form-group">
+                <label for="ce-email">E-mail</label>
+                <input type="email" id="ce-email" placeholder="jean@exemple.fr" data-recap="E-mail">
             </div>
-            <div class="form-group">
-                <label>E-mail</label>
-                <input type="email" id="ce-email" placeholder="jean@exemple.fr">
+<?php Ui::wizardStep('Où habite-t-il ?', 'Adresse et date de naissance.', 'Adresse'); ?>
+<div class="form-group">
+                <label for="ce-address">Adresse postale</label>
+                <textarea id="ce-address" rows="2" placeholder="123 rue de Paris, 75001 Paris" data-recap="Adresse postale"></textarea>
             </div>
-            <div class="form-group">
-                <label>Adresse postale</label>
-                <textarea id="ce-address" rows="2" placeholder="123 rue de Paris, 75001 Paris"></textarea>
+<div class="form-group">
+                <label for="ce-birthday">Date de naissance</label>
+                <input type="date" id="ce-birthday" data-recap="Date de naissance">
             </div>
-            <div class="form-group">
-                <label>Date de naissance</label>
-                <input type="date" id="ce-birthday">
+<?php Ui::wizardStep('Autre chose ?', 'Notes, et garde alternée si c\'est lié.', 'Notes'); ?>
+<div class="form-group">
+                <label for="ce-notes">Notes</label>
+                <textarea id="ce-notes" rows="2" placeholder="Informations complémentaires…" data-recap="Notes"></textarea>
             </div>
-            <div class="form-group">
-                <label>Notes</label>
-                <textarea id="ce-notes" rows="2" placeholder="Informations complémentaires…"></textarea>
-            </div>
-            <?php if (!empty($custodySchedules)): ?>
+<?php if (!empty($custodySchedules)): ?>
             <div class="form-group">
                 <label class="radio-option" style="border:none;padding:0">
                     <input type="checkbox" id="ce-custody-toggle" onchange="document.getElementById('ce-custody-select-wrap').style.display = this.checked ? '' : 'none'">
@@ -189,14 +176,9 @@ ob_start();
                 </div>
             </div>
             <?php endif; ?>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('contact-edit-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveContact()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <script>
 // Pass server-side contacts for initial JS state (system contacts excluded — shown separately)
 let contactsData = <?= json_encode($regularContacts) ?>;

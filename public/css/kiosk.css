@@ -53,7 +53,7 @@ html, body.kiosk-body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient(135deg, var(--sidebar-bg) 0%, var(--sidebar-bg-alt) 100%);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
     color: #fff;
     border-radius: var(--radius-lg);
     padding: 1.1rem 1.5rem;
@@ -208,3 +208,37 @@ html, body.kiosk-body {
     cursor: pointer;
     box-shadow: var(--shadow-lg);
 }
+
+/* ---- Lisibilité à distance (écran mural, tablette) ---- */
+.kiosk-header { padding: 1.3rem 1.8rem; }
+.kiosk-header h1 { font-size: 1.7rem; font-weight: 700; }
+.kiosk-clock { font-family: var(--font-display); font-size: 3.2rem; line-height: 1; font-weight: 700; letter-spacing: .01em; }
+.kiosk-date { font-size: 1rem; }
+.kiosk-section h2 { font-size: 1.25rem; display: flex; align-items: center; gap: .5rem; }
+.kiosk-task-item { padding: .65rem 0; font-size: 1.05rem; }
+.kiosk-task-check { width: 26px; height: 26px; border-color: var(--primary-light); }
+.kiosk-list-name { font-size: .82rem; color: var(--primary); }
+.kiosk-day { margin-bottom: .6rem; }
+.kiosk-day-label { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin: .3rem 0 .2rem; }
+.kiosk-day.is-today .kiosk-day-label { color: var(--accent-dark); }
+.kiosk-day.is-today .kiosk-event-item { background: var(--accent-soft); border-radius: var(--radius-xs); padding-inline: .6rem; border-bottom: 0; margin-bottom: .25rem; }
+.kiosk-event-item { font-size: 1.05rem; align-items: center; }
+.kiosk-event-time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--primary); min-width: 4.2rem; font-size: .92rem; }
+.kiosk-event-title { font-weight: 600; }
+.kiosk-meal-item { align-items: center; gap: .8rem; font-size: 1.05rem; }
+.kiosk-meal-icon { font-size: 1.6rem; width: 2.2rem; text-align: center; }
+.kiosk-meal-body { display: flex; flex-direction: column; min-width: 0; }
+.kiosk-meal-when { font-size: .76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.kiosk-meal-title { font-weight: 600; }
+.kiosk-meal-item.is-today .kiosk-meal-when { color: var(--accent-dark); }
+.kiosk-contact-item { align-items: center; font-size: 1rem; }
+.kiosk-contact-avatar { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; flex-shrink: 0; }
+.kiosk-privacy-card { padding: 2.75rem 2.5rem; }
+.kiosk-privacy-card h1 { font-size: 1.7rem; }
+.kiosk-error h1 { font-size: 2rem; }
+
+/* ---- Écran de saisie du code (/tv) ---- */
+.kiosk-entry-card { max-width: 440px; }
+.kiosk-entry-icon { font-size: 2.6rem; }
+.kiosk-code-input { font-size: 2.6rem; letter-spacing: .5rem; text-align: center; font-family: var(--font-mono); padding: .7rem .5rem; }
+.kiosk-entry-btn { width: 100%; justify-content: center; }

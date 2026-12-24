@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Calendrier';
-$extraJs = ['calendar.js'];
+$extraJs = ['wizard.js', 'calendar.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="calendar-container">
     <div id="share-invitations-panel"></div>
@@ -72,41 +74,40 @@ ob_start();
 </div>
 
 <!-- Event Modal -->
-<?php \App\Core\Ui::modalStart('event-modal', 'Nouvel événement'); ?>
-            <input type="hidden" id="event-id">
-            <div id="event-share-status" class="share-status" style="display:none"></div>
-            <div class="form-group">
-                <label>Titre *</label>
-                <input type="text" id="event-title" required placeholder="Anniversaire, réunion…">
+<?php Ui::wizardStart('event-modal', 'Nouvel événement', 'saveEvent()', ['icon' => '📅']); ?>
+<input type="hidden" id="event-id">
+<?php Ui::wizardStep('Quel événement ?', 'Un titre et, si besoin, une description.', 'Événement'); ?>
+<div id="event-share-status" class="share-status" style="display:none"></div>
+<div class="form-group">
+                <label for="event-title">Titre *</label>
+                <input type="text" id="event-title" required placeholder="Anniversaire, réunion…" data-recap="Titre">
             </div>
-            <div class="form-group">
-                <label>Description</label>
-                <textarea id="event-desc" rows="2"></textarea>
+<div class="form-group">
+                <label for="event-desc">Description</label>
+                <textarea id="event-desc" rows="2" data-recap="Description"></textarea>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Début *</label>
-                    <input type="datetime-local" id="event-start">
+<?php Ui::wizardStep('Quand ?', 'Début, fin, ou toute la journée.', 'Dates'); ?>
+<div class="form-group">
+                    <label for="event-start">Début *</label>
+                    <input type="datetime-local" id="event-start" data-recap="Début" required>
                 </div>
-                <div class="form-group">
-                    <label>Fin *</label>
-                    <input type="datetime-local" id="event-end">
+<div class="form-group">
+                    <label for="event-end">Fin *</label>
+                    <input type="datetime-local" id="event-end" data-recap="Fin" required>
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
+<div class="form-group">
                     <label>
                         <input type="checkbox" id="event-allday" onchange="toggleAllDay(this)"> Toute la journée
                     </label>
                 </div>
-                <div class="form-group">
-                    <label>Couleur</label>
-                    <input type="color" id="event-color" value="#4A90D9">
+<?php Ui::wizardStep('Quel style ?', 'Couleur et récurrence.', 'Style'); ?>
+<div class="form-group">
+                    <label for="event-color">Couleur</label>
+                    <input type="color" id="event-color" value="#4A90D9" data-recap="Couleur">
                 </div>
-            </div>
-            <div class="form-group">
-                <label>Récurrence</label>
-                <select id="event-recurrence">
+<div class="form-group">
+                <label for="event-recurrence">Récurrence</label>
+                <select id="event-recurrence" data-recap="Récurrence">
                     <option value="">Aucune</option>
                     <option value="daily">Quotidienne</option>
                     <option value="weekly">Hebdomadaire</option>
@@ -114,7 +115,8 @@ ob_start();
                     <option value="yearly">Annuelle</option>
                 </select>
             </div>
-            <?php if (!empty($custodySchedules)): ?>
+<?php Ui::wizardStep('Pour qui ?', 'Garde alternée, congé, famille amie.', 'Options'); ?>
+<?php if (!empty($custodySchedules)): ?>
             <div class="form-group">
                 <label>
                     <input type="checkbox" id="event-custody-toggle" onchange="document.getElementById('event-custody-select-wrap').style.display = this.checked ? '' : 'none'">
@@ -131,14 +133,14 @@ ob_start();
                 </div>
             </div>
             <?php endif; ?>
-            <?php if (!empty($employmentProfiles)): ?>
+<?php if (!empty($employmentProfiles)): ?>
             <div class="form-group">
                 <label>
                     <input type="checkbox" id="event-employment-toggle" onchange="document.getElementById('event-employment-select-wrap').style.display = this.checked ? '' : 'none'">
                     Congé / absence salarié
                 </label>
                 <div id="event-employment-select-wrap" class="u-mt-sm" style="display:none">
-                    <select id="event-employment-profile">
+                    <select id="event-employment-profile" data-recap="Congé / absence salarié">
                         <?php foreach ($employmentProfiles as $ep): ?>
                             <option value="<?= (int)$ep['id'] ?>"><?= htmlspecialchars($ep['user_name']) ?><?= $ep['employer_name'] ? ' — ' . htmlspecialchars($ep['employer_name']) : '' ?></option>
                         <?php endforeach; ?>
@@ -152,7 +154,7 @@ ob_start();
                 </div>
             </div>
             <?php endif; ?>
-            <?php if (!empty($friendFamilies)): ?>
+<?php if (!empty($friendFamilies)): ?>
             <div class="form-group" id="event-share-wrap">
                 <label>
                     <input type="checkbox" id="event-share-toggle" onchange="document.getElementById('event-share-select-wrap').style.display = this.checked ? '' : 'none'">
@@ -169,7 +171,7 @@ ob_start();
                 </div>
             </div>
             <?php endif; ?>
-            <details class="form-group" id="event-more-info">
+<details class="form-group" id="event-more-info">
                 <summary>Ajouter plus d'infos</summary>
                 <div class="form-group">
                     <label>Nom du professionnel</label>
@@ -192,12 +194,9 @@ ob_start();
                     </div>
                 </div>
             </details>
-<?php \App\Core\Ui::modalFooter(); ?>
-            <button class="btn btn-secondary" onclick="closeModal('event-modal')">Annuler</button>
-            <button class="btn btn-danger" id="event-delete-btn" style="display:none" onclick="deleteEvent()">Supprimer</button>
-            <button class="btn btn-primary" onclick="saveEvent()">Enregistrer</button>
-<?php \App\Core\Ui::modalEnd(); ?>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Day details Modal — liste tous les événements d'une journée (desktop) -->
 <?php \App\Core\Ui::modalStart('day-modal', 'Journée'); ?>
             <div id="day-modal-list" class="cal-day-list"></div>
@@ -207,33 +206,32 @@ ob_start();
 <?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- CalDAV Modal -->
-<?php \App\Core\Ui::modalStart('caldav-modal', 'Ajouter un calendrier CalDAV'); ?>
-            <div class="form-group">
-                <label>Nom</label>
-                <input type="text" id="caldav-name" placeholder="Mon calendrier Google">
+<?php Ui::wizardStart('caldav-modal', 'Ajouter un calendrier CalDAV', 'addCalDAV()', ['icon' => '🔗']); ?>
+<?php Ui::wizardStep('Quel calendrier ajouter ?', 'Son nom et son adresse CalDAV / iCal.', 'Calendrier'); ?>
+<div class="form-group">
+                <label for="caldav-name">Nom</label>
+                <input type="text" id="caldav-name" placeholder="Mon calendrier Google" data-recap="Nom">
             </div>
-            <div class="form-group">
-                <label>URL CalDAV / iCal</label>
-                <input type="url" id="caldav-url" placeholder="https://calendar.google.com/calendar/ical/...">
+<div class="form-group">
+                <label for="caldav-url">URL CalDAV / iCal</label>
+                <input type="url" id="caldav-url" placeholder="https://calendar.google.com/calendar/ical/..." data-recap="URL CalDAV / iCal">
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Identifiant (optionnel)</label>
-                    <input type="text" id="caldav-user">
+<?php Ui::wizardStep('Identifiants et couleur', 'Seulement si le calendrier est protégé.', 'Accès'); ?>
+<div class="form-group">
+                    <label for="caldav-user">Identifiant (optionnel)</label>
+                    <input type="text" id="caldav-user" data-recap="Identifiant">
                 </div>
-                <div class="form-group">
-                    <label>Mot de passe (optionnel)</label>
-                    <input type="password" id="caldav-pass">
+<div class="form-group">
+                    <label for="caldav-pass">Mot de passe (optionnel)</label>
+                    <input type="password" id="caldav-pass" data-recap="Mot de passe">
                 </div>
+<div class="form-group">
+                <label for="caldav-color">Couleur</label>
+                <input type="color" id="caldav-color" value="#4A90D9" data-recap="Couleur">
             </div>
-            <div class="form-group">
-                <label>Couleur</label>
-                <input type="color" id="caldav-color" value="#4A90D9">
-            </div>
-<?php \App\Core\Ui::modalFooter(); ?>
-            <button class="btn btn-secondary" onclick="closeModal('caldav-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="addCalDAV()">Ajouter et synchroniser</button>
-<?php \App\Core\Ui::modalEnd(); ?>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

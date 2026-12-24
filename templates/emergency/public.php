@@ -1,42 +1,22 @@
 <?php
 $pageTitle = 'Fiche urgence';
 ob_start();
-?>
-<div class="card" style="max-width:480px;margin:2rem auto;padding:1.5rem">
-<?php if (!$card): ?>
-    <h2>🚑 Fiche introuvable</h2>
-    <p style="color:var(--text-muted)">Ce lien est invalide ou la fiche a été supprimée.</p>
-<?php else: ?>
-    <h2>🚑 Fiche urgence — <?= htmlspecialchars($subjectName) ?></h2>
-    <div style="display:flex;flex-direction:column;gap:.9rem;margin-top:1rem">
-        <?php if ($card['blood_type']): ?>
-        <div><strong>Groupe sanguin :</strong> <?= htmlspecialchars($card['blood_type']) ?></div>
-        <?php endif; ?>
-        <?php if ($card['allergies']): ?>
-        <div><strong>⚠️ Allergies :</strong> <?= htmlspecialchars($card['allergies']) ?></div>
-        <?php endif; ?>
-        <?php if ($card['medications']): ?>
-        <div><strong>Traitements en cours :</strong> <?= htmlspecialchars($card['medications']) ?></div>
-        <?php endif; ?>
-        <?php if ($card['conditions']): ?>
-        <div><strong>Conditions médicales :</strong> <?= htmlspecialchars($card['conditions']) ?></div>
-        <?php endif; ?>
-        <?php if ($card['doctor_name'] || $card['doctor_phone']): ?>
-        <div><strong>Médecin traitant :</strong> <?= htmlspecialchars($card['doctor_name'] ?? '') ?>
-            <?php if ($card['doctor_phone']): ?> — <a href="tel:<?= htmlspecialchars($card['doctor_phone']) ?>"><?= htmlspecialchars($card['doctor_phone']) ?></a><?php endif; ?>
-        </div>
-        <?php endif; ?>
-        <?php if ($card['emergency_contact_name'] || $card['emergency_contact_phone']): ?>
-        <div><strong>Contact d'urgence :</strong> <?= htmlspecialchars($card['emergency_contact_name'] ?? '') ?>
-            <?php if ($card['emergency_contact_phone']): ?> — <a href="tel:<?= htmlspecialchars($card['emergency_contact_phone']) ?>"><?= htmlspecialchars($card['emergency_contact_phone']) ?></a><?php endif; ?>
-        </div>
-        <?php endif; ?>
-        <?php if ($card['notes']): ?>
-        <div><strong>Notes :</strong> <?= nl2br(htmlspecialchars($card['notes'])) ?></div>
-        <?php endif; ?>
-    </div>
-<?php endif; ?>
-</div>
-<?php
+use App\Core\Ui;
+
+if (!$card) {
+    Ui::publicInvalid('Fiche introuvable', 'Ce lien est invalide ou la fiche a été supprimée.', '🚑');
+} else {
+    Ui::publicStart('Fiche urgence', '🚑', $subjectName, ['width' => 'sm', 'tone' => 'danger']);
+    Ui::publicRows([
+        ['label' => 'Allergies', 'icon' => '⚠️', 'value' => (string)$card['allergies'], 'tone' => 'warn'],
+        ['label' => 'Groupe sanguin', 'icon' => '🩸', 'value' => (string)$card['blood_type']],
+        ['label' => 'Traitements en cours', 'icon' => '💊', 'value' => (string)$card['medications']],
+        ['label' => 'Conditions médicales', 'icon' => '🏥', 'value' => (string)$card['conditions']],
+        ['label' => 'Médecin traitant', 'icon' => '🩺', 'value' => (string)($card['doctor_name'] ?? ''), 'tel' => (string)($card['doctor_phone'] ?? '')],
+        ['label' => 'Contact d\'urgence', 'icon' => '📞', 'value' => (string)($card['emergency_contact_name'] ?? ''), 'tel' => (string)($card['emergency_contact_phone'] ?? '')],
+        ['label' => 'Notes', 'icon' => '📝', 'value' => (string)$card['notes']],
+    ]);
+    Ui::publicEnd('Fiche consultable par toute personne ayant ce lien');
+}
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

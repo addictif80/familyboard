@@ -1,18 +1,19 @@
 <?php
 $pageTitle = 'Coffre-fort numérique';
-$extraJs = ['vault.js'];
+$extraJs = ['wizard.js', 'vault.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Models\Vault;
 ?>
-<div class="tasks-main" style="width:100%">
-    <div class="tasks-header">
-        <h2>🔐 Coffre-fort numérique</h2>
+<?php ob_start(); ?>
         <div style="display:flex;gap:.5rem">
             <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/api/vault/download-all">⬇️ Tout télécharger</a>
             <button class="btn btn-primary btn-sm" onclick="openNewEntryModal()">+ Nouvelle entrée</button>
         </div>
-    </div>
+    
+<?php $__ph = ob_get_clean(); Ui::pageStart('Coffre-fort numérique', '🔐', '', $__ph); ?>
     <p style="color:var(--text-muted);font-size:.85rem;margin-top:-.5rem">Documents importants, comptes, contacts utiles et souhaits — accessibles à vos personnes de confiance uniquement après validation d'une demande d'accès d'urgence.</p>
 
     <div class="card settings-section">
@@ -20,7 +21,7 @@ use App\Models\Vault;
             <?php $catEntries = array_values(array_filter($entries, fn($e) => $e['category'] === $slug)); ?>
             <?php if (!empty($catEntries)): ?>
                 <h3><?= $cat['icon'] ?> <?= htmlspecialchars($cat['label']) ?></h3>
-                <table class="admin-table" style="margin-bottom:1rem">
+                <table class="admin-table u-mb-md">
                     <tbody>
                     <?php foreach ($catEntries as $e): ?>
                         <tr>
@@ -54,11 +55,11 @@ use App\Models\Vault;
             <tbody>
             <?php foreach ($trustees as $t): ?>
                 <tr>
-                    <td><?= htmlspecialchars($t['name']) ?><div style="color:var(--text-muted);font-size:.8rem"><?= htmlspecialchars($t['email']) ?><?= $t['relationship'] ? ' — ' . htmlspecialchars($t['relationship']) : '' ?></div></td>
+                    <td><?= htmlspecialchars($t['name']) ?><div class="u-muted-xs"><?= htmlspecialchars($t['email']) ?><?= $t['relationship'] ? ' — ' . htmlspecialchars($t['relationship']) : '' ?></div></td>
                     <td><a href="#" onclick="copyTrusteeLink('<?= htmlspecialchars($t['access_token']) ?>');return false;">🔗 Copier le lien</a></td>
                     <td>
                         <?php if ($t['status'] === 'none'): ?>
-                            <span style="color:var(--text-muted)">Aucune demande</span>
+                            <span class="u-muted">Aucune demande</span>
                         <?php elseif ($t['status'] === 'requested'): ?>
                             <span style="color:var(--warning-text);font-weight:600">⏳ Demande en attente</span>
                             <div style="margin-top:.3rem">
@@ -71,7 +72,7 @@ use App\Models\Vault;
                                 <button class="btn btn-secondary btn-sm" onclick="revokeTrustee(<?= $t['id'] ?>)">Révoquer</button>
                             </div>
                         <?php else: ?>
-                            <span style="color:var(--danger)">Refusé</span>
+                            <span class="u-danger">Refusé</span>
                         <?php endif; ?>
                     </td>
                     <td><button class="btn-icon" title="Supprimer" onclick="deleteTrustee(<?= $t['id'] ?>)">🗑</button></td>
@@ -83,38 +84,32 @@ use App\Models\Vault;
             </tbody>
         </table>
     </div>
-</div>
+<?php Ui::pageEnd(); ?>
 
 <!-- Nouvelle/modifier entrée -->
-<div class="modal-overlay" id="entry-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="entry-modal-title">Nouvelle entrée</h3>
-            <button onclick="closeModal('entry-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="entry-id">
-            <div class="form-row">
-                <div class="form-group flex-2">
-                    <label>Titre <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="entry-title" placeholder="Contrat d'assurance-vie…">
+<?php Ui::wizardStart('entry-modal', 'Nouvelle entrée', 'saveEntry()', ['icon' => '🔐']); ?>
+<input type="hidden" id="entry-id">
+<?php Ui::wizardStep('Quelle information protéger ?', 'Un titre et une catégorie.', 'Information'); ?>
+<div class="form-group flex-2">
+                    <label for="entry-title">Titre</label>
+                    <input type="text" id="entry-title" placeholder="Contrat d'assurance-vie…" data-recap="Titre" required>
                 </div>
-                <div class="form-group">
-                    <label>Catégorie</label>
-                    <select id="entry-category">
+<div class="form-group">
+                    <label for="entry-category">Catégorie</label>
+                    <select id="entry-category" data-recap="Catégorie">
                         <?php foreach (Vault::CATEGORIES as $slug => $cat): ?>
                             <option value="<?= $slug ?>"><?= $cat['icon'] ?> <?= htmlspecialchars($cat['label']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
+<?php Ui::wizardStep('Que contient-elle ?', 'Du texte, un document déjà présent ou un fichier.', 'Contenu'); ?>
+<div class="form-group">
+                <label for="entry-content">Contenu</label>
+                <textarea id="entry-content" rows="4" placeholder="Numéro de contrat, identifiants, instructions…" data-recap="Contenu"></textarea>
             </div>
-            <div class="form-group">
-                <label>Contenu</label>
-                <textarea id="entry-content" rows="4" placeholder="Numéro de contrat, identifiants, instructions…"></textarea>
-            </div>
-            <div class="form-group">
-                <label>Document déjà présent dans « Documents »</label>
-                <select id="entry-document-id" onchange="onEntryDocumentChange()">
+<div class="form-group">
+                <label for="entry-document-id">Document déjà présent dans « Documents »</label>
+                <select id="entry-document-id" onchange="onEntryDocumentChange()" data-recap="Document déjà présent dans « Documents »">
                     <option value="">— Aucun, uploader un fichier ci-dessous —</option>
                     <?php foreach ($documents as $doc): ?>
                         <option value="<?= $doc['id'] ?>"><?= htmlspecialchars($doc['title']) ?><?= $doc['file_original'] ? ' (' . htmlspecialchars($doc['file_original']) . ')' : '' ?></option>
@@ -124,53 +119,37 @@ use App\Models\Vault;
                     Une copie du fichier est ajoutée au coffre-fort — modifier ou supprimer le document original n'affecte pas cette copie.
                 </p>
             </div>
-            <div class="form-group" id="entry-file-group">
-                <label>Fichier (image/PDF)</label>
-                <input type="file" id="entry-file" accept="image/*,application/pdf">
+<div class="form-group" id="entry-file-group">
+                <label for="entry-file">Fichier (image/PDF)</label>
+                <input type="file" id="entry-file" accept="image/*,application/pdf" data-recap="Fichier (image/PDF)">
                 <div id="entry-current-file" style="font-size:.85rem;margin-top:.3rem"></div>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('entry-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveEntry()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Nouvelle personne de confiance -->
-<div class="modal-overlay" id="trustee-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Ajouter une personne de confiance</h3>
-            <button onclick="closeModal('trustee-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Nom <span style="color:var(--danger)">*</span></label>
-                    <input type="text" id="trustee-name">
+<?php Ui::wizardStart('trustee-modal', 'Ajouter une personne de confiance', 'saveTrustee()', ['icon' => '🤝']); ?>
+<?php Ui::wizardStep('Qui est la personne de confiance ?', 'Son nom et son e-mail.', 'Personne'); ?>
+<div class="form-group">
+                    <label for="trustee-name">Nom</label>
+                    <input type="text" id="trustee-name" data-recap="Nom" required>
                 </div>
-                <div class="form-group">
-                    <label>E-mail <span style="color:var(--danger)">*</span></label>
-                    <input type="email" id="trustee-email">
+<div class="form-group">
+                    <label for="trustee-email">E-mail</label>
+                    <input type="email" id="trustee-email" data-recap="E-mail" required>
                 </div>
+<?php Ui::wizardStep('Quel lien avec la famille ?', 'Et une note si besoin.', 'Lien'); ?>
+<div class="form-group">
+                <label for="trustee-relationship">Lien avec la famille</label>
+                <input type="text" id="trustee-relationship" placeholder="Frère, notaire, ami proche…" data-recap="Lien avec la famille">
             </div>
-            <div class="form-group">
-                <label>Lien avec la famille</label>
-                <input type="text" id="trustee-relationship" placeholder="Frère, notaire, ami proche…">
+<div class="form-group">
+                <label for="trustee-notes">Notes</label>
+                <input type="text" id="trustee-notes" data-recap="Notes">
             </div>
-            <div class="form-group">
-                <label>Notes</label>
-                <input type="text" id="trustee-notes">
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('trustee-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveTrustee()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

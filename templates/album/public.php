@@ -4,34 +4,28 @@ $publicToken = $params['token'] ?? '';
 $extraJs = ['album-public.js'];
 ob_start();
 ?>
-<!-- .auth-wrapper (layout.php, visiteur non connecté) est un flex-row pensé pour une seule
-     carte centrée : ce wrapper column permet d'empiler la carte principale et la bannière
-     promo en dessous plutôt qu'à côté. -->
-<div style="display:flex;flex-direction:column;align-items:center;gap:1rem;width:100%;margin-top:2rem">
-<?php if ($album): $bannerFamilyId = (int)$album['family_id']; require BASE_PATH . '/templates/partials/public_signup_banner.php'; endif; ?>
-<div class="card album-public-card" style="margin:0 auto">
-<?php if (!$album): ?>
-    <h2>⛔ Lien invalide ou révoqué</h2>
-    <p style="color:var(--text-muted)">Ce lien de partage d'album n'est plus valable. Demandez-en un nouveau à la famille.</p>
-<?php else: ?>
-    <h2 style="margin-bottom:.25rem">🖼️ <?= htmlspecialchars($album['title']) ?></h2>
-    <?php if ($album['description']): ?><p style="color:var(--text-muted);margin:0 0 .5rem"><?= nl2br(htmlspecialchars($album['description'])) ?></p><?php endif; ?>
-    <span class="album-meta">Partagé par <?= htmlspecialchars($album['user_name']) ?></span>
-
-    <?php if ($link['allow_upload']): ?>
+<?php
+use App\Core\Ui;
+if ($album) { $bannerFamilyId = (int)$album['family_id']; ?>
+<div class="pub-page pub-page-banner"><?php require BASE_PATH . '/templates/partials/public_signup_banner.php'; ?></div>
+<?php }
+if (!$album) {
+    Ui::publicInvalid('Lien invalide ou révoqué', 'Ce lien de partage d\'album n\'est plus valable. Demandez-en un nouveau à la famille.', '🖼️');
+} else {
+    Ui::publicStart($album['title'], '🖼️', trim(($album['description'] ? $album['description'] . ' · ' : '') . 'Partagé par ' . $album['user_name']), ['width' => 'lg']);
+    if ($link['allow_upload']) { ?>
     <div class="album-public-upload">
         <div class="form-group">
-            <label>Votre nom (optionnel)</label>
+            <label for="ap-uploader-name">Votre nom (optionnel)</label>
             <input type="text" id="ap-uploader-name" placeholder="Votre nom" maxlength="100">
         </div>
         <label class="btn btn-primary" for="ap-photo-input">
             📷 Ajouter une photo
-            <input type="file" id="ap-photo-input" accept="image/*" style="display:none">
+            <input type="file" id="ap-photo-input" accept="image/*" hidden>
         </label>
     </div>
-    <?php endif; ?>
-
-    <div class="album-photo-grid" id="ap-photo-grid" style="margin-top:1rem">
+    <?php } ?>
+    <div class="album-photo-grid" id="ap-photo-grid">
         <?php foreach ($photos as $photo): ?>
             <div class="album-photo">
                 <img src="<?= BASE_URL . htmlspecialchars($photo['image_path']) ?>" alt="" loading="lazy" onclick="apViewPhoto(this.src)">
@@ -39,20 +33,19 @@ ob_start();
             </div>
         <?php endforeach; ?>
         <?php if (empty($photos)): ?>
-            <div class="empty-state-card"><p>📷 Aucune photo pour l'instant.</p></div>
+            <?php Ui::emptyState('📷', 'Aucune photo pour l\'instant', $link['allow_upload'] ? 'Soyez le premier à en ajouter une !' : '', '', extraClass: 'empty-state-wide'); ?>
         <?php endif; ?>
     </div>
-
     <div class="modal-overlay" id="ap-lightbox" style="display:none" onclick="closeModal('ap-lightbox')">
-        <img id="ap-lightbox-img" src="" alt="" style="max-width:92vw;max-height:92vh;border-radius:8px">
+        <img id="ap-lightbox-img" src="" alt="" class="ap-lightbox-img">
     </div>
-<?php endif; ?>
-</div>
-</div>
+    <?php Ui::publicEnd('Album partagé avec FamilyBoard');
+}
+?>
 
 <style>
-.album-public-card { max-width: 900px; margin: 2rem auto; padding: 1.5rem; }
-.album-public-upload { display:flex; align-items:flex-end; gap:1rem; flex-wrap:wrap; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border); }
+.pub-page-banner { padding-bottom: 0; }
+.album-public-upload { display:flex; align-items:flex-end; gap:1rem; flex-wrap:wrap; padding-bottom:1rem; border-bottom:1px solid var(--border); }
 .album-photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:.75rem; }
 .album-photo {
     border-radius:10px; overflow:hidden; background:var(--card-bg); border:1px solid var(--border);
@@ -64,7 +57,7 @@ ob_start();
 @media (prefers-reduced-motion: reduce) { .album-photo { animation: none; } }
 .album-photo-meta { padding:.35rem .5rem; font-size:.72rem; color:var(--text-muted); }
 #ap-lightbox { background:rgba(0,0,0,.85); display:flex; align-items:center; justify-content:center; }
-.album-meta { font-size:.8rem; color:var(--text-muted); }
+.ap-lightbox-img { max-width:92vw; max-height:92vh; border-radius:8px; }
 </style>
 
 <script>

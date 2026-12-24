@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Gestionnaire de documents';
-$extraJs   = ['document.js', 'twodoc.js'];
+$extraJs = ['wizard.js', 'document.js', 'twodoc.js'];
 ob_start();
+
+use App\Core\Ui;
 
 use App\Core\OcrHelper;
 use App\Core\DateHelper;
@@ -155,11 +157,11 @@ $totalDocs = array_sum($typeCounts);
 </div>
 
 <!-- ── Add / Edit Modal ─────────────────────────────────────────────────── -->
-<?php \App\Core\Ui::modalStart('doc-modal', 'Ajouter un document', ['size' => 'lg']); ?>
-            <input type="hidden" id="doc-id">
-
-            <!-- File upload zone -->
-            <div class="wm-upload-zone" id="doc-drop-zone"
+<?php Ui::wizardStart('doc-modal', 'Ajouter un document', 'saveDoc()', ['icon' => '🗂️']); ?>
+<input type="hidden" id="doc-id">
+<?php Ui::wizardStep('Quel document ?', 'Déposez le fichier : on détecte le type et on remplit les champs.', 'Document'); ?>
+<!-- File upload zone -->
+<div class="wm-upload-zone" id="doc-drop-zone"
                  ondragover="event.preventDefault();this.classList.add('drag-over')"
                  ondragleave="this.classList.remove('drag-over')"
                  ondrop="handleDocDrop(event)">
@@ -172,19 +174,16 @@ $totalDocs = array_sum($typeCounts);
                 </div>
                 <div id="doc-file-preview" style="display:none"></div>
             </div>
-
-            <!-- 2D-Doc scan actions (always visible) -->
-            <div class="twodoc-actions">
+<!-- 2D-Doc scan actions (always visible) -->
+<div class="twodoc-actions">
                 <button class="btn btn-secondary btn-sm" id="doc-btn-scan-image"
                         style="display:none" onclick="scan2DDocFromUpload()">🔲 Lire le 2D-Doc</button>
                 <button class="btn btn-secondary btn-sm" onclick="openCameraScanner()">📷 Scanner avec la caméra</button>
                 <span class="twodoc-hint">Lit le code 2D-Doc des CNI, avis d'imposition, cartes grises…</span>
             </div>
-
-            <div id="doc-ocr-status" class="status-line" style="display:none"></div>
-
-            <!-- 2D-Doc result panel -->
-            <div id="doc-2ddoc-result" style="display:none" class="twodoc-result">
+<div id="doc-ocr-status" class="status-line" style="display:none"></div>
+<!-- 2D-Doc result panel -->
+<div id="doc-2ddoc-result" style="display:none" class="twodoc-result">
                 <div class="twodoc-result-head">
                     <div id="doc-2ddoc-type" class="twodoc-type-badge"></div>
                     <button class="btn btn-sm btn-primary" onclick="apply2DocAndCollapse()">✅ Pré-remplir le formulaire</button>
@@ -192,16 +191,13 @@ $totalDocs = array_sum($typeCounts);
                 </div>
                 <table class="twodoc-fields-table" id="doc-2ddoc-fields"></table>
             </div>
-
-            <!-- OCR detected type banner -->
-            <div id="doc-detected-type" class="status-pill" style="display:none"></div>
-
-            <div class="form-row u-mt-md">
-                <div class="form-group u-flex-2">
-                    <label>Intitulé <span class="u-danger">*</span></label>
-                    <input type="text" id="doc-title" placeholder="Carte d'identité de Marie, Avis d'imposition 2024…">
+<!-- OCR detected type banner -->
+<div id="doc-detected-type" class="status-pill" style="display:none"></div>
+<div class="form-group u-flex-2">
+                    <label for="doc-title">Intitulé</label>
+                    <input type="text" id="doc-title" placeholder="Carte d'identité de Marie, Avis d'imposition 2024…" data-recap="Intitulé" required>
                 </div>
-                <div class="form-group u-flex-1">
+<div class="form-group u-flex-1">
                     <label>Appartient à</label>
                     <div class="member-picker" id="doc-member-picker">
                         <?php foreach ($members as $m): ?>
@@ -214,12 +210,9 @@ $totalDocs = array_sum($typeCounts);
                     </div>
                     <small class="form-hint">Sélectionnez un ou plusieurs membres</small>
                 </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Type de document</label>
-                    <select id="doc-type">
+<div class="form-group">
+                    <label for="doc-type">Type de document</label>
+                    <select id="doc-type" data-recap="Type de document">
                         <option value="auto">🤖 Détection automatique</option>
                         <?php foreach ($allTypes as $tKey => $tDef): ?>
                             <option value="<?= $tKey ?>"><?= $tDef['icon'] ?> <?= htmlspecialchars($tDef['label']) ?></option>
@@ -227,30 +220,26 @@ $totalDocs = array_sum($typeCounts);
                         <option value="other">📄 Autre</option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Organisme émetteur</label>
-                    <input type="text" id="doc-issuer" placeholder="Mairie, DGFiP, employeur…">
+<?php Ui::wizardStep('Qui l\'a émis, quand ?', 'Organisme, date d\'émission et d\'expiration.', 'Émission'); ?>
+<div class="form-group">
+                    <label for="doc-issuer">Organisme émetteur</label>
+                    <input type="text" id="doc-issuer" placeholder="Mairie, DGFiP, employeur…" data-recap="Organisme émetteur">
                 </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Date d'émission</label>
-                    <input type="date" id="doc-issue-date">
+<div class="form-group">
+                    <label for="doc-issue-date">Date d'émission</label>
+                    <input type="date" id="doc-issue-date" data-recap="Date d&#x27;émission">
                 </div>
-                <div class="form-group">
-                    <label>Date d'expiration</label>
-                    <input type="date" id="doc-expiry-date">
+<div class="form-group">
+                    <label for="doc-expiry-date">Date d'expiration</label>
+                    <input type="date" id="doc-expiry-date" data-recap="Date d&#x27;expiration">
                     <small class="u-muted">Laisser vide si illimité</small>
                 </div>
-            </div>
-
-            <div class="form-group">
+<?php Ui::wizardStep('Détails', 'Tags, garde alternée, notes.', 'Détails'); ?>
+<div class="form-group">
                 <label>Tags <small class="u-muted">(séparés par des virgules)</small></label>
-                <input type="text" id="doc-tags" placeholder="2024, important, à renouveler…">
+                <input type="text" id="doc-tags" placeholder="2024, important, à renouveler…" data-recap="Tags (séparés par des virgules)">
             </div>
-
-            <?php if (!empty($custodySchedules)): ?>
+<?php if (!empty($custodySchedules)): ?>
             <div class="form-group">
                 <label class="radio-option radio-plain">
                     <input type="checkbox" id="doc-custody-toggle" onchange="document.getElementById('doc-custody-select-wrap').style.display = this.checked ? '' : 'none'">
@@ -267,21 +256,17 @@ $totalDocs = array_sum($typeCounts);
                 </div>
             </div>
             <?php endif; ?>
-
-            <div class="form-group">
-                <label>Notes</label>
-                <textarea id="doc-notes" rows="2"></textarea>
+<div class="form-group">
+                <label for="doc-notes">Notes</label>
+                <textarea id="doc-notes" rows="2" data-recap="Notes"></textarea>
             </div>
-
-            <details id="doc-ocr-details" style="display:none">
+<details id="doc-ocr-details" style="display:none">
                 <summary class="summary-quiet">Texte extrait par OCR</summary>
                 <textarea id="doc-ocr-text" rows="5" class="mono-sm"></textarea>
             </details>
-<?php \App\Core\Ui::modalFooter(); ?>
-            <button class="btn btn-secondary" onclick="closeModal('doc-modal')">Annuler</button>
-            <button class="btn btn-primary" id="doc-save-btn" onclick="saveDoc()">Enregistrer</button>
-<?php \App\Core\Ui::modalEnd(); ?>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- ── Camera / 2D-Doc scanner Modal ────────────────────────────────────── -->
 <div class="modal-overlay" id="twodoc-camera-modal" style="display:none">
     <div class="modal twodoc-camera-modal">

@@ -1,7 +1,9 @@
 <?php
 $pageTitle = $album['title'];
-$extraJs   = ['album.js'];
+$extraJs = ['wizard.js', 'album.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="album-header">
     <a href="<?= BASE_URL ?>/albums" class="btn-text">← Tous les albums</a>
@@ -69,30 +71,18 @@ ob_start();
 </div>
 
 <!-- Edit album modal -->
-<div class="modal-overlay" id="album-edit-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Renommer l'album</h3>
-            <button onclick="closeModal('album-edit-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="album-edit-id">
-            <div class="form-group">
-                <label>Titre</label>
-                <input type="text" id="album-edit-title">
+<?php Ui::wizardStart('album-edit-modal', 'Renommer l\'album', 'albumSaveEdit()', ['icon' => '🖼️']); ?>
+<input type="hidden" id="album-edit-id">
+<?php Ui::wizardStep('Comment s\'appelle l\'album ?', '', 'Album'); ?>
+<div class="form-group">
+                <label for="album-edit-title">Titre</label>
+                <input type="text" id="album-edit-title" data-recap="Titre">
             </div>
-            <div class="form-group">
-                <label>Description (optionnel)</label>
-                <textarea id="album-edit-description" rows="2"></textarea>
+<div class="form-group">
+                <label for="album-edit-description">Description (optionnel)</label>
+                <textarea id="album-edit-description" rows="2" data-recap="Description"></textarea>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('album-edit-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="albumSaveEdit()">Enregistrer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardEnd(); ?>
 <!-- Share modal (admin only) -->
 <div class="modal-overlay" id="album-share-modal" style="display:none">
     <div class="modal">
@@ -102,11 +92,11 @@ ob_start();
         </div>
         <div class="modal-body">
             <input type="hidden" id="album-share-id">
-            <p style="color:var(--text-muted);font-size:.85rem">Le co-parent ayant accès au planning de garde sélectionné pourra voir cet album et y ajouter ses propres photos (il ne pourra pas les modifier ni les supprimer).</p>
+            <p class="u-muted-sm">Le co-parent ayant accès au planning de garde sélectionné pourra voir cet album et y ajouter ses propres photos (il ne pourra pas les modifier ni les supprimer).</p>
             <div class="form-group">
                 <label>Enfant(s)</label>
                 <?php if (empty($schedules)): ?>
-                    <p style="color:var(--text-muted);font-size:.85rem">Aucun planning de garde configuré pour l'instant.</p>
+                    <p class="u-muted-sm">Aucun planning de garde configuré pour l'instant.</p>
                 <?php endif; ?>
                 <?php foreach ($schedules as $s): ?>
                     <label class="radio-option">
@@ -132,7 +122,7 @@ ob_start();
         </div>
         <div class="modal-body">
             <input type="hidden" id="album-public-link-album-id">
-            <p style="color:var(--text-muted);font-size:.85rem">Toute personne disposant de ce lien peut voir les photos de l'album, sans avoir de compte FamilyBoard. Vous pouvez l'autoriser à ajouter ses propres photos.</p>
+            <p class="u-muted-sm">Toute personne disposant de ce lien peut voir les photos de l'album, sans avoir de compte FamilyBoard. Vous pouvez l'autoriser à ajouter ses propres photos.</p>
 
             <div id="album-public-link-inactive">
                 <div class="form-group album-public-link-checkbox">
@@ -145,7 +135,7 @@ ob_start();
                 <div class="form-group">
                     <label>Lien à partager</label>
                     <div style="display:flex;gap:.5rem">
-                        <input type="text" id="album-public-link-url" readonly style="flex:1">
+                        <input type="text" id="album-public-link-url" readonly class="u-flex-1">
                         <button class="btn btn-secondary btn-sm" onclick="albumCopyPublicLink()">Copier</button>
                     </div>
                 </div>
@@ -162,34 +152,22 @@ ob_start();
 </div>
 
 <!-- Share to wall modal -->
-<div class="modal-overlay" id="album-share-to-wall-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>📤 Partager sur le mur</h3>
-            <button onclick="closeModal('album-share-to-wall-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <input type="hidden" id="share-to-wall-photo-id">
-            <div class="form-group">
-                <label>Légende (optionnel)</label>
-                <textarea id="share-to-wall-caption" rows="2"></textarea>
+<?php Ui::wizardStart('album-share-to-wall-modal', '📤 Partager sur le mur', 'confirmShareToWall()', []); ?>
+<input type="hidden" id="share-to-wall-photo-id">
+<?php Ui::wizardStep('Que publier sur le mur ?', 'Une légende et la visibilité.', 'Publication'); ?>
+<div class="form-group">
+                <label for="share-to-wall-caption">Légende (optionnel)</label>
+                <textarea id="share-to-wall-caption" rows="2" data-recap="Légende"></textarea>
             </div>
-            <div class="form-group">
-                <label>Visible par</label>
-                <select id="share-to-wall-scope">
+<div class="form-group">
+                <label for="share-to-wall-scope">Visible par</label>
+                <select id="share-to-wall-scope" data-recap="Visible par">
                     <option value="personal">🙋 Amis (mes abonnés)</option>
                     <option value="family">🏠 Ma famille</option>
                     <option value="network">🤝 Familles amies</option>
                 </select>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('album-share-to-wall-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="confirmShareToWall()">Partager</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardEnd(); ?>
 <!-- Lightbox -->
 <div class="modal-overlay" id="album-lightbox" style="display:none" onclick="closeModal('album-lightbox')">
     <img id="album-lightbox-img" src="" alt="" style="max-width:92vw;max-height:92vh;border-radius:8px">

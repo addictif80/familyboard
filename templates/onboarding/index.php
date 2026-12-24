@@ -5,12 +5,12 @@ ob_start();
 
 $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'coparent'));
 ?>
-<div class="tasks-main" style="width:100%;max-width:760px;margin:0 auto">
+<div class="mod-page onboarding-page">
 
-    <div class="card settings-section" style="margin-bottom:1rem">
-        <h2 style="margin-top:0">🚀 Configurons votre espace</h2>
-        <p style="color:var(--text-muted)">Quelques étapes pour démarrer du bon pied — tout est modifiable plus tard depuis les modules eux-mêmes, et vous pouvez passer à tout moment.</p>
-        <div id="onboarding-steps-nav" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:1rem">
+    <div class="card settings-section u-mb-md">
+        <h2 class="u-mt-0">🚀 Configurons votre espace</h2>
+        <p class="u-muted">Quelques étapes pour démarrer du bon pied — tout est modifiable plus tard depuis les modules eux-mêmes, et vous pouvez passer à tout moment.</p>
+        <div id="onboarding-steps-nav" class="mod-tabs">
             <button type="button" class="settings-tab-btn active" data-step="children" onclick="goToStep('children')">🧒 Enfants</button>
             <button type="button" class="settings-tab-btn" data-step="members" onclick="goToStep('members')">✉️ Membres</button>
             <button type="button" class="settings-tab-btn" data-step="school" onclick="goToStep('school')">🎓 Scolarité<?= $schoolEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
@@ -23,8 +23,8 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
     <!-- Étape : Enfants -->
     <div class="onboarding-step-panel card settings-section active" data-step="children">
         <h3>🧒 Les enfants de la famille</h3>
-        <p style="color:var(--text-muted);font-size:.85rem">Créez-les une seule fois ici : ils seront ensuite disponibles dans Scolarité, Garde alternée, Suivi nounou et Bébé, sans avoir à les ressaisir.</p>
-        <div id="onboarding-children-list" style="margin-bottom:1rem">
+        <p class="u-muted-sm">Créez-les une seule fois ici : ils seront ensuite disponibles dans Scolarité, Garde alternée, Suivi nounou et Bébé, sans avoir à les ressaisir.</p>
+        <div id="onboarding-children-list" class="u-mb-md">
             <?php foreach ($familyChildren as $c): ?>
             <div class="member-item" data-child-id="<?= $c['id'] ?>">
                 <div class="member-info">
@@ -58,8 +58,8 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
     <!-- Étape : Membres -->
     <div class="onboarding-step-panel card settings-section" data-step="members" style="display:none">
         <h3>✉️ Inviter les autres membres</h3>
-        <p style="color:var(--text-muted);font-size:.85rem">Chaque personne invitée reçoit un lien par e-mail pour créer son compte et rejoindre votre famille.</p>
-        <div id="onboarding-invites-list" style="margin-bottom:1rem"></div>
+        <p class="u-muted-sm">Chaque personne invitée reçoit un lien par e-mail pour créer son compte et rejoindre votre famille.</p>
+        <div id="onboarding-invites-list" class="u-mb-md"></div>
         <div class="form-row">
             <div class="form-group flex-2">
                 <label>Adresse e-mail</label>
@@ -77,7 +77,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
     <!-- Étape : Scolarité -->
     <div class="onboarding-step-panel card settings-section" data-step="school" style="display:none">
         <h3>🎓 Scolarité<?= $schoolEntitled ? '' : ' <span class="badge">Module Premium</span>' ?></h3>
-        <p style="color:var(--text-muted);font-size:.85rem">Amorcez la fiche scolaire d'un enfant — vous pourrez compléter emploi du temps, notes et absences plus tard depuis le module.</p>
+        <p class="u-muted-sm">Amorcez la fiche scolaire d'un enfant — vous pourrez compléter emploi du temps, notes et absences plus tard depuis le module.</p>
         <?php if (empty($familyChildren)): ?>
             <p class="empty-state">Ajoutez d'abord un enfant à l'étape précédente.</p>
         <?php else: ?>
@@ -100,7 +100,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
             </div>
         </div>
         <button class="btn btn-secondary btn-sm" onclick="addOnboardingSchool()">+ Ajouter la fiche scolaire</button>
-        <div id="onboarding-school-list" style="margin-top:1rem"></div>
+        <div id="onboarding-school-list" class="u-mt-lg"></div>
         <?php endif; ?>
         <div class="onboarding-step-footer">
             <button class="btn btn-link btn-sm" onclick="finishOnboarding()">Terminer plus tard</button>
@@ -112,7 +112,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
     <!-- Étape : Activité pro -->
     <div class="onboarding-step-panel card settings-section" data-step="employment" style="display:none">
         <h3>💼 Activité pro<?= $employmentEntitled ? '' : ' <span class="badge">Module Premium</span>' ?></h3>
-        <p style="color:var(--text-muted);font-size:.85rem">Amorcez le suivi salarié d'un membre — congés, planning et estimation de paie se complètent ensuite depuis le module.</p>
+        <p class="u-muted-sm">Amorcez le suivi salarié d'un membre — congés, planning et estimation de paie se complètent ensuite depuis le module.</p>
         <div class="form-row">
             <div class="form-group">
                 <label>Membre</label>
@@ -124,7 +124,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
             </div>
             <div class="form-group flex-2">
                 <label>SIREN de l'employeur (optionnel)</label>
-                <div style="display:flex;gap:.4rem">
+                <div class="u-row-gap">
                     <input type="text" id="ob-emp-siren" placeholder="9 chiffres" maxlength="9">
                     <button type="button" class="btn btn-secondary btn-sm" onclick="lookupOnboardingSiren()">Rechercher</button>
                 </div>
@@ -159,7 +159,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
             </div>
         </div>
         <button class="btn btn-secondary btn-sm" onclick="addOnboardingEmployment()">+ Créer le profil</button>
-        <div id="onboarding-employment-list" style="margin-top:1rem"></div>
+        <div id="onboarding-employment-list" class="u-mt-lg"></div>
         <div class="onboarding-step-footer">
             <button class="btn btn-link btn-sm" onclick="finishOnboarding()">Terminer plus tard</button>
             <button class="btn btn-secondary btn-sm" onclick="goToStep('school')">← Précédent</button>
@@ -170,7 +170,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
     <!-- Étape : Budget -->
     <div class="onboarding-step-panel card settings-section" data-step="budget" style="display:none">
         <h3>💰 Budget<?= $budgetEntitled ? '' : ' <span class="badge">Module Premium</span>' ?></h3>
-        <p style="color:var(--text-muted);font-size:.85rem">Ajoutez vos revenus et charges récurrents (salaire, loyer, abonnements…) — le solde et les catégories se peaufinent ensuite depuis le module.</p>
+        <p class="u-muted-sm">Ajoutez vos revenus et charges récurrents (salaire, loyer, abonnements…) — le solde et les catégories se peaufinent ensuite depuis le module.</p>
         <div class="form-row">
             <div class="form-group flex-2">
                 <label>Libellé</label>
@@ -193,7 +193,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
             </div>
         </div>
         <button class="btn btn-secondary btn-sm" onclick="addOnboardingBudget()">+ Ajouter</button>
-        <div id="onboarding-budget-list" style="margin-top:1rem"></div>
+        <div id="onboarding-budget-list" class="u-mt-lg"></div>
         <div class="onboarding-step-footer">
             <button class="btn btn-link btn-sm" onclick="finishOnboarding()">Terminer plus tard</button>
             <button class="btn btn-secondary btn-sm" onclick="goToStep('employment')">← Précédent</button>
@@ -204,7 +204,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
     <!-- Étape : Terminé -->
     <div class="onboarding-step-panel card settings-section" data-step="done" style="display:none">
         <h3>✅ Tout est prêt !</h3>
-        <p style="color:var(--text-muted)">Votre espace familial est configuré. Vous pouvez continuer à tout ajuster à tout moment depuis les modules et les réglages.</p>
+        <p class="u-muted">Votre espace familial est configuré. Vous pouvez continuer à tout ajuster à tout moment depuis les modules et les réglages.</p>
         <div class="onboarding-step-footer">
             <button class="btn btn-secondary btn-sm" onclick="goToStep('budget')">← Précédent</button>
             <button class="btn btn-primary" onclick="finishOnboarding()">Aller au tableau de bord →</button>

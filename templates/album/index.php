@@ -1,11 +1,12 @@
 <?php
 $pageTitle = 'Albums photo';
-$extraJs   = ['album.js'];
+$extraJs = ['wizard.js', 'album.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
-<div class="album-toolbar">
-    <button class="btn btn-primary" onclick="albumOpenCreateModal()">+ Nouvel album</button>
-</div>
+<?php Ui::pageHead('Albums photo', '🖼️', 'Vos souvenirs, partageables avec la famille ou le co-parent',
+    '<button class="btn btn-primary" data-quick-add onclick="albumOpenCreateModal()">+ Nouvel album</button>'); ?>
 
 <div class="album-grid">
     <?php foreach ($albums as $album): ?>
@@ -28,29 +29,19 @@ ob_start();
 </div>
 
 <!-- Create album modal -->
-<div class="modal-overlay" id="album-create-modal" style="display:none">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>🖼️ Nouvel album</h3>
-            <button onclick="closeModal('album-create-modal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="form-group">
-                <label>Titre</label>
-                <input type="text" id="album-create-title" placeholder="Vacances d'été, anniversaire...">
+<?php Ui::wizardStart('album-create-modal', '🖼️ Nouvel album', 'albumCreate()', []); ?>
+<?php Ui::wizardStep('Comment s\'appelle l\'album ?', 'Un titre et, si vous voulez, une description.', 'Album'); ?>
+<div class="form-group">
+                <label for="album-create-title">Titre</label>
+                <input type="text" id="album-create-title" placeholder="Vacances d'été, anniversaire..." data-recap="Titre">
             </div>
-            <div class="form-group">
-                <label>Description (optionnel)</label>
-                <textarea id="album-create-description" rows="2"></textarea>
+<div class="form-group">
+                <label for="album-create-description">Description (optionnel)</label>
+                <textarea id="album-create-description" rows="2" data-recap="Description"></textarea>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('album-create-modal')">Annuler</button>
-            <button class="btn btn-primary" id="album-create-save-btn" onclick="albumCreate()">Créer</button>
-        </div>
-    </div>
-</div>
-
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <style>
 .album-toolbar { margin-bottom: 1rem; display:flex; justify-content:flex-end; }
 .album-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem; }

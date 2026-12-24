@@ -153,22 +153,44 @@ function renderKioskTaskLists(lists) {
     `).join('');
 }
 
+function kioskDayLabel(dateStr) {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const d = new Date(dateStr + 'T00:00:00');
+    const diff = Math.round((d - today) / 86400000);
+    if (diff === 0) return "Aujourd'hui";
+    if (diff === 1) return 'Demain';
+    return KIOSK_DAY_NAMES[d.getDay()] + ' ' + d.getDate();
+}
+
 function renderKioskEvents(events) {
     if (!events.length) return '<p class="kiosk-empty">Aucun événement à venir.</p>';
-    return events.slice(0, 12).map(e => `
-        <div class="kiosk-event-item">
-            <span class="kiosk-event-date">${kioskFormatDay(e.start_datetime.slice(0, 10))}</span>
-            <span>${kioskEscape(e.title)}</span>
+    const groups = {};
+    events.slice(0, 14).forEach(e => { (groups[e.start_datetime.slice(0, 10)] = groups[e.start_datetime.slice(0, 10)] || []).push(e); });
+    return Object.entries(groups).map(([day, list]) => `
+        <div class="kiosk-day ${kioskDayLabel(day) === "Aujourd'hui" ? 'is-today' : ''}">
+            <div class="kiosk-day-label">${kioskEscape(kioskDayLabel(day))}</div>
+            ${list.map(e => {
+                const time = e.start_datetime.length > 10 && !e.all_day ? e.start_datetime.slice(11, 16) : '';
+                return `<div class="kiosk-event-item">
+                    <span class="kiosk-event-time">${time && time !== '00:00' ? time : 'Journée'}</span>
+                    <span class="kiosk-event-title">${kioskEscape(e.title)}</span>
+                </div>`;
+            }).join('')}
         </div>
     `).join('');
 }
 
+const KIOSK_MEAL_ICONS = { breakfast: '🥐', lunch: '☀️', dinner: '🌙', snack: '🍪' };
+
 function renderKioskMeals(meals) {
     if (!meals.length) return '<p class="kiosk-empty">Aucun repas planifié.</p>';
     return meals.slice(0, 10).map(m => `
-        <div class="kiosk-meal-item">
-            <span class="kiosk-meal-date">${kioskFormatDay(m.date)}</span>
-            <span>${KIOSK_MEAL_LABELS[m.type] || m.type} — ${kioskEscape(m.title) || '—'}</span>
+        <div class="kiosk-meal-item ${kioskDayLabel(m.date) === "Aujourd'hui" ? 'is-today' : ''}">
+            <span class="kiosk-meal-icon" aria-hidden="true">${KIOSK_MEAL_ICONS[m.type] || '🍽️'}</span>
+            <span class="kiosk-meal-body">
+                <span class="kiosk-meal-when">${kioskEscape(kioskDayLabel(m.date))} · ${KIOSK_MEAL_LABELS[m.type] || m.type}</span>
+                <span class="kiosk-meal-title">${kioskEscape(m.title) || '—'}</span>
+            </span>
         </div>
     `).join('');
 }
@@ -177,6 +199,7 @@ function renderKioskContacts(contacts) {
     if (!contacts.length) return '<p class="kiosk-empty">Aucun contact.</p>';
     return contacts.slice(0, 15).map(c => `
         <div class="kiosk-contact-item">
+            <span class="kiosk-contact-avatar" aria-hidden="true">${kioskEscape((c.first_name || '?').slice(0, 1).toUpperCase())}</span>
             <span class="kiosk-contact-name">${kioskEscape(c.first_name)} ${kioskEscape(c.last_name)}</span>
             <span class="kiosk-contact-phone">${kioskEscape(c.phone || '')}</span>
         </div>

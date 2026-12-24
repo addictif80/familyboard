@@ -1,7 +1,9 @@
 <?php
 $pageTitle = 'Budget familial';
-$extraJs   = ['budget.js'];
+$extraJs = ['wizard.js', 'budget.js'];
 ob_start();
+
+use App\Core\Ui;
 ?>
 <div class="budget-container">
     <!-- Month nav -->
@@ -333,117 +335,104 @@ ob_start();
 </div>
 
 <!-- Transaction Modal -->
-<?php \App\Core\Ui::modalStart('transaction-modal', 'Nouvelle transaction'); ?>
-            <div class="form-row">
-                <label class="radio-option"><input type="radio" name="tx-type-r" id="tx-type-expense" value="expense" checked> 💸 Dépense</label>
-                <label class="radio-option"><input type="radio" name="tx-type-r" id="tx-type-income"  value="income">  💵 Revenu</label>
-            </div>
-            <div class="form-group"><label>Titre</label><input type="text" id="tx-title" placeholder="Courses, salaire…" onblur="suggestTxCategory()"></div>
-            <div class="form-row">
-                <div class="form-group"><label>Montant (€)</label><input type="number" id="tx-amount" step="0.01" min="0"></div>
-                <div class="form-group"><label>Date</label><input type="date" id="tx-date" value="<?= date('Y-m-d') ?>"></div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
+<?php Ui::wizardStart('transaction-modal', 'Nouvelle transaction', 'saveTransaction()', ['icon' => '💰']); ?>
+<?php Ui::wizardStep('Dépense ou recette ?', 'Choisissez le type, puis le titre et le montant.', 'Mouvement'); ?>
+<label class="radio-option"><input type="radio" name="tx-type-r" id="tx-type-expense" value="expense" checked> 💸 Dépense</label>
+<label class="radio-option"><input type="radio" name="tx-type-r" id="tx-type-income"  value="income">  💵 Revenu</label>
+<div class="form-group"><label>Titre</label><input type="text" id="tx-title" placeholder="Courses, salaire…" onblur="suggestTxCategory()" data-recap="Titre"></div>
+<div class="form-group"><label>Montant (€)</label><input type="number" id="tx-amount" step="0.01" min="0" data-recap="Montant (€)"></div>
+<?php Ui::wizardStep('Quand, et dans quelle catégorie ?', 'Date, catégorie et compte.', 'Classement'); ?>
+<div class="form-group"><label>Date</label><input type="date" id="tx-date" value="<?= date('Y-m-d') ?>" data-recap="Date"></div>
+<div class="form-group">
                     <label>Catégorie <small id="tx-category-hint" class="u-muted"></small></label>
-                    <select id="tx-category">
+                    <select id="tx-category" data-recap="Catégorie">
                         <option value="">Sans catégorie</option>
                         <?php foreach ($categories as $cat): ?>
                             <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['icon']) ?> <?= htmlspecialchars($cat['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Compte</label>
-                    <select id="tx-account">
+<div class="form-group">
+                    <label for="tx-account">Compte</label>
+                    <select id="tx-account" data-recap="Compte">
                         <option value="">Sans compte</option>
                         <?php foreach ($accounts as $a): ?>
                             <option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['icon']) ?> <?= htmlspecialchars($a['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-            </div>
-            <div class="form-group"><label>Notes</label><textarea id="tx-notes" rows="2"></textarea></div>
-<?php \App\Core\Ui::modalFooter(); ?>
-            <button class="btn btn-secondary" onclick="closeModal('transaction-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveTransaction()">Enregistrer</button>
-<?php \App\Core\Ui::modalEnd(); ?>
-
+<?php Ui::wizardStep('Une note ?', 'Optionnel.', 'Notes'); ?>
+<div class="form-group"><label>Notes</label><textarea id="tx-notes" rows="2" data-recap="Notes"></textarea></div>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Recurring Modal -->
-<?php \App\Core\Ui::modalStart('recurring-modal', 'Nouvelle opération récurrente'); ?>
-            <input type="hidden" id="rec-id">
-            <div class="form-row">
-                <label class="radio-option"><input type="radio" name="rec-type-r" id="rec-type-expense" value="expense" checked> 💸 Prélèvement</label>
-                <label class="radio-option"><input type="radio" name="rec-type-r" id="rec-type-income"  value="income">  💵 Virement</label>
-            </div>
-            <div class="form-row">
-                <div class="form-group u-flex-2"><label>Titre</label><input type="text" id="rec-title" placeholder="Loyer, salaire, abonnement…"></div>
-                <div class="form-group"><label>Fournisseur / service</label><input type="text" id="rec-provider" placeholder="Netflix, MAIF… (optionnel)"></div>
-            </div>
-            <div class="form-row">
-                <div class="form-group"><label>Montant (€)</label><input type="number" id="rec-amount" step="0.01" min="0"></div>
-                <div class="form-group">
-                    <label>Fréquence</label>
-                    <select id="rec-frequency" onchange="toggleRecurringFrequency()">
+<?php Ui::wizardStart('recurring-modal', 'Nouvelle opération récurrente', 'saveRecurring()', ['icon' => '🔁']); ?>
+<input type="hidden" id="rec-id">
+<?php Ui::wizardStep('Quelle opération récurrente ?', 'Un titre, le fournisseur et le montant.', 'Opération'); ?>
+<label class="radio-option"><input type="radio" name="rec-type-r" id="rec-type-expense" value="expense" checked> 💸 Prélèvement</label>
+<label class="radio-option"><input type="radio" name="rec-type-r" id="rec-type-income"  value="income">  💵 Virement</label>
+<div class="form-group u-flex-2"><label>Titre</label><input type="text" id="rec-title" placeholder="Loyer, salaire, abonnement…" data-recap="Titre"></div>
+<div class="form-group"><label>Fournisseur / service</label><input type="text" id="rec-provider" placeholder="Netflix, MAIF… (optionnel)" data-recap="Fournisseur / service"></div>
+<div class="form-group"><label>Montant (€)</label><input type="number" id="rec-amount" step="0.01" min="0" data-recap="Montant (€)"></div>
+<?php Ui::wizardStep('À quel rythme ?', 'Fréquence, jour du mois et mois de renouvellement.', 'Rythme'); ?>
+<div class="form-group">
+                    <label for="rec-frequency">Fréquence</label>
+                    <select id="rec-frequency" onchange="toggleRecurringFrequency()" data-recap="Fréquence">
                         <option value="monthly">Mensuelle</option>
                         <option value="yearly">Annuelle</option>
                     </select>
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
+<div class="form-group">
                     <label>Jour <span id="rec-day-label-suffix">du mois</span></label>
-                    <input type="number" id="rec-day" min="1" max="28" value="1">
+                    <input type="number" id="rec-day" min="1" max="28" value="1" data-recap="Jour du mois">
                     <small class="u-muted">Entre 1 et 28</small>
                 </div>
-                <div class="form-group" id="rec-month-group" style="display:none">
-                    <label>Mois de renouvellement</label>
-                    <select id="rec-month">
+<div class="form-group" id="rec-month-group" style="display:none">
+                    <label for="rec-month">Mois de renouvellement</label>
+                    <select id="rec-month" data-recap="Mois de renouvellement">
                         <option value="1">Janvier</option><option value="2">Février</option><option value="3">Mars</option>
                         <option value="4">Avril</option><option value="5">Mai</option><option value="6">Juin</option>
                         <option value="7">Juillet</option><option value="8">Août</option><option value="9">Septembre</option>
                         <option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Décembre</option>
                     </select>
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Catégorie</label>
-                    <select id="rec-category">
+<?php Ui::wizardStep('Comment la classer ?', 'Catégorie, membre concerné et compte.', 'Classement'); ?>
+<div class="form-group">
+                    <label for="rec-category">Catégorie</label>
+                    <select id="rec-category" data-recap="Catégorie">
                         <option value="">Sans catégorie</option>
                         <?php foreach ($categories as $cat): ?>
                             <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['icon']) ?> <?= htmlspecialchars($cat['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Membre concerné</label>
-                    <select id="rec-user">
+<div class="form-group">
+                    <label for="rec-user">Membre concerné</label>
+                    <select id="rec-user" data-recap="Membre concerné">
                         <?php foreach ($members as $m): ?>
                             <option value="<?= $m['id'] ?>" <?= $m['id'] === $user['id'] ? 'selected' : '' ?>><?= htmlspecialchars($m['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Compte</label>
-                    <select id="rec-account">
+<div class="form-group">
+                    <label for="rec-account">Compte</label>
+                    <select id="rec-account" data-recap="Compte">
                         <option value="">Sans compte</option>
                         <?php foreach ($accounts as $a): ?>
                             <option value="<?= $a['id'] ?>"><?= htmlspecialchars($a['icon']) ?> <?= htmlspecialchars($a['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Échéance (fin de prélèvement)</label>
-                    <input type="date" id="rec-end-date">
+<?php Ui::wizardStep('Échéance et alerte', 'Fin de prélèvement, alerte e-mail et notes.', 'Échéance'); ?>
+<div class="form-group">
+                    <label for="rec-end-date">Échéance (fin de prélèvement)</label>
+                    <input type="date" id="rec-end-date" data-recap="Échéance (fin de prélèvement)">
                     <small class="form-hint">Optionnel — arrête automatiquement de compter dans les totaux après cette date.</small>
                 </div>
-            </div>
-            <div class="form-group">
-                <label>Alerte email (jours avant)</label>
-                <select id="rec-alert">
+<div class="form-group">
+                <label for="rec-alert">Alerte email (jours avant)</label>
+                <select id="rec-alert" data-recap="Alerte email (jours avant)">
                     <option value="0">Aucune alerte</option>
                     <option value="1">1 jour avant</option>
                     <option value="2">2 jours avant</option>
@@ -452,29 +441,24 @@ ob_start();
                     <option value="7">7 jours avant</option>
                 </select>
             </div>
-            <div class="form-group"><label>Notes</label><textarea id="rec-notes" rows="2" placeholder="Optionnel"></textarea></div>
-<?php \App\Core\Ui::modalFooter(); ?>
-            <button class="btn btn-secondary" onclick="closeModal('recurring-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveRecurring()">Enregistrer</button>
-<?php \App\Core\Ui::modalEnd(); ?>
-
+<div class="form-group"><label>Notes</label><textarea id="rec-notes" rows="2" placeholder="Optionnel" data-recap="Notes"></textarea></div>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Goal Modal -->
-<?php \App\Core\Ui::modalStart('goal-modal', 'Nouvel objectif', ['size' => 'sm']); ?>
-            <input type="hidden" id="goal-id">
-            <div class="form-group"><label>Nom</label><input type="text" id="goal-name" placeholder="Vacances, voiture…"></div>
-            <div class="form-row">
-                <div class="form-group"><label>Objectif (€)</label><input type="number" id="goal-target" step="0.01" placeholder="5000"></div>
-                <div class="form-group"><label>Épargné (€)</label><input type="number" id="goal-current" step="0.01" placeholder="0"></div>
-            </div>
-            <div class="form-row">
-                <div class="form-group"><label>Échéance</label><input type="date" id="goal-deadline"></div>
-                <div class="form-group"><label>Couleur</label><input type="color" id="goal-color" value="#7C5CFF"></div>
-            </div>
-<?php \App\Core\Ui::modalFooter(); ?>
-            <button class="btn btn-secondary" onclick="closeModal('goal-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveGoal()">Enregistrer</button>
-<?php \App\Core\Ui::modalEnd(); ?>
-
+<?php Ui::wizardStart('goal-modal', 'Nouvel objectif', 'saveGoal()', ['icon' => '🎯']); ?>
+<input type="hidden" id="goal-id">
+<?php Ui::wizardStep('Quel objectif d\'épargne ?', 'Son nom et le montant visé.', 'Objectif'); ?>
+<div class="form-group"><label>Nom</label><input type="text" id="goal-name" placeholder="Vacances, voiture…" data-recap="Nom"></div>
+<div class="form-group"><label>Objectif (€)</label><input type="number" id="goal-target" step="0.01" placeholder="5000" data-recap="Objectif (€)"></div>
+<?php Ui::wizardStep('Où en êtes-vous ?', 'Déjà épargné et échéance.', 'Progression'); ?>
+<div class="form-group"><label>Épargné (€)</label><input type="number" id="goal-current" step="0.01" placeholder="0" data-recap="Épargné (€)"></div>
+<div class="form-group"><label>Échéance</label><input type="date" id="goal-deadline" data-recap="Échéance"></div>
+<?php Ui::wizardStep('Une couleur ?', 'Pour le repérer.', 'Couleur'); ?>
+<div class="form-group"><label>Couleur</label><input type="color" id="goal-color" value="#7C5CFF" data-recap="Couleur"></div>
+<?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
+<?php Ui::wizardRecap(); ?>
+<?php Ui::wizardEnd(); ?>
 <!-- Category Modal -->
 <?php \App\Core\Ui::modalStart('category-modal', 'Catégories', ['size' => 'sm']); ?>
             <div id="cat-list">

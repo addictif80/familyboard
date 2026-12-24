@@ -1,0 +1,418 @@
+/* ── Wall-mode overrides ──────────────────────────────────── */
+html, body { height: 100%; overflow: hidden; font-size: 15px; }
+
+.fw-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--bg);
+}
+
+/* ── Header banner ── */
+.fw-banner {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    color: #fff;
+    padding: .9rem 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 30%, transparent);
+    animation: fbFadeInUp .5s cubic-bezier(.2,1.4,.3,1) both;
+}
+@media (prefers-reduced-motion: reduce) { .fw-banner, .fw-card { animation: none !important; } }
+
+.fw-banner-family {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.fw-banner-center {
+    flex: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 1.1rem;
+}
+
+.fw-clock {
+    font-size: 3rem;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.fw-clock-sep { opacity: .6; animation: blink-colon .8s step-end infinite; }
+@keyframes blink-colon { 0%, 100% { opacity: .6; } 50% { opacity: .15; } }
+
+.fw-date {
+    font-size: 1rem;
+    opacity: .85;
+    font-weight: 400;
+}
+
+.fw-banner-right {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    flex-shrink: 0;
+}
+
+.fw-weather {
+    display: none;
+    align-items: center;
+    gap: .4rem;
+    font-size: 1rem;
+    font-weight: 500;
+    background: rgba(255,255,255,.15);
+    padding: .3rem .75rem;
+    border-radius: 20px;
+}
+
+.fw-weather-city { font-size: .72rem; opacity: .75; }
+
+.fw-nameday {
+    font-size: .9rem;
+    font-weight: 500;
+    background: rgba(255,255,255,.15);
+    padding: .3rem .75rem;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.fw-exit {
+    color: rgba(255,255,255,.7);
+    text-decoration: none;
+    font-size: .8rem;
+    padding: .3rem .7rem;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 7px;
+    transition: all .15s;
+    white-space: nowrap;
+}
+.fw-exit:hover { color: #fff; border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.1); }
+
+/* ── Minuteurs ── */
+.fw-timers {
+    display: flex; flex-wrap: wrap; gap: .6rem;
+    padding: .75rem 1.25rem 0;
+    flex-shrink: 0;
+}
+.fw-timer {
+    display: flex; align-items: center; gap: .5rem;
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: .5rem .8rem;
+    box-shadow: var(--shadow);
+}
+.fw-timer.running { border-color: var(--primary); }
+.fw-timer.alarming {
+    border-color: var(--danger); background: var(--danger-bg);
+    animation: fw-timer-pulse 1s ease-in-out infinite;
+}
+@keyframes fw-timer-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 50%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--danger) 0%, transparent); } }
+.fw-timer-label { font-weight: 600; font-size: .88rem; }
+.fw-timer-value { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: .85rem; min-width: 3.2em; }
+.fw-timer.alarming .fw-timer-value { color: var(--danger); font-weight: 700; }
+.fw-timer-btn {
+    border: none; border-radius: 50%; width: 30px; height: 30px;
+    background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; font-size: .85rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .18s cubic-bezier(.3,1.5,.5,1);
+}
+.fw-timer-btn:active { transform: scale(.9); }
+.fw-timer.alarming .fw-timer-btn.fw-timer-stop { background: var(--danger); }
+
+/* ── Alarme plein écran ── */
+.fw-alarm-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1rem; cursor: pointer;
+    background: var(--danger-dark, var(--danger));
+    animation: fw-alarm-flash .6s step-start infinite;
+}
+@keyframes fw-alarm-flash { 50% { background: #1a1a1a; } }
+.fw-alarm-icon { font-size: 6rem; }
+.fw-alarm-label { font-size: 3rem; font-weight: 800; color: #fff; text-align: center; padding: 0 2rem; }
+.fw-alarm-hint { font-size: 1.2rem; color: rgba(255,255,255,.85); }
+
+/* ── Card grid ── */
+.fw-grid {
+    display: grid;
+    grid-template-columns: 2fr 1.6fr 1.15fr;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    align-items: stretch;
+}
+
+/* Cards that fill available height */
+.fw-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+    animation: fbFadeInUp .5s cubic-bezier(.2,1.4,.3,1) both;
+}
+.fw-grid > .fw-card:nth-child(1) { animation-delay: .05s; }
+.fw-grid > .fw-card:nth-child(2) { animation-delay: .1s; }
+.fw-grid > .fw-card:nth-child(3) { animation-delay: .15s; }
+
+.fw-card-head {
+    padding: .85rem 1.1rem .6rem;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.fw-card-title {
+    font-size: .8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-muted);
+}
+
+.fw-card-body {
+    padding: .75rem 1.1rem;
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+.fw-card-body::-webkit-scrollbar { width: 4px; }
+.fw-card-body::-webkit-scrollbar-track { background: transparent; }
+.fw-card-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── Agenda ── */
+.fw-day { margin-bottom: .9rem; }
+
+.fw-day-sep { height: 1px; background: var(--border); margin: .65rem 0; }
+
+.fw-day-label {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: .35rem;
+}
+.fw-day-label.fw-today { color: var(--text); font-size: .9rem; }
+
+.fw-today-chip {
+    background: var(--primary);
+    color: #fff;
+    font-size: .6rem;
+    padding: .08rem .45rem;
+    border-radius: 20px;
+    font-weight: 700;
+}
+
+.fw-ev {
+    display: flex;
+    align-items: flex-start;
+    gap: .45rem;
+    padding: .28rem .35rem;
+    border-radius: 7px;
+    font-size: .82rem;
+    background: var(--bg);
+    margin-bottom: 2px;
+}
+
+.fw-ev-bar { width: 3px; border-radius: 2px; align-self: stretch; min-height: 14px; flex-shrink: 0; }
+.fw-ev-time { font-size: .72rem; color: var(--text-muted); min-width: 36px; flex-shrink: 0; padding-top: 1px; }
+.fw-ev-title { color: var(--text); flex: 1; }
+
+.fw-custody {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .22rem .35rem;
+    border-radius: 7px;
+    font-size: .78rem;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+}
+.fw-custody-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.fw-custody-lbl strong { color: var(--text); font-weight: 500; }
+
+.fw-day-empty { font-size: .75rem; color: var(--text-muted); padding: .15rem .35rem; font-style: italic; }
+
+/* ── Tasks / Shopping ── */
+.fw-list { margin-bottom: 1rem; }
+
+.fw-list-head {
+    display: flex;
+    align-items: center;
+    gap: .42rem;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: .4rem;
+}
+
+.fw-list-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.fw-list-count { margin-left: auto; font-size: .68rem; color: var(--text-muted); font-weight: 400; }
+
+.fw-task {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .3rem .35rem;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background .12s;
+    user-select: none;
+    font-size: .84rem;
+}
+.fw-task:hover { background: var(--bg); }
+
+.fw-task-cb {
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .58rem;
+    color: #fff;
+    transition: background .12s, border-color .12s, transform .18s cubic-bezier(.3,1.5,.5,1);
+}
+.fw-task.done .fw-task-cb { background: var(--success); border-color: var(--success); transform: scale(1.1); }
+
+.fw-task-lbl { color: var(--text); flex: 1; }
+.fw-task.done .fw-task-lbl { text-decoration: line-through; color: var(--text-muted); }
+.fw-task-due { font-size: .67rem; color: var(--warning); flex-shrink: 0; }
+
+.fw-all-done { font-size: .8rem; color: var(--success); padding: .2rem .35rem; }
+.fw-empty-list { font-size: .8rem; color: var(--text-muted); padding: .2rem .35rem; font-style: italic; }
+
+.fw-subsep {
+    height: 1px;
+    background: var(--border);
+    margin: .85rem 0 .7rem;
+}
+.fw-sub-title {
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: .55rem;
+}
+
+/* ── Budget ── */
+.fw-budget-month {
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: .6rem;
+}
+
+.fw-brow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .35rem 0;
+    font-size: .88rem;
+    border-bottom: 1px solid var(--border);
+}
+.fw-brow:last-of-type { border-bottom: none; }
+.fw-brow-lbl { color: var(--text-muted); }
+.fw-brow-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.fw-brow-val.pos { color: var(--success); }
+.fw-brow-val.neg { color: var(--danger); }
+
+.fw-balance {
+    margin: .75rem 0;
+    padding: .7rem .9rem;
+    border-radius: 9px;
+    text-align: center;
+}
+.fw-balance.pos { background: var(--success-bg); border: 1px solid color-mix(in srgb, var(--success) 25%, transparent); }
+.fw-balance.neg { background: var(--danger-bg);  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent); }
+.fw-balance-lbl { font-size: .65rem; color: var(--text-muted); margin-bottom: .15rem; }
+.fw-balance-amt { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fw-balance-amt.pos { color: var(--success); }
+.fw-balance-amt.neg { color: var(--danger); }
+
+.fw-expenses-title {
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: .75rem 0 .45rem;
+}
+
+.fw-expense {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .3rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .83rem;
+}
+.fw-expense:last-child { border-bottom: none; }
+.fw-expense-cat { font-size: .75rem; flex-shrink: 0; }
+.fw-expense-title { flex: 1; color: var(--text); }
+.fw-expense-amount { font-weight: 600; color: var(--danger); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fw-expense-date { font-size: .68rem; color: var(--text-muted); }
+
+.fw-goal { margin-bottom: .65rem; }
+.fw-goal-hd { display: flex; justify-content: space-between; font-size: .8rem; margin-bottom: .25rem; }
+.fw-goal-name { color: var(--text); font-weight: 500; }
+.fw-goal-pct  { color: var(--text-muted); font-size: .73rem; }
+.fw-goal-bar  { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.fw-goal-fill { height: 100%; border-radius: 3px; }
+
+/* ── Footer ── */
+.fw-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .4rem;
+    padding: .25rem 1.25rem;
+    border-top: 1px solid var(--border);
+    background: var(--card-bg);
+    flex-shrink: 0;
+}
+.fw-footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--success); animation: blink-dot 2.5s ease-in-out infinite; }
+@keyframes blink-dot { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+.fw-footer-txt { font-size: .65rem; color: var(--text-muted); }
+
+/* ── Cursor hide ── */
+body.no-cursor, body.no-cursor * { cursor: none !important; }
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+    .fw-grid { grid-template-columns: 1.5fr 1.5fr; overflow-y: auto; }
+    .fw-card:nth-child(3) { grid-column: 1 / -1; min-height: 200px; }
+}
+@media (max-width: 600px) {
+    .fw-grid { grid-template-columns: 1fr; overflow-y: auto; }
+    .fw-clock { font-size: 2rem; }
+    .fw-date { display: none; }
+    .fw-nameday { display: none; }
+}
+
+/* Identité commune avec le mode kiosque : police d'affichage et bandeau */
+.fw-clock, .fw-banner-family h1, .fw-banner-family strong { font-family: var(--font-display); }
+.fw-card-title { font-family: var(--font-display); font-size: 1.05rem; }

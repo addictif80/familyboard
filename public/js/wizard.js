@@ -69,7 +69,13 @@
             if (state.i === steps.length - 1) {
                 // Soumission : exécute l'appel du script de page (ex. « addHealthEntry() »).
                 next.disabled = true;
-                try { new Function(root.dataset.submit).call(window); } finally { setTimeout(() => { next.disabled = false; }, 1500); }
+                // Pas de new Function() : la CSP du site n'autorise pas unsafe-eval. Un gestionnaire onclick en ligne, lui, est permis.
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.hidden = true;
+                trigger.setAttribute('onclick', root.dataset.submit);
+                root.appendChild(trigger);
+                try { trigger.click(); } finally { trigger.remove(); setTimeout(() => { next.disabled = false; }, 1500); }
                 return;
             }
             show(state.i + 1, 'fwd');
@@ -94,5 +100,15 @@
         if (root) init(root).reset();
         return r;
     };
-    document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.wiz').forEach(init));
+    // Ouverture par un autre chemin que openModal() (style.display écrit par un script de page) : même remise à zéro.
+    function watch(root) {
+        const overlay = root.parentElement;
+        let was = overlay.style.display !== 'none';
+        new MutationObserver(() => {
+            const now = overlay.style.display !== 'none';
+            if (now && !was) init(root).reset();
+            was = now;
+        }).observe(overlay, { attributes: true, attributeFilter: ['style'] });
+    }
+    document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.wiz').forEach(r => { init(r); watch(r); }));
 })();
