@@ -1121,6 +1121,10 @@ select {
   transition: border-color .15s, box-shadow .15s;
 }
 
+/* input[type=file] garde son rendu natif, mais ne doit pas dépasser son conteneur : le texte
+   natif "Aucun fichier choisi" a une largeur intrinsèque fixe non compressible. */
+input[type="file"] { max-width: 100%; }
+
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--primary);
@@ -1524,6 +1528,11 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
 #custody-calendar { min-height: 600px; }
 .custody-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.proj-cal-nav { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.proj-cal-label { font-weight: 600; min-width: 160px; text-align: center; }
+@media (max-width: 480px) {
+  .proj-cal-label { min-width: 0; }
+}
 
 /* ---- Warranties ---- */
 .warranty-toolbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
@@ -1592,6 +1601,11 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .doc-filter-chip:hover { border-color: var(--primary); color: var(--primary); }
 .doc-filter-chip.active { background: var(--type-color, var(--primary)); border-color: var(--type-color, var(--primary)); color: #fff; }
 .doc-filter-chip.small { padding: .2rem .55rem; font-size: .75rem; }
+@media (max-width: 480px) {
+  /* Un prénom+nom très long peut dépasser la largeur de l'écran à lui seul : on autorise
+     le texte de la puce à passer à la ligne plutôt que de déborder. */
+  .doc-filter-chip { white-space: normal; max-width: 100%; text-align: left; }
+}
 .doc-filter-count { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.25); border-radius: 10px; min-width: 18px; padding: 0 4px; font-size: .7rem; margin-left: .3rem; }
 .doc-filter-chip:not(.active) .doc-filter-count { background: var(--bg); color: var(--text-muted); }
 .docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
@@ -3314,6 +3328,9 @@ kbd {
 
 /* Composants de page réutilisés par plusieurs modules */
 .chart-box { position: relative; min-height: 220px; }
+/* Filet de sécurité : si Chart.js ne redimensionne pas encore le canvas (taille par défaut
+   300x150 au premier rendu), il ne doit jamais dépasser son conteneur sur petit écran. */
+.chart-box canvas { max-width: 100%; }
 .chart-legend { display: flex; gap: 1rem; justify-content: center; margin-top: .5rem; font-size: .78rem; color: var(--text-muted); }
 .legend-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
 .legend-swatch-primary { background: var(--primary); }

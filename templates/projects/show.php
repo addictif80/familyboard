@@ -46,9 +46,9 @@ use App\Core\Ui;
     <div class="card u-mt-lg">
         <div class="card-header">
             <h3>📅 Calendrier du projet</h3>
-            <div style="display:flex;gap:.5rem;align-items:center">
+            <div class="proj-cal-nav">
                 <button onclick="projCalPrev()" class="btn btn-secondary btn-sm">‹</button>
-                <span id="proj-cal-label" style="font-weight:600;min-width:160px;text-align:center"></span>
+                <span id="proj-cal-label" class="proj-cal-label"></span>
                 <button onclick="projCalNext()" class="btn btn-secondary btn-sm">›</button>
                 <button onclick="projCalToday()" class="btn btn-secondary btn-sm">Aujourd'hui</button>
             </div>
