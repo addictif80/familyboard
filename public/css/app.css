@@ -298,8 +298,13 @@ textarea, input, select, button { font-family: inherit; font-size: inherit; }
 }
 /* Les formes décoratives (::before/::after) sont positionnées, donc peintes au-dessus du
    contenu normal du flux par défaut — on repasse le vrai contenu devant explicitement. */
-.sidebar-header, .sidebar-account, .nav-menu, .sidebar-search, .sidebar-search-empty,
+.sidebar-header, .nav-menu, .sidebar-search, .sidebar-search-empty,
 .sidebar-content-results, .sidebar-spotlight { position: relative; z-index: 1; }
+/* .sidebar-account est AVANT .nav-menu dans le DOM (voir layout.php) : à z-index égal, l'ordre du
+   DOM ferait peindre .nav-menu par-dessus — y compris par-dessus le popover du menu compte,
+   malgré son z-index élevé (200), puisque les deux contextes d'empilement sont à égalité ici.
+   z-index plus élevé pour que son popover reste au-dessus de la grille de modules en dessous. */
+.sidebar-account { position: relative; z-index: 2; }
 
 .sidebar-header {
   display: flex;
