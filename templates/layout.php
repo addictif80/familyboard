@@ -238,21 +238,10 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
             <button class="sidebar-toggle" onclick="toggleSidebar()">✕</button>
         </div>
 
-        <?php require BASE_PATH . '/templates/partials/abhd_spotlight_sidebar.php'; ?>
-
-        <div class="sidebar-search">
-            <span class="sidebar-search-icon">🔎</span>
-            <input type="text" id="sidebar-search-input" placeholder="Rechercher un module ou un enregistrement…" autocomplete="off">
-        </div>
-        <p class="sidebar-search-empty" id="sidebar-search-empty" style="display:none">Aucun résultat.</p>
-
-<?php require BASE_PATH . '/templates/partials/sidebar_nav.php'; ?>
-
-        <!-- Le contenu trouvé (tâches, contacts...) vient APRÈS la liste des modules — un module
-             qui correspond à la recherche doit toujours apparaître en premier. -->
-        <div class="sidebar-content-results" id="sidebar-content-results"></div>
-
-        <div class="sidebar-footer">
+        <!-- Compte (identité + Paramètres/Abonnement/Déconnexion...) : juste sous le logo, pas en
+             bas du tiroir — sur mobile le tiroir est une feuille de ~85vh, la liste des modules est
+             longue, et un bouton en bas du flux normal exigeait de tout faire défiler pour l'atteindre. -->
+        <div class="sidebar-account">
             <div class="user-menu" id="user-menu">
                 <button type="button" class="user-menu-trigger" id="user-menu-trigger" onclick="toggleUserMenu()">
                     <div class="user-avatar" style="background:<?= htmlspecialchars($currentUser['color']) ?>">
@@ -303,6 +292,20 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
                 </div>
             </div>
         </div>
+
+        <?php require BASE_PATH . '/templates/partials/abhd_spotlight_sidebar.php'; ?>
+
+        <div class="sidebar-search">
+            <span class="sidebar-search-icon">🔎</span>
+            <input type="text" id="sidebar-search-input" placeholder="Rechercher un module ou un enregistrement…" autocomplete="off">
+        </div>
+        <p class="sidebar-search-empty" id="sidebar-search-empty" style="display:none">Aucun résultat.</p>
+
+<?php require BASE_PATH . '/templates/partials/sidebar_nav.php'; ?>
+
+        <!-- Le contenu trouvé (tâches, contacts...) vient APRÈS la liste des modules — un module
+             qui correspond à la recherche doit toujours apparaître en premier. -->
+        <div class="sidebar-content-results" id="sidebar-content-results"></div>
     </nav>
 
     <?php if ($currentUser['role'] !== 'coparent'):
