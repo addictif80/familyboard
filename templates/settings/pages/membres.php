@@ -27,7 +27,7 @@
                     </div>
                     <?php $founderProtected = !empty($member['is_founder']) && empty($user['is_founder']); ?>
                     <?php if ($member['id'] !== $user['id'] && $user['role'] === 'admin'): ?>
-                        <div style="display:flex;gap:.4rem">
+                        <div class="member-item-actions">
                         <?php if ($member['role'] === 'member'): ?>
                             <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/promote" onsubmit="return confirmSubmit(this,'Promouvoir <?= htmlspecialchars(addslashes($member['name'])) ?> administrateur ?')"><?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="btn btn-secondary btn-sm">👑 Promouvoir admin</button>

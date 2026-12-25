@@ -100,7 +100,7 @@
                 Vous ne verrez que les événements de garde des plannings auxquels vous avez accès.
             <?php endif; ?>
         </p>
-        <button type="button" class="btn btn-primary" id="calendar-sync-btn" onclick="showCalendarSync()">
+        <button type="button" class="btn btn-primary" id="calendar-sync-btn" onclick="showCalendarSync()" style="white-space:normal;height:auto">
             📱 Synchroniser le calendrier avec mon mobile
         </button>
         <div id="calendar-sync-result" style="display:none;margin-top:1rem">

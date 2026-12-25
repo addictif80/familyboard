@@ -22,23 +22,25 @@ use App\Core\Ui;
         </div>
     <?php else: ?>
     <div class="card">
-        <table class="admin-table">
+        <div class="mod-table-wrap">
+        <table class="admin-table mod-table">
             <thead><tr><th>#</th><th>Sujet</th><th>Statut</th><th>Messages</th><th>Mis à jour</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($tickets as $t): ?>
             <tr>
-                <td><?= $t['id'] ?></td>
-                <td><a href="<?= BASE_URL ?>/support/<?= $t['id'] ?>"><?= htmlspecialchars($t['subject']) ?></a></td>
-                <td><span class="badge badge-<?= $t['status'] === 'closed' ? 'ok' : ($t['status'] === 'in_progress' ? 'warn' : 'new') ?>">
+                <td data-label="#"><?= $t['id'] ?></td>
+                <td data-label="Sujet"><a href="<?= BASE_URL ?>/support/<?= $t['id'] ?>"><?= htmlspecialchars($t['subject']) ?></a></td>
+                <td data-label="Statut"><span class="badge badge-<?= $t['status'] === 'closed' ? 'ok' : ($t['status'] === 'in_progress' ? 'warn' : 'new') ?>">
                     <?= match($t['status']) { 'open'=>'🆕 Ouvert','in_progress'=>'💬 En cours','closed'=>'✅ Fermé',default=>$t['status'] } ?>
                 </span></td>
-                <td><?= $t['msg_count'] ?></td>
-                <td><?= \App\Core\DateHelper::fromUtc($t['updated_at'], 'd/m/Y H:i') ?></td>
-                <td><a href="<?= BASE_URL ?>/support/<?= $t['id'] ?>" class="btn btn-secondary btn-sm">Voir</a></td>
+                <td data-label="Messages"><?= $t['msg_count'] ?></td>
+                <td data-label="Mis à jour"><?= \App\Core\DateHelper::fromUtc($t['updated_at'], 'd/m/Y H:i') ?></td>
+                <td class="col-actions" data-label=""><a href="<?= BASE_URL ?>/support/<?= $t['id'] ?>" class="btn btn-secondary btn-sm">Voir</a></td>
             </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     </div>
     <?php endif; ?>
 </div>
