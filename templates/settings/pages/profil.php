@@ -54,5 +54,5 @@
 <div class="card settings-section">
     <h3>🔑 Connexion</h3>
     <p class="set-intro">Votre adresse e-mail (<strong><?= htmlspecialchars($user['email']) ?></strong>) sert d'identifiant de connexion.</p>
-    <a href="<?= BASE_URL ?>/settings/securite" class="btn btn-secondary btn-sm">Mot de passe, double authentification, appareils connectés →</a>
+    <a href="<?= BASE_URL ?>/settings/securite" class="btn btn-secondary btn-sm" style="white-space:normal;height:auto;text-align:left">Mot de passe, double authentification, appareils connectés →</a>
 </div>

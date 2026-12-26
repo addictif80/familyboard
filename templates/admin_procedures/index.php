@@ -26,7 +26,8 @@ $subjectLabel = function ($type, $id) use ($subjects) {
         <?php if (empty($subjects)): ?>
             <p class="empty-state">Ajoutez d'abord un enfant (Réglages → Famille) ou un membre.</p>
         <?php else: ?>
-        <table class="admin-table">
+        <div class="mod-table-wrap">
+        <table class="admin-table mod-table">
             <thead><tr><th></th><th>Échéance</th><th>Concerne</th><th>Type</th><th>Titre</th><th>Notes</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($procedures as $p): ?>
@@ -39,13 +40,13 @@ $subjectLabel = function ($type, $id) use ($subjects) {
                     }
                 ?>
                 <tr style="<?= $p['done'] ? 'opacity:.5' : '' ?>">
-                    <td><input type="checkbox" <?= $p['done'] ? 'checked' : '' ?> onchange="toggleProcedureDone(<?= $p['id'] ?>, this.checked)"></td>
-                    <td style="<?= $style ?>"><?= (new DateTime($p['deadline_date']))->format('d/m/Y') ?></td>
-                    <td><?= htmlspecialchars($subjectLabel($p['subject_type'], $p['subject_id'])) ?></td>
-                    <td><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></td>
-                    <td><?= htmlspecialchars($p['title']) ?></td>
-                    <td><?= htmlspecialchars($p['notes'] ?? '') ?></td>
-                    <td><button class="btn-icon" title="Supprimer" onclick="deleteProcedure(<?= $p['id'] ?>)">🗑</button></td>
+                    <td data-label="Fait"><input type="checkbox" <?= $p['done'] ? 'checked' : '' ?> onchange="toggleProcedureDone(<?= $p['id'] ?>, this.checked)"></td>
+                    <td data-label="Échéance" style="<?= $style ?>"><?= (new DateTime($p['deadline_date']))->format('d/m/Y') ?></td>
+                    <td data-label="Concerne"><?= htmlspecialchars($subjectLabel($p['subject_type'], $p['subject_id'])) ?></td>
+                    <td data-label="Type"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></td>
+                    <td data-label="Titre"><?= htmlspecialchars($p['title']) ?></td>
+                    <td data-label="Notes"><?= htmlspecialchars($p['notes'] ?? '') ?></td>
+                    <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" onclick="deleteProcedure(<?= $p['id'] ?>)">🗑</button></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($procedures)): ?>
@@ -53,6 +54,7 @@ $subjectLabel = function ($type, $id) use ($subjects) {
             <?php endif; ?>
             </tbody>
         </table>
+        </div>
         <?php endif; ?>
     </div>
 <?php Ui::pageEnd(); ?>

@@ -41,7 +41,7 @@ Ui::stats([
     </form>
 
     <?php Ui::panelStart('Répartition mensuelle ' . $year); ?>
-    <div class="mod-table-wrap">
+    <div class="mod-table-wrap is-scroll">
         <table class="admin-table">
             <thead><tr><?php foreach ($monthNamesShort as $label): ?><th><?= $label ?></th><?php endforeach; ?></tr></thead>
             <tbody><tr><?php foreach ($monthlyBreakdown as $h): ?><td><?= number_format($h, 1, ',', ' ') ?></td><?php endforeach; ?></tr></tbody>

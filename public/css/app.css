@@ -1020,7 +1020,10 @@ textarea, input, select, button { font-family: inherit; font-size: inherit; }
 .ai-assistant-panel .chat-messages { flex: 1; min-height: 0; }
 
 /* ---- Content area ---- */
-.content-area { padding: 1.5rem; flex: 1; }
+/* min-width: 0 indispensable : sans lui, un enfant large (grille CSS à colonnes auto-fill,
+   tableau...) impose sa taille intrinsèque à cet élément flex au lieu d'être contraint par
+   .main-content, et toute la page déborde horizontalement (visible surtout sur mobile). */
+.content-area { padding: 1.5rem; flex: 1; min-width: 0; }
 
 /* ---- Cards ---- */
 .card {
@@ -1037,8 +1040,10 @@ textarea, input, select, button { font-family: inherit; font-size: inherit; }
 
 .card-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: .5rem;
   margin-bottom: 1rem;
 }
 
@@ -1115,6 +1120,10 @@ select {
   width: 100%;
   transition: border-color .15s, box-shadow .15s;
 }
+
+/* input[type=file] garde son rendu natif, mais ne doit pas dépasser son conteneur : le texte
+   natif "Aucun fichier choisi" a une largeur intrinsèque fixe non compressible. */
+input[type="file"] { max-width: 100%; }
 
 input:focus, textarea:focus, select:focus {
   outline: none;
@@ -1307,7 +1316,7 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 /* Quill editor in edit modal */
 #edit-quill-editor .ql-container { min-height: 120px; border-radius: 0 0 8px 8px; font-family: inherit; font-size: .9rem; }
 #edit-quill-editor .ql-toolbar { border-radius: 8px 8px 0 0; }
-.post-actions { display: flex; justify-content: space-between; align-items: center; margin-top: .75rem; }
+.post-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .75rem; }
 .post-image-preview { position: relative; margin-top: .5rem; }
 .post-image-preview img { border-radius: 8px; max-height: 200px; }
 .post-image-preview button { position: absolute; top: .4rem; right: .4rem; background: rgba(0,0,0,.6); color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: .8rem; }
@@ -1518,7 +1527,12 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .legend-item { display: flex; align-items: center; gap: .4rem; font-size: .8rem; }
 .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
 #custody-calendar { min-height: 600px; }
-.custody-actions { display: flex; gap: .5rem; }
+.custody-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.proj-cal-nav { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.proj-cal-label { font-weight: 600; min-width: 160px; text-align: center; }
+@media (max-width: 480px) {
+  .proj-cal-label { min-width: 0; }
+}
 
 /* ---- Warranties ---- */
 .warranty-toolbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
@@ -1557,7 +1571,7 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .wm-upload-zone.drag-over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, transparent); }
 #wm-file-preview { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; font-size: .85rem; }
 .modal-lg { max-width: 680px; }
-@media (max-width: 600px) { .warranty-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .warranty-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Documents ---- */
 .docs-page-head { margin-bottom: .6rem; }
@@ -1587,6 +1601,11 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .doc-filter-chip:hover { border-color: var(--primary); color: var(--primary); }
 .doc-filter-chip.active { background: var(--type-color, var(--primary)); border-color: var(--type-color, var(--primary)); color: #fff; }
 .doc-filter-chip.small { padding: .2rem .55rem; font-size: .75rem; }
+@media (max-width: 480px) {
+  /* Un prénom+nom très long peut dépasser la largeur de l'écran à lui seul : on autorise
+     le texte de la puce à passer à la ligne plutôt que de déborder. */
+  .doc-filter-chip { white-space: normal; max-width: 100%; text-align: left; }
+}
 .doc-filter-count { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.25); border-radius: 10px; min-width: 18px; padding: 0 4px; font-size: .7rem; margin-left: .3rem; }
 .doc-filter-chip:not(.active) .doc-filter-count { background: var(--bg); color: var(--text-muted); }
 .docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
@@ -1624,7 +1643,7 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .doc-detail-table th { text-align: left; padding: .45rem .75rem .45rem 0; color: var(--text-muted); font-weight: 500; width: 35%; vertical-align: top; }
 .doc-detail-table td { padding: .45rem 0; word-break: break-word; }
 #doc-detail-header { transition: background .3s; }
-@media (max-width: 600px) { .docs-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .docs-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* Member picker (checkboxes in add/edit modal) */
 .member-picker { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -1830,7 +1849,10 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .invite-section { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; flex-wrap: wrap; background: var(--bg); padding: .75rem 1rem; border-radius: 8px; }
 .invite-code { font-size: 1.1rem; font-weight: 700; letter-spacing: 3px; color: var(--primary); background: none; border: none; }
 .members-list { display: flex; flex-direction: column; gap: .75rem; }
-.member-item { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--border); }
+.member-item { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--border); }
+/* Groupe d'actions (Promouvoir/Rétrograder/Retirer...) : passe sous l'identité du membre plutôt
+   que de forcer la ligne à s'élargir, quand il ne reste plus assez de place à côté (mobile). */
+.member-item-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .member-item:last-child { border-bottom: none; }
 .member-info { flex: 1; }
 .member-info strong { display: block; font-size: .875rem; }
@@ -1957,9 +1979,9 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
      les modules eux-mêmes prennent la forme d'une grille d'icônes. */
   .pwa-app-drawer .sidebar-content-results { padding: 0 1rem; }
 
-  .dashboard-grid { grid-template-columns: 1fr; }
-  .budget-main-grid { grid-template-columns: 1fr; }
-  .project-detail-grid { grid-template-columns: 1fr; }
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .budget-main-grid { grid-template-columns: minmax(0, 1fr); }
+  .project-detail-grid { grid-template-columns: minmax(0, 1fr); }
   .budget-summary { grid-template-columns: repeat(2, 1fr); }
   .tasks-container { flex-direction: column; }
   .tasks-sidebar { width: 100%; }
@@ -2060,7 +2082,7 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .empty-state-full { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
 .empty-state-full p { margin: .75rem 0 1.5rem; }
 @media (max-width: 600px) {
-  .contacts-grid { grid-template-columns: 1fr; }
+  .contacts-grid { grid-template-columns: minmax(0, 1fr); }
   .contacts-toolbar { flex-direction: column; align-items: stretch; }
   .contacts-search-wrap { min-width: unset; }
 }
@@ -2282,12 +2304,12 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
   /* Le raccourci "padding" écraserait le padding-bottom réservé pour la barre du bas
      (défini dans le bloc @media 768px) — répété ici explicitement plutôt que raccourci. */
   .content-area { padding: .75rem; padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
-  .budget-summary { grid-template-columns: 1fr; }
+  .budget-summary { grid-template-columns: minmax(0, 1fr); }
   .card { padding: 1rem; }
   .cal-nav { padding: .65rem .5rem; gap: .25rem; }
   .cal-nav h3 { font-size: .85rem; }
   .quick-links { grid-template-columns: repeat(2, 1fr); }
-  .contacts-grid { grid-template-columns: 1fr; }
+  .contacts-grid { grid-template-columns: minmax(0, 1fr); }
   .card-welcome h2 { font-size: 1.1rem; }
   .budget-nav h3 { font-size: .95rem; }
   .modal { max-height: 96vh; }
@@ -2395,7 +2417,7 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
 @media (max-width: 600px) {
-  .form-row { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: minmax(0, 1fr); }
   .baby-tabs { gap: .25rem; }
   .baby-tab { font-size: .8rem; padding: .4rem .6rem; }
   .quick-add-bar { gap: .4rem; }
@@ -2501,10 +2523,13 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 }
 .widget-manager-grid .widget-manager-item:hover { transform: translateY(-2px); }
 .widget-manager-grid .widget-manager-item.widget-manager-item-on { border-color: var(--primary); background: var(--primary-soft); }
-@media (max-width: 560px) { .widget-manager-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .widget-manager-grid { grid-template-columns: minmax(0, 1fr); } }
 
 @media (max-width: 600px) {
-  .widget-grid { grid-template-columns: 1fr; }
+  /* minmax(0, 1fr) et non 1fr seul : un <flex> hors minmax() équivaut à minmax(auto, 1fr), dont
+     le minimum "auto" se cale sur le contenu le plus large (non compressible) d'un widget — la
+     piste entière (et donc toute la page) débordait sur mobile à cause d'un seul widget large. */
+  .widget-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-identity { flex-direction: column; align-items: flex-start; }
 }
 
@@ -2640,11 +2665,11 @@ input[type="color"] { height: 38px; cursor: pointer; padding: .2rem; }
 }
 .quick-access-picker-item input { position: absolute; opacity: 0; width: 0; height: 0; }
 .quick-access-picker-item.quick-access-picker-item-on { border-color: var(--primary); background: var(--primary-soft); }
-@media (max-width: 420px) { .quick-access-picker { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .quick-access-picker { grid-template-columns: minmax(0, 1fr); } }
 
 @media (max-width: 700px) {
   .dash-stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(130px, 1fr); overflow-x: auto; padding-bottom: .3rem; }
-  .dash-bento { grid-template-columns: 1fr; }
+  .dash-bento { grid-template-columns: minmax(0, 1fr); }
   .dash-bento .dash-card:nth-child(1) { grid-column: auto; }
   .dash-head-actions { width: 100%; }
   .dash-infopill { flex: 1; }
@@ -3205,7 +3230,10 @@ kbd {
 .today-count { background: var(--primary-soft, var(--bg)); color: var(--primary-dark, var(--primary)); border-radius: 999px; padding: .05rem .6rem; font-size: .8rem; font-weight: 700; }
 .today-late { background: var(--danger-bg, #fde8e8); color: var(--danger-text, #b42318); border-radius: 999px; padding: .05rem .6rem; font-size: .75rem; font-weight: 700; }
 .today-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 1.5rem; }
-.today-item { display: flex; align-items: center; gap: .65rem; padding: .5rem 0; border-bottom: 1px solid var(--border); transition: opacity .35s, transform .35s; }
+/* min-width: 0 indispensable : .today-item est un item de grille (.today-list), dont le minimum
+   par défaut se cale sur le contenu non compressible du titre (white-space:nowrap) — sans quoi
+   la troncature par ellipse de .today-title ne peut jamais s'appliquer et déborde la carte. */
+.today-item { display: flex; align-items: center; gap: .65rem; padding: .5rem 0; border-bottom: 1px solid var(--border); transition: opacity .35s, transform .35s; min-width: 0; }
 .today-item.is-done { opacity: 0; transform: translateX(12px); }
 .today-item.is-done .today-title { text-decoration: line-through; }
 .today-icon { width: 1.4rem; text-align: center; flex: none; }
@@ -3219,7 +3247,7 @@ kbd {
 .today-today .today-pill { background: var(--primary-soft, var(--bg)); color: var(--primary-dark, var(--primary)); }
 .today-soon .today-pill { background: var(--warning-bg, #fff4d6); color: var(--warning-text, #8a5a00); }
 .today-empty, .today-more { margin: .4rem 0 0; color: var(--text-muted); font-size: .85rem; }
-@media (max-width: 768px) { .today-list { grid-template-columns: 1fr; } .today-card { padding: 1rem; } }
+@media (max-width: 768px) { .today-list { grid-template-columns: minmax(0, 1fr); } .today-card { padding: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .today-item { transition: none; } }
 
 /* ── Centre de notifications (panneau de la cloche et page /notifications) ── */
@@ -3300,6 +3328,9 @@ kbd {
 
 /* Composants de page réutilisés par plusieurs modules */
 .chart-box { position: relative; min-height: 220px; }
+/* Filet de sécurité : si Chart.js ne redimensionne pas encore le canvas (taille par défaut
+   300x150 au premier rendu), il ne doit jamais dépasser son conteneur sur petit écran. */
+.chart-box canvas { max-width: 100%; }
 .chart-legend { display: flex; gap: 1rem; justify-content: center; margin-top: .5rem; font-size: .78rem; color: var(--text-muted); }
 .legend-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
 .legend-swatch-primary { background: var(--primary); }
@@ -3425,12 +3456,16 @@ kbd {
   .mod-stats { grid-template-columns: repeat(2, 1fr); }
   .mod-stat { padding: .7rem .8rem; }
   .mod-tabs .mod-tab { padding: .65rem .8rem; font-size: .86rem; white-space: nowrap; }
-  .mod-grid { grid-template-columns: 1fr; }
-  .form-grid { grid-template-columns: 1fr; }
+  .mod-grid { grid-template-columns: minmax(0, 1fr); }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
   .mod-form-actions .btn { flex: 1 1 auto; justify-content: center; }
   .mod-page .page-head-actions { margin-left: 0; }
   .mod-page .page-head-actions .btn { flex: 1 1 auto; justify-content: center; }
   .mod-table-wrap { border: 0; background: none; overflow: visible; }
+  /* Tableaux qui ne passent pas en cartes sur mobile (matrices à nombreuses colonnes, ex. la
+     répartition mensuelle de /nanny) : on garde un défilement horizontal contenu dans le cadre,
+     plutôt que de laisser toute la page déborder. */
+  .mod-table-wrap.is-scroll { overflow-x: auto; border: 1px solid var(--border); background: var(--card-bg); }
   .mod-table-wrap .admin-table, .mod-table { background: none; box-shadow: none; border: 0; }
   .mod-table thead { display: none; }
   .mod-table, .mod-table tbody, .mod-table tr, .mod-table td { display: block; width: 100%; }
@@ -3637,7 +3672,7 @@ kbd {
 .pub-status { display: flex; flex-direction: column; gap: .1rem; padding: .75rem .9rem; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); }
 .pub-status span { font-size: .78rem; color: var(--text-muted); font-weight: 600; }
 .pub-status strong { font-size: 1rem; }
-@media (max-width: 560px) { .pub-row { grid-template-columns: 1fr; gap: .15rem; } .pub-hero { padding: 1.1rem 1.2rem; } .pub-body { padding: 1.1rem 1.2rem 1.3rem; } }
+@media (max-width: 560px) { .pub-row { grid-template-columns: minmax(0, 1fr); gap: .15rem; } .pub-hero { padding: 1.1rem 1.2rem; } .pub-body { padding: 1.1rem 1.2rem 1.3rem; } }
 .public-task { padding: .85rem .6rem; border-radius: var(--radius-sm); }
 .public-task:hover { background: var(--surface-2); }
 .public-task-icon { font-size: 1.35rem; }

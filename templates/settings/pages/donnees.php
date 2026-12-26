@@ -28,7 +28,7 @@
         <div style="display:flex;gap:.6rem;flex-wrap:wrap">
             <a href="<?= BASE_URL ?>/settings/export?scope=mine" class="btn btn-secondary">📥 Télécharger mes données</a>
             <?php if ($user['role'] === 'admin'): ?>
-                <a href="<?= BASE_URL ?>/settings/export?scope=family" class="btn btn-secondary">📦 Télécharger les données de toute la famille</a>
+                <a href="<?= BASE_URL ?>/settings/export?scope=family" class="btn btn-secondary" style="white-space:normal;height:auto;text-align:left">📦 Télécharger les données de toute la famille</a>
             <?php endif; ?>
         </div>
     </div>
