@@ -113,7 +113,7 @@ class ConfigCheck
         $cron = PlatformHealth::cronStatus();
         $add('Plateforme', 'Cron', $cron['stale'] ? self::FAIL : self::OK, $cron['last_run'] ? 'Dernier passage il y a ' . $cron['minutes_ago'] . ' min' : 'Jamais exécuté', $cron['stale'] ? 'Vérifier la crontab : * * * * * php cron.php' : null, 'plateforme/taches-planifiees');
         $mig = PlatformHealth::migrationStatus();
-        $add('Plateforme', 'Migrations SQL', empty($mig['pending']) ? self::OK : self::FAIL, empty($mig['pending']) ? $mig['applied'] . ' / ' . $mig['total'] . ' appliquées' : count($mig['pending']) . ' en échec : ' . implode(', ', $mig['pending']), empty($mig['pending']) ? null : 'Voir le error_log du serveur et corriger le fichier concerné.', 'plateforme/sante');
+        $add('Plateforme', 'Migrations SQL', empty($mig['pending']) ? self::OK : self::FAIL, empty($mig['pending']) ? $mig['applied'] . ' / ' . $mig['total'] . ' appliquées' : count($mig['pending']) . ' non appliquée(s) : ' . implode(', ', array_map(fn ($f) => $f . (isset($mig['failed'][$f]) ? ' — ' . mb_substr($mig['failed'][$f]['error'], 0, 120) : ''), array_slice($mig['pending'], 0, 3))), empty($mig['pending']) ? null : 'Corriger le script concerné puis lancer php tools/migrate.php --run.', 'plateforme/sante');
         $failing = count(IntegrationChecks::failing());
         $add('Plateforme', 'Intégrations', $failing ? self::FAIL : self::OK, $failing ? "$failing intégration(s) en échec au dernier test." : 'Aucun échec connu.', $failing ? 'Ouvrir le centre de connectivité.' : null, 'integrations/apercu');
         // ── Sauvegardes (scripts/backup.sh, état dans storage/backup_status.json) ──

@@ -95,27 +95,20 @@ class PlatformHealth
         return $found ? $total : null;
     }
 
-    /** Fichiers de database/*.sql pas encore marqués comme appliqués dans _migrations. Comme
-     *  Database::autoMigrate() tourne déjà à chaque requête (avant le routage, voir index.php),
-     *  un fichier encore "en attente" au moment où l'admin consulte cette page a donc déjà échoué
-     *  au moins une fois sur CETTE requête — c'est un vrai échec silencieux à investiguer dans le
-     *  error_log du serveur ("Migration <fichier> failed: ..."), pas une simple attente. */
+    /**
+     * État des migrations (App\Core\Migrator::status()) : fichiers de database/*.sql non appliqués, et parmi eux ceux en échec
+     * avec leur erreur, leur nombre d'essais et la date du prochain essai. Un script « en attente » après une exécution complète
+     * est un vrai échec à corriger, pas une simple attente (les dépendances entre scripts sont résolues dans la même exécution).
+     * @return array{total:int, applied:int, pending:list<string>, failed:array<string,array{attempts:int,error:string,next_retry_at:?string}>}
+     */
     public static function migrationStatus(): array
     {
-        $files = array_map('basename', glob(BASE_PATH . '/database/*.sql') ?: []);
-        sort($files);
-
         try {
-            $applied = array_column(Database::fetchAll('SELECT filename FROM _migrations'), 'filename');
+            return Database::migrator(BASE_PATH . '/database')->status();
         } catch (\Throwable) {
-            $applied = [];
+            $files = array_map('basename', glob(BASE_PATH . '/database/*.sql') ?: []);
+            return ['total' => count($files), 'applied' => 0, 'pending' => $files, 'failed' => []];
         }
-
-        // "Appliqué" ne compte que les fichiers encore présents dans database/ : _migrations
-        // garde pour toujours les entrées d'anciens fichiers renommés/supprimés depuis, donc
-        // compter count($applied) brut peut dépasser le nombre de fichiers actuels (ex. 153/138).
-        $pending = array_values(array_diff($files, $applied));
-        return ['total' => count($files), 'applied' => count($files) - count($pending), 'pending' => $pending];
     }
 
     public static function formatBytes(?int $bytes): string

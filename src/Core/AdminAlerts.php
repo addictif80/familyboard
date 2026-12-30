@@ -47,7 +47,13 @@ class AdminAlerts
 
         $migrations = PlatformHealth::migrationStatus();
         if (!empty($migrations['pending'])) {
-            $add(self::CRITICAL, count($migrations['pending']) . ' migration(s) SQL en échec', implode(', ', $migrations['pending']), 'plateforme/sante');
+            $detail = [];
+            foreach (array_slice($migrations['pending'], 0, 3) as $f) {
+                $fail = $migrations['failed'][$f] ?? null;
+                $detail[] = $f . ($fail ? ' (' . $fail['attempts'] . ' essai(s) : ' . mb_substr($fail['error'], 0, 140) . ')' : ' (jamais appliquée)');
+            }
+            $more = count($migrations['pending']) > 3 ? ' … et ' . (count($migrations['pending']) - 3) . ' autre(s)' : '';
+            $add(self::CRITICAL, count($migrations['pending']) . ' migration(s) SQL non appliquée(s)', implode(' ; ', $detail) . $more . '. Voir tools/migrate.php --status.', 'plateforme/sante');
         }
 
         // Une sauvegarde absente ou en échec ne se voit qu'au jour où l'on en a besoin : alerte dès qu'un contrôle échoue.

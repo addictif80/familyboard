@@ -2,7 +2,7 @@
 /**
  * Garde-fous sur les scripts SQL de database/ (aucune base requise : analyse statique).
  *
- * Contexte : Database::autoMigrate() applique les fichiers par ORDRE ALPHABÉTIQUE, pas chronologique. Sur une installation
+ * Contexte : les scripts historiques (nom non daté) s'appliquent par ORDRE ALPHABÉTIQUE, pas chronologique (App\Core\Migrator). Sur une installation
  * neuve, un MODIFY COLUMN ... ENUM(...) ancien mais classé APRÈS un plus récent retire donc des valeurs ajoutées entre-temps
  * (constaté : rôle « ado » et récurrence « 1 week-end sur 2 + un jour fixe » perdus). Ce test échoue si, pour une même colonne
  * ENUM modifiée par plusieurs fichiers, le DERNIER fichier dans l'ordre alphabétique ne contient pas toutes les valeurs.
@@ -13,6 +13,7 @@
  */
 
 $dir = __DIR__ . '/../database';
+require_once __DIR__ . '/../src/Core/Migrator.php';
 $files = glob($dir . '/*.sql');
 sort($files);
 
@@ -52,11 +53,28 @@ check('au moins une colonne ENUM multi-migrations analysée (le test voit bien l
 // ── 2. Colonne du secret TOTP ──
 $totp = file_exists($dir . '/add_users_totp_secret_255.sql') ? (string)file_get_contents($dir . '/add_users_totp_secret_255.sql') : '';
 check('migration add_users_totp_secret_255.sql présente et en VARCHAR(255)', (bool)preg_match('/MODIFY\s+COLUMN\s+totp_secret\s+VARCHAR\(255\)/i', $totp));
-$order = array_map('basename', $files);
+$order = \App\Core\Migrator::order(array_map('basename', $files));
 check('add_users_totp_secret_255.sql passe après add_two_factor_auth.sql', array_search('add_users_totp_secret_255.sql', $order, true) > array_search('add_two_factor_auth.sql', $order, true));
 
 // ── 3. Script de réparation présent et classé en dernier ──
-check('z_repair_enum_values.sql est le dernier script appliqué', end($order) === 'z_repair_enum_values.sql', 'dernier : ' . end($order));
+$legacyOrder = array_values(array_filter($order, fn ($n) => !preg_match('/^\d{8}_/', $n)));
+check('z_repair_enum_values.sql est le dernier script historique appliqué', end($legacyOrder) === 'z_repair_enum_values.sql', 'dernier : ' . end($legacyOrder));
+check('schema.sql est appliqué en premier', ($order[0] ?? '') === 'schema.sql');
+
+// ── 4. Tout NOUVEAU script doit être daté « AAAAMMJJ_nom.sql » ──
+// L'ordre alphabétique des scripts historiques a déjà fait perdre des valeurs d'ENUM sur installation neuve ; un script daté
+// passe toujours après les historiques, dans l'ordre de sa date.
+$frozen = array_filter(array_map('trim', file(__DIR__ . '/fixtures/legacy_migrations.txt') ?: []));
+$undated = [];
+foreach ($order as $n) {
+    if (preg_match('/^(\d{4})(\d{2})(\d{2})_[a-z0-9_]+\.sql$/', $n, $m)) {
+        check("script daté $n : date valide", checkdate((int)$m[2], (int)$m[3], (int)$m[1]));
+        continue;
+    }
+    if (!in_array($n, $frozen, true)) $undated[] = $n;
+}
+check('les nouveaux scripts SQL portent une date (AAAAMMJJ_nom.sql) ; non datés et absents de la liste historique : ' . implode(', ', $undated), !$undated);
+check('la liste historique ne contient que des scripts existants (ne rien y ajouter : dater le nouveau script)', !array_diff($frozen, $order), 'absents : ' . implode(', ', array_diff($frozen, $order)));
 
 echo "Migrations : $pass vérification(s) réussie(s), $failures échec(s)\n";
 exit($failures ? 1 : 0);
