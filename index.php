@@ -788,6 +788,7 @@ $router->post('/admin/storage/nextcloud-group-resync', [\App\Controllers\Admin\P
 $router->post('/admin/users/migrate-ldap', [\App\Controllers\Admin\PlatformController::class, 'migrateLegacyUsersToLdap']);
 $router->post('/admin/users/resync-ldap-roles', [\App\Controllers\Admin\PlatformController::class, 'resyncLdapRoles']);
 $router->post('/admin/users/audit-ldap', [\App\Controllers\Admin\PlatformController::class, 'auditLdapConsistency']);
+$router->post('/admin/users/move-ldap-account', [\App\Controllers\Admin\PlatformController::class, 'moveLdapAccount']);
 $router->post('/admin/users/resync-nextcloud-visibility', [\App\Controllers\Admin\PlatformController::class, 'resyncNextcloudVisibility']);
 $router->post('/admin/storage/nextcloud-file-rename', [\App\Controllers\Admin\PlatformController::class, 'runNextcloudFileRename']);
 $router->post('/admin/storage/ldap/test', [\App\Controllers\Admin\IntegrationsController::class, 'testStorageLdapConnection']);

@@ -347,6 +347,7 @@ class PlatformController extends AdminBaseController
         @set_time_limit(300);
 
         $issues = [];
+        $misplaced = [];
         $checked = 0;
         $users = Database::fetchAll(
             "SELECT id, name, email, family_id, role, ldap_username FROM users WHERE ldap_username IS NOT NULL"
@@ -363,6 +364,10 @@ class PlatformController extends AdminBaseController
             if (!$lookup['found']) {
                 $issues[] = "$label : compte LDAP \"{$u['ldap_username']}\" introuvable (supprimé côté serveur ?)";
                 continue;
+            }
+            if (!empty($lookup['misplaced'])) {
+                $issues[] = "$label : compte LDAP \"{$u['ldap_username']}\" mal placé dans l'annuaire ({$lookup['dn']}) — non vu par un serveur tiers (ex. Nextcloud) dont la recherche est restreinte au bon conteneur.";
+                $misplaced[] = ['username' => $u['ldap_username'], 'label' => $label, 'dn' => $lookup['dn']];
             }
 
             $membership = \App\Core\LdapService::checkFamilyMembership($u['ldap_username'], (int)$u['family_id']);
@@ -387,8 +392,26 @@ class PlatformController extends AdminBaseController
             }
         }
 
-        $this->keepReport('admin_ldap_audit_report', ['checked' => $checked, 'issues' => $issues]);
+        $this->keepReport('admin_ldap_audit_report', ['checked' => $checked, 'issues' => $issues, 'misplaced' => $misplaced]);
         $this->redirect('/admin/plateforme/maintenance?msg=ldap_audit_done');
+    }
+
+    /** Corrige en un clic un compte signalé "mal placé" par auditLdapConsistency() : déplace
+     *  son entrée LDAP vers le conteneur attendu (storage_ldap_people_dn), équivalent de la
+     *  manipulation ldapmodrdn faite manuellement jusqu'ici. Sans effet sur ses groupes
+     *  (memberUid référence le uid, pas le DN) ni sur son mot de passe. */
+    public function moveLdapAccount(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $username = trim($_POST['username'] ?? '');
+        if ($username === '') {
+            $this->redirect('/admin/plateforme/maintenance?msg=ldap_move_missing_username');
+            return;
+        }
+        $error = null;
+        $ok = \App\Core\LdapService::moveAccountToPeopleDn($username, $error);
+        $this->keepReport('admin_ldap_move_report', ['username' => $username, 'ok' => $ok, 'error' => $error]);
+        $this->redirect('/admin/plateforme/maintenance?msg=' . ($ok ? 'ldap_move_done' : 'ldap_move_failed'));
     }
 
     /** Rapport complet d'une exécution de l'historique des opérations. */

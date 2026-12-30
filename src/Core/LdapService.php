@@ -71,6 +71,62 @@ class LdapService
         return AppSetting::get('storage_ldap_people_dn') ?: self::baseDn();
     }
 
+    /** Un compte créé avant que storage_ldap_people_dn soit renseigné (ou avant qu'il le soit
+     *  correctement) atterrit à la racine de l'annuaire plutôt que sous le conteneur attendu
+     *  (ex. "cn=users,<DN de base>" chez Synology) : FamilyBoard le retrouve toujours (recherche
+     *  dans tout l'arbre), mais un serveur tiers dont le périmètre de recherche est restreint à
+     *  ce conteneur (ex. ldapBaseUsers de Nextcloud) ne le voit jamais — symptôme : le compte
+     *  "existe" dans l'annuaire mais toute authentification côté Nextcloud échoue. Comparaison
+     *  insensible à la casse : LDAP compare les DN ainsi, pour éviter un faux écart de casse. */
+    private static function isMisplaced(string $actualDn): bool
+    {
+        $parentDn = trim(substr($actualDn, strpos($actualDn, ',') + 1));
+        $expectedParentDn = self::peopleCreationDn();
+        if (!$expectedParentDn) return false;
+        return strcasecmp($parentDn, $expectedParentDn) !== 0;
+    }
+
+    /** Déplace un compte déjà existant vers le conteneur attendu (storage_ldap_people_dn), sans
+     *  toucher à ses autres attributs ni à son appartenance aux groupes (memberUid référence le
+     *  uid, pas le DN — insensible au déplacement). Voir AdminController::moveLdapAccount,
+     *  l'équivalent en un clic de la manipulation ldapmodrdn faite manuellement jusqu'ici. */
+    public static function moveAccountToPeopleDn(string $username, ?string &$error = null): bool
+    {
+        if (!self::isAvailable()) {
+            $error = "L'extension PHP ldap n'est pas installée sur ce serveur.";
+            return false;
+        }
+        $conn = self::connect($bindError);
+        if (!$conn) {
+            $detail = $bindError ? ' (' . $bindError . ')' : '';
+            $error = 'Connexion ou authentification LDAP refusée.' . $detail;
+            return false;
+        }
+        try {
+            $entry = self::findAccount($conn, $username);
+            if (!$entry) {
+                $error = "Compte \"$username\" introuvable dans l'annuaire.";
+                return false;
+            }
+            $expectedParentDn = self::peopleCreationDn();
+            if (!$expectedParentDn) {
+                $error = 'DN de base non configuré.';
+                return false;
+            }
+            if (!self::isMisplaced($entry['dn'])) {
+                return true; // déjà au bon endroit — rien à faire, pas un échec
+            }
+            $rdn = 'uid=' . ldap_escape($username, '', LDAP_ESCAPE_DN);
+            if (!@ldap_rename($conn, $entry['dn'], $rdn, $expectedParentDn, true)) {
+                $error = 'Déplacement (' . $entry['dn'] . ' → ' . $expectedParentDn . ') : ' . ldap_error($conn);
+                return false;
+            }
+            return true;
+        } finally {
+            @ldap_unbind($conn);
+        }
+    }
+
     private static function groupsCreationDn(): ?string
     {
         return AppSetting::get('storage_ldap_groups_dn') ?: self::baseDn();
@@ -196,16 +252,17 @@ class LdapService
             }
 
             return [
-                'ok'       => true,
-                'found'    => true,
-                'error'    => '',
-                'dn'       => $entry['dn'] ?? '',
-                'uid'      => $entry['uid'][0] ?? $username,
-                'cn'       => $entry['cn'][0] ?? '',
-                'mail'     => $entry['mail'][0] ?? '',
+                'ok'        => true,
+                'found'     => true,
+                'error'     => '',
+                'dn'        => $entry['dn'] ?? '',
+                'uid'       => $entry['uid'][0] ?? $username,
+                'cn'        => $entry['cn'][0] ?? '',
+                'mail'      => $entry['mail'][0] ?? '',
                 'uidNumber' => $entry['uidnumber'][0] ?? '',
                 'gidNumber' => $entry['gidnumber'][0] ?? '',
-                'inGroup'  => $inGroup,
+                'inGroup'   => $inGroup,
+                'misplaced' => isset($entry['dn']) ? self::isMisplaced($entry['dn']) : false,
             ];
         } finally {
             @ldap_unbind($conn);
@@ -442,8 +499,26 @@ class LdapService
             $existing = self::findAccount($conn, $username);
 
             if ($existing) {
-                $ok = @ldap_mod_replace($conn, $existing['dn'], ['userPassword' => [self::sshaHash($plainPassword)]]);
-                if (!$ok) throw new \RuntimeException('Mise à jour du mot de passe (' . $existing['dn'] . ') : ' . ldap_error($conn));
+                $dn = $existing['dn'];
+                // Auto-guérison : un compte créé avant que storage_ldap_people_dn soit configuré
+                // (ou avant qu'il le soit correctement) est resté au mauvais endroit dans
+                // l'annuaire — invisible pour un serveur tiers dont la recherche est restreinte
+                // à ce conteneur (ex. ldapBaseUsers de Nextcloud), même si FamilyBoard le
+                // retrouve toujours. Appelée à chaque changement de mot de passe (idempotent,
+                // voir docblock de la méthode), cette correction n'attend plus une intervention
+                // admin — voir aussi AdminController::moveLdapAccount, le même geste en un clic
+                // pour corriger un compte sans attendre son prochain changement de mot de passe.
+                $expectedParentDn = self::peopleCreationDn();
+                if ($expectedParentDn && self::isMisplaced($dn)) {
+                    $rdn = 'uid=' . ldap_escape($username, '', LDAP_ESCAPE_DN);
+                    if (@ldap_rename($conn, $dn, $rdn, $expectedParentDn, true)) {
+                        $dn = $rdn . ',' . $expectedParentDn;
+                    } else {
+                        error_log('LdapService: échec du repositionnement automatique de ' . $username . ' (' . $dn . ') : ' . ldap_error($conn));
+                    }
+                }
+                $ok = @ldap_mod_replace($conn, $dn, ['userPassword' => [self::sshaHash($plainPassword)]]);
+                if (!$ok) throw new \RuntimeException('Mise à jour du mot de passe (' . $dn . ') : ' . ldap_error($conn));
                 self::addToGroup($conn, $username); // idempotent — au cas où le compte a été adopté (voir deriveUsername) sans être déjà dans le groupe
             } else {
                 $uidNumber = self::nextUidNumber();

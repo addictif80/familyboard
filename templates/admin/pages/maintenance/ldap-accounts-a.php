@@ -42,6 +42,15 @@
                 <?= \App\Core\Csrf::field() ?>
                 <button type="submit" class="btn btn-secondary btn-sm">🔍 Vérifier la cohérence LDAP</button>
             </form>
+            <?php if ($ldapMoveReport): ?>
+            <p style="margin-top:.75rem;font-size:.85rem">
+                <?php if ($ldapMoveReport['ok']): ?>
+                ✅ Compte « <?= htmlspecialchars($ldapMoveReport['username']) ?> » déplacé vers le bon conteneur.
+                <?php else: ?>
+                <span style="color:var(--danger,#c53030)">❌ Échec du déplacement de « <?= htmlspecialchars($ldapMoveReport['username']) ?> » : <?= htmlspecialchars($ldapMoveReport['error'] ?: 'erreur inconnue') ?></span>
+                <?php endif; ?>
+            </p>
+            <?php endif; ?>
             <?php if ($ldapAuditReport): ?>
             <p style="margin-top:.75rem;font-size:.85rem">
                 <?= $ldapAuditReport['checked'] ?> compte(s) vérifié(s).
@@ -52,6 +61,26 @@
                 </ul>
                 <?php else: ?>
                 <br>✅ Aucun écart constaté.
+                <?php endif; ?>
+                <?php if (!empty($ldapAuditReport['misplaced'])): ?>
+                <table class="admin-table" style="margin-top:.6rem">
+                    <thead><tr><th>Membre</th><th>DN actuel</th><th></th></tr></thead>
+                    <tbody>
+                    <?php foreach ($ldapAuditReport['misplaced'] as $m): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($m['label']) ?></td>
+                            <td style="font-family:monospace;font-size:.78rem"><?= htmlspecialchars($m['dn']) ?></td>
+                            <td>
+                                <form method="POST" action="<?= BASE_URL ?>/admin/users/move-ldap-account" onsubmit="return confirm('Déplacer le compte LDAP de <?= htmlspecialchars(addslashes($m['label'])) ?> vers le bon conteneur ?')">
+                                    <?= \App\Core\Csrf::field() ?>
+                                    <input type="hidden" name="username" value="<?= htmlspecialchars($m['username']) ?>">
+                                    <button type="submit" class="btn btn-secondary btn-sm">📍 Déplacer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
                 <?php endif; ?>
             </p>
             <?php endif; ?>
