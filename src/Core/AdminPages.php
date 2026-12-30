@@ -103,6 +103,7 @@ class AdminPages
                 'impersonation'           => ['title' => "Journal d'impersonation", 'desc' => 'Connexions administrateur en tant qu\'un membre', 'template' => 'impersonation', 'data' => [], 'perm' => 'impersonate'],
                 'comptes-admin'           => ['title' => 'Comptes administrateurs', 'desc' => 'Qui peut administrer la plateforme, avec quel rôle', 'template' => 'admin-accounts', 'data' => ['adminAccounts'], 'perm' => 'accounts'],
                 'journal-audit'           => ['title' => "Journal d'audit", 'desc' => 'Toutes les actions des administrateurs, connexions comprises', 'template' => 'audit-log', 'data' => ['auditLog'], 'perm' => 'audit', 'csv' => true],
+                'journal-activite'        => ['title' => "Journal d'activité des membres", 'desc' => 'Actions des membres dans l\'appli, toutes familles confondues — diagnostic support', 'template' => 'user-activity-log', 'data' => ['userActivityLog'], 'perm' => 'audit', 'csv' => true],
             ]],
         ];
     }

@@ -94,7 +94,7 @@ CronJobs::run('stats_snapshot', function () {
 CronJobs::run('audit_purge', function () {
     $last = AppSetting::get('admin_audit_last_purge');
     if ($last && strtotime($last . ' UTC') > time() - 24 * 3600) return false;
-    $n = \App\Core\AdminAudit::purgeOld() + CronJobs::purgeOld() + \App\Core\UserSessions::purgeOld();
+    $n = \App\Core\AdminAudit::purgeOld() + \App\Core\UserActivityLog::purgeOld() + CronJobs::purgeOld() + \App\Core\UserSessions::purgeOld();
     AppSetting::set('admin_audit_last_purge', gmdate('Y-m-d H:i:s'));
     return "$n ligne(s) purgée(s)";
 });
