@@ -491,6 +491,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
 </div>
 <?php endif; ?>
 
+<?php if (\App\Core\Session::isLoggedIn()): // pages publiques (connexion, inscription…) : ni menu ni visite guidée, et ces fragments lisent $currentUser / $currentPath / $unreadAnnouncements posés plus haut pour les comptes connectés ?>
 <!-- Menu "⋯" de la topbar (Annonces, thème, signaler un problème, comment ça marche) — hors du
      DOM de .topbar, qui a overflow:hidden + backdrop-filter (containing block pour
      position:fixed) : dedans, ce menu serait tronqué/mal empilé quel que soit son z-index. -->
@@ -511,6 +512,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
 </div>
 
 <?php require BASE_PATH . '/templates/partials/tour_modal.php'; ?>
+<?php endif; ?>
 
 <!-- Signaler un problème (disponible sur toutes les pages, y compris l'accès co-parent restreint) -->
 <div class="modal-overlay" id="report-issue-modal" style="display:none">
