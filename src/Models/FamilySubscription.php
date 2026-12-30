@@ -267,6 +267,18 @@ class FamilySubscription
         return self::isPremium($familyId);
     }
 
+    /** Modules premium non inclus dans l'offre de cette famille (voir isEntitled()) — sert à
+     *  ModuleRegistry::navigation() pour griser ces entrées dans le menu (cadenas, lien vers
+     *  /abonnement) plutôt que les masquer : l'utilisateur voit ce qu'il débloquerait en passant
+     *  Premium, au lieu d'ignorer que le module existe. */
+    public static function lockedModulesForFamily(int $familyId): array
+    {
+        if (!self::billingEnabled() || self::isPremium($familyId)) return [];
+        $free = self::freeModulesForFamily($familyId);
+        $allModules = array_values(array_unique(array_filter(array_column(\App\Core\ModuleRegistry::ITEMS, 'module'))));
+        return array_values(array_diff($allModules, $free));
+    }
+
     /** Modules accessibles en offre gratuite pour CETTE famille précisément : la liste globale
      *  (sub_free_modules) + les modules spécifiquement autorisés pour elle (geste commercial/
      *  support ponctuel, voir families.free_tier_extra_modules et AdminController). */

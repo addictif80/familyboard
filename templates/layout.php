@@ -223,6 +223,7 @@ $_hasCustodyAccess = \App\Models\Custody::getSchedulesForUser($currentUser['id']
 $_navEnabled = fn (string $module) => \App\Core\ModuleRegistry::moduleEnabled($module, $_disabledModules, $currentUser['role']);
 $_vaultwarden = \App\Models\VaultwardenSettings::get();
 $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
+$_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$currentUser['family_id']);
 ?>
 <?php require BASE_PATH . '/templates/partials/abhd_spotlight_modal.php'; ?>
 <?php require BASE_PATH . '/templates/partials/admin_modal_blocking.php'; ?>
@@ -334,7 +335,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
             <span class="bottom-nav-icon">☰</span>
             <span class="bottom-nav-label">Plus</span>
         </button>
-        <?php if ($_navEnabled('ai_assistant') && $_ollamaConfigured): ?>
+        <?php if ($_navEnabled('ai_assistant') && $_ollamaConfigured && !in_array('ai_assistant', $_lockedModules, true)): ?>
         <button type="button" class="bottom-nav-item" onclick="toggleAiAssistantPanel(true)">
             <span class="bottom-nav-icon">🎤</span>
             <span class="bottom-nav-label">Assistant</span>
@@ -425,7 +426,7 @@ $_ollamaConfigured = \App\Core\AiProvider::isConfigured();
             </div>
         </div>
 
-        <?php if ($_navEnabled('ai_assistant') && $_ollamaConfigured): ?>
+        <?php if ($_navEnabled('ai_assistant') && $_ollamaConfigured && !in_array('ai_assistant', $_lockedModules, true)): ?>
         <!-- Assistant IA : bulle superposée, pas une page (voir toggleAiAssistantPanel()) -->
         <div class="ai-assistant-panel" id="ai-assistant-panel">
             <div class="ai-assistant-panel-header">
