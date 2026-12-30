@@ -79,6 +79,12 @@ class ConfigCheck
         // ── Sécurité ──
         $key = defined('APP_ENCRYPTION_KEY') && APP_ENCRYPTION_KEY !== '';
         $add('Sécurité', 'Clé de chiffrement (APP_KEY)', $key ? self::OK : self::WARN, $key ? 'Définie dans l\'environnement.' : 'Non définie : une clé est générée dans storage/app_key.bin. Si ce dossier est supprimé, les secrets 2FA et mots de passe d\'intégrations déjà chiffrés deviennent illisibles.', $key ? null : 'Définir APP_KEY (config.local.php ou variable d\'environnement) et sauvegarder la clé.');
+        // Secrets enregistrés dans /admin (jetons, mots de passe, clés d'API) : chiffrés au repos par AppSetting.
+        try { $plain = \App\Models\AppSetting::plaintextSecrets(); } catch (\Throwable) { $plain = []; }
+        $add('Sécurité', 'Secrets chiffrés au repos', $plain ? self::WARN : self::OK,
+            $plain ? count($plain) . ' secret(s) encore en clair dans la base : ' . implode(', ', $plain) . '. Une sauvegarde ou un export de la base les exposerait.'
+                   : 'Tous les secrets enregistrés (jetons, mots de passe, clés d\'API) sont chiffrés dans la base.',
+            $plain ? 'Lancer php tools/encrypt-secrets.php --run (ils sont aussi chiffrés à leur prochaine lecture).' : null);
         $accounts = Database::fetchAll('SELECT role, totp_enabled, must_change_password, active FROM admin_accounts WHERE active = 1');
         $supers = count(array_filter($accounts, fn($a) => $a['role'] === 'super'));
         $add('Sécurité', 'Super-administrateurs', $supers >= 2 ? self::OK : self::WARN, $supers . ' compte(s) super actif(s)' . ($supers < 2 ? ' : un seul point d\'accès si ce compte est verrouillé ou perdu.' : ''), $supers < 2 ? 'Créer un second compte super (ou garder l\'outil tools/reset-admin-credentials.php sous la main).' : null, 'securite/comptes-admin');

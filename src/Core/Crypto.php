@@ -43,6 +43,22 @@ class Crypto
         return $plaintext === false ? null : $plaintext;
     }
 
+    /**
+     * La clé de chiffrement survivra-t-elle à la requête ? Vrai si elle est définie explicitement (APP_ENCRYPTION_KEY / APP_KEY) ou
+     * déjà écrite dans storage/app_key.bin. Faux : une clé générée à la volée mais impossible à écrire (dossier en lecture seule)
+     * serait différente à la requête suivante, et tout ce qu'elle aurait chiffré deviendrait illisible. Les secrets ne sont donc
+     * chiffrés que si cette condition est remplie (voir AppSetting::set).
+     */
+    public static function keyIsPersistent(): bool
+    {
+        if (defined('APP_ENCRYPTION_KEY') && APP_ENCRYPTION_KEY !== '') return true;
+        $keyFile = BASE_PATH . '/storage/app_key.bin';
+        if (!is_file($keyFile)) {
+            try { self::getKey(); } catch (\Throwable) { return false; }   // première utilisation : génère et écrit la clé
+        }
+        return is_file($keyFile) && strlen((string)@file_get_contents($keyFile)) >= 32;
+    }
+
     private static function getKey(): string
     {
         if (defined('APP_ENCRYPTION_KEY') && APP_ENCRYPTION_KEY !== '') {
