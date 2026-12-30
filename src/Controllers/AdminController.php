@@ -188,6 +188,11 @@ class AdminController extends Admin\AdminBaseController
                 $this->exportCsv($pageData['auditCsv'], 'audit');
                 return;
             }
+            if (isset($pageData['uaCsv'])) {
+                \App\Core\AdminAudit::record('export.user_activity', "Export CSV du journal d'activité des membres", 'page', $adminPage['id'], \App\Core\AdminAudit::redact($_GET));
+                $this->exportCsv($pageData['uaCsv'], 'activite');
+                return;
+            }
         }
         extract($pageData, EXTR_SKIP);
         require BASE_PATH . '/templates/admin/page.php';

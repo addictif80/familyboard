@@ -61,6 +61,7 @@ class DataExport
         'voyages'                    => 'travels',
         'coffre_fort_entrees'        => 'vault_entries',
         'coffre_fort_personnes_confiance' => 'vault_trustees',
+        'journal_activite_membres'   => 'user_activity_log', // voir Core\UserActivityLog
     ];
 
     /**
@@ -100,6 +101,7 @@ class DataExport
         'messages_prives_envoyes'=> ['dm_messages', 'sender_id'],
         'additions_creees'       => ['additions', 'created_by'],
         'participations_additions' => ['addition_participants', 'user_id'],
+        'journal_activite'         => ['user_activity_log', 'user_id'], // voir Core\UserActivityLog
     ];
 
     /**

@@ -154,4 +154,16 @@ $statusBadge = fn($s) => ['active' => 'admin-badge-ok', 'trialing' => 'admin-bad
 </section>
 <?php endif; ?>
 
+<?php if (AdminAuth::can('audit')): ?>
+<section class="admin-section"><h3>Activité des membres dans l'appli</h3>
+    <table class="admin-table"><tbody>
+    <?php foreach ($sheet['userActivity'] as $a): ?>
+        <tr class="<?= $a['result'] !== 'ok' ? 'row-blocked' : '' ?>"><td style="white-space:nowrap"><?= \App\Core\DateHelper::fromUtc($a['created_at'], 'd/m/Y H:i') ?></td><td><?= $h($a['user_name']) ?></td><td><?= $h($a['summary']) ?></td></tr>
+    <?php endforeach; ?>
+    <?php if (!$sheet['userActivity']): ?><tr><td class="empty-state">Aucune action enregistrée.</td></tr><?php endif; ?>
+    </tbody></table>
+    <p class="viz-note">Diagnostic support : voir le <a href="<?= AdminPages::url('securite/journal-activite') ?>?family=<?= $fid ?>">journal d'activité complet de cette famille</a> (filtrable par membre).</p>
+</section>
+<?php endif; ?>
+
 <?php require BASE_PATH . '/templates/admin/components/family-modals.php'; ?>

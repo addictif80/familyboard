@@ -98,6 +98,14 @@ class BaseController
             echo 'Jeton de sécurité invalide ou expiré. Rechargez la page et réessayez.';
             exit;
         }
+
+        // Journal d'audit des membres (pendant à AdminAudit côté /admin) : une entrée par requête
+        // POST, avec le contrôleur/méthode appelant identifiés via debug_backtrace — comme
+        // AdminBaseController::requireSuperAdmin() le fait déjà pour les administrateurs.
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1] ?? [];
+            \App\Core\UserActivityLog::recordRequest($caller['class'] ?? static::class, $caller['function'] ?? 'unknown');
+        }
     }
 
     /** Chemins toujours accessibles même bloqué par la politique 2FA obligatoire : la page de

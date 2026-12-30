@@ -103,6 +103,7 @@ class AdminPageData
             'emails'   => Database::fetchAll('SELECT subject, type, status, created_at FROM email_logs WHERE family_id = ? ORDER BY id DESC LIMIT 8', [$id]),
             'gdpr'     => Database::fetchAll('SELECT * FROM gdpr_requests WHERE family_id = ? ORDER BY id DESC LIMIT 5', [$id]),
             'audit'    => AdminAuth::can('audit') ? Database::fetchAll("SELECT created_at, admin_username, summary, result FROM admin_audit_log WHERE target_type = 'families' AND target_id = ? ORDER BY id DESC LIMIT 10", [(string)$id]) : [],
+            'userActivity' => AdminAuth::can('audit') ? Database::fetchAll('SELECT created_at, user_name, summary, result FROM user_activity_log WHERE family_id = ? ORDER BY id DESC LIMIT 10', [$id]) : [],
         ]];
     }
 
@@ -156,6 +157,43 @@ class AdminPageData
                 'name' => 'journal-audit',
                 'header' => ['date_utc', 'administrateur', 'role', 'action', 'resume', 'resultat', 'cible', 'ip', 'details'],
                 'rows' => array_map(fn($r) => [$r['created_at'], $r['admin_username'], $r['role'], $r['action'], $r['summary'], $r['result'],
+                    trim(($r['target_type'] ?? '') . ' ' . ($r['target_id'] ?? '')), $r['ip'], $r['details']], $rows),
+            ];
+        }
+        return $out;
+    }
+
+    /** Journal d'activité des MEMBRES (voir Core\UserActivityLog) — pendant à auditLog() ci-dessus,
+     *  qui ne couvre que les administrateurs de /admin. */
+    private function userActivityLog(): array
+    {
+        $filters = array_filter([
+            'family_id' => (int)($_GET['family'] ?? 0),
+            'user_id'   => (int)($_GET['user'] ?? 0),
+            'result'    => trim($_GET['result'] ?? ''),
+            'q'         => trim($_GET['q'] ?? ''),
+            'from'      => trim($_GET['from'] ?? ''),
+            'to'        => trim($_GET['to'] ?? ''),
+        ]);
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $limit = 50;
+        $out = [
+            'uaFilters' => $filters,
+            'uaPage'    => $page,
+            'uaLimit'   => $limit,
+            'uaTotal'   => \App\Core\UserActivityLog::count($filters),
+            'uaEntries' => \App\Core\UserActivityLog::search($filters, $limit, ($page - 1) * $limit),
+            'uaFamilies' => Database::fetchAll('SELECT id, name FROM families ORDER BY name'),
+        ];
+        if (!empty($filters['family_id'])) {
+            $out['uaFamilyMembers'] = Database::fetchAll('SELECT id, name FROM users WHERE family_id=? ORDER BY name', [$filters['family_id']]);
+        }
+        if (($_GET['export'] ?? '') === 'csv') {
+            $rows = \App\Core\UserActivityLog::search($filters, 20000, 0);
+            $out['uaCsv'] = [
+                'name' => 'journal-activite-membres',
+                'header' => ['date_utc', 'membre', 'role', 'action', 'resume', 'resultat', 'cible', 'ip', 'details'],
+                'rows' => array_map(fn($r) => [$r['created_at'], $r['user_name'], $r['role'], $r['action'], $r['summary'], $r['result'],
                     trim(($r['target_type'] ?? '') . ' ' . ($r['target_id'] ?? '')), $r['ip'], $r['details']], $rows),
             ];
         }
