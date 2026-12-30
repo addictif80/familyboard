@@ -1484,16 +1484,25 @@ async function initPushSubscription() {
     } catch { /* ignore — retried on next page load */ }
 }
 
-// La déconnexion (bouton, lien) doit vider le cache SW des pages/données dynamiques : sur
-// un appareil partagé (tablette familiale, co-parent), sans ça, les données de la personne
-// précédente resteraient consultables hors-ligne après qu'un autre membre se soit connecté.
+// Déconnexion : un POST avec jeton CSRF (formulaire #logout-form posé par templates/layout.php) — jamais un simple GET,
+// qu'un autre site pourrait déclencher. Les liens « Déconnexion » restent des <a href="/logout"> (repli sans JavaScript :
+// page de confirmation) ; ce gestionnaire les remplace par l'envoi du formulaire. Les versions précédentes du service worker
+// gardaient des pages et réponses d'API dans le cache « familyboard-data » : on le supprime ici aussi (le service worker
+// actuel ne les met plus en cache et supprime ce cache à son activation).
+function submitLogout() {
+    const form = document.getElementById('logout-form');
+    const purge = ('caches' in window)
+        ? caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('familyboard-data')).map(k => caches.delete(k))))
+        : Promise.resolve();
+    Promise.resolve(purge).catch(() => {}).then(() => {
+        if (form) form.submit(); else window.location.href = BASE_URL + '/logout';
+    });
+}
 document.addEventListener('click', e => {
     const link = e.target.closest('a[href]');
     if (!link || !/\/logout(\?|$)/.test(link.getAttribute('href') || '')) return;
     e.preventDefault();
-    (('caches' in window) ? caches.delete('familyboard-data') : Promise.resolve())
-        .catch(() => {})
-        .then(() => { window.location.href = link.href; });
+    submitLogout();
 });
 
 // Auto-dismiss alerts

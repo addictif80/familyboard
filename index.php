@@ -238,7 +238,8 @@ $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
-$router->get('/logout', [AuthController::class, 'logout']);
+$router->get('/logout', [AuthController::class, 'logout']);   // page de confirmation seulement
+$router->post('/logout', [AuthController::class, 'logout']);  // la déconnexion réelle : POST + jeton CSRF
 $router->get('/login/2fa', [AuthController::class, 'showTwoFactor']);
 $router->post('/login/2fa', [AuthController::class, 'verifyTwoFactor']);
 $router->post('/login/2fa/resend', [AuthController::class, 'resendTwoFactorEmail']);

@@ -465,8 +465,21 @@ class AuthController
         exit;
     }
 
+    /**
+     * Déconnexion : POST avec jeton CSRF uniquement. Une requête GET (lien, image, redirection d'un autre site, ancien
+     * favori) affiche une page de confirmation au lieu de déconnecter — sinon n'importe quel site pourrait forcer la
+     * déconnexion d'un utilisateur (et, avec le cache hors ligne, le priver de ses données en cours de saisie).
+     */
     public function logout(array $params): void
     {
+        if (!Session::isLoggedIn()) {
+            header('Location: ' . BASE_URL . '/login');
+            exit;
+        }
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !\App\Core\Csrf::verify()) {
+            require BASE_PATH . '/templates/auth/logout_confirm.php';
+            return;
+        }
         // If a system admin is mid-impersonation and logs out via the normal button
         // (instead of the "Revenir à l'admin" banner), still close the audit entry
         // rather than leaving it stuck "en cours" forever.

@@ -76,6 +76,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 </head>
 <body<?= \App\Core\Session::isLoggedIn() ? ' data-auth="1"' : '' ?>>
+<?php if (\App\Core\Session::isLoggedIn()): ?>
+<form id="logout-form" method="POST" action="<?= BASE_URL ?>/logout" hidden><?= \App\Core\Csrf::field() ?></form>
+<?php endif; ?>
 
 <?php
 // Splash animé dans l'app (Lot PWA, Phase A artefact "Splash" figé) : reprend exactement le

@@ -7,7 +7,7 @@ async function confirmLogoutAllDevices() {
         Dialog.toast(r.error || 'Erreur.', 'error');
         return;
     }
-    window.location.href = BASE_URL + '/logout';
+    submitLogout();
 }
 
 // ---- Double authentification (2FA) ----
