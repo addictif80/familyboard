@@ -123,47 +123,8 @@ class BaseController
     {
         $user = Session::user();
         if (!$user) return;
-        try {
-            $family   = \App\Models\Family::findById($user['family_id']);
-            $disabled = \App\Models\Family::getDisabledModules($family ?? []);
-        } catch (\Throwable) {
-            return; // column may not exist yet during migration
-        }
-        if (in_array($slug, $disabled, true)) {
-            if ($this->isAjax()) {
-                http_response_code(403);
-                echo json_encode(['error' => 'Module désactivé.']);
-                exit;
-            }
-            Session::flash('error', 'Ce module est désactivé par votre administrateur familial.');
-            header('Location: ' . BASE_URL . '/');
-            exit;
-        }
-        if ($user['role'] === 'ado' && in_array($slug, \App\Models\Family::ADO_RESTRICTED_MODULES, true)) {
-            if ($this->isAjax()) {
-                http_response_code(403);
-                echo json_encode(['error' => 'Module non accessible avec ce type de compte.']);
-                exit;
-            }
-            Session::flash('error', 'Ce module n\'est pas accessible avec ce type de compte.');
-            header('Location: ' . BASE_URL . '/');
-            exit;
-        }
-
-        try {
-            $entitled = \App\Models\FamilySubscription::isEntitled((int)$user['family_id'], $slug);
-        } catch (\Throwable) {
-            return; // table pas encore migrée
-        }
-        if ($entitled) return;
-
-        if ($this->isAjax()) {
-            http_response_code(402);
-            echo json_encode(['error' => 'Ce module fait partie de l\'offre Premium.', 'upsell' => true]);
-            exit;
-        }
-        header('Location: ' . BASE_URL . '/abonnement?upsell=' . urlencode($slug));
-        exit;
+        $reason = \App\Core\ModuleAccess::check($slug, $user);
+        if ($reason !== null) \App\Core\ModuleAccess::deny($reason, $slug, $this->isAjax());
     }
 
     /**

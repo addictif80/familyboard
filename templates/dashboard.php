@@ -379,6 +379,7 @@ ob_start();
                 <p class="empty-state" id="mail-widget-empty" style="display:none">Aucun message non lu.</p>
                 <p class="empty-state" id="mail-widget-loading">Chargement…</p>
                 <ul class="post-preview-list" id="mail-widget-list"></ul>
+                <?php if ($enabled): // widget masqué (désactivé, module hors offre…) : aucun appel à l'API, qui répondrait 402/403 ?>
                 <script>
                 (function () {
                     var list = document.getElementById('mail-widget-list');
@@ -411,6 +412,7 @@ ob_start();
                     }).catch(function () { document.getElementById('mail-widget-loading').textContent = 'Messagerie momentanément indisponible.'; });
                 })();
                 </script>
+                <?php endif; ?>
                 <?php break;
 
             case 'chat': ?>

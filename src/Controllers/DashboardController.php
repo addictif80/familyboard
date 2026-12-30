@@ -92,7 +92,9 @@ class DashboardController extends \App\Controllers\BaseController
         $disabledModules = Family::getDisabledModules($family ?? []);
         // Le widget Messagerie n'existe que si l'intégration abmailserver est prête (et jamais pour un compte ado).
         $widgetDisabled  = $disabledModules;
-        if (!\App\Models\AbmailSettings::configured() || $user['role'] === 'ado') $widgetDisabled[] = 'mail';
+        // …ni hors de l'offre de la famille : son API répond 402 (garde de module) et le widget l'interroge en JavaScript.
+        $mailLocked = in_array('mail', \App\Models\FamilySubscription::lockedModulesForFamily((int)$familyId), true);
+        if (!\App\Models\AbmailSettings::configured() || $user['role'] === 'ado' || $mailLocked) $widgetDisabled[] = 'mail';
         $widgetConfig    = $this->getUserWidgets($user, $widgetDisabled);
         $todayNameDay    = NameDay::today();
 

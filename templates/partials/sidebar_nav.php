@@ -117,7 +117,11 @@ $_renderExtraBlock = function (string $key, string $label, array $items) use ($_
                 <?php foreach ($_section['items'] as $_item) $_renderNavItem($_item, $_sectionKey); ?>
             <?php endforeach; ?>
         </ul>
-<?php if (in_array('mail', array_column(ModuleRegistry::flatten($_nav), 'module'), true)): ?>
+<?php
+// Le badge de la messagerie n'est interrogé que si le module est utilisable : un module grisé (hors offre) répond 402 à son API.
+$_mailNavItem = null;
+foreach (ModuleRegistry::flatten($_nav) as $_candidate) { if (($_candidate['module'] ?? null) === 'mail') { $_mailNavItem = $_candidate; break; } }
+if ($_mailNavItem !== null && empty($_mailNavItem['locked'])): ?>
 <script>
 (function () { // rafraîchit le badge de la messagerie sans jamais retarder l'affichage de la page
     fetch(<?= json_encode(BASE_URL) ?> + '/api/mail/unread', {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (d) {
