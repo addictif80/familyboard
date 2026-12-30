@@ -184,6 +184,7 @@ class AdminPageData
             'uaTotal'   => \App\Core\UserActivityLog::count($filters),
             'uaEntries' => \App\Core\UserActivityLog::search($filters, $limit, ($page - 1) * $limit),
             'uaFamilies' => Database::fetchAll('SELECT id, name FROM families ORDER BY name'),
+            'uaBackfillReport' => self::flash('admin_user_activity_backfill_report'),
         ];
         if (!empty($filters['family_id'])) {
             $out['uaFamilyMembers'] = Database::fetchAll('SELECT id, name FROM users WHERE family_id=? ORDER BY name', [$filters['family_id']]);

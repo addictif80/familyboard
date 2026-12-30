@@ -5,6 +5,39 @@ $f = $uaFilters;
 $pages = max(1, (int)ceil($uaTotal / $uaLimit));
 $q = fn(array $extra) => http_build_query(array_merge($_GET, $extra));
 ?>
+<details class="card" style="padding:.8rem 1rem;margin-bottom:1rem">
+    <summary style="cursor:pointer;font-weight:600">Reconstituer les actions antérieures à la mise en place de ce journal</summary>
+    <p style="color:var(--text-muted);font-size:.85rem;margin:.6rem 0">
+        Reconstitue, approximativement, des entrées à partir des dates de création/modification déjà
+        présentes dans l'appli (tâches, événements, documents…) — <strong>partiel</strong> : ni IP, ni
+        contenu de formulaire, ni suppressions, ni membre depuis supprimé. Lancez d'abord la simulation.
+        Idempotent : relancer l'outil ne duplique jamais une entrée déjà reconstituée.
+    </p>
+    <div style="display:flex;gap:.6rem;margin-bottom:1rem">
+        <form method="POST" action="<?= BASE_URL ?>/admin/users/activity-backfill"><?= \App\Core\Csrf::field() ?>
+            <button type="submit" class="btn btn-secondary btn-sm">▶️ Lancer en simulation</button>
+        </form>
+        <form method="POST" action="<?= BASE_URL ?>/admin/users/activity-backfill" onsubmit="return confirm('Appliquer la reconstitution ? Des entrées approximatives seront ajoutées au journal (dates de création/modification existantes, sans IP ni contenu). Action idempotente, sans suppression de données.');"><?= \App\Core\Csrf::field() ?>
+            <input type="hidden" name="apply" value="1">
+            <button type="submit" class="btn btn-primary btn-sm">✅ Appliquer</button>
+        </form>
+    </div>
+    <?php if ($uaBackfillReport): ?>
+    <div class="card" style="padding:1rem">
+        <h4 style="margin-top:0"><?= $uaBackfillReport['apply'] ? 'Rapport — appliqué' : 'Rapport — simulation' ?></h4>
+        <ul style="margin:0 0 1rem;padding-left:1.2rem;font-size:.9rem">
+            <li>Entrées reconstituées : <?= $uaBackfillReport['stats']['inserted'] ?></li>
+            <li>Déjà reconstituées (ignorées) : <?= $uaBackfillReport['stats']['skipped_existing'] ?></li>
+            <li>Ignorées (membre depuis supprimé) : <?= $uaBackfillReport['stats']['skipped_no_user'] ?></li>
+            <li>Tables ignorées (pas de date exploitable) : <?= $uaBackfillReport['stats']['tables_skipped'] ?></li>
+        </ul>
+        <details>
+            <summary style="cursor:pointer;color:var(--text-muted);font-size:.85rem">Journal détaillé</summary>
+            <pre style="font-size:.75rem;white-space:pre-wrap;max-height:300px;overflow-y:auto;background:var(--bg);padding:.75rem;border-radius:6px;margin-top:.5rem"><?= htmlspecialchars(implode("\n", $uaBackfillReport['log'])) ?></pre>
+        </details>
+    </div>
+    <?php endif; ?>
+</details>
 <form method="GET" action="<?= $adminPageUrl ?>" class="card" style="padding:.8rem 1rem;margin-bottom:1rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end">
     <div class="form-group" style="margin:0"><label for="ua-family">Famille</label>
         <select id="ua-family" name="family" onchange="this.form.submit()"><option value="">Toutes</option>
@@ -38,6 +71,7 @@ $q = fn(array $extra) => http_build_query(array_merge($_GET, $extra));
             <td><?= $e['user_name'] !== '' ? $h($e['user_name']) : '<span class="viz-hint">—</span>' ?><?= $e['role'] ? ' <small>(' . $h($e['role']) . ')</small>' : '' ?></td>
             <td>
                 <?= $h($e['summary']) ?>
+                <?php if ($e['method'] === 'BACKFILL'): ?> <span class="viz-hint" title="Reconstituée approximativement : pas d'IP, pas de contenu de formulaire d'origine">(reconstituée)</span><?php endif; ?>
                 <?php if ($e['details']): ?>
                     <details><summary class="viz-hint" style="cursor:pointer">Détails</summary><pre style="white-space:pre-wrap;font-size:.74rem;max-width:520px;margin:.3rem 0 0"><?= $h($e['details']) ?></pre></details>
                 <?php endif; ?>

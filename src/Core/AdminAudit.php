@@ -41,6 +41,7 @@ class AdminAudit
         'runNextcloudFileMigration' => 'Migration des fichiers vers Nextcloud', 'runNextcloudFileRename' => 'Renommage des fichiers Nextcloud',
         'resyncNextcloudGroups' => 'Resynchronisation des groupes Nextcloud', 'migrateLegacyUsersToLdap' => 'Migration des comptes vers LDAP',
         'resyncLdapRoles' => 'Resynchronisation des rôles LDAP', 'auditLdapConsistency' => 'Vérification de cohérence LDAP',
+        'runUserActivityBackfill' => 'Reconstitution du journal d\'activité des membres',
         'sendSystemNotification' => 'Envoi d\'une notification système', 'createAnnouncement' => 'Création d\'une annonce',
         'updateAnnouncement' => 'Modification d\'une annonce', 'publishAnnouncement' => 'Publication d\'une annonce',
         'deleteAnnouncement' => 'Suppression d\'une annonce', 'sendNewsletterCampaign' => 'Envoi d\'une newsletter',

@@ -783,6 +783,7 @@ $router->post('/admin/storage/infra', [\App\Controllers\Admin\IntegrationsContro
 $router->post('/admin/storage/products', [\App\Controllers\Admin\BillingController::class, 'saveStorageProduct']);
 $router->post('/admin/storage/products/:id/deactivate', [\App\Controllers\Admin\BillingController::class, 'deactivateStorageProduct']);
 $router->post('/admin/storage/backfill', [\App\Controllers\Admin\PlatformController::class, 'runStorageBackfill']);
+$router->post('/admin/users/activity-backfill', [\App\Controllers\Admin\PlatformController::class, 'runUserActivityBackfill']);
 $router->post('/admin/storage/nextcloud-file-migration', [\App\Controllers\Admin\PlatformController::class, 'runNextcloudFileMigration']);
 $router->post('/admin/storage/nextcloud-group-resync', [\App\Controllers\Admin\PlatformController::class, 'resyncNextcloudGroups']);
 $router->post('/admin/users/migrate-ldap', [\App\Controllers\Admin\PlatformController::class, 'migrateLegacyUsersToLdap']);

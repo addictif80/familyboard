@@ -104,6 +104,14 @@ class DataExport
         'journal_activite'         => ['user_activity_log', 'user_id'], // voir Core\UserActivityLog
     ];
 
+    /** Tables où un membre est identifiable comme propriétaire/auteur (voir USER_TABLES ci-dessus) —
+     *  réutilisé par Core\UserActivityBackfill pour reconstituer approximativement, à partir de leur
+     *  created_at/updated_at, les actions antérieures à la mise en place de user_activity_log. */
+    public static function userOwnedTables(): array
+    {
+        return self::USER_TABLES;
+    }
+
     /**
      * Tables sans family_id propre, rattachées à la famille via une table parente :
      * [clé JSON, table enfant, table parente, colonne de jointure].
