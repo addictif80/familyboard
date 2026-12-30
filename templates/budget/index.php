@@ -533,7 +533,7 @@ use App\Core\Ui;
             </div>
 <?php \App\Core\Ui::modalEnd(); ?>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="<?= BASE_URL ?>/public/js/vendor/chart.umd.min.js"></script>
 <script>
 const CURRENT_MONTH = <?= json_encode($month) ?>;
 const CURRENT_ACCOUNT_ID = <?= json_encode($accountId) ?>;

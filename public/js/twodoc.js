@@ -6,7 +6,9 @@
 
 // ── ZXing lazy loader ─────────────────────────────────────────────────────
 
-const ZXING_CDN = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.18.6/umd/index.min.js';
+// Hébergé localement (@zxing/library 0.18.6, licence MIT) : la CSP n'autorise pas les CDN externes
+// et aucune donnée ne doit transiter par un tiers.
+const ZXING_SRC = (typeof BASE_URL !== 'undefined' ? BASE_URL : '') + '/public/js/vendor/zxing.min.js';
 
 // Cached promise so the script is injected only once even if called concurrently
 let _zxingPromise = null;
@@ -16,11 +18,11 @@ function loadZXing() {
     if (_zxingPromise)  return _zxingPromise;
     _zxingPromise = new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = ZXING_CDN;
+        s.src = ZXING_SRC;
         s.onload  = resolve;
         s.onerror = () => {
             _zxingPromise = null;
-            reject(new Error('Impossible de charger ZXing (CDN indisponible).'));
+            reject(new Error('Impossible de charger ZXing (fichier indisponible).'));
         };
         document.head.appendChild(s);
     });

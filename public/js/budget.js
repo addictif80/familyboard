@@ -252,8 +252,8 @@ function setChartType(type) {
 function renderBudgetChart() {
     if (!_chartData) return;
     const canvas = document.getElementById('budget-chart');
-    // Chart.js vient d'un CDN externe (cdn.jsdelivr.net) : un échec de chargement (réseau,
-    // bloqueur de pub...) ne doit pas faire planter le reste de la page avec une erreur
+    // Chart.js est hébergé localement (public/js/vendor/chart.umd.min.js) : s'il manque malgré
+    // tout, on n'affiche pas le graphique plutôt que de planter la page avec une erreur
     // "Chart is not defined" non interceptée.
     if (!canvas || typeof Chart === 'undefined') return;
 
