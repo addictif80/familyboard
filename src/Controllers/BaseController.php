@@ -213,7 +213,20 @@ class BaseController
         } catch (\Throwable $e) {
             ob_end_clean();
             http_response_code(500);
-            echo json_encode(['error' => $e->getMessage()]);
+            // Les exceptions VOULUES par l'application (RuntimeException, InvalidArgumentException : message écrit pour
+            // l'utilisateur) restent affichées. Tout le reste (PDOException — qui hérite pourtant de RuntimeException —,
+            // TypeError, erreurs de bibliothèque…) contient du SQL, des chemins ou des noms de classes : on ne le renvoie
+            // jamais au navigateur, seulement une référence à communiquer au support, le détail va au journal d'erreurs.
+            $deliberate = ($e instanceof \RuntimeException || $e instanceof \InvalidArgumentException) && !($e instanceof \PDOException);
+            if ($deliberate) {
+                echo json_encode(['error' => $e->getMessage()]);
+                return;
+            }
+            $ref = bin2hex(random_bytes(4));
+            error_log(sprintf('[json:%s] %s: %s in %s:%d', $ref, get_class($e), $e->getMessage(), $e->getFile(), $e->getLine()));
+            $out = ['error' => 'Une erreur est survenue. Réessayez ; si le problème persiste, indiquez la référence ' . $ref . ' au support.', 'ref' => $ref];
+            if (defined('APP_DEBUG') && APP_DEBUG) $out['debug'] = $e->getMessage();
+            echo json_encode($out);
         }
     }
 
