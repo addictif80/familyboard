@@ -499,8 +499,26 @@ class LdapService
             $existing = self::findAccount($conn, $username);
 
             if ($existing) {
-                $ok = @ldap_mod_replace($conn, $existing['dn'], ['userPassword' => [self::sshaHash($plainPassword)]]);
-                if (!$ok) throw new \RuntimeException('Mise à jour du mot de passe (' . $existing['dn'] . ') : ' . ldap_error($conn));
+                $dn = $existing['dn'];
+                // Auto-guérison : un compte créé avant que storage_ldap_people_dn soit configuré
+                // (ou avant qu'il le soit correctement) est resté au mauvais endroit dans
+                // l'annuaire — invisible pour un serveur tiers dont la recherche est restreinte
+                // à ce conteneur (ex. ldapBaseUsers de Nextcloud), même si FamilyBoard le
+                // retrouve toujours. Appelée à chaque changement de mot de passe (idempotent,
+                // voir docblock de la méthode), cette correction n'attend plus une intervention
+                // admin — voir aussi AdminController::moveLdapAccount, le même geste en un clic
+                // pour corriger un compte sans attendre son prochain changement de mot de passe.
+                $expectedParentDn = self::peopleCreationDn();
+                if ($expectedParentDn && self::isMisplaced($dn)) {
+                    $rdn = 'uid=' . ldap_escape($username, '', LDAP_ESCAPE_DN);
+                    if (@ldap_rename($conn, $dn, $rdn, $expectedParentDn, true)) {
+                        $dn = $rdn . ',' . $expectedParentDn;
+                    } else {
+                        error_log('LdapService: échec du repositionnement automatique de ' . $username . ' (' . $dn . ') : ' . ldap_error($conn));
+                    }
+                }
+                $ok = @ldap_mod_replace($conn, $dn, ['userPassword' => [self::sshaHash($plainPassword)]]);
+                if (!$ok) throw new \RuntimeException('Mise à jour du mot de passe (' . $dn . ') : ' . ldap_error($conn));
                 self::addToGroup($conn, $username); // idempotent — au cas où le compte a été adopté (voir deriveUsername) sans être déjà dans le groupe
             } else {
                 $uidNumber = self::nextUidNumber();
