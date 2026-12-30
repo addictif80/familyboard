@@ -386,6 +386,31 @@ textarea, input, select, button { font-family: inherit; font-size: inherit; }
 .nav-link:hover .nav-icon { color: var(--section-color, #fff); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--section-color, #fff) 50%, transparent)); }
 .nav-label { font-size: .87rem; }
 
+/* Module premium non inclus dans l'offre gratuite : visible mais grisé, mène vers /abonnement (voir
+   ModuleRegistry::navigation()/FamilySubscription::lockedModulesForFamily()). */
+.nav-item.nav-locked .nav-link { opacity: .5; }
+.nav-item.nav-locked .nav-link:hover { opacity: .8; background: rgba(255,255,255,.06); transform: none; }
+.nav-item.nav-locked .nav-icon { filter: grayscale(1); }
+.nav-lock { margin-left: auto; font-size: .78rem; flex: none; }
+
+.nav-premium-cta { margin: .4rem 0 .6rem; }
+.nav-premium-cta-link {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .7rem .9rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(236,72,153,.35);
+  transition: transform .18s cubic-bezier(.3,1.5,.5,1), box-shadow .2s ease;
+}
+.nav-premium-cta-link:hover { transform: translateX(3px) scale(1.015); box-shadow: 0 6px 18px rgba(236,72,153,.45); color: #fff; }
+.nav-premium-cta-icon { font-size: 1.2rem; flex: none; }
+.nav-premium-cta-text { display: flex; flex-direction: column; gap: .05rem; min-width: 0; }
+.nav-premium-cta-text strong { font-size: .87rem; font-weight: 700; }
+.nav-premium-cta-text span:last-child { font-size: .72rem; opacity: .9; }
+
 .nav-section-label {
   padding: 1rem .8rem .4rem;
   font-size: .66rem;

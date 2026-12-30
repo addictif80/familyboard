@@ -1,7 +1,8 @@
 <?php
 /**
  * Menu principal de l'espace connecté, généré depuis App\Core\ModuleRegistry.
- * Attend : $currentUser, $_disabledModules, $currentPath, $_hasCustodyAccess, $_vaultwarden, $_ollamaConfigured.
+ * Attend : $currentUser, $_disabledModules, $currentPath, $_hasCustodyAccess, $_vaultwarden, $_ollamaConfigured,
+ * $_lockedModules (modules premium non inclus dans l'offre de la famille, voir FamilySubscription::lockedModulesForFamily()).
  * Produit : $_nav (menu visible), $_activeSlug, $_navPrefs, $_favSlugs (favoris visibles), $_quickActions (actions rapides
  * permises) et $_shortcutList (raccourcis clavier), pour la barre du bas et la barre du haut (layout.php).
  *
@@ -15,10 +16,11 @@ use App\Core\ModuleRegistry;
 use App\Core\NavPreferences;
 
 $_nav = ModuleRegistry::navigation($_disabledModules, $currentUser['role'], [
-    'custody_access' => !empty($_hasCustodyAccess),
-    'vaultwarden'    => !empty($_vaultwarden),
-    'ai_ready'       => !empty($_ollamaConfigured),
-    'mail_ready'     => \App\Models\AbmailSettings::configured(),
+    'custody_access'  => !empty($_hasCustodyAccess),
+    'vaultwarden'     => !empty($_vaultwarden),
+    'ai_ready'        => !empty($_ollamaConfigured),
+    'mail_ready'      => \App\Models\AbmailSettings::configured(),
+    'locked_modules'  => $_lockedModules ?? [],
 ]);
 $_activeSlug  = ModuleRegistry::activeSlug($currentPath, BASE_URL);
 $_navPrefs    = NavPreferences::load((int)$currentUser['id']);
@@ -47,27 +49,33 @@ $_shortcutList = $_navPrefs['shortcuts']
 $_renderNavItem = function (array $item, ?string $section, bool $dup = false) use ($_activeSlug, $currentUser, $_favSlugs, $_collapsedKeys): void {
     $isActive = $item['slug'] === $_activeSlug;
     $isFav = in_array($item['slug'], $_favSlugs, true);
+    $isLocked = !empty($item['locked']);
     $hasBadge = ($item['badge'] ?? null) === 'dm_unread';
     $dmUnread = $hasBadge ? (int)\App\Models\DirectMessage::getUnreadTotal($currentUser['id']) : 0;
     $isMail = ($item['badge'] ?? null) === 'mail_unread';
     $mailUnread = $isMail ? (int)\App\Core\FamilyMail::unreadCached($family ?? [], false, false) : 0;
     $classes = ['nav-item'];
     if ($isActive) $classes[] = 'active';
+    if ($isLocked) $classes[] = 'nav-locked';
     if ($dmUnread > 0 || $mailUnread > 0) $classes[] = 'has-badge';
     if ($section !== null && in_array($section, $_collapsedKeys, true)) $classes[] = 'nav-section-collapsed';
+    $upsellHref = BASE_URL . '/abonnement?upsell=' . urlencode($item['slug']);
     ?>
             <li class="<?= implode(' ', $classes) ?>"<?= $section !== null ? ' data-section="' . htmlspecialchars($section) . '"' : '' ?><?= $dup ? ' data-dup="1"' : '' ?><?= isset($item['route']) ? ' data-slug="' . htmlspecialchars($item['slug']) . '"' : '' ?>>
-                <?php if (isset($item['action'])): ?>
+                <?php if ($isLocked): ?>
+                <a href="<?= htmlspecialchars($upsellHref) ?>" class="nav-link" title="Débloquer avec Premium">
+                <?php elseif (isset($item['action'])): ?>
                 <button type="button" onclick="<?= htmlspecialchars($item['action']) ?>" class="nav-link nav-link-button">
                 <?php else: ?>
                 <a href="<?= BASE_URL . htmlspecialchars($item['route']) ?>" class="nav-link"<?= $isActive ? ' aria-current="page"' : '' ?>>
                 <?php endif; ?>
                     <span class="nav-icon"><?= $item['icon'] ?></span>
                     <span class="nav-label"><?= htmlspecialchars($item['label']) ?></span>
+                    <?php if ($isLocked): ?><span class="nav-lock" aria-hidden="true">🔒</span><?php endif; ?>
                     <?php if ($dmUnread > 0): ?><span class="badge-dot"><?= $dmUnread ?></span><?php endif; ?>
                     <?php if ($isMail): ?><span class="badge-dot" id="nav-mail-unread"<?= $mailUnread ? '' : ' style="display:none"' ?>><?= $mailUnread ?></span><?php endif; ?>
-                <?php if (isset($item['action'])): ?></button><?php else: ?></a><?php endif; ?>
-                <?php if (isset($item['route'])): ?>
+                <?php if ($isLocked || !isset($item['action'])): ?></a><?php else: ?></button><?php endif; ?>
+                <?php if (isset($item['route']) && !$isLocked): ?>
                 <button type="button" class="nav-fav-btn<?= $isFav ? ' is-fav' : '' ?>" data-fav-slug="<?= htmlspecialchars($item['slug']) ?>"
                         aria-pressed="<?= $isFav ? 'true' : 'false' ?>"
                         aria-label="<?= htmlspecialchars(($isFav ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') . $item['label']) ?>"
@@ -89,6 +97,17 @@ $_renderExtraBlock = function (string $key, string $label, array $items) use ($_
 ?>
         <ul class="nav-menu" data-nav-collapsed="<?= $_navPrefs['collapsed'] === null ? '' : htmlspecialchars(implode(',', $_navPrefs['collapsed'])) ?>" data-nav-saved="<?= $_navPrefs['collapsed'] === null ? '0' : '1' ?>" data-nav-favorites="<?= htmlspecialchars(implode(',', $_favSlugs)) ?>" data-shortcuts="<?= htmlspecialchars(json_encode($_shortcutList, JSON_UNESCAPED_UNICODE)) ?>" data-can-create="<?= $_quickActions ? '1' : '0' ?>">
             <?php foreach ($_nav['top'] as $_item) $_renderNavItem($_item, null); ?>
+            <?php if (!empty($_lockedModules)): ?>
+            <li class="nav-premium-cta">
+                <a href="<?= BASE_URL ?>/abonnement" class="nav-premium-cta-link">
+                    <span class="nav-premium-cta-icon">✨</span>
+                    <span class="nav-premium-cta-text">
+                        <strong>Passer Premium</strong>
+                        <span>Débloquez tous les modules</span>
+                    </span>
+                </a>
+            </li>
+            <?php endif; ?>
             <?php $_renderExtraBlock('favoris', 'Favoris', $_favItems); ?>
             <?php $_renderExtraBlock('recents', 'Récents', $_recentItems); ?>
             <?php foreach ($_nav['sections'] as $_sectionKey => $_section): ?>

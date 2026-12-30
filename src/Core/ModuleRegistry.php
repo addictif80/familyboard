@@ -160,7 +160,11 @@ final class ModuleRegistry
      * Une section sans entrée visible n'apparaît pas (l'ancien menu répétait cette règle à la main, avec une
      * condition par section qu'il fallait tenir à jour à chaque ajout de module).
      *
-     * $flags : custody_access (bool), vaultwarden (bool), ai_ready (bool), mail_ready (bool).
+     * $flags : custody_access (bool), vaultwarden (bool), ai_ready (bool), mail_ready (bool),
+     *           locked_modules (string[] optionnel) — modules premium non inclus dans l'offre de cette
+     *           famille (voir FamilySubscription::isEntitled()) : l'entrée reste visible (jamais masquée
+     *           par cette liste, contrairement à moduleEnabled()) mais est marquée 'locked' => true, pour
+     *           qu'elle s'affiche grisée avec un cadenas et mène vers /abonnement plutôt que sa page.
      */
     public static function navigation(array $disabledModules, string $role, array $flags = []): array
     {
@@ -176,9 +180,13 @@ final class ModuleRegistry
                 default          => false,
             };
         };
+        $lockedModules = $flags['locked_modules'] ?? [];
         $nav = ['top' => [], 'sections' => []];
         foreach (self::ITEMS as $i) {
             if (!$visible($i)) continue;
+            if ($i['module'] !== null && in_array($i['module'], $lockedModules, true)) {
+                $i['locked'] = true;
+            }
             if ($i['section'] === null) {
                 $nav['top'][] = $i;
             } else {
