@@ -169,6 +169,19 @@ class PlatformController extends AdminBaseController
         $this->redirect('/admin/plateforme/maintenance?msg=storage_backfill_done');
     }
 
+    /** Reconstitution partielle du journal d'activité des membres (voir Core\UserActivityBackfill)
+     *  pour les actions antérieures à sa mise en place — simulation puis application, même
+     *  convention que runStorageBackfill() ci-dessus. */
+    public function runUserActivityBackfill(array $params): void
+    {
+        $this->requireSuperAdmin();
+        @set_time_limit(300);
+        $apply = !empty($_POST['apply']);
+        $result = (new \App\Core\UserActivityBackfill($apply))->run();
+        $this->keepReport('admin_user_activity_backfill_report', $result);
+        $this->redirect('/admin/securite/journal-activite?msg=user_activity_backfill_done');
+    }
+
     /** Migration des fichiers déjà stockés localement vers le Group Folder Nextcloud de leur
      *  famille (voir App\Core\NextcloudFileMigration) — simulation puis application, même
      *  convention que runStorageBackfill() ci-dessus. */
