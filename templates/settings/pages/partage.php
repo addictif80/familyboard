@@ -155,7 +155,7 @@
                 </div>
                 <hr style="margin:1rem 0;border-color:var(--border)">
                 <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:.5rem">
-                    Ou, sur une TV connectée : ouvrez <strong><?= htmlspecialchars($_SERVER['HTTP_HOST'] ?? '') ?><?= BASE_URL ?>/tv</strong>
+                    Ou, sur une TV connectée : ouvrez <strong><?= htmlspecialchars(preg_replace('#^https?://#', '', \App\Core\Url::absolute('/tv'))) ?></strong>
                     et saisissez ce code :
                 </p>
                 <div id="kiosk-short-code" style="font-size:2rem;letter-spacing:.4rem;font-family:monospace;font-weight:700"></div>

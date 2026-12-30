@@ -35,8 +35,14 @@ class ConfigCheck
         }
         $app = APP_DEBUG;
         $add('Serveur', 'Mode debug', $app ? self::FAIL : self::OK, $app ? 'APP_DEBUG est actif : les messages d\'erreur détaillés (requêtes SQL, chemins) sont renvoyés au navigateur.' : 'Désactivé', $app ? 'Retirer APP_DEBUG=1 de l\'environnement.' : null);
-        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') || str_starts_with((string)getenv('APP_URL'), 'https://');
+        $pinned = Url::configured();
+        $https = Url::isHttps() || ($pinned !== null && str_starts_with($pinned, 'https://'));
         $add('Serveur', 'HTTPS', $https ? self::OK : self::WARN, $https ? 'Connexion sécurisée détectée.' : 'Cette requête n\'est pas en HTTPS (et APP_URL n\'indique pas https).', $https ? null : 'Servir l\'application en HTTPS uniquement.');
+        // Sans APP_URL, les liens des e-mails (réinitialisation de mot de passe, invitations) reprennent l'hôte choisi par le visiteur.
+        $add('Serveur', 'APP_URL (adresse publique)', $pinned !== null ? self::OK : self::WARN,
+            $pinned !== null ? 'Adresse publique fixée : ' . $pinned . ' (utilisée pour tous les liens des e-mails et des partages).'
+                : 'Non définie : les liens des e-mails sont construits avec l\'en-tête Host envoyé par le visiteur, qui peut être falsifié pour détourner un lien de réinitialisation de mot de passe.',
+            $pinned !== null ? null : 'Définir APP_URL (ex. https://board.example) dans config.local.php ou l\'environnement.');
         foreach (['storage' => BASE_PATH . '/storage', 'uploads' => BASE_PATH . '/public/uploads'] as $name => $dir) {
             if (!is_dir($dir)) { $add('Serveur', "Dossier $name", self::WARN, 'Dossier absent : ' . basename($dir), null); continue; }
             $add('Serveur', "Dossier $name", is_writable($dir) ? self::OK : self::FAIL, is_writable($dir) ? 'Accessible en écriture' : 'Non accessible en écriture : les envois de fichiers échoueront.', is_writable($dir) ? null : "Donner les droits d'écriture à l'utilisateur du serveur web sur $name/.");

@@ -238,7 +238,6 @@ class KioskController extends BaseController
 
     private function originUrl(): string
     {
-        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        return $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        return \App\Core\Url::origin();
     }
 }

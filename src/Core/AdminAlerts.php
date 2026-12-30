@@ -55,6 +55,10 @@ class AdminAlerts
             if ($b['status'] === BackupStatus::FAIL) $add(self::CRITICAL, 'Sauvegarde : ' . $b['label'], $b['detail'], 'plateforme/sante');
         }
 
+        if (!Url::isPinned()) {
+            $add(self::WARNING, 'APP_URL n\'est pas définie', 'Les liens des e-mails (réinitialisation de mot de passe, invitations) reprennent l\'hôte envoyé par le visiteur : un attaquant peut falsifier cet en-tête pour détourner un lien. Définir APP_URL dans config.local.php.', 'plateforme/verification');
+        }
+
         if (MaintenanceMode::state() !== null) {
             $add(self::WARNING, 'Le mode maintenance est actif', 'Les visiteurs voient la page de maintenance.', 'plateforme/mode-maintenance');
         }

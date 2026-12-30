@@ -173,7 +173,7 @@ class CommunicationController extends AdminBaseController
         @set_time_limit(0);
         $sent = 0;
         foreach ($recipients as $r) {
-            $unsubscribeUrl = rtrim(getenv('APP_URL') ?: '', '/') . BASE_URL . '/newsletter/unsubscribe?token=' . $r['unsubscribe_token'];
+            $unsubscribeUrl = \App\Core\Url::absolute('/newsletter/unsubscribe?token=' . $r['unsubscribe_token']);
             $footer = '<p style="font-size:12px;color:#7C7568;margin-top:24px">
                 Vous recevez cet e-mail car vous êtes inscrit à la newsletter FamilyBoard.
                 <a href="' . htmlspecialchars($unsubscribeUrl, ENT_QUOTES, 'UTF-8') . '">Se désinscrire</a>.</p>';

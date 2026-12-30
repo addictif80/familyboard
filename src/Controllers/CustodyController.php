@@ -450,8 +450,7 @@ class CustodyController extends BaseController
 
             $token = \App\Models\Invitation::create($user['family_id'], $user['id'], $email, 'coparent', $scheduleIds);
 
-            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-            $inviteUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . BASE_URL . '/invite/' . $token;
+            $inviteUrl = \App\Core\Url::absolute('/invite/' . $token);
             $family = \App\Models\Family::findById($user['family_id']);
             $childList = implode(', ', $childNames);
 

@@ -128,8 +128,8 @@ class SubscriptionController extends BaseController
                 // tableau de bord Stripe) — le client les saisit lui-même sur la page Checkout,
                 // aucun stockage ni logique de validation à construire ici.
                 'allow_promotion_codes' => true,
-                'success_url' => BASE_URL . '/abonnement?success=1',
-                'cancel_url' => BASE_URL . '/abonnement?canceled=1',
+                'success_url' => \App\Core\Url::absolute('/abonnement?success=1'),
+                'cancel_url' => \App\Core\Url::absolute('/abonnement?canceled=1'),
                 'metadata' => ['family_id' => $familyId, 'plan_id' => $planId],
             ]);
         } catch (\Throwable $e) {
@@ -163,7 +163,7 @@ class SubscriptionController extends BaseController
         try {
             $portalSession = $stripe->billingPortal->sessions->create([
                 'customer' => $sub['stripe_customer_id'],
-                'return_url' => BASE_URL . '/abonnement',
+                'return_url' => \App\Core\Url::absolute('/abonnement'),
             ]);
         } catch (\Throwable $e) {
             Session::flash('error', "Impossible de contacter Stripe pour le moment.");

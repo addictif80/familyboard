@@ -391,8 +391,7 @@ class AuthController
         if ($user && empty($user['blocked_at'])) {
             try {
                 $token = PasswordReset::create((int)$user['id']);
-                $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-                $resetUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . BASE_URL . '/reset-password/' . $token;
+                $resetUrl = \App\Core\Url::absolute('/reset-password/' . $token);
 
                 $rendered = EmailContent::render('password_reset', ['user_name' => $user['name']]);
                 $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], [

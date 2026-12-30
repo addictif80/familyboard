@@ -184,7 +184,7 @@ class UserSessions
                 . 'Adresse IP : ' . htmlspecialchars((string)$ctx['ip']) . '<br>'
                 . 'Le ' . htmlspecialchars($when))
             . '<p>Si c\'est vous, ignorez ce message. Sinon, ouvrez Paramètres › Sécurité pour déconnecter cet appareil et changer votre mot de passe.</p>',
-            ['label' => 'Voir mes appareils', 'url' => ((getenv('APP_URL') ?: 'https://board.abhd.fr') . BASE_URL) . '/settings/securite']
+            ['label' => 'Voir mes appareils', 'url' => Url::absolute('/settings/securite')]
         );
         // Type « security » : jamais filtré par les préférences (c'est précisément l'alerte demandée).
         Mail::send((int)$user['family_id'], $user['email'], $user['name'], 'Nouvelle connexion à votre compte FamilyBoard', $html, 'security');
