@@ -42,13 +42,15 @@ function check(string $label, $actual, $expected): void
     }
 }
 
-$familyId = (int)(Database::fetch('SELECT id FROM families LIMIT 1')['id'] ?? 0);
+// Le test crée sa propre famille (jetable) : il ne dépend plus d'une base déjà peuplée (avant : « SKIP » silencieux sur une base
+// neuve, donc jamais exécuté en intégration continue) et n'utilise jamais les données d'une vraie famille.
+$suffix = bin2hex(random_bytes(4));
+$familyId = (int)Database::insert('INSERT INTO families (name, invite_code) VALUES (?, ?)', ["Famille test scoping $suffix", 'T' . strtoupper($suffix)]);
 if ($familyId === 0) {
-    echo "SKIP  aucune famille en base pour exécuter ce test.\n";
-    exit(0);
+    fwrite(STDERR, "FAIL  impossible de créer la famille de test.\n");
+    exit(1);
 }
 
-$suffix = bin2hex(random_bytes(4));
 $userId = (int)Database::insert(
     'INSERT INTO users (family_id, name, email, password, role, color) VALUES (?,?,?,?,?,?)',
     [$familyId, 'Test Scoping', "test-scoping-$suffix@x.invalid", 'x', 'member', '#000']
@@ -96,6 +98,7 @@ Database::execute('DELETE FROM health_entries WHERE id=?', [$entryId]);
 Database::execute('DELETE FROM contacts WHERE id=?', [$contactId]);
 Database::execute('DELETE FROM custody_schedules WHERE id IN (?,?)', [$scheduleA, $scheduleB]);
 Database::execute('DELETE FROM users WHERE id=?', [$userId]);
+Database::execute('DELETE FROM families WHERE id=?', [$familyId]);
 
 echo "\n$pass test(s) réussi(s), $failures échec(s).\n";
 exit($failures > 0 ? 1 : 0);

@@ -25,6 +25,16 @@ class Database
                 // NOW() always store UTC, regardless of the MySQL server config.
                 self::$instance->exec("SET time_zone = '+00:00'");
             } catch (PDOException $e) {
+                // Journal (sans mot de passe) : sans lui, une base injoignable ne laissait aucune trace côté serveur.
+                error_log('[Database] connexion impossible : ' . preg_replace('/password=\S+/i', 'password=***', $e->getMessage()));
+                // En ligne de commande (cron, tests, outils) : code de sortie non nul. Avant, « die() » sortait avec 0 : un test ou une
+                // tâche cron lancé sans base accessible paraissait réussi.
+                if (PHP_SAPI === 'cli') {
+                    fwrite(STDERR, "Connexion à la base impossible.\n");
+                    exit(2);
+                }
+                http_response_code(503);   // avant : 200, donc invisible pour une supervision
+                header('Content-Type: application/json');
                 die(json_encode(['error' => 'Database connection failed']));
             }
         }

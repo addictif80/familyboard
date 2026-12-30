@@ -60,6 +60,13 @@ putenv('TRUSTED_PROXIES'); ClientIp::reset();
 
 // ── GeoIp : sans base ni en-têtes, « Lieu inconnu » ; IP privées/Tailnet = « Réseau local » ──
 require_once __DIR__ . '/../config/config.php';
+// Une constante TRUSTED_PROXIES (config.local.php) l'emporte sur la variable d'environnement et change quels proxys sont crus : ces
+// cas supposent la liste par défaut (boucle locale, Tailnet, Docker). Sur un serveur configuré autrement, on ne les exécute pas.
+if (defined('TRUSTED_PROXIES')) {
+    echo "(cas GeoIp ignorés : TRUSTED_PROXIES est défini par la configuration, la liste par défaut ne s'applique pas)\n";
+    printf("ClientIp : %d échec(s)\n", $fail);
+    exit($fail ? 1 : 0);
+}
 use App\Core\GeoIp;
 $g = function (string $name, array $server, string $ip, string $expectLabel) use (&$fail) {
     foreach (['REMOTE_ADDR', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CF_IPCOUNTRY', 'HTTP_CF_IPCITY', 'HTTP_X_GEO_COUNTRY', 'HTTP_X_GEO_CITY'] as $k) unset($_SERVER[$k]);
