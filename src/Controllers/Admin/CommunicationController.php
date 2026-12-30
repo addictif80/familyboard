@@ -178,7 +178,7 @@ class CommunicationController extends AdminBaseController
                 Vous recevez cet e-mail car vous êtes inscrit à la newsletter FamilyBoard.
                 <a href="' . htmlspecialchars($unsubscribeUrl, ENT_QUOTES, 'UTF-8') . '">Se désinscrire</a>.</p>';
             $html = \App\Core\EmailLayout::render($campaign['subject'], $campaign['body_html'], null, $footer);
-            if (\App\Core\Mail::send(0, $r['email'], $r['name'] ?: $r['email'], $campaign['subject'], $html, 'newsletter', Session::user()['id'] ?? null)) {
+            if (\App\Core\Mail::send(0, $r['email'], $r['name'] ?: $r['email'], $campaign['subject'], $html, 'newsletter', Session::user()['id'] ?? null, [], ['List-Unsubscribe' => '<' . $unsubscribeUrl . '>'])) {
                 $sent++;
             }
         }
