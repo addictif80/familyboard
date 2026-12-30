@@ -1454,8 +1454,15 @@ async function subscribeToPush() {
             applicationServerKey: urlBase64ToUint8Array(publicKey),
         });
     }
-    await apiFetch(BASE_URL + '/api/push/subscribe', { method: 'POST', body: JSON.stringify(sub.toJSON()) });
+    await apiFetch(BASE_URL + '/api/push/subscribe', { method: 'POST', body: JSON.stringify(pushSubscriptionPayload(sub)) });
     return true;
+}
+
+// Abonnement + format de chiffrement Web Push supporté par ce navigateur : « aes128gcm » (RFC 8291, seul accepté par Safari /
+// iOS) de préférence, sinon l'ancien « aesgcm ». Le serveur s'en sert pour chiffrer chaque notification (src/Core/Push.php).
+function pushSubscriptionPayload(sub) {
+    const supported = (typeof PushManager !== 'undefined' && PushManager.supportedContentEncodings) || ['aes128gcm'];
+    return Object.assign(sub.toJSON(), { contentEncoding: supported.includes('aes128gcm') ? 'aes128gcm' : 'aesgcm' });
 }
 
 async function unsubscribeFromPush() {
@@ -1477,7 +1484,7 @@ async function initPushSubscription() {
         const reg = await navigator.serviceWorker.ready;
         const existing = await reg.pushManager.getSubscription();
         if (existing) {
-            await apiFetch(BASE_URL + '/api/push/subscribe', { method: 'POST', body: JSON.stringify(existing.toJSON()) });
+            await apiFetch(BASE_URL + '/api/push/subscribe', { method: 'POST', body: JSON.stringify(pushSubscriptionPayload(existing)) });
         } else {
             await subscribeToPush();
         }

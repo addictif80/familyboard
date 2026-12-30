@@ -157,7 +157,9 @@ self.addEventListener('pushsubscriptionchange', e => {
                 // lui, le serveur répond success:false et rien n'est corrigé silencieusement.
                 headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin',
-                body: JSON.stringify(newSub.toJSON()),
+                body: JSON.stringify(Object.assign(newSub.toJSON(), {
+                    contentEncoding: ((typeof PushManager !== 'undefined' && PushManager.supportedContentEncodings) || ['aes128gcm']).includes('aes128gcm') ? 'aes128gcm' : 'aesgcm',
+                })),
             }).then(() => {
                 if (e.oldSubscription) {
                     return fetch(`${BASE}/api/push/unsubscribe`, {

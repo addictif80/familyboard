@@ -29,6 +29,31 @@ class Push
         return ['publicKey' => $public, 'privateKey' => $private];
     }
 
+    /**
+     * Abonnement Web Push prêt à l'envoi. Le format de chiffrement doit être indiqué : sans lui la bibliothèque retombe sur
+     * « aesgcm » (ancien brouillon, que Safari / iOS n'accepte pas). Abonnement sans format enregistré = ancien : aes128gcm,
+     * supporté par tous les navigateurs actuels.
+     */
+    public static function subscriptionFor(array $sub): Subscription
+    {
+        $encoding = in_array($sub['content_encoding'] ?? null, PushSubscription::ENCODINGS, true) ? $sub['content_encoding'] : 'aes128gcm';
+        return Subscription::create([
+            'endpoint' => $sub['endpoint'],
+            'keys' => [
+                'p256dh' => $sub['p256dh'],
+                'auth'   => $sub['auth_key'],
+            ],
+            'contentEncoding' => $encoding,
+        ]);
+    }
+
+    /** Contact VAPID : l'adresse publique (https) de l'application si elle est fixée, sinon l'ancienne valeur par défaut. */
+    private static function vapidSubject(): string
+    {
+        $url = Url::configured();
+        return ($url !== null && str_starts_with($url, 'https://')) ? $url : 'mailto:contact@familyboard.app';
+    }
+
     /** $category : catégorie de notification (voir NotificationPreference) pour appliquer les préférences et
      *  les heures calmes de l'utilisateur ; null = jamais filtré (messages de sécurité, facturation…). */
     public static function sendToUser(int $userId, string $title, string $message, ?string $link = null, ?string $category = null): void
@@ -40,7 +65,7 @@ class Push
         $keys = self::getKeys();
         $webPush = new WebPush([
             'VAPID' => [
-                'subject'    => 'mailto:contact@familyboard.app',
+                'subject'    => self::vapidSubject(),
                 'publicKey'  => $keys['publicKey'],
                 'privateKey' => $keys['privateKey'],
             ],
@@ -57,14 +82,7 @@ class Push
         ]);
 
         foreach ($subs as $sub) {
-            $subscription = Subscription::create([
-                'endpoint' => $sub['endpoint'],
-                'keys' => [
-                    'p256dh' => $sub['p256dh'],
-                    'auth'   => $sub['auth_key'],
-                ],
-            ]);
-            $webPush->queueNotification($subscription, $payload);
+            $webPush->queueNotification(self::subscriptionFor($sub), $payload);
         }
 
         foreach ($webPush->flush() as $report) {
