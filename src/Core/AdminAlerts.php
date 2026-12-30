@@ -50,6 +50,11 @@ class AdminAlerts
             $add(self::CRITICAL, count($migrations['pending']) . ' migration(s) SQL en échec', implode(', ', $migrations['pending']), 'plateforme/sante');
         }
 
+        // Une sauvegarde absente ou en échec ne se voit qu'au jour où l'on en a besoin : alerte dès qu'un contrôle échoue.
+        foreach (BackupStatus::evaluate(BackupStatus::read()) as $b) {
+            if ($b['status'] === BackupStatus::FAIL) $add(self::CRITICAL, 'Sauvegarde : ' . $b['label'], $b['detail'], 'plateforme/sante');
+        }
+
         if (MaintenanceMode::state() !== null) {
             $add(self::WARNING, 'Le mode maintenance est actif', 'Les visiteurs voient la page de maintenance.', 'plateforme/mode-maintenance');
         }

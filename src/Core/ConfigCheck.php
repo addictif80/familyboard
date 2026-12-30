@@ -110,6 +110,10 @@ class ConfigCheck
         $add('Plateforme', 'Migrations SQL', empty($mig['pending']) ? self::OK : self::FAIL, empty($mig['pending']) ? $mig['applied'] . ' / ' . $mig['total'] . ' appliquées' : count($mig['pending']) . ' en échec : ' . implode(', ', $mig['pending']), empty($mig['pending']) ? null : 'Voir le error_log du serveur et corriger le fichier concerné.', 'plateforme/sante');
         $failing = count(IntegrationChecks::failing());
         $add('Plateforme', 'Intégrations', $failing ? self::FAIL : self::OK, $failing ? "$failing intégration(s) en échec au dernier test." : 'Aucun échec connu.', $failing ? 'Ouvrir le centre de connectivité.' : null, 'integrations/apercu');
+        // ── Sauvegardes (scripts/backup.sh, état dans storage/backup_status.json) ──
+        foreach (BackupStatus::evaluate(BackupStatus::read()) as $b) {
+            $add('Sauvegardes', $b['label'], $b['status'] === BackupStatus::OK ? self::OK : ($b['status'] === BackupStatus::WARN ? self::WARN : self::FAIL), $b['detail'], $b['fix']);
+        }
         $maint = MaintenanceMode::state();
         $add('Plateforme', 'Mode maintenance', $maint ? self::WARN : self::OK, $maint ? 'ACTIF depuis ' . $maint['since'] . ' UTC : les visiteurs voient la page de maintenance.' : 'Inactif', $maint ? 'Le désactiver une fois l\'opération terminée.' : null, 'plateforme/mode-maintenance');
 
