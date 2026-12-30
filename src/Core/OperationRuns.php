@@ -22,6 +22,7 @@ class OperationRuns
         'admin_ldap_role_resync_report'          => ['Resynchronisation des rôles LDAP', 'ldap_role_resync'],
         'admin_nextcloud_visibility_resync_report' => ['Resynchronisation de la visibilité Nextcloud', 'nextcloud_visibility_resync'],
         'admin_ldap_audit_report'                => ['Vérification de cohérence LDAP', 'ldap_audit'],
+        'admin_ldap_move_report'                 => ['Déplacement d\'un compte LDAP', 'ldap_move'],
         'platform_update'                        => ['Mise à jour de la plateforme', 'platform_update'],
     ];
 

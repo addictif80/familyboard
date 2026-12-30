@@ -272,6 +272,7 @@ class AdminPageData
             'legacyLdapUserCount'              => (int)(Database::fetch("SELECT COUNT(*) c FROM users WHERE ldap_username IS NULL AND blocked_at IS NULL")['c'] ?? 0),
             'ldapMigrationReport'              => self::flash('admin_ldap_migration_report'),
             'ldapAuditReport'                  => self::flash('admin_ldap_audit_report'),
+            'ldapMoveReport'                   => self::flash('admin_ldap_move_report'),
             'ldapRoleResyncReport'             => self::flash('admin_ldap_role_resync_report'),
             'nextcloudVisibilityResyncReport'  => self::flash('admin_nextcloud_visibility_resync_report'),
         ];
