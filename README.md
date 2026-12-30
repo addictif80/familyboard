@@ -1,3 +1,7 @@
+> **FamilyBoard est une application web** (site responsive et PWA installable sur Android et iOS), pas une application
+> Android native. L'ancien client Kotlin est archivé dans [`archive/android/`](archive/android/README.md) et n'est plus
+> maintenu ; le reste de ce document est en cours de réécriture et décrit encore l'ancien client.
+
 # FamilyBoard - Application Familiale Android
 
 Application Android native (Kotlin + Jetpack Compose) pour la gestion familiale :
