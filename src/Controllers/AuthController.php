@@ -320,7 +320,7 @@ class AuthController
         // carte bancaire (Stripe Checkout, voir SubscriptionController::checkout()) — redirigé
         // vers l'abonnement avant l'onboarding plutôt que de lui laisser utiliser l'appli sans
         // jamais démarrer son essai.
-        $redirectTo = '/onboarding';
+        $redirectTo = '/onboarding/modules';
         if ($isFounder && \App\Models\FamilySubscription::billingEnabled()) {
             $redirectTo = '/abonnement?new=1';
         }

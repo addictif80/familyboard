@@ -888,6 +888,8 @@ $router->post('/api/children', [FamilyChildController::class, 'create']);
 $router->post('/api/children/:id', [FamilyChildController::class, 'update']);
 $router->post('/api/children/:id/delete', [FamilyChildController::class, 'delete']);
 $router->get('/onboarding', [OnboardingController::class, 'index']);
+$router->get('/onboarding/modules', [OnboardingController::class, 'modules']);
+$router->post('/onboarding/modules', [OnboardingController::class, 'saveModules']);
 $router->post('/onboarding/complete', [OnboardingController::class, 'complete']);
 $router->post('/settings/member/:id/remove', [\App\Controllers\Settings\MembersController::class, 'removeMember']);
 $router->post('/settings/member/:id/promote', [\App\Controllers\Settings\MembersController::class, 'promoteMember']);

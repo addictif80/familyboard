@@ -3,6 +3,14 @@
 // ============================================
 
 function goToStep(step) {
+    // Les étapes dont le module n'est pas activé (ou pas inclus dans l'offre) sont sautées, dans le sens du déplacement.
+    const order = Array.from(document.querySelectorAll('.onboarding-step-panel')).map(p => p.dataset.step);
+    const curPanel = Array.from(document.querySelectorAll('.onboarding-step-panel')).find(p => p.style.display !== 'none');
+    const cur = curPanel ? curPanel.dataset.step : order[0];
+    const dir = order.indexOf(step) >= order.indexOf(cur) ? 1 : -1;
+    let i = order.indexOf(step);
+    while (i >= 0 && i < order.length && document.querySelector(`.onboarding-step-panel[data-step="${order[i]}"]`).dataset.skip) i += dir;
+    if (i >= 0 && i < order.length) step = order[i];
     document.querySelectorAll('.onboarding-step-panel').forEach(p => {
         p.style.display = p.dataset.step === step ? '' : 'none';
     });

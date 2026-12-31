@@ -18,6 +18,11 @@ class SubscriptionController extends BaseController
     public function index(array $params): void
     {
         $this->requireAuth();
+        // Retour du paiement (essai démarré) : le fondateur choisit maintenant ses modules, avec toute l'offre disponible.
+        if (!empty($_GET['success']) && (Session::user()['role'] ?? '') === 'admin') {
+            $fam = \App\Models\Family::findById((int)Session::user()['family_id']);
+            if ($fam && empty($fam['onboarding_completed_at'])) { header('Location: ' . BASE_URL . '/onboarding/modules'); exit; }
+        }
         $upsell = trim($_GET['upsell'] ?? '');
         $qs = [];
         if ($upsell !== '') $qs['upsell'] = $upsell;
@@ -62,6 +67,8 @@ class SubscriptionController extends BaseController
         $familyId = (int)$user['family_id'];
         if ($user['role'] === 'admin') {
             FamilySubscription::confirmFreeTier($familyId);
+            header('Location: ' . BASE_URL . '/onboarding/modules?after=free');
+            exit;
         }
         header('Location: ' . BASE_URL . '/');
         exit;

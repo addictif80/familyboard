@@ -13,9 +13,9 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
         <div id="onboarding-steps-nav" class="mod-tabs">
             <button type="button" class="settings-tab-btn active" data-step="children" onclick="goToStep('children')">🧒 Enfants</button>
             <button type="button" class="settings-tab-btn" data-step="members" onclick="goToStep('members')">✉️ Membres</button>
-            <button type="button" class="settings-tab-btn" data-step="school" onclick="goToStep('school')">🎓 Scolarité<?= $schoolEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
-            <button type="button" class="settings-tab-btn" data-step="employment" onclick="goToStep('employment')">💼 Activité pro<?= $employmentEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
-            <button type="button" class="settings-tab-btn" data-step="budget" onclick="goToStep('budget')">💰 Budget<?= $budgetEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
+            <button type="button" class="settings-tab-btn" data-step="school" onclick="goToStep('school')"<?= $schoolOn ? '' : ' hidden' ?>>🎓 Scolarité<?= $schoolEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
+            <button type="button" class="settings-tab-btn" data-step="employment" onclick="goToStep('employment')"<?= $employmentOn ? '' : ' hidden' ?>>💼 Activité pro<?= $employmentEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
+            <button type="button" class="settings-tab-btn" data-step="budget" onclick="goToStep('budget')"<?= $budgetOn ? '' : ' hidden' ?>>💰 Budget<?= $budgetEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
             <button type="button" class="settings-tab-btn" data-step="done" onclick="goToStep('done')">✅ Terminé</button>
         </div>
     </div>
@@ -75,7 +75,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
     </div>
 
     <!-- Étape : Scolarité -->
-    <div class="onboarding-step-panel card settings-section" data-step="school" style="display:none">
+    <div class="onboarding-step-panel card settings-section" data-step="school" style="display:none"<?= $schoolOn ? '' : ' data-skip="1"' ?>>
         <h3>🎓 Scolarité<?= $schoolEntitled ? '' : ' <span class="badge">Module Premium</span>' ?></h3>
         <p class="u-muted-sm">Amorcez la fiche scolaire d'un enfant — vous pourrez compléter emploi du temps, notes et absences plus tard depuis le module.</p>
         <?php if (empty($familyChildren)): ?>
@@ -110,7 +110,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
     </div>
 
     <!-- Étape : Activité pro -->
-    <div class="onboarding-step-panel card settings-section" data-step="employment" style="display:none">
+    <div class="onboarding-step-panel card settings-section" data-step="employment" style="display:none"<?= $employmentOn ? '' : ' data-skip="1"' ?>>
         <h3>💼 Activité pro<?= $employmentEntitled ? '' : ' <span class="badge">Module Premium</span>' ?></h3>
         <p class="u-muted-sm">Amorcez le suivi salarié d'un membre — congés, planning et estimation de paie se complètent ensuite depuis le module.</p>
         <div class="form-row">
@@ -168,7 +168,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
     </div>
 
     <!-- Étape : Budget -->
-    <div class="onboarding-step-panel card settings-section" data-step="budget" style="display:none">
+    <div class="onboarding-step-panel card settings-section" data-step="budget" style="display:none"<?= $budgetOn ? '' : ' data-skip="1"' ?>>
         <h3>💰 Budget<?= $budgetEntitled ? '' : ' <span class="badge">Module Premium</span>' ?></h3>
         <p class="u-muted-sm">Ajoutez vos revenus et charges récurrents (salaire, loyer, abonnements…) — le solde et les catégories se peaufinent ensuite depuis le module.</p>
         <div class="form-row">
