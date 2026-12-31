@@ -196,6 +196,44 @@ class AdminStats
 
     // ── Croissance ─────────────────────────────────────────────
 
+    /**
+     * Entonnoir des familles inscrites pendant la période : inscription → onboarding terminé → de retour entre J+1 et J+7 → essai → payante.
+     * Le retour à J+7 n'est mesurable que pour les familles d'au moins 8 jours ET créées après le début de la collecte d'activité
+     * (user_activity_daily) : son dénominateur est donc propre (« mesurables ») et n'est pas comparé au total des inscrites. « Payante » = abonnement
+     * actif ou en retard de paiement, hors attributions manuelles, à l'instant présent (pas à la fin de la période).
+     * @return array{base:int, stages:list<array{key:string,label:string,count:int,of:int,pct:?int,hint:string}>}
+     */
+    public static function funnel(array $p): array
+    {
+        $args = [$p['from_ts'], $p['to_ts']];
+        $base = self::count('SELECT COUNT(*) c FROM families WHERE created_at >= ? AND created_at < ?', $args);
+        $onboarded = self::count('SELECT COUNT(*) c FROM families WHERE created_at >= ? AND created_at < ? AND onboarding_completed_at IS NOT NULL', $args);
+        $trial = self::count("SELECT COUNT(*) c FROM families f JOIN family_subscriptions s ON s.family_id = f.id
+            WHERE f.created_at >= ? AND f.created_at < ? AND (s.trial_used = 1 OR s.status IN ('trialing','active','past_due'))", $args);
+        $paying = self::count("SELECT COUNT(*) c FROM families f JOIN family_subscriptions s ON s.family_id = f.id
+            WHERE f.created_at >= ? AND f.created_at < ? AND s.status IN ('active','past_due') AND s.manual = 0", $args);
+
+        $start = self::activityStart();
+        $measurable = $returned = null;
+        if ($start !== null) {
+            $mArgs = [$p['from_ts'], $p['to_ts'], $start . ' 00:00:00'];
+            $measurable = self::count('SELECT COUNT(*) c FROM families WHERE created_at >= ? AND created_at < ? AND created_at >= ? AND created_at <= UTC_TIMESTAMP() - INTERVAL 8 DAY', $mArgs);
+            $returned = self::count(
+                'SELECT COUNT(DISTINCT f.id) c FROM families f JOIN user_activity_daily a ON a.family_id = f.id
+                 WHERE f.created_at >= ? AND f.created_at < ? AND f.created_at >= ? AND f.created_at <= UTC_TIMESTAMP() - INTERVAL 8 DAY
+                   AND a.day > DATE(f.created_at) AND a.day <= DATE(f.created_at) + INTERVAL 7 DAY', $mArgs);
+        }
+        $pct = fn(int $n, int $of) => $of > 0 ? (int)round($n / $of * 100) : null;
+        return ['base' => $base, 'stages' => [
+            ['key' => 'signup', 'label' => 'Inscrites', 'count' => $base, 'of' => $base, 'pct' => $base > 0 ? 100 : null, 'hint' => 'Familles créées pendant la période.'],
+            ['key' => 'onboarded', 'label' => 'Configuration terminée', 'count' => $onboarded, 'of' => $base, 'pct' => $pct($onboarded, $base), 'hint' => 'Choix des modules et premier paramétrage terminés.'],
+            ['key' => 'returned', 'label' => 'De retour entre J+1 et J+7', 'count' => (int)$returned, 'of' => (int)$measurable, 'pct' => $measurable !== null ? $pct((int)$returned, (int)$measurable) : null,
+                'hint' => $measurable === null ? 'Collecte d\'activité pas encore démarrée.' : 'Sur les ' . $measurable . ' famille(s) mesurables (au moins 8 jours, créées après le début de la collecte).'],
+            ['key' => 'trial', 'label' => 'Essai démarré ou abonnée', 'count' => $trial, 'of' => $base, 'pct' => $pct($trial, $base), 'hint' => 'Au moins un essai ou un abonnement, quelle qu\'en soit l\'issue.'],
+            ['key' => 'paying', 'label' => 'Payantes aujourd\'hui', 'count' => $paying, 'of' => $base, 'pct' => $pct($paying, $base), 'hint' => 'Abonnement actif ou en retard de paiement, hors gestes commerciaux.'],
+        ]];
+    }
+
     public static function growth(array $p): array
     {
         $labels = self::buckets($p);
@@ -255,7 +293,7 @@ class AdminStats
                 ['label' => 'Familles à 2 membres ou plus', 'value' => $totalFam ? round($multi / $totalFam * 100) : 0, 'fmt' => 'pct', 'delta' => null, 'prev' => 0, 'up_good' => true, 'hint' => "Signe d'adoption réelle : au moins deux personnes utilisent le compte"],
                 ['label' => 'Conversion essai → payant', 'value' => $trialDone ? round($converted / $trialDone * 100) : 0, 'fmt' => 'pct', 'delta' => null, 'prev' => 0, 'up_good' => true, 'hint' => $trialDone ? "$converted sur $trialDone essais terminés" : 'Aucun essai terminé pour le moment'],
             ],
-            'age' => $ageParts, 'cohorts' => $cohorts, 'activity_start' => $activityStart,
+            'age' => $ageParts, 'cohorts' => $cohorts, 'activity_start' => $activityStart, 'funnel' => self::funnel($p),
             'csv' => ['name' => 'croissance', 'header' => ['date', 'nouvelles_familles', 'nouveaux_utilisateurs', 'familles_cumul', 'utilisateurs_cumul'],
                 'rows' => array_map(fn($i) => [$labels[$i], $newFam[$i], $newUsers[$i], $cumFam[$i], $cumUsers[$i]], array_keys($labels))],
         ];

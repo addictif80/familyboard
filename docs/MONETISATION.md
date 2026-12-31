@@ -85,6 +85,8 @@ d'acquisition. Remplacez les hypothèses ci-dessus par ces valeurs avant toute d
 
 ## 5. À mesurer avant de décider
 
-Entonnoir : inscriptions → onboarding terminé → famille active à J7 → essai → paiement → renouvellement. Pour chaque étape : effectif et délai. Sans ces chiffres,
-toute décision de prix ou de pack est une supposition. Le tableau de bord `/admin` contient déjà des statistiques ; **je n'ai pas vérifié qu'il expose cet
-entonnoir** : c'est le premier chantier à chiffrer.
+Entonnoir : inscriptions → configuration terminée → de retour entre J+1 et J+7 → essai → paiement. **Disponible** dans `/admin` > Statistiques > Croissance
+(`AdminStats::funnel`, testé par `tests/FunnelTest.php`). Précautions de lecture : petits effectifs ; le retour à J+7 n'est mesurable que pour les familles de
+plus de 8 jours créées après le début de la collecte d'activité (son dénominateur est affiché) ; « payante » = abonnement actif ou en retard de paiement,
+hors gestes commerciaux, à l'instant présent ; les familles créées avant le choix des modules sont comptées « configuration terminée » d'office. Sans ces chiffres,
+toute décision de prix ou de pack reste une supposition : laissez tourner quelques semaines avant d'arbitrer.

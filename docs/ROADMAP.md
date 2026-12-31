@@ -22,4 +22,4 @@ sur les 6 univers du menu.
 ## P4 : offre
 ✅ Analyse de coûts et de marge ([MONETISATION.md](MONETISATION.md) : modèle paramétrable, hypothèses à remplacer par vos coûts réels) ·
 ✅ essai sans carte (réglage désactivé par défaut, retour arrière immédiat) · ⏳ offres par packs (à décider après mesure de l'entonnoir ; test Stripe réel requis) ·
-⏳ entonnoir inscription → activation → paiement dans `/admin`.
+✅ entonnoir inscription → configuration → retour J+7 → essai → paiement dans `/admin` > Statistiques > Croissance.
