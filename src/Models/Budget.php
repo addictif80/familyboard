@@ -306,18 +306,23 @@ class Budget
         Database::execute('UPDATE budget_recurring SET last_alert_sent=CURDATE() WHERE id=?', [$id]);
     }
 
+    /**
+     * Total MENSUEL des récurrents actifs (chiffres de tête de la page budget et du rapport). Un élément annuel compte pour 1/12 de son
+     * montant, comme dans getRecurringByAccount(), getBudgetRuleExpenses() et le rapport par catégorie : avant, il comptait pour son
+     * montant complet, ce qui gonflait « Dépenses fixes » et faussait « Budget mensuel » et « Budget restant » de tout le mois.
+     */
     public static function getRecurringSummary(int $familyId, ?int $accountId = null): array
     {
-        $sql = 'SELECT SUM(CASE WHEN type="income" THEN amount ELSE 0 END)  as income,
-                    SUM(CASE WHEN type="expense" THEN amount ELSE 0 END) as expenses
-             FROM budget_recurring WHERE family_id=? AND is_active=1 AND (end_date IS NULL OR end_date >= CURDATE())';
+        $sql = 'SELECT type, amount, frequency FROM budget_recurring
+                WHERE family_id=? AND is_active=1 AND (end_date IS NULL OR end_date >= CURDATE())';
         $params = [$familyId];
         if ($accountId) { $sql .= ' AND account_id=?'; $params[] = $accountId; }
-        $row = Database::fetch($sql, $params);
-        return [
-            'income'   => (float)($row['income']   ?? 0),
-            'expenses' => (float)($row['expenses'] ?? 0),
-        ];
+        $income = 0.0; $expenses = 0.0;
+        foreach (Database::fetchAll($sql, $params) as $r) {
+            $monthly = $r['frequency'] === 'yearly' ? ((float)$r['amount'] / 12) : (float)$r['amount'];
+            if ($r['type'] === 'income') $income += $monthly; else $expenses += $monthly;
+        }
+        return ['income' => $income, 'expenses' => $expenses];
     }
 
     /** Returns chart data: fixed (recurring) and variable (transactions) by category for given month. */
