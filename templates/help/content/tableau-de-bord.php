@@ -66,7 +66,7 @@ H],
 </ul>
 H],
         ['id' => 'menu', 'title' => 'Le menu de gauche : sections, favoris et récents', 'html' => <<<'H'
-<p>Le menu regroupe les modules en <strong>huit sections par usage</strong> : <em>Au quotidien, Échanges, Souvenirs & projets, Argent & papiers, Santé & sécurité, Maison & enfants, Garde partagée, Démarches & litiges</em>. Une section sans module visible pour vous n'apparaît pas.</p>
+<p>Le menu regroupe les modules en <strong>six univers</strong> : <em>Famille, Coparentalité, Maison, Enfants, Finances, Documents</em>. Un univers sans module visible pour vous n'apparaît pas.</p>
 <ul>
 <li><strong>Replier une section</strong> : cliquez sur son titre. Votre choix est mémorisé sur votre compte, d'un appareil à l'autre.</li>
 <li><strong>★ Favoris</strong> : l'étoile à droite de chaque module l'ajoute en tête du menu. L'ordre se règle dans <strong>Paramètres › Apparence</strong> ; sur mobile, la barre du bas reprend vos 3 premiers favoris.</li>

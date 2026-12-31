@@ -93,10 +93,10 @@ $check(count(R::flatten($navAll)) === count($slugsOf($navAll)), 'flatten : toute
 $picked = array_column(R::pick($navAll, ['tasks', 'inconnu', 'calendar', 'tasks', 'ai_assistant', 'coparent']), 'slug');
 $check($picked === ['tasks', 'calendar'], 'pick : ordre demandé, doublons / inconnus / boutons / entrées invisibles ignorés (' . implode(',', $picked) . ')');
 $check(array_column(R::pick(R::navigation(['tasks'], 'member', []), ['tasks', 'calendar']), 'slug') === ['calendar'], 'pick : un module désactivé depuis disparaît des favoris');
-// Arborescence : 8 sections de 3 à 9 entrées, chaque entrée dans exactement une section, rien hors section sauf l'accueil.
+// Arborescence : 6 univers de 4 à 18 entrées, chaque entrée dans exactement une section, rien hors section sauf l'accueil.
 $sizes = [];
 foreach (R::ITEMS as $i) if ($i['section'] !== null) $sizes[$i['section']] = ($sizes[$i['section']] ?? 0) + 1;
-foreach ($sizes as $sec => $n) $check($n >= 3 && $n <= 9, "section « $sec » : $n entrée(s) (3 à 9 attendues)");
+foreach ($sizes as $sec => $n) $check($n >= 4 && $n <= 18, "univers « $sec » : $n entrée(s) (4 à 18 attendues)");
 $check(array_column(R::items(null), 'slug') === ['dashboard', 'family-wall', 'ai_assistant'], 'entrées hors section : accueil, écran mural, assistant');
 
 // ── Actions rapides ──

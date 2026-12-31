@@ -17,7 +17,7 @@ class ModuleGuide
     {
         return [
             'global' => ['route' => null, 'icon' => '🏠', 'title' => 'FamilyBoard en un coup d\'œil', 'tagline' => 'Comment l\'application est organisée.', 'points' => [
-                'La barre de gauche regroupe les modules en 8 sections par usage (Au quotidien, Échanges, Souvenirs & projets, Argent & papiers, Santé & sécurité, Maison & enfants, Garde partagée, Démarches & litiges), avec vos favoris ★ et vos modules récents en tête',
+                'La barre de gauche regroupe les modules en 6 univers (Famille, Coparentalité, Maison, Enfants, Finances, Documents), avec vos favoris ★ et vos modules récents en tête',
                 'Le tableau de bord (icône 🏠) est votre page d\'accueil : « À faire aujourd\'hui », widgets personnalisables, aperçu de la journée et des alertes',
                 'L\'Assistant IA (icône 🤖) comprend une phrase écrite ou parlée pour créer une tâche, un événement ou un article de courses',
                 'La recherche rapide (Ctrl+K), le bouton ＋ Créer et les raccourcis clavier vous mènent partout en un geste ; chaque module a son bouton d\'aide (icône ❓)',

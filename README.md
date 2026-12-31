@@ -9,15 +9,17 @@ maintenu. Une seule application à faire évoluer, utilisable sur ordinateur, ta
 
 ## Ce que fait FamilyBoard
 
-Une quarantaine de modules, que chaque famille active ou non (Réglages > Modules, ou le choix guidé à l'inscription) :
+Une quarantaine de modules, que chaque famille active ou non (Réglages > Modules, ou le choix guidé à l'inscription), rangés dans six
+univers dans le menu :
 
-| Au quotidien | Échanges | Souvenirs et projets | Argent et papiers |
-|---|---|---|---|
-| Calendrier, tâches et courses, repas, stock frigo, notes | Mur familial, chat, messages privés, messagerie e-mail, répertoire | Albums, listes de cadeaux, sondages, voyages, projets | Budget, documents, garanties, coffre-fort, additions, cartes de fidélité |
-
-| Santé et sécurité | Maison et enfants | Garde partagée | Démarches |
-|---|---|---|---|
-| Santé, traitements, fiches d'urgence, position | Bébé, scolarité, nounou, véhicules, animaux, compteurs, congés | Garde alternée, accès restreint de l'autre parent, journal parental | Litiges, courriers, démarches administratives, suivi d'un salarié |
+| Univers | Modules |
+|---|---|
+| **Famille** | Calendrier, tâches et courses, repas, stock frigo, notes, mur familial, chat, messages privés, messagerie e-mail, portail de liens, albums, récap annuel, listes de cadeaux, sondages, voyages, congés |
+| **Coparentalité** | Garde alternée, accès restreint de l'autre parent, journal parental, dossiers de litige |
+| **Maison** | Répertoire, projets, véhicules, animaux, compteurs, suivi d'un salarié |
+| **Enfants** | Bébé, scolarité, nounou, santé, traitements, fiches d'urgence, position |
+| **Finances** | Budget, additions, bons plans, cartes de fidélité |
+| **Documents** | Documents, garanties, courriers, coffre-fort, gestionnaire de mots de passe, démarches administratives |
 
 S'y ajoutent un tableau de bord personnalisable, un écran mural et un mode kiosque, un accès baby-sitter limité, un assistant IA
 optionnel et une recherche globale.
