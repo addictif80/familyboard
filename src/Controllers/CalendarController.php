@@ -513,4 +513,30 @@ class CalendarController extends BaseController
             return ['success' => true];
         });
     }
+
+    /**
+     * POST /api/calendar/import-ics (multipart : file, dry_run=1 pour l'aperçu, color) — import unique d'un fichier .ics (voir App\Core\IcsImport).
+     * L'aperçu n'écrit rien ; l'import réel n'a lieu qu'après confirmation de l'utilisateur (second envoi, dry_run=0).
+     */
+    public function importIcs(array $params): void
+    {
+        $this->requireAuth();
+        $this->json(function () {
+            $user = Session::user();
+            $f = $_FILES['file'] ?? null;
+            if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                return ['success' => false, 'error' => 'Choisissez un fichier .ics.'];
+            }
+            if ((int)$f['size'] > \App\Core\IcsImport::MAX_BYTES) return ['success' => false, 'error' => 'Fichier trop volumineux (2 Mo au plus).'];
+            $parsed = \App\Core\IcsImport::parse((string)file_get_contents($f['tmp_name']), defined('APP_TIMEZONE') ? APP_TIMEZONE : null);
+            if ($parsed['error'] !== null) return ['success' => false, 'error' => $parsed['error']];
+            $fid = (int)$user['family_id'];
+            $dup = \App\Core\IcsImport::countDuplicates($fid, $parsed['events']);
+            $summary = ['events' => count($parsed['events']), 'duplicates' => $dup, 'to_create' => count($parsed['events']) - $dup, 'stats' => $parsed['stats']];
+            if (!empty($_POST['dry_run'])) return ['success' => true, 'dry_run' => true] + $summary;
+            $color = $this->safeColor($_POST['color'] ?? null);
+            $r = \App\Core\IcsImport::import($fid, (int)$user['id'], $parsed['events'], $color);
+            return ['success' => true, 'dry_run' => false, 'created' => $r['created'], 'duplicates' => $r['duplicates']] + $summary;
+        });
+    }
 }

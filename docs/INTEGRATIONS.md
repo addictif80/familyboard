@@ -9,6 +9,7 @@ code**, **ce que j'ai effectivement testé** (instance d'essai avec Nextcloud 35
 |---|---|---|---|---|
 | **Flux ICS** (abonnement calendrier) | oui — `CalendarFeed`, `/calendar-feed/{jeton}.ics` | FamilyBoard → agenda | oui (analyseur `icalendar` indépendant, voir § 2) | jeton personnel révocable (`regenerate`) ; un co-parent restreint ne reçoit que ses plannings de garde |
 | **Import CalDAV / ICS** | oui — `CalDAVSource` | agenda externe → FamilyBoard (lecture seule) | oui (validation d'URL, schémas http/https/webcal) | réservé aux administrateurs de famille ; adresses privées refusées |
+| **Import d'un fichier .ics** (une fois) | oui — `IcsImport`, `POST /api/calendar/import-ics`, page `/migration` | fichier exporté (Google, Apple, Outlook, FamilyWall, Cozi…) → FamilyBoard | oui (`tests/IcsImportTest.php`, `tests/e2e/ics_import_ui.js`) | les événements deviennent de vrais événements modifiables ; **aperçu avant écriture** ; doublons ignorés (même titre, même début, même fin dans la famille) ; limites : 2 Mo, 2000 événements ; réservé à tout membre connecté |
 | **Nextcloud : calendrier** | oui — `NextcloudCalendarSync` | FamilyBoard → Nextcloud, par membre | PUT CalDAV vérifié contre Nextcloud 35 (§ 2) | change detection par empreinte du VEVENT ; compte LDAP et mot de passe d'application requis |
 | **Nextcloud : contacts, fichiers, dossiers de groupe, quotas** | oui | divers | audit précédent (instance d'essai) | délégation Group Folders : HTTP 500 puis état correct (point 13 de l'audit) |
 | **LDAP** (Synology) | oui — `LdapService` | authentification, provisioning | audit précédent | |
@@ -80,5 +81,25 @@ simple sur la même file d'envoi (un POST par notification) : effort 1 jour, uti
 1. ✅ Flux ICS conforme (fait ici).
 2. ✅ Webhooks sortants signés ([WEBHOOKS.md](WEBHOOKS.md)).
 3. ✅ ntfy / Gotify ([NOTIFICATIONS_NTFY_GOTIFY.md](NOTIFICATIONS_NTFY_GOTIFY.md)).
+3 bis. ✅ Import d'un fichier .ics avec aperçu (voir § 8).
 4. Vérifier sur appareils réels : abonnement Apple et Google, rafraîchissement, caractères accentués et émojis dans les titres (à faire par vous ou avec un appareil).
 5. Ne pas lancer de serveur CalDAV natif avant une demande réelle.
+
+## 8. Import d'un fichier .ics (migration depuis une autre application)
+
+Page `/migration`, carte « Un fichier .ics (import unique) ». Deux étapes : **Analyser** (aucune écriture, résumé et avertissements) puis **Importer** (après confirmation).
+
+| Cas | Traitement |
+|---|---|
+| Heure UTC (`…Z`) ou fuseau nommé (`TZID`) | convertie dans le fuseau de la famille (été/hiver pris en compte) |
+| Noms de fuseaux Windows (Outlook : « Romance Standard Time »…) | reconnus pour les plus courants ; sinon fuseau inconnu |
+| Fuseau inconnu, heure flottante | heure gardée telle quelle ; l'événement est compté dans l'avertissement |
+| Journée entière | `DTEND` est exclusive en iCalendar : on enregistre le dernier jour inclus |
+| Récurrence simple (chaque jour/semaine/mois/an, intervalle 1, `UNTIL` ou `COUNT`) | reprise avec sa date de fin |
+| Récurrence complexe (toutes les 2 semaines, plusieurs jours, « 2e lundi »…) | importée **une seule fois, sans répétition**, et signalée |
+| `EXDATE`, occurrence modifiée (`RECURRENCE-ID`), événement annulé | non repris, signalés dans le résumé |
+| Alarmes (`VALARM`), invités, pièces jointes | ignorés |
+| Doublons | ignorés (comparaison dans la famille uniquement) ; réimporter le même fichier ne crée rien |
+| Fichier hors limites, non iCalendar, en Windows-1252 | refusé avec un message / converti en UTF-8 |
+
+Limite connue : les récurrences complexes sont perdues (un seul événement). Les gérer proprement demanderait un moteur de récurrence complet ; à décider selon la demande réelle.

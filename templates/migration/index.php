@@ -55,6 +55,25 @@ use App\Core\Ui;
         <?php endif; ?>
     </div>
 
+    <!-- Étape 1 bis — Fichier .ics -->
+    <div class="card settings-section" style="max-width:720px" id="migration-ics-card">
+        <h3>📅 1 bis. Un fichier .ics (import unique)</h3>
+        <p style="font-size:.9rem;color:var(--text-muted)">
+            Votre ancien agenda (Google Agenda, Apple, Outlook, FamilyWall, Cozi…) peut exporter un fichier <code>.ics</code>. Contrairement au lien ci-dessus, les événements
+            deviennent de <strong>vrais événements FamilyBoard</strong> que vous pouvez modifier, sans dépendre de l'autre application. Vous voyez un aperçu avant que rien ne soit ajouté,
+            et importer deux fois le même fichier ne crée pas de doublons.
+        </p>
+        <input type="file" id="migration-ics-file" accept=".ics,text/calendar">
+        <button class="btn btn-secondary btn-sm" onclick="previewMigrationIcs()">Analyser le fichier</button>
+        <div id="migration-ics-preview" style="margin-top:.75rem;display:none">
+            <p id="migration-ics-summary" style="font-size:.9rem"></p>
+            <ul id="migration-ics-notes" style="font-size:.82rem;color:var(--text-muted);margin:.25rem 0 .75rem 1.1rem"></ul>
+            <div class="form-group" style="max-width:220px"><label>Couleur des événements</label><input type="color" id="migration-ics-color" value="#4A90D9"></div>
+            <button class="btn btn-primary btn-sm" id="migration-ics-confirm" onclick="confirmMigrationIcs()">Importer ces événements</button>
+        </div>
+        <p id="migration-ics-status" style="margin-top:.6rem;font-size:.85rem;color:var(--text-muted)"></p>
+    </div>
+
     <!-- Étape 2 — Contacts -->
     <div class="card settings-section" style="max-width:720px">
         <h3>👤 2. Les contacts</h3>
