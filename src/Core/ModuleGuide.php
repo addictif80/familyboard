@@ -277,32 +277,33 @@ class ModuleGuide
         ];
     }
 
-    /** Univers affichés sur la landing page (même découpage que le menu de l'application) : clé => [icône, libellé, accroche]. */
+    /** Univers affichés sur la landing page : les 6 univers du menu de l'application (App\Core\ModuleRegistry::SECTIONS, mêmes clés
+     *  et mêmes libellés) + « Écrans & assistant », qui correspond aux entrées placées en tête du menu. clé => [icône, libellé, accroche]. */
     public const CATEGORIES = [
-        'quotidien' => ['📅', 'Au quotidien',          'Calendrier, tâches, repas : le fil de la semaine.'],
-        'echanges'  => ['💬', 'Échanges',               'Chat, mur, messagerie : toute la famille se parle.'],
-        'souvenirs' => ['📸', 'Souvenirs & projets',    'Photos, cadeaux, voyages et projets à plusieurs.'],
-        'argent'    => ['💰', 'Argent & papiers',       'Budget, documents, garanties, coffre-fort.'],
-        'sante'     => ['🏥', 'Santé & sécurité',       'Traitements, urgences et tranquillité d\'esprit.'],
-        'maison'    => ['🏡', 'Maison & enfants',       'Bébé, scolarité, véhicules, animaux, compteurs.'],
-        'garde'     => ['👶', 'Garde partagée',         'Planning, journal et accès co-parent cloisonné.'],
-        'demarches' => ['⚖️', 'Démarches & litiges',    'Dossiers, démarches administratives, suivi salarié.'],
-        'ecrans'    => ['🖥️', 'Écrans & assistant',     'Tableau de bord, écran mural, baby-sitter, IA.'],
+        'famille'       => ['👨‍👩‍👧', 'Famille',       'Agenda, tâches, repas, mur, chat, albums, voyages : la vie de tous les jours.'],
+        'coparentalite' => ['🤝', 'Coparentalité',  'Planning de garde, journal parental, accès cloisonné pour l\'autre parent, litiges.'],
+        'maison'        => ['🏡', 'Maison',         'Répertoire, projets, véhicules, animaux, compteurs, suivi d\'un salarié.'],
+        'enfants'       => ['🧒', 'Enfants',        'Bébé, scolarité, nounou, santé, traitements, fiches d\'urgence.'],
+        'finances'      => ['💰', 'Finances',       'Budget, additions, bons plans, cartes de fidélité.'],
+        'documents'     => ['🗂️', 'Documents',      'Documents, garanties, courriers, coffre-fort, démarches administratives.'],
+        'ecrans'        => ['🖥️', 'Écrans & assistant', 'Tableau de bord, écran mural, baby-sitter, assistant IA.'],
     ];
 
-    /** Catégorie de chaque guide (les modules absents d'ici n'apparaissent pas sur la landing). */
+    /** Univers de chaque guide (même classement que le menu ; les modules absents d'ici n'apparaissent pas sur la landing). */
     private const CATEGORY_OF = [
-        'calendar' => 'quotidien', 'tasks' => 'quotidien', 'meals' => 'quotidien', 'stock' => 'quotidien', 'notes' => 'quotidien', 'birthdays' => 'quotidien',
-        'wall' => 'echanges', 'messages' => 'echanges', 'mail' => 'echanges', 'chat' => 'echanges', 'contacts' => 'echanges', 'links' => 'echanges',
-        'albums' => 'souvenirs', 'annual_recap' => 'souvenirs', 'wishlist' => 'souvenirs', 'polls' => 'souvenirs', 'travels' => 'souvenirs', 'projects' => 'souvenirs',
-        'budget' => 'argent', 'deals' => 'argent', 'additions' => 'argent', 'loyalty_cards' => 'argent', 'documents' => 'argent', 'warranties' => 'argent',
-        'letters' => 'argent', 'vault' => 'argent', 'vault_passwords' => 'argent',
-        'health' => 'sante', 'medication' => 'sante', 'emergency' => 'sante', 'location' => 'sante',
-        'baby' => 'maison', 'school' => 'maison', 'nanny' => 'maison', 'vehicles' => 'maison', 'pets' => 'maison', 'meters' => 'maison', 'leave' => 'maison',
-        'custody' => 'garde', 'coparent' => 'garde', 'commlog' => 'garde',
-        'disputes' => 'demarches', 'admin_procedures' => 'demarches', 'employment' => 'demarches',
+        'calendar' => 'famille', 'tasks' => 'famille', 'meals' => 'famille', 'stock' => 'famille', 'notes' => 'famille', 'birthdays' => 'famille',
+        'wall' => 'famille', 'messages' => 'famille', 'mail' => 'famille', 'chat' => 'famille', 'links' => 'famille',
+        'albums' => 'famille', 'annual_recap' => 'famille', 'wishlist' => 'famille', 'polls' => 'famille', 'travels' => 'famille', 'leave' => 'famille',
+        'custody' => 'coparentalite', 'coparent' => 'coparentalite', 'commlog' => 'coparentalite', 'disputes' => 'coparentalite',
+        'contacts' => 'maison', 'projects' => 'maison', 'vehicles' => 'maison', 'pets' => 'maison', 'meters' => 'maison', 'employment' => 'maison',
+        'baby' => 'enfants', 'school' => 'enfants', 'nanny' => 'enfants', 'health' => 'enfants', 'medication' => 'enfants', 'emergency' => 'enfants', 'location' => 'enfants',
+        'budget' => 'finances', 'deals' => 'finances', 'additions' => 'finances', 'loyalty_cards' => 'finances',
+        'documents' => 'documents', 'warranties' => 'documents', 'letters' => 'documents', 'vault' => 'documents', 'vault_passwords' => 'documents', 'admin_procedures' => 'documents',
         'dashboard' => 'ecrans', 'familywall' => 'ecrans', 'kiosk' => 'ecrans', 'sitter' => 'ecrans', 'ai_assistant' => 'ecrans',
     ];
+
+    /** Univers d'un guide (public : sert aux tests de cohérence avec le menu). */
+    public static function categoryOf(string $key): ?string { return self::CATEGORY_OF[$key] ?? null; }
 
     /** Guides regroupés par catégorie, dans l'ordre de CATEGORIES (catégories vides omises). */
     public static function byCategory(): array

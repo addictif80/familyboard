@@ -12,8 +12,8 @@ Priorités issues de l'audit de décembre 2026. ✅ = livré, ⏳ = à faire.
 Maison, Enfants, Finances, Documents) · ✅ premier écran après connexion allégé · ✅ en-tête de la page d'accueil sur mobile ·
 ✅ album public servi par jeton (les photos derrière `/files/{id}` ne s'affichaient pas sans session) · ✅ procédure de migration des
 fichiers legacy de `public/uploads/` vers `/files/{id}`, avec manifeste et retour arrière ([MIGRATION_UPLOADS.md](MIGRATION_UPLOADS.md)) ;
-⏳ à exécuter en production · ✅ réponses 422 plutôt que 500 sur champs manquants · ⏳ catégories de la page d'accueil publique alignées
-sur les 6 univers.
+⏳ à exécuter en production · ✅ réponses 422 plutôt que 500 sur champs manquants · ✅ catégories de la page d'accueil publique alignées
+sur les 6 univers du menu.
 
 ## P3 : fonctions
 ⏳ Tableaux de bord financiers · ⏳ chaîne d'intégrité du journal parental (jamais présentée comme preuve juridique) ·

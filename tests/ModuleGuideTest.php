@@ -28,6 +28,20 @@ foreach (ModuleGuide::all() as $k => $g) {
     $ok(!empty($g['title']) && !empty($g['tagline']) && count($g['points']) >= 3, "fiche « $k » incomplète (titre, accroche, 3 points minimum)");
 }
 
+// La landing et le menu de l'application utilisent les mêmes univers : mêmes clés, mêmes libellés, et chaque fiche est rangée dans
+// l'univers où le menu place son module.
+foreach (\App\Core\ModuleRegistry::SECTIONS as $sk => $label) {
+    $ok(isset(ModuleGuide::CATEGORIES[$sk]) && ModuleGuide::CATEGORIES[$sk][1] === $label, "univers « $sk » absent ou libellé différent entre le menu et la landing");
+}
+$ok(array_keys(ModuleGuide::CATEGORIES) === array_merge(array_keys(\App\Core\ModuleRegistry::SECTIONS), ['ecrans']), 'univers de la landing : ordre du menu puis « ecrans »');
+$guideToSlug = ['commlog' => 'comm_log', 'familywall' => 'family-wall', 'coparent' => 'coparent', 'annual_recap' => 'annual_recap'];
+foreach (\App\Core\ModuleRegistry::ITEMS as $i) {
+    if (empty($i['section'])) continue;
+    $gk = array_search($i['slug'], $guideToSlug, true) ?: $i['slug'];
+    if (ModuleGuide::get($gk) === null) continue;
+    $ok(ModuleGuide::categoryOf($gk) === $i['section'], "fiche « $gk » : univers « " . ModuleGuide::categoryOf($gk) . " » sur la landing, « {$i['section']} » dans le menu");
+}
+
 // Module activable de la famille => clé de fiche de landing (quand elle diffère).
 $guideKey = ['comm_log' => 'commlog', 'family-wall' => 'familywall', 'location' => 'location'];
 $noLanding = [];            // modules sans fiche de landing volontairement

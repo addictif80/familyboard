@@ -224,7 +224,7 @@
                 ['🔎', 'Recherche et création express', 'Ctrl+K retrouve une page, une action ou un contenu (tâche, contact, document…). Le bouton ＋ Créer et les raccourcis clavier évitent de passer par les menus.'],
                 ['✅', '« À faire aujourd\'hui »', 'Tâches en retard, événements, prises de médicaments, anniversaires, échéances, stock qui périme : une seule carte, tous modules confondus.'],
                 ['🔔', 'Des notifications qui servent', 'Centre de notifications (non lues, toutes), push même application fermée, rappels automatiques et préférences réglables par catégorie.'],
-                ['⭐', 'Un menu qui s\'adapte', 'Huit sections par usage, vos favoris et vos modules récents en tête, sections repliables, barre mobile reprenant vos favoris.'],
+                ['⭐', 'Un menu qui s\'adapte', 'Six univers (Famille, Coparentalité, Maison, Enfants, Finances, Documents), vos favoris et vos modules récents en tête, univers repliables, barre mobile reprenant vos favoris.'],
                 ['📬', 'Messagerie et scan de courrier', 'Une boîte e-mail partagée par la famille et une adresse de scan : un PDF ou une photo transférés sont lus (OCR) et rangés dans Documents.'],
                 ['👥', 'Des accès sur mesure', 'Administrateur, membre, ado (modules sensibles masqués), co-parent cloisonné — et des liens sans compte pour la baby-sitter ou la tablette murale.'],
                 ['☁️', 'Cloud intégré', 'Selon votre offre : espace Nextcloud pour vos fichiers, agenda et contacts synchronisés avec votre téléphone (CalDAV / CardDAV).'],
