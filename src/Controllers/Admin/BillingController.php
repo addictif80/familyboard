@@ -37,6 +37,7 @@ class BillingController extends AdminBaseController
         $this->requireSuperAdmin();
         AppSetting::set('sub_billing_enabled', !empty($_POST['sub_billing_enabled']) ? '1' : '0');
         AppSetting::set('sub_trial_days', (string)max(0, (int)($_POST['sub_trial_days'] ?? 14)));
+        AppSetting::set('sub_trial_requires_card', !empty($_POST['sub_trial_no_card']) ? '0' : '1');
         AppSetting::set('sub_grace_days', (string)max(0, (int)($_POST['sub_grace_days'] ?? 30)));
         AppSetting::set('sub_renewal_grace_days', (string)max(0, (int)($_POST['sub_renewal_grace_days'] ?? 14)));
         AppSetting::set('sub_annual_discount_pct', (string)max(0, min(90, (int)($_POST['sub_annual_discount_pct'] ?? 20))));

@@ -322,7 +322,14 @@ class AuthController
         // jamais démarrer son essai.
         $redirectTo = '/onboarding/modules';
         if ($isFounder && \App\Models\FamilySubscription::billingEnabled()) {
-            $redirectTo = '/abonnement?new=1';
+            $trialDays = (int)(\App\Models\AppSetting::get('sub_trial_days') ?? '14');
+            $localTrial = false;
+            if (!\App\Models\FamilySubscription::trialRequiresCard() && $trialDays > 0) {
+                // Essai sans carte : accès Premium tout de suite, la carte n'est demandée qu'à la souscription.
+                try { $localTrial = \App\Models\FamilySubscription::startLocalTrial((int)$user['family_id'], $trialDays); }
+                catch (\Throwable $e) { error_log('startLocalTrial failed: ' . $e->getMessage()); }
+            }
+            if (!$localTrial) $redirectTo = '/abonnement?new=1';
         }
         $this->completeLogin($user, $isFounder ? $redirectTo : '/');
     }

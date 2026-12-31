@@ -41,6 +41,40 @@ class FamilySubscription
         Database::execute('UPDATE family_subscriptions SET stripe_customer_id=? WHERE family_id=?', [$customerId, $familyId]);
     }
 
+    /** Réglage « sub_trial_requires_card » (défaut 1 = comportement historique : l'essai passe par Stripe Checkout, carte exigée). À 0, une
+     *  nouvelle famille démarre un essai local sans carte (startLocalTrial()). */
+    public static function trialRequiresCard(): bool
+    {
+        return (bool)(int)(AppSetting::get('sub_trial_requires_card') ?? '1');
+    }
+
+    /**
+     * Essai sans carte bancaire, géré localement (aucun abonnement Stripe). Au plus UN essai par famille : refusé si trial_used est déjà à 1
+     * ou si la famille a un abonnement en cours ; trial_used est mis à 1 dans la même requête (atomique), donc deux appels simultanés n'en
+     * accordent qu'un. Sa fin passe par expireUnconvertedTrials() (cron) puis le choix Premium / offre Gratuite, comme restartTrial().
+     * @return bool true si l'essai a été accordé
+     */
+    public static function startLocalTrial(int $familyId, int $days): bool
+    {
+        if ($days < 1) return false;
+        self::ensureRow($familyId);
+        $trialEndsAt = (new \DateTime())->modify("+{$days} days")->format('Y-m-d H:i:s');
+        return Database::execute(
+            "UPDATE family_subscriptions SET status='trialing', trial_ends_at=?, trial_used=1, grace_started_at=NULL, grace_ends_at=NULL, lapsed_from_active=0
+             WHERE family_id=? AND trial_used=0 AND status='none' AND stripe_subscription_id IS NULL",
+            [$trialEndsAt, $familyId]
+        ) === 1;
+    }
+
+    /** Jours d'essai restant à une famille en essai local (0 si aucun) : sert à ne pas lui faire perdre ses jours quand elle s'abonne en cours d'essai. */
+    public static function remainingTrialDays(int $familyId): int
+    {
+        $sub = self::getByFamily($familyId);
+        if (!$sub || $sub['status'] !== 'trialing' || empty($sub['trial_ends_at']) || !empty($sub['stripe_subscription_id'])) return 0;
+        $secs = strtotime($sub['trial_ends_at']) - time();
+        return $secs > 0 ? (int)ceil($secs / 86400) : 0;
+    }
+
     /** Geste commercial/support : fait repasser une famille actuellement en offre gratuite dans
      *  une nouvelle période d'essai (accès premium complet pendant $days jours) — par ex. pour
      *  lui laisser une seconde chance de se décider. Ne touche pas trial_used (déjà à 1 après le

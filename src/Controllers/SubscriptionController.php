@@ -124,6 +124,9 @@ class SubscriptionController extends BaseController
         if (!FamilySubscription::hasUsedTrial($familyId)) {
             $trialDays = (int)(AppSetting::get('sub_trial_days') ?? '14');
             if ($trialDays > 0) $subscriptionData['trial_period_days'] = $trialDays;
+        } elseif (($left = FamilySubscription::remainingTrialDays($familyId)) > 0) {
+            // Essai local sans carte en cours : on s'abonne sans perdre les jours restants (premier prélèvement à la fin de l'essai).
+            $subscriptionData['trial_period_days'] = $left;
         }
 
         try {

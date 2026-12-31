@@ -20,4 +20,6 @@ sur les 6 univers du menu.
 ✅ étude des intégrations ([INTEGRATIONS.md](INTEGRATIONS.md) ; flux ICS rendu conforme) · ⏳ webhooks sortants signés · ⏳ ntfy / Gotify · ✅ polices hébergées localement (plus aucun appel à Google Fonts) · ✅ AIPD et registre des traitements (base technique, [RGPD.md](RGPD.md) ; relecture juridique à faire).
 
 ## P4 : offre
-⏳ Analyse de coûts et de marge · ⏳ essai sans carte · ⏳ offres par packs.
+✅ Analyse de coûts et de marge ([MONETISATION.md](MONETISATION.md) : modèle paramétrable, hypothèses à remplacer par vos coûts réels) ·
+✅ essai sans carte (réglage désactivé par défaut, retour arrière immédiat) · ⏳ offres par packs (à décider après mesure de l'entonnoir ; test Stripe réel requis) ·
+⏳ entonnoir inscription → activation → paiement dans `/admin`.

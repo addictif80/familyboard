@@ -344,6 +344,7 @@ class AdminPageData
         return [
             'subBillingEnabled'   => FamilySubscription::billingEnabled(),
             'subTrialDays'        => (int)(AppSetting::get('sub_trial_days') ?? '14'),
+            'subTrialNoCard'      => !(bool)(int)(AppSetting::get('sub_trial_requires_card') ?? '1'),
             'subGraceDays'        => (int)(AppSetting::get('sub_grace_days') ?? '30'),
             'subRenewalGraceDays' => (int)(AppSetting::get('sub_renewal_grace_days') ?? '14'),
             'subAnnualDiscount'   => (int)(AppSetting::get('sub_annual_discount_pct') ?? '20'),
