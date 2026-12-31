@@ -101,7 +101,8 @@ $adminAlertCount = \App\Core\AdminAlerts::actionableCount();
                     <a href="<?= BASE_URL ?>/"><?= AdminUi::icon('external', 16) ?> Voir le site</a>
                     <button type="button" onclick="toggleTheme()"><?= AdminUi::icon('moon', 16) ?> Thème clair / sombre</button>
                     <button type="button" id="admin-density-btn"><?= AdminUi::icon('menu', 16) ?> Affichage compact</button>
-                    <a href="<?= BASE_URL ?>/admin/logout" class="danger"><?= AdminUi::icon('log-out', 16) ?> Déconnexion</a>
+                    <form method="post" action="<?= BASE_URL ?>/admin/logout" style="margin:0"><?= \App\Core\Csrf::field() ?>
+                        <button type="submit" class="danger"><?= AdminUi::icon('log-out', 16) ?> Déconnexion</button></form>
                 </div>
             </details>
         </header>

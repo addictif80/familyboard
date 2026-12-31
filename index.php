@@ -677,6 +677,7 @@ $router->post('/api/projects/material/:id/delete', [ProjectController::class, 'd
 $router->get('/admin/login', [AdminController::class, 'showLogin']);
 $router->post('/admin/login', [AdminController::class, 'login']);
 $router->get('/admin/logout', [AdminController::class, 'logout']);
+$router->post('/admin/logout', [AdminController::class, 'logout']);
 $router->get('/admin', [AdminController::class, 'index']);
 $router->get('/admin/search', [AdminController::class, 'search']);
 $router->post('/admin/users/:id/block', [\App\Controllers\Admin\ClientsController::class, 'blockUser']);
