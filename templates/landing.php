@@ -32,14 +32,17 @@
             <span class="logo-icon"><?= \App\Core\SeasonTheme::logo('🏠') ?></span>
             <span><?= APP_NAME ?></span>
         </div>
-        <div class="landing-nav-actions">
+        <button type="button" class="landing-burger" id="landing-burger" aria-expanded="false" aria-controls="landing-menu" aria-label="Ouvrir le menu">
+            <span aria-hidden="true">☰</span>
+        </button>
+        <div class="landing-nav-actions" id="landing-menu">
             <a href="#garde-partagee" class="landing-nav-link">Garde partagée</a>
             <a href="#features-detail" class="landing-nav-link">Fonctionnalités</a>
             <?php if (!empty($pricingPlans)): ?><a href="#tarifs" class="landing-nav-link">Tarifs</a><?php endif; ?>
             <a href="<?= BASE_URL ?>/faq" class="landing-nav-link">FAQ</a>
             <a href="<?= BASE_URL ?>/login" class="landing-nav-link">Connexion</a>
             <button class="theme-toggle-landing" onclick="toggleTheme()" title="Changer de thème" aria-label="Changer de thème">🌓</button>
-            <a href="<?= BASE_URL ?>/register" class="btn btn-primary">Essayer gratuitement</a>
+            <a href="<?= BASE_URL ?>/register" class="btn btn-primary landing-nav-cta">Essayer<span class="landing-nav-cta-more"> gratuitement</span></a>
         </div>
     </nav>
 
@@ -411,6 +414,23 @@
     </footer>
 </div>
 <script src="<?= ASSETS_URL ?>/js/app.js?v=<?= APP_VERSION ?>"></script>
+<script>
+// Menu de la page d'accueil sur petit écran : ouvre/ferme le panneau, se referme au choix d'un lien, à Échap ou hors du menu.
+(function () {
+    var nav = document.querySelector('.landing-nav'), btn = document.getElementById('landing-burger');
+    if (!nav || !btn) return;
+    function set(open) {
+        nav.classList.toggle('menu-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+        btn.firstElementChild.textContent = open ? '✕' : '☰';
+    }
+    btn.addEventListener('click', function () { set(!nav.classList.contains('menu-open')); });
+    nav.addEventListener('click', function (e) { if (e.target.closest('.landing-nav-actions a')) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    document.addEventListener('click', function (e) { if (!nav.contains(e.target)) set(false); });
+})();
+</script>
 <script>
 (function () {
     var els = document.querySelectorAll('.reveal');

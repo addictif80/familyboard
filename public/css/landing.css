@@ -48,6 +48,25 @@
   width: 2.3rem; height: 2.3rem; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--text);
 }
 .theme-toggle-landing:hover { background: var(--card-bg); }
+.landing-burger {
+  display: none; background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
+  width: 2.6rem; height: 2.6rem; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--text);
+}
+/* Petit écran : logo + bouton d'inscription + menu ☰ ; les liens passent dans un panneau déroulant (pas de liens coupés). */
+@media (max-width: 860px) {
+  .landing-nav { padding: .7rem 4%; gap: .5rem; flex-wrap: wrap; }
+  .landing-logo { flex: 1; min-width: 0; font-size: 1.1rem; }
+  .landing-burger { display: inline-flex; order: 3; }
+  .landing-nav-actions { display: contents; }
+  .landing-nav-actions .landing-nav-link, .landing-nav-actions .theme-toggle-landing { display: none; }
+  .landing-nav-cta { order: 2; padding: .5rem .85rem; font-size: .85rem; white-space: nowrap; }
+  .landing-nav.menu-open .landing-nav-actions .landing-nav-link,
+  .landing-nav.menu-open .landing-nav-actions .theme-toggle-landing { display: flex; }
+  .landing-nav.menu-open .landing-nav-actions .landing-nav-link { order: 5; width: 100%; padding: .85rem .3rem; font-size: 1rem; border-top: 1px solid var(--border); }
+  .landing-nav.menu-open .landing-nav-actions .theme-toggle-landing { order: 6; width: 100%; height: 2.8rem; margin-top: .4rem; }
+}
+
+@media (max-width: 400px) { .landing-nav-cta-more { display: none; } }
 
 /* ---- Hero ---- */
 .hero {
