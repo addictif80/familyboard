@@ -31,7 +31,7 @@ if ($_modalHighlight):
         </div>
     </div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Différé à DOMContentLoaded : openModal() est définie dans app.js, chargé en fin de
 // page — un appel immédiat ici (avant app.js) échouerait silencieusement.
 document.addEventListener('DOMContentLoaded', function () { openModal('abhd-spotlight-modal'); });

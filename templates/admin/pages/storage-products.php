@@ -71,7 +71,7 @@
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Enregistrer le palier</button>
         </form>
-        <script>
+        <script nonce="<?= \App\Core\Csp::nonce() ?>">
         function newStorageProduct() {
             document.getElementById('storage-product-id').value = '';
             document.getElementById('storage-product-code').value = '';

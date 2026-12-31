@@ -27,7 +27,7 @@
     <h3>🧾 Factures</h3>
     <div id="invoices-list" class="set-note">Chargement…</div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (async function () {
     const box = document.getElementById('invoices-list');
     try {
@@ -165,7 +165,7 @@
             <input type="text" id="referral-link" readonly value="" style="flex:1;min-width:220px">
             <button type="button" class="btn btn-secondary" onclick="copyReferralLink()">🔗 Copier le lien</button>
         </div>
-        <script>
+        <script nonce="<?= \App\Core\Csp::nonce() ?>">
         document.getElementById('referral-link').value = window.location.origin + <?= json_encode(BASE_URL) ?> + '/register?ref=' + <?= json_encode($referralCode) ?>;
         function copyReferralLink() {
             const input = document.getElementById('referral-link');

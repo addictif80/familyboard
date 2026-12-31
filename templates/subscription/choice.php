@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Faites votre choix — FamilyBoard</title>
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     (function () {
         try {
             var stored = localStorage.getItem('fb-theme');

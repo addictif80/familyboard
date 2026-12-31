@@ -13,7 +13,7 @@ $notifPages = $historyNotifsTotal > 0 ? (int)ceil($historyNotifsTotal / $history
     <button type="button" class="settings-tab-btn active" data-tab="history-emails" onclick="switchAdminSubTab('history-emails')">📧 E-mails</button>
     <button type="button" class="settings-tab-btn" data-tab="history-notifications" onclick="switchAdminSubTab('history-notifications')">📨 Notifications</button>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 function switchAdminSubTab(tab) {
     document.querySelectorAll('[data-admin-subtab-panel]').forEach(p => p.classList.toggle('active', p.dataset.adminSubtabPanel === tab));
     document.querySelectorAll('.settings-tab-btn[data-tab^="history-"]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -189,7 +189,7 @@ switchAdminSubTab(<?= json_encode($sub) ?>);
         </div>
     </div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 function b64DecodeUnicode(str) {
     // atob() ne décode que du Latin1 — le contenu (sujets accentués, emojis...) est de l'UTF-8,
     // il faut donc repasser par un décodage pourcent-encodé pour retrouver le texte d'origine.

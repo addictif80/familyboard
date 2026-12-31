@@ -110,7 +110,7 @@ Ui::pageEnd();
 <?php Ui::wizardEnd(); ?>
 <?php endif; ?>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const TRAVEL_ID = <?= json_encode($selected['id'] ?? null) ?>;
 </script>
 <?php

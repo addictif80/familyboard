@@ -380,7 +380,7 @@ ob_start();
                 <p class="empty-state" id="mail-widget-loading">Chargement…</p>
                 <ul class="post-preview-list" id="mail-widget-list"></ul>
                 <?php if ($enabled): // widget masqué (désactivé, module hors offre…) : aucun appel à l'API, qui répondrait 402/403 ?>
-                <script>
+                <script nonce="<?= \App\Core\Csp::nonce() ?>">
                 (function () {
                     var list = document.getElementById('mail-widget-list');
                     fetch('<?= BASE_URL ?>/api/mail/recent', {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (d) {
@@ -739,7 +739,7 @@ ob_start();
     </div>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 var _weatherCity = <?= json_encode($family['weather_city'] ?? '') ?>;
 var _widgetConfig = <?= json_encode($widgetConfig) ?>;
 var _baseUrl = <?= json_encode(BASE_URL) ?>;

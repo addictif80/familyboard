@@ -308,7 +308,7 @@ use App\Core\Ui;
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const PROJECT_ID = <?= json_encode($project['id']) ?>;
 </script>
 <?php

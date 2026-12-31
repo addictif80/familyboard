@@ -76,7 +76,7 @@ ob_start();
 
     <p class="auth-link">Déjà inscrit ? <a href="<?= BASE_URL ?>/login">Se connecter</a></p>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 function toggleFamilyType(el) {
     document.getElementById('new-family-section').style.display = el.value === 'new' ? '' : 'none';
     document.getElementById('join-family-section').style.display = el.value === 'join' ? '' : 'none';

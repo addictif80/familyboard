@@ -11,7 +11,7 @@ $kioskToken = $params['token'] ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title><?= htmlspecialchars($family['name'] ?? 'FamilyBoard') ?> — Écran mural</title>
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     (function () {
         // Un kiosque est un écran partagé fixe, pas "un" utilisateur : sa programmation sombre
         // (réglée dans les paramètres famille) prime toujours sur les préférences du navigateur.
@@ -65,7 +65,7 @@ $kioskToken = $params['token'] ?? '';
         <iframe id="kiosk-iframe" src="about:blank"></iframe>
     </div>
 
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
         const KIOSK_TOKEN = <?= json_encode($kioskToken) ?>;
         const BASE_URL = <?= json_encode(BASE_URL) ?>;
         const KIOSK_REFRESH_SECONDS = 20;

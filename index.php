@@ -103,28 +103,12 @@ use App\Controllers\FileController;
 
 Session::start();
 
-// En-têtes de sécurité de base, appliqués à toutes les réponses. La CSP autorise le JS/CSS
-// inline ('unsafe-inline') car l'app en dépend massivement (onclick= dans les templates,
-// <script> inline) — une réécriture complète vers des gestionnaires d'évènements externes
-// sortirait du cadre de ce durcissement ; la CSP garde malgré tout de la valeur en bloquant le
-// chargement de script/style/frame depuis un domaine non listé (utile si une XSS venait à
-// injecter une balise <script src="https://evil.example/...">).
+// En-têtes de sécurité de base, appliqués à toutes les réponses. La politique (App\Core\Csp) exige un nonce pour tout <script> en ligne ;
+// les gestionnaires en ligne (onclick=…) restent permis par script-src-attr, reliquat documenté dans docs/CSP.md.
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; "
-    . "script-src 'self' 'unsafe-inline'; "
-    . "style-src 'self' 'unsafe-inline'; "
-    . "font-src 'self'; "
-    . "img-src 'self' data: blob:; "
-    . "media-src 'self' blob:; "
-    . "connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://nominatim.openstreetmap.org; "
-    . "frame-src 'self' https://www.openstreetmap.org; "
-    . "worker-src 'self'; "
-    . "object-src 'none'; "
-    . "base-uri 'self'; "
-    . "form-action 'self'; "
-    . "frame-ancestors 'self';");
+header('Content-Security-Policy: ' . \App\Core\Csp::policy());
 
 // Global exception handler — ensures a clean HTTP response even on fatal
 // errors, and automatically opens a support ticket in the affected user's

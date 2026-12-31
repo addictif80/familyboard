@@ -107,7 +107,7 @@ Ui::pageEnd();
 <?php Ui::wizardEnd(); ?>
 <?php endif; ?>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const METER_ID = <?= json_encode($selected['id'] ?? null) ?>;
 const METER_HAS_HP_HC = <?= json_encode((bool)($selected['has_hp_hc'] ?? false)) ?>;
 </script>

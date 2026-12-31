@@ -327,7 +327,7 @@ $totalDocs = array_sum($typeCounts);
             <button class="btn btn-primary" onclick="resolveDuplicateDoc('replace')">Remplacer</button>
 <?php \App\Core\Ui::modalEnd(); ?>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const DOC_TYPES = <?= json_encode(array_map(fn($k, $v) => ['key'=>$k,'label'=>$v['label'],'icon'=>$v['icon'],'color'=>$v['color']], array_keys($allTypes), $allTypes)) ?>;
 const DOC_CURRENT_FILTER_TYPE = <?= json_encode($filterType) ?>;
 const DOC_CURRENT_FILTER_USER = <?= json_encode($filterUser) ?>;

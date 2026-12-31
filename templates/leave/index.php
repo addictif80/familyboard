@@ -59,7 +59,7 @@ Ui::pageEnd();
 <?php Ui::wizardEnd(); ?>
 
 <?php if (!empty($_GET['new'])): ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Renvoyé ici par le bouton "+ Congé" du calendrier (voir templates/calendar/index.php) :
 // ouvre directement le formulaire au lieu de le dupliquer sur la page calendrier.
 document.addEventListener('DOMContentLoaded', () => openNewLeaveModal());

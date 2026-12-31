@@ -101,7 +101,7 @@ use App\Core\Ui;
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const BW_USER_EMAIL = <?= json_encode($user['email']) ?>;
 
 async function requestVaultInvite() {

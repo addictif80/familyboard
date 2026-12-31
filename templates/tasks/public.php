@@ -13,7 +13,7 @@ if (!$list) {
 }
 ?>
 <?php if ($list): ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const SHARE_TOKEN = <?= json_encode($token) ?>;
 
 function publicEscapeHtml(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }

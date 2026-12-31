@@ -558,7 +558,7 @@ use App\Core\Ui;
 <?php \App\Core\Ui::modalEnd(); ?>
 
 <script src="<?= BASE_URL ?>/public/js/vendor/chart.umd.min.js"></script>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const CURRENT_MONTH = <?= json_encode($month) ?>;
 const CURRENT_ACCOUNT_ID = <?= json_encode($accountId) ?>;
 const BUDGET_MEMBERS = <?= json_encode(array_map(fn($m) => ['id'=>$m['id'],'name'=>$m['name']], $members)) ?>;

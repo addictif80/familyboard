@@ -153,7 +153,7 @@ Ui::pageEnd();
     </div>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const DISPUTE_ID = <?= json_encode($selected['id'] ?? null) ?>;
 const SELECTED_DISPUTE = <?= json_encode($selected) ?>;
 const EXCHANGE_CONTACT_LABELS = {

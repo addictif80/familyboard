@@ -337,7 +337,7 @@ if (!$selected) {
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const PROFILE_ID = <?= json_encode($selected['id'] ?? null) ?>;
 const SELECTED_PROFILE = <?= json_encode($selected) ?>;
 </script>

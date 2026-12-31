@@ -122,7 +122,7 @@ $_renderExtraBlock = function (string $key, string $label, array $items) use ($_
 $_mailNavItem = null;
 foreach (ModuleRegistry::flatten($_nav) as $_candidate) { if (($_candidate['module'] ?? null) === 'mail') { $_mailNavItem = $_candidate; break; } }
 if ($_mailNavItem !== null && empty($_mailNavItem['locked'])): ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () { // rafraîchit le badge de la messagerie sans jamais retarder l'affichage de la page
     fetch(<?= json_encode(BASE_URL) ?> + '/api/mail/unread', {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (r) { return r.json(); }).then(function (d) {
         document.querySelectorAll('#nav-mail-unread, #topbar-mail-unread').forEach(function (b) {

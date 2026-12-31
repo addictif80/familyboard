@@ -34,7 +34,7 @@
                 <p id="settings-connect-storage-error" style="color:var(--danger,#E74C3C);font-size:.85rem;display:none"></p>
                 <button class="btn btn-primary btn-sm" id="settings-connect-storage-btn" onclick="settingsConnectNextcloudStorage()">Connecter mon espace de stockage</button>
             </div>
-            <script>
+            <script nonce="<?= \App\Core\Csp::nonce() ?>">
             async function settingsConnectNextcloudStorage() {
                 const input = document.getElementById('settings-connect-storage-password');
                 const errorEl = document.getElementById('settings-connect-storage-error');

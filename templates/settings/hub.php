@@ -25,7 +25,7 @@ ob_start();
     </section>
     <?php endforeach; ?>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () {
     // Anciens liens (/settings#tab-abonnement, #pwa-install-section…) : redirigés vers la bonne page.
     var legacy = <?= json_encode(\App\Core\SettingsPages::LEGACY_ANCHORS) ?>;

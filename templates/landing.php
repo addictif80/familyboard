@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= APP_NAME ?> — Toute votre famille, un seul endroit vivant</title>
     <meta name="description" content="Calendrier partagé, tâches, documents, garde alternée, budget, santé… FamilyBoard organise le quotidien de toute la famille, en toute simplicité.">
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     (function () {
         try {
             var stored = localStorage.getItem('fb-theme');
@@ -413,7 +413,7 @@
     </footer>
 </div>
 <script src="<?= ASSETS_URL ?>/js/app.js?v=<?= APP_VERSION ?>"></script>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Menu de la page d'accueil sur petit écran : ouvre/ferme le panneau, se referme au choix d'un lien, à Échap ou hors du menu.
 (function () {
     var nav = document.querySelector('.landing-nav'), btn = document.getElementById('landing-burger');
@@ -430,7 +430,7 @@
     document.addEventListener('click', function (e) { if (!nav.contains(e.target)) set(false); });
 })();
 </script>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () {
     var els = document.querySelectorAll('.reveal');
     if (!('IntersectionObserver' in window) || !els.length) {

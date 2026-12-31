@@ -54,7 +54,7 @@ if ($_tourModule && !\App\Models\User::hasSeenTour($currentUser, $_tourKey)) {
     </div>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 var Tour = (function () {
     var guides = <?= json_encode(array_filter([
         'global' => $_tourGlobal,

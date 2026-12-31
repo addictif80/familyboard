@@ -129,7 +129,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // ── Suppression de compte ───────────────────────────────────────
 const DAM_IS_ADMIN = <?= $user['role'] === 'admin' ? 'true' : 'false' ?>;
 const DAM_OTHER_MEMBERS = <?= json_encode(array_values(array_map(

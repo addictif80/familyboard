@@ -24,7 +24,7 @@
     </button>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 async function connectNextcloudStorage() {
     const input = document.getElementById('connect-storage-password');
     const errorEl = document.getElementById('connect-storage-error');

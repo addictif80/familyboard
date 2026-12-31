@@ -276,7 +276,7 @@ $todayStr = date('Y-m-d');
 
 </div><!-- .fw-wrap -->
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const BASE_URL     = <?= json_encode(BASE_URL) ?>;
 const APP_TIMEZONE = <?= json_encode(APP_TIMEZONE) ?>;
 const WALL_WEATHER_CITY = <?= json_encode($weatherCity ?? '') ?>;

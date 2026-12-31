@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= htmlspecialchars($pageTitle ?? APP_NAME) ?></title>
     <!-- Apply saved theme before first paint to avoid a flash of the wrong theme -->
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     (function () {
         try {
             // Thème du compte (Paramètres › Apparence) : s'il est explicite, il suit l'utilisateur d'un appareil à l'autre ;
@@ -94,7 +94,7 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
     <div class="fb-splash-mark"><?= $__fbSplashSvg ?></div>
     <div class="fb-splash-word">FamilyBoard</div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () {
     try {
         var el = document.getElementById('fb-splash');
@@ -173,7 +173,7 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
      n'a pas besoin d'être annoncée mot pour mot à chaque requête. -->
 <div class="fb-loadbar" id="fb-loadbar" role="status" aria-live="polite"><span class="fb-loadbar-fill" id="fb-loadbar-fill"></span><span class="sr-only" id="fb-loadbar-sr"></span></div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Fixe --banners-h dès le parsing du HTML (avant même le chargement d'app.js en bas de page) :
 // sans ça, la sidebar/topbar (position fixed/sticky) démarrent brièvement à top:0, sous les
 // bandeaux, le temps que le script principal se charge — un flash bref sur PC, mais qui peut
@@ -185,7 +185,7 @@ document.documentElement.style.setProperty('--banners-h', document.getElementByI
     // Requis par le menu "⋯" partagé plus bas (topbar-menu-popover / tour_widget.php /
     // tour_modal.php), qui s'affiche aussi pour ce rôle — sans ça $currentUser/$currentPath
     // restent indéfinis pour ce rôle et User::hasSeenTour(array $user, ...) plante (TypeError),
-    // coupant le rendu avant les <script> de bas de page (app.js, coparent.js).
+    // coupant le rendu avant les <script nonce="<?= \App\Core\Csp::nonce() ?>"> de bas de page (app.js, coparent.js).
     $currentUser = \App\Core\Session::user();
     $currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     $unreadAnnouncements = \App\Models\Announcement::unreadCountForUser($currentUser['id']);
@@ -539,7 +539,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
     </div>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 window.NOTIF_TYPES = <?= json_encode(\App\Core\NotificationTypes::TYPES, JSON_UNESCAPED_UNICODE) ?>;
 const BASE_URL = <?= json_encode(BASE_URL) ?>;
 const APP_TIMEZONE = <?= json_encode(defined('APP_TIMEZONE') ? APP_TIMEZONE : 'Europe/Paris') ?>;
@@ -549,7 +549,7 @@ const CURRENT_USER_NAME = <?= json_encode(\App\Core\Session::isLoggedIn() ? (\Ap
 </script>
 <script src="<?= ASSETS_URL ?>/js/app.js?v=<?= APP_VERSION ?>"></script>
 <?php if (isset($_nav)): ?><script src="<?= ASSETS_URL ?>/js/quick-actions.js?v=<?= APP_VERSION ?>"></script><?php endif; ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 if ('serviceWorker' in navigator) {
     // Register as early as possible so .ready resolves before initPushSubscription runs
     navigator.serviceWorker.register('<?= BASE_URL ?>/sw.js?v=<?= APP_VERSION ?>')

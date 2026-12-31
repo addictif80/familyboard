@@ -339,7 +339,7 @@ use App\Core\Ui;
 .album-photo-meta { padding:.3rem .45rem; font-size:.7rem; color:var(--text-muted); }
 </style>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const CP_SCHEDULES = <?= json_encode($schedules) ?>;
 </script>
 <?php endif; ?>

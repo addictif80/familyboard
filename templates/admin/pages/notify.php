@@ -45,7 +45,7 @@
             </div>
             <button type="submit" class="btn btn-primary" id="system-notify-submit-btn">Envoyer à tous les utilisateurs</button>
         </form>
-        <script>
+        <script nonce="<?= \App\Core\Csp::nonce() ?>">
         (function () {
             var editor;
             document.addEventListener('DOMContentLoaded', function () {

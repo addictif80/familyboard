@@ -85,7 +85,7 @@ Ui::pageEnd();
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const PET_ID = <?= json_encode($selected['id'] ?? null) ?>;
 </script>
 <?php

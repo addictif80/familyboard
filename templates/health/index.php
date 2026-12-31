@@ -323,7 +323,7 @@ $custodyBlock = function (string $prefix, string $hint) use ($custodySchedules) 
     <button class="btn btn-secondary" onclick="closeModal('health-share-modal')">Fermer</button>
     <button class="btn btn-primary" id="health-share-generate-btn" onclick="createHealthShareLink()">Générer le lien</button>
 <?php Ui::modalEnd(); ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Date de naissance des sujets "enfant" (null pour les membres adultes) — alimente la
 // suggestion du calendrier vaccinal (voir updateVaccineScheduleVisibility() dans health.js).
 const HEALTH_SUBJECT_BIRTHDATES = <?= json_encode(array_column(array_filter($subjects, fn($s) => $s['type'] === 'child'), 'birth_date', 'id')) ?>;

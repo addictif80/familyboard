@@ -45,7 +45,7 @@ ob_start();
     </div>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const LAST_MSG_ID = <?= json_encode($lastId) ?>;
 const CURRENT_USER_ID = <?= json_encode($user['id']) ?>;
 </script>

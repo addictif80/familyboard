@@ -485,7 +485,7 @@ use App\Core\Ui;
 .activity-log-user { font-weight: 600; }
 </style>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const SCHEDULES = <?= json_encode($schedules) ?>;
 
 function toggleRecurrenceFields(value) {

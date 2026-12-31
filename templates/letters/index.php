@@ -184,7 +184,7 @@ use App\Core\DateHelper;
 <!-- Hidden print area -->
 <div id="letter-print-area" style="display:none"></div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const LETTERS_DATA = <?= json_encode($letters) ?>;
 const LETTER_TEMPLATES_DATA = <?= json_encode($templates) ?>;
 const LETTER_SENDER = <?= json_encode([

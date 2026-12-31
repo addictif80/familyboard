@@ -69,7 +69,7 @@
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Enregistrer le palier</button>
         </form>
-        <script>
+        <script nonce="<?= \App\Core\Csp::nonce() ?>">
         function newPlan() {
             document.getElementById('plan-id').value = '';
             document.getElementById('plan-code').value = '';

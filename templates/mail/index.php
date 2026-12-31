@@ -55,7 +55,7 @@ ob_start();
         </div>
         <?php endforeach; ?>
     </div>
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     function mailReview(id, action) {
         if (action === 'dismiss' && !confirm('Supprimer définitivement ce fichier ?')) return;
         fetch('<?= BASE_URL ?>/api/mail/scan/' + id + '/' + action, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}, body: '{}'})

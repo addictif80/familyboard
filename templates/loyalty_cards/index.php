@@ -36,7 +36,7 @@ if (!$selected) {
     <?php if ($selected['notes']): ?>
         <?php Ui::facts([], (string)$selected['notes']); ?>
     <?php endif; ?>
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     var LOYALTY_SELECTED = <?= json_encode(['value' => $selected['barcode_value'], 'format' => $selected['barcode_format']]) ?>;
     </script>
 <?php }

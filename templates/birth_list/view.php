@@ -49,7 +49,7 @@ if (!$list) {
 @media (prefers-reduced-motion: reduce) { .birth-item { animation:none; } }
 </style>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const LIST_TOKEN = <?= json_encode($params['token'] ?? '') ?>;
 const STORAGE_KEY = 'fb-birth-list-reservations';
 

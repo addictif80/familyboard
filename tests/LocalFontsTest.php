@@ -7,7 +7,7 @@ $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(BASE_PATH . '
 $tpl = 0; $bad = [];
 foreach ($it as $f) { if ($f->getExtension() !== 'php') continue; $tpl++; if (preg_match('#fonts\.(googleapis|gstatic)\.com#', file_get_contents($f->getPathname()))) $bad[] = substr($f->getPathname(), strlen(BASE_PATH) + 1); }
 check("aucun template n'appelle Google Fonts" . ($bad ? ' (' . implode(', ', $bad) . ')' : ''), $tpl > 20 && !$bad);
-$idx = file_get_contents(BASE_PATH . '/index.php');
+$idx = file_get_contents(BASE_PATH . '/index.php') . file_get_contents(BASE_PATH . '/src/Core/Csp.php');
 check('CSP : aucun hôte de polices tiers', !preg_match('#fonts\.(googleapis|gstatic)\.com#', $idx) && str_contains($idx, "font-src 'self'; "));
 check('service worker : polices précachées', str_contains(file_get_contents(BASE_PATH . '/sw.js'), 'fonts/inter-latin-var.woff2'));
 $css = file_get_contents(BASE_PATH . '/public/css/fonts.css');

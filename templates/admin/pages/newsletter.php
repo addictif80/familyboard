@@ -84,7 +84,7 @@
             </tbody>
         </table>
 
-        <script>
+        <script nonce="<?= \App\Core\Csp::nonce() ?>">
         (function () {
             var editor;
             document.addEventListener('DOMContentLoaded', function () {

@@ -61,7 +61,7 @@ if (!$child) {
 @media (max-width: 560px) { .gift-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const LIST_TOKEN = <?= json_encode($params['token'] ?? '') ?>;
 const STORAGE_KEY = 'fb-child-wishlist-reservations-' + LIST_TOKEN;
 

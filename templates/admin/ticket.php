@@ -94,7 +94,7 @@ require BASE_PATH . '/templates/admin/shell_start.php';
                 <button class="btn btn-primary">Envoyer la réponse</button>
             </form>
         </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const AI_FIX_BASE_URL = <?= json_encode(BASE_URL) ?>;
 
 async function aiFixCall(path) {

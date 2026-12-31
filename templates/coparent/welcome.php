@@ -20,7 +20,7 @@ Ui::note('Vous ne voyez que ce qui concerne la garde de l\'enfant, <strong>jamai
     <div class="u-row-end"><button class="btn btn-primary btn-lg" onclick="dismissCoparentWelcome()">Accéder à mon espace →</button></div>
 <?php Ui::pageEnd(); ?>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 async function dismissCoparentWelcome() {
     await apiFetch(`${<?= json_encode(BASE_URL) ?>}/api/coparent/welcome/dismiss`, { method: 'POST' });
     window.location.href = `${<?= json_encode(BASE_URL) ?>}/coparent`;

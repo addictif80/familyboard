@@ -1,6 +1,6 @@
 </main>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () {
     var q = document.getElementById('hg-q'), box = document.getElementById('hg-results'), t = null;
     if (!q) return;

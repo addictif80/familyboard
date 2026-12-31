@@ -60,7 +60,7 @@ if (!$album) {
 .ap-lightbox-img { max-width:92vw; max-height:92vh; border-radius:8px; }
 </style>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const AP_TOKEN = <?= json_encode($publicToken) ?>;
 </script>
 <?php

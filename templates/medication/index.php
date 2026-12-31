@@ -121,7 +121,7 @@ Ui::panelStart('Mon traitement', count($myTreatments) ? count($myTreatments) . '
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 function toggleTreatmentScheduleType() {
     const type = document.querySelector('input[name=treatment-schedule-type]:checked').value;
     document.getElementById('treatment-fixed-times-wrap').style.display = type === 'fixed' ? '' : 'none';

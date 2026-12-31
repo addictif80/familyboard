@@ -64,7 +64,7 @@ $lockedCount = count($catalog['locked']);
 .ob-mod-text small { display:block; color:var(--text-muted); margin-top:.15rem; }
 .ob-bar { position:sticky; bottom:0; display:flex; justify-content:flex-end; align-items:center; gap:.75rem; padding:.75rem 0; background:var(--surface, #fff); border-top:1px solid var(--border); }
 </style>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () {
     const profiles = <?= json_encode(array_map(fn($p) => $p['modules'], $catalog['profiles']), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
     document.querySelectorAll('[data-profile]').forEach(function (b) {

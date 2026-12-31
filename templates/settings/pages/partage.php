@@ -241,7 +241,7 @@
             <button type="submit" class="btn btn-primary btn-sm" style="margin-top:.5rem">Enregistrer</button>
         </form>
     </div>
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     function toggleDarkModeFields() {
         const isFixed = document.querySelector('input[name="dark_mode_type"]:checked')?.value === 'fixed';
         document.getElementById('dark-mode-fixed-fields').style.display = isFixed ? '' : 'none';

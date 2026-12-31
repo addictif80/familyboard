@@ -28,7 +28,7 @@ if ($_adminModal):
         </div>
     </div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 document.addEventListener('DOMContentLoaded', function () { openModal('admin-conditional-modal'); });
 </script>
 <?php unset($_adminModal, $_accent); ?>

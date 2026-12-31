@@ -179,7 +179,7 @@ use App\Core\Ui;
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Pass server-side contacts for initial JS state (system contacts excluded — shown separately)
 let contactsData = <?= json_encode($regularContacts) ?>;
 </script>

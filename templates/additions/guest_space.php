@@ -49,7 +49,7 @@ echo '<p class="u-muted-xs u-center">Votre nom et votre e-mail sont conservés p
 Ui::publicEnd('Espace invité FamilyBoard');
 ?>
 
-<script>var GUEST_TOKEN = <?= json_encode($guestToken) ?>;</script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">var GUEST_TOKEN = <?= json_encode($guestToken) ?>;</script>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

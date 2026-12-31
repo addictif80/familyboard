@@ -252,7 +252,7 @@ if (!empty($otherFamilyParticipations)) {
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 function selectAddition(id) {
     document.querySelectorAll('.addition-detail').forEach(function (el) {
         el.style.display = el.id === 'addition-detail-' + id ? '' : 'none';

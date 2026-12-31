@@ -390,7 +390,7 @@ if (!$selected) {
 </div>
 <?php endif; ?>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const STUDENT_ID = <?= json_encode($selected['id'] ?? null) ?>;
 const SELECTED_STUDENT = <?= json_encode($selected) ?>;
 </script>

@@ -33,7 +33,7 @@ ob_start();
     </div>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const DM_OTHER_ID = <?= json_encode((int)$other['id']) ?>;
 const DM_LAST_ID = <?= json_encode(!empty($messages) ? (int)end($messages)['id'] : 0) ?>;
 const CURRENT_USER_ID = <?= json_encode((int)$user['id']) ?>;

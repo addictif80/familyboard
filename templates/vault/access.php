@@ -44,7 +44,7 @@ if (!$trustee) {
 
 <style>.pub-page-banner { padding-bottom: 0; }</style>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const VAULT_TOKEN = <?= json_encode($params['token'] ?? '') ?>;
 
 async function requestVaultAccess() {

@@ -208,7 +208,7 @@ use App\Core\Ui;
             </div>
 <?php \App\Core\Ui::modalEnd(); ?>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const LIST_ID = <?= json_encode($selectedListId) ?>;
 </script>
 <?php
