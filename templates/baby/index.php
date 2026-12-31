@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'Bébé 👶';
-$extraJs = ['wizard.js'];
+// Ajoute à la liste du contrôleur (baby.js) au lieu de la remplacer : sans cela BabyApp n'était pas défini et tout le module Bébé était inerte.
+$extraJs = array_merge((array)($extraJs ?? []), ['wizard.js']);
 ob_start();
 
 use App\Core\Ui;
@@ -58,6 +59,7 @@ use App\Core\Ui;
             <button class="baby-tab" data-tab="pregnancy" onclick="BabyApp.switchTab('pregnancy', this)">🤰 Grossesse</button>
             <button class="baby-tab" data-tab="birth" onclick="BabyApp.switchTab('birth', this)">🎉 Naissance</button>
             <button class="baby-tab" data-tab="consultations" onclick="BabyApp.switchTab('consultations', this)">🩺 Consultations</button>
+            <button class="baby-tab" data-tab="milestones" onclick="BabyApp.switchTab('milestones', this)">🌱 Étapes</button>
             <button class="baby-tab" data-tab="birth-list" onclick="BabyApp.switchTab('birth-list', this)">🎁 Liste de naissance</button>
         </div>
 
@@ -122,6 +124,24 @@ use App\Core\Ui;
                 <button class="btn btn-primary btn-sm" onclick="BabyApp.openConsultationForm()">+ Ajouter</button>
             </div>
             <div id="consultations-list" class="consultations-list"></div>
+        </div>
+
+        <!-- TAB: Étapes de développement -->
+        <div id="tab-milestones" class="baby-tab-content" style="display:none">
+            <div class="section-header"><h3>🌱 Étapes de développement</h3></div>
+            <p class="text-muted" style="font-size:.85rem;margin-top:-.5rem">
+                Notez les premières fois de votre enfant. Les âges indiqués sont des <strong>repères indicatifs</strong> : chaque enfant a son rythme, et ce suivi
+                n'est pas un outil de diagnostic. Pour toute question, parlez-en à votre médecin ou à la PMI.
+            </p>
+            <div id="milestones-list"></div>
+            <div class="card settings-section" id="milestone-custom-form">
+                <h4 style="margin-top:0">Ajouter une étape personnelle</h4>
+                <div class="form-row">
+                    <div class="form-group flex-2"><label for="ms-custom-label">Étape</label><input type="text" id="ms-custom-label" maxlength="150" placeholder="Premier bain à la mer"></div>
+                    <div class="form-group"><label for="ms-custom-date">Date</label><input type="date" id="ms-custom-date"></div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="BabyApp.addCustomMilestone()">Ajouter</button>
+            </div>
         </div>
 
         <!-- TAB: Birth list -->

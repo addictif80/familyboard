@@ -3726,3 +3726,9 @@ kbd {
 
 /* Tableaux de réglages : défilement horizontal sur mobile plutôt qu'un débordement de la page */
 .table-scroll, .email-log-table { overflow-x: auto; max-width: 100%; }
+
+/* Étapes de développement (module Bébé) */
+.milestone-row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.55rem .75rem;margin-bottom:.4rem;border:1px solid var(--border,#e2e6ea);border-radius:10px;background:var(--surface,#fff)}
+.milestone-row.done{background:var(--surface-2,#f4faf5)}
+.milestone-add{display:flex;gap:.4rem;align-items:center;flex-shrink:0}
+@media (max-width:600px){.milestone-row{flex-direction:column;align-items:stretch}.milestone-add{justify-content:space-between}}

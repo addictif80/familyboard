@@ -281,6 +281,7 @@ var BabyApp = (() => {
         if (tab === 'birth') renderBirthTab();
         if (tab === 'consultations') loadConsultations();
         if (tab === 'birth-list') loadBirthList();
+        if (tab === 'milestones') loadMilestones();
     }
 
     // ── Tracking tab ──────────────────────────────────────────
@@ -783,6 +784,74 @@ var BabyApp = (() => {
             });
     }
 
+    // ── Étapes de développement ───────────────────────────────
+
+    function loadMilestones() {
+        api(`/api/baby/${state.babyId}/milestones`).then(renderMilestones);
+    }
+
+    function monthsLabel(m) {
+        if (m < 24) return m + ' mois';
+        const y = Math.floor(m / 12), r = m % 12;
+        return y + ' an' + (y > 1 ? 's' : '') + (r ? ' ' + r + ' mois' : '');
+    }
+
+    function renderMilestones(data) {
+        const el = document.getElementById('milestones-list');
+        if (!data || !data.success) { el.innerHTML = '<p class="text-muted">Impossible de charger les étapes.</p>'; return; }
+        const today = new Date().toISOString().slice(0, 10);
+        const row = it => {
+            const r = it.recorded;
+            const range = `<span class="text-muted" style="font-size:.78rem">repère : ${monthsLabel(it.from_months)} à ${monthsLabel(it.to_months)}</span>`;
+            if (r) {
+                const age = r.age_months != null ? ` (à ${monthsLabel(r.age_months)})` : '';
+                return `<div class="milestone-row done"><div><strong>✅ ${escHtml(it.label)}</strong><br><span style="font-size:.85rem">le ${formatDate(r.achieved_on)}${age}</span> ${range}</div>
+                    <button class="btn btn-secondary btn-sm" onclick="BabyApp.deleteMilestone(${r.id})" aria-label="Retirer cette étape">Retirer</button></div>`;
+            }
+            return `<div class="milestone-row"><div><strong>${escHtml(it.label)}</strong><br>${range}</div>
+                <div class="milestone-add"><input type="date" id="ms-date-${it.code}" value="${today}" max="${today}" aria-label="Date de l'étape">
+                <button class="btn btn-primary btn-sm" onclick="BabyApp.noteMilestone('${it.code}')">Noter</button></div></div>`;
+        };
+        let html = '';
+        for (const [key, name] of Object.entries(data.domains)) {
+            const items = data.catalog.filter(i => i.domain === key);
+            if (items.length) html += `<h4 style="margin:1rem 0 .4rem">${escHtml(name)}</h4>` + items.map(row).join('');
+        }
+        if (data.custom.length) {
+            html += '<h4 style="margin:1rem 0 .4rem">Étapes personnelles</h4>' + data.custom.map(r => {
+                const age = r.age_months != null ? ` (à ${monthsLabel(r.age_months)})` : '';
+                return `<div class="milestone-row done"><div><strong>⭐ ${escHtml(r.label)}</strong><br><span style="font-size:.85rem">le ${formatDate(r.achieved_on)}${age}</span></div>
+                    <button class="btn btn-secondary btn-sm" onclick="BabyApp.deleteMilestone(${r.id})" aria-label="Retirer cette étape">Retirer</button></div>`;
+            }).join('');
+        }
+        el.innerHTML = html;
+        const cd = document.getElementById('ms-custom-date');
+        if (cd && !cd.value) { cd.value = today; cd.max = today; }
+    }
+
+    function postMilestone(body) {
+        return api(`/api/baby/${state.babyId}/milestones`, { method: 'POST', body: JSON.stringify(body) }).then(res => {
+            if (res.success) renderMilestones(res); else alert(res.error || "Impossible d'enregistrer cette étape.");
+            return res;
+        });
+    }
+
+    function noteMilestone(code) {
+        postMilestone({ code, achieved_on: document.getElementById('ms-date-' + code).value });
+    }
+
+    function addCustomMilestone() {
+        const label = document.getElementById('ms-custom-label').value.trim();
+        const date = document.getElementById('ms-custom-date').value;
+        if (!label || !date) { alert('Indiquez le nom de l\'étape et la date.'); return; }
+        postMilestone({ label, achieved_on: date }).then(res => { if (res.success) document.getElementById('ms-custom-label').value = ''; });
+    }
+
+    function deleteMilestone(id) {
+        if (!confirm('Retirer cette étape ?')) return;
+        api(`/api/baby/${state.babyId}/milestones/${id}/delete`, { method: 'POST' }).then(res => { if (res.success) renderMilestones(res); });
+    }
+
     // ── Consultations tab ─────────────────────────────────────
 
     function loadConsultations() {
@@ -880,6 +949,7 @@ var BabyApp = (() => {
         openPregnancyConsultation, addImageField, previewImage, savePregnancyConsultation,
         deletePregConsult, deletePregnancyImage, openLightbox,
         openBirthForm, saveBirth,
+        loadMilestones, noteMilestone, addCustomMilestone, deleteMilestone,
         openConsultationForm, saveConsultation, editConsultation, deleteConsultation,
         closeModal,
         copyBirthListLink, addBirthListItem, deleteBirthListItem,

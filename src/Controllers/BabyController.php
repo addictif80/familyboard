@@ -379,4 +379,51 @@ class BabyController extends BaseController
             return ['success' => true];
         });
     }
+
+    // ── Étapes de développement ───────────────────────────────
+
+    /** Le bébé de l'URL, s'il appartient à la famille de l'utilisateur ; sinon null (même réponse qu'un bébé inexistant). */
+    private function ownBaby(array $params): ?array
+    {
+        $baby = Baby::findById((int)$params['baby_id']);
+        return $baby && (int)$baby['family_id'] === (int)Session::user()['family_id'] ? $baby : null;
+    }
+
+    public function apiMilestones(array $params): void
+    {
+        $this->requireAuth();
+        $this->requireModule('baby');
+        $this->json(function () use ($params) {
+            $baby = $this->ownBaby($params);
+            if (!$baby) return ['success' => false, 'error' => 'Bébé introuvable'];
+            return ['success' => true] + \App\Models\BabyMilestone::overview($baby);
+        });
+    }
+
+    public function createMilestone(array $params): void
+    {
+        $this->requireAuth();
+        $this->requireModule('baby');
+        $this->json(function () use ($params) {
+            $baby = $this->ownBaby($params);
+            if (!$baby) return ['success' => false, 'error' => 'Bébé introuvable'];
+            $d = $this->jsonInput();
+            $id = \App\Models\BabyMilestone::record($baby, (int)Session::user()['id'], isset($d['code']) ? (string)$d['code'] : null,
+                (string)($d['label'] ?? ''), (string)($d['achieved_on'] ?? ''), isset($d['note']) ? (string)$d['note'] : null);
+            return ['success' => true, 'id' => $id] + \App\Models\BabyMilestone::overview($baby);
+        });
+    }
+
+    public function deleteMilestone(array $params): void
+    {
+        $this->requireAuth();
+        $this->requireModule('baby');
+        $this->json(function () use ($params) {
+            $baby = $this->ownBaby($params);
+            $m = \App\Models\BabyMilestone::find((int)$params['id']);
+            if (!$baby || !$m || (int)$m['baby_id'] !== (int)$baby['id']) return ['success' => false, 'error' => 'Étape introuvable'];
+            \App\Models\BabyMilestone::delete((int)$m['id']);
+            return ['success' => true] + \App\Models\BabyMilestone::overview($baby);
+        });
+    }
 }

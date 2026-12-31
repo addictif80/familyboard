@@ -1007,6 +1007,9 @@ $router->post('/api/baby/:baby_id/sleeps', [BabyController::class, 'createSleep'
 $router->post('/api/baby/:baby_id/sleeps/:id', [BabyController::class, 'updateSleep']);
 $router->post('/api/baby/:baby_id/sleeps/:id/end', [BabyController::class, 'endSleep']);
 $router->post('/api/baby/:baby_id/sleeps/:id/delete', [BabyController::class, 'deleteSleep']);
+$router->get('/api/baby/:baby_id/milestones', [BabyController::class, 'apiMilestones']);
+$router->post('/api/baby/:baby_id/milestones', [BabyController::class, 'createMilestone']);
+$router->post('/api/baby/:baby_id/milestones/:id/delete', [BabyController::class, 'deleteMilestone']);
 $router->get('/api/baby/:baby_id/consultations', [BabyController::class, 'apiConsultations']);
 $router->post('/api/baby/:baby_id/consultations', [BabyController::class, 'createConsultation']);
 $router->post('/api/baby/:baby_id/consultations/:id', [BabyController::class, 'updateConsultation']);
