@@ -16,7 +16,7 @@ fichiers legacy de `public/uploads/` vers `/files/{id}`, avec manifeste et retou
 sur les 6 univers du menu.
 
 ## P3 : fonctions
-✅ Budget : chiffres de tête corrigés (les récurrents annuels comptaient pour leur montant complet dans le mois) — la page offrait déjà reste à vivre, règle 50/30/20, par compte, tendance sur 12 mois, objectifs ; ⏳ vue « échéances à venir » et projection de fin de mois si vous les voulez · ✅ chaîne d'empreintes du journal parental ([JOURNAL_INTEGRITE.md](JOURNAL_INTEGRITE.md) ; jamais présentée comme preuve juridique ; ancre quotidienne par e-mail à étudier) ·
+✅ Budget : chiffres de tête corrigés (les récurrents annuels comptaient pour leur montant complet dans le mois) — la page offrait déjà reste à vivre, règle 50/30/20, par compte, tendance sur 12 mois, objectifs ; ✅ vue « échéances à venir » (30 jours, `Budget::getUpcoming`) et projection de fin de mois si vous les voulez · ✅ chaîne d'empreintes du journal parental ([JOURNAL_INTEGRITE.md](JOURNAL_INTEGRITE.md) ; jamais présentée comme preuve juridique ; ancre quotidienne par e-mail à étudier) ·
 ✅ étude des intégrations ([INTEGRATIONS.md](INTEGRATIONS.md) ; flux ICS rendu conforme) · ⏳ webhooks sortants signés · ⏳ ntfy / Gotify · ✅ polices hébergées localement (plus aucun appel à Google Fonts) · ✅ AIPD et registre des traitements (base technique, [RGPD.md](RGPD.md) ; relecture juridique à faire).
 
 ## P4 : offre

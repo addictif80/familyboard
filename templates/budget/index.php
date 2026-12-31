@@ -102,6 +102,30 @@ use App\Core\Ui;
         <?php endif; ?>
     </div>
 
+    <!-- Échéances à venir -->
+    <div class="card u-mb-lg" id="budget-upcoming">
+        <div class="card-header">
+            <h3>📅 Échéances des <?= (int)$upcoming['days'] ?> prochains jours</h3>
+        </div>
+        <?php if (empty($upcoming['items'])): ?>
+            <p class="empty-state">Aucune échéance à venir. Les prélèvements et virements récurrents apparaîtront ici avant leur date.</p>
+        <?php else: ?>
+            <ul class="upcoming-list">
+                <?php foreach ($upcoming['items'] as $u): ?>
+                    <li class="upcoming-item">
+                        <span class="upcoming-date"><?= htmlspecialchars(\App\Core\DateHelper::format($u['due_date'], 'j F')) ?>
+                            <small class="u-muted"><?= $u['days_left'] === 0 ? "aujourd'hui" : ($u['days_left'] === 1 ? 'demain' : 'dans ' . (int)$u['days_left'] . ' j') ?></small></span>
+                        <span class="upcoming-title"><?= htmlspecialchars($u['title']) ?></span>
+                        <span class="<?= $u['type'] === 'income' ? 'amount-income' : 'amount-expense' ?>"><?= $u['type'] === 'income' ? '+' : '-' ?><?= number_format((float)$u['amount'], 2, ',', ' ') ?> €</span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            <p class="u-muted u-text-xs">À payer : <strong class="amount-expense"><?= number_format($upcoming['expense'], 2, ',', ' ') ?> €</strong>
+                · À recevoir : <strong class="amount-income"><?= number_format($upcoming['income'], 2, ',', ' ') ?> €</strong>.
+                Les montants sont ceux saisis ; un élément annuel compte pour son montant complet le jour où il tombe.</p>
+        <?php endif; ?>
+    </div>
+
     <!-- Recurring section -->
     <div class="card u-mb-lg">
         <div class="card-header">

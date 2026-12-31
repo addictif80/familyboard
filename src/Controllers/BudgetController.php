@@ -27,6 +27,7 @@ class BudgetController extends BaseController
         $recurringSummary = Budget::getRecurringSummary($familyId, $accountId);
         $accountsOverview  = $accountId ? [] : Budget::getAccountsOverview($familyId, $month);
         $budgetRule       = Budget::getBudgetRuleExpenses($familyId, $month, $accountId);
+        $upcoming         = Budget::getUpcoming($familyId, $accountId, 30);
         require BASE_PATH . '/templates/budget/index.php';
     }
 
