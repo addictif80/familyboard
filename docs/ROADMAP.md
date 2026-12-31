@@ -16,7 +16,7 @@ fichiers legacy de `public/uploads/` vers `/files/{id}`, avec manifeste et retou
 sur les 6 univers du menu.
 
 ## P3 : fonctions
-⏳ Tableaux de bord financiers · ⏳ chaîne d'intégrité du journal parental (jamais présentée comme preuve juridique) ·
+⏳ Tableaux de bord financiers · ✅ chaîne d'empreintes du journal parental ([JOURNAL_INTEGRITE.md](JOURNAL_INTEGRITE.md) ; jamais présentée comme preuve juridique ; ancre quotidienne par e-mail à étudier) ·
 ⏳ étude des intégrations CalDAV / ICS / webhooks · ✅ polices hébergées localement (plus aucun appel à Google Fonts) · ✅ AIPD et registre des traitements (base technique, [RGPD.md](RGPD.md) ; relecture juridique à faire).
 
 ## P4 : offre

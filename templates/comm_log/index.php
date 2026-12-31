@@ -5,9 +5,11 @@ ob_start();
 ?>
 <div class="chat-container">
     <p style="color:var(--text-muted);font-size:.8rem;padding:.5rem 1rem 0">
-        📝 Ces messages sont horodatés et ne peuvent jamais être modifiés ni supprimés — utile comme trace
-        de communication entre parents.
+        📝 Ces messages sont horodatés et ne sont ni modifiables ni supprimables depuis l'application — utile comme trace
+        de communication entre parents. Chacun est scellé par une empreinte liée au précédent.
         <a href="<?= BASE_URL ?>/comm-log/export" target="_blank" style="margin-left:.5rem">⚖️ Export judiciaire (PDF)</a>
+        <button type="button" id="cl-verify" class="btn btn-link" style="margin-left:.5rem;padding:0;font-size:inherit">🔒 Vérifier l'intégrité</button>
+        <span id="cl-verify-result" role="status" aria-live="polite" style="margin-left:.4rem"></span>
     </p>
     <div class="chat-messages" id="chat-messages">
         <?php foreach ($messages as $msg): ?>

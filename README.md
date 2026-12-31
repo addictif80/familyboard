@@ -68,6 +68,7 @@ Au premier lancement, connectez-vous à `/admin` avec `ADMIN_USER` / `ADMIN_PASS
 | Installation et mise à jour | [docs/INSTALLATION.md](docs/INSTALLATION.md) |
 | Sauvegarde et restauration (base, fichiers, clé) | [docs/SAUVEGARDE.md](docs/SAUVEGARDE.md) |
 | Migrations de base de données | [docs/MIGRATIONS.md](docs/MIGRATIONS.md) |
+| Journal parental : chaîne d'empreintes et ses limites | [docs/JOURNAL_INTEGRITE.md](docs/JOURNAL_INTEGRITE.md) |
 | RGPD : registre des traitements et AIPD (base technique) | [docs/RGPD.md](docs/RGPD.md) |
 | Migration des anciennes images hors du dossier web | [docs/MIGRATION_UPLOADS.md](docs/MIGRATION_UPLOADS.md) |
 | Webhook Stripe | [docs/STRIPE_WEBHOOK.md](docs/STRIPE_WEBHOOK.md) |
