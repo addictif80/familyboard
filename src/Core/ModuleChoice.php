@@ -102,7 +102,7 @@ final class ModuleChoice
     {
         $all = array_keys(Family::MODULES);
         if (!FamilySubscription::billingEnabled() || FamilySubscription::isPremium($familyId)) return $all;
-        return array_values(array_intersect($all, FamilySubscription::freeModulesForFamily($familyId)));
+        return array_values(array_intersect($all, array_merge(FamilySubscription::freeModulesForFamily($familyId), \App\Models\FamilyPack::coveredModules($familyId))));
     }
 
     /**

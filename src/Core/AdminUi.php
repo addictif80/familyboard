@@ -40,7 +40,7 @@ class AdminUi
 
     private const ERRORS = [
         'highlight_invalid', 'link_invalid', 'link_unreachable', 'delete_failed', 'delete_admin_blocked',
-        'report_resend_failed', 'nameday_invalid', 'roadmap_invalid', 'plan_saved_stripe_error', 'storage_product_saved_stripe_error', 'urssaf_send_failed',
+        'report_resend_failed', 'nameday_invalid', 'roadmap_invalid', 'plan_saved_stripe_error', 'storage_product_saved_stripe_error', 'pack_saved_stripe_error', 'urssaf_send_failed',
         'urssaf_no_admin_email', 'urssaf_stripe_not_configured', 'announcement_invalid', 'modal_invalid',
         'newsletter_invalid', 'testimonial_invalid', 'blocked_user', 'not_found', 'wrong_password',
         'password_mismatch', 'password_short', 'invalid_email', 'invalid_code', 'username_taken', 'invalid_username', 'password_weak',
@@ -115,6 +115,9 @@ class AdminUi
         'trial_restarted' => "Période d'essai relancée.",
         'storage_settings_saved' => 'Réglages du stockage enregistrés.',
         'storage_infra_saved' => 'Connexions LDAP / Synology / Nextcloud enregistrées.',
+        'pack_saved' => 'Pack enregistré.',
+        'pack_saved_stripe_error' => 'Pack enregistré, mais la synchronisation Stripe a échoué (vérifiez Intégrations › Stripe).',
+        'pack_deactivated' => 'Pack désactivé : il n\'est plus proposé. Les familles qui l\'ont déjà le gardent jusqu\'à résiliation.',
         'storage_product_saved' => 'Palier de stockage enregistré.',
         'storage_product_saved_stripe_error' => 'Palier de stockage enregistré, mais la synchronisation Stripe a échoué (vérifiez Intégrations › Stripe).',
         'storage_product_deactivated' => 'Palier de stockage désactivé.',

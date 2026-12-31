@@ -127,6 +127,10 @@ class SettingsPageData
             'subHasUsedTrial'     => \App\Models\FamilySubscription::hasUsedTrial($fid),
             'subStripeConfigured' => StripeGateway::isConfigured(),
             'subMemberCount'      => count($members),
+            // Packs thématiques : proposés seulement si la facturation est active, la famille n'est pas Premium (déjà tout inclus) et le pack est vendable.
+            'packsOffer' => (\App\Models\FamilySubscription::billingEnabled() && StripeGateway::isConfigured() && !\App\Models\FamilySubscription::isPremium($fid))
+                ? array_values(array_filter(\App\Models\Pack::getAll(true), fn($p) => \App\Models\Pack::isSellable($p))) : [],
+            'packsOwned' => array_values(array_filter(\App\Models\FamilyPack::getForFamily($fid), fn($r) => $r['status'] !== 'canceled')),
             // Usage du plan : membres et stockage utilisés face aux plafonds, pour que l'admin sache où il en est.
             'subUsage' => [
                 'members'      => count($members),

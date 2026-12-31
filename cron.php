@@ -1148,7 +1148,7 @@ function processSubscriptionLapses(string $appUrl): void
         // 4) Délai de rétention dépassé : suppression définitive, avec instantané préalable.
         if ($now >= $graceEnd) {
             try {
-                $modules = PremiumDataPurge::premiumModulesWithData();
+                $modules = PremiumDataPurge::premiumModulesWithData($familyId);
                 $exportHtml = $modules ? PremiumDataPurge::exportHtml($familyId, $modules, $familyName) : null;
                 $purgedModules = PremiumDataPurge::purge($familyId);
                 Database::execute(

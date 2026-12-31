@@ -113,9 +113,11 @@ class PremiumDataPurge
 
     /** Modules actuellement "premium" (hors socle gratuit configuré) parmi ceux qui ont
      *  effectivement des données propres à purger. */
-    public static function premiumModulesWithData(): array
+    public static function premiumModulesWithData(?int $familyId = null): array
     {
         $free = FamilySubscription::freeModules();
+        // Modules couverts par un pack encore actif de cette famille : jamais purgés (ses données restent, le pack est payé).
+        if ($familyId !== null) $free = array_merge($free, \App\Models\FamilyPack::coveredModules($familyId));
         return array_values(array_diff(array_keys(self::MODULE_ROOT_TABLES), $free));
     }
 
@@ -139,7 +141,7 @@ class PremiumDataPurge
      *  family_id=? sur une table déjà vidée ne fait simplement rien). */
     public static function purge(int $familyId): array
     {
-        $modules = self::premiumModulesWithData();
+        $modules = self::premiumModulesWithData($familyId);
         if (!$modules) return [];
 
         $fileQueries = self::filePathQueries();

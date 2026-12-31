@@ -90,6 +90,7 @@ final class ModuleRoutes
         'LegalController' => 'pages légales',
         'MailScanController' => 'ingestion signée par abmailserver (pas d\'utilisateur connecté)',
         'MemberStorageController' => 'stockage payant : facturation',
+        'PackController' => 'achat de packs : facturation (réservé à l\'administrateur de la famille)',
         'MembersController' => 'gestion des membres (administrateur)',
         'MigrationController' => 'import de données',
         'NavController' => 'navigation et favoris',

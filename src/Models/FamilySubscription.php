@@ -298,7 +298,9 @@ class FamilySubscription
     {
         if (!self::billingEnabled()) return true;
         if (in_array($moduleSlug, self::freeModulesForFamily($familyId), true)) return true;
-        return self::isPremium($familyId);
+        if (self::isPremium($familyId)) return true;
+        // Packs thématiques : ne débloquent que leurs modules, jamais le reste de Premium (isPremium() reste faux : stockage, webhooks…).
+        return in_array($moduleSlug, \App\Models\FamilyPack::coveredModules($familyId), true);
     }
 
     /** Modules premium non inclus dans l'offre de cette famille (voir isEntitled()) — sert à
@@ -308,7 +310,7 @@ class FamilySubscription
     public static function lockedModulesForFamily(int $familyId): array
     {
         if (!self::billingEnabled() || self::isPremium($familyId)) return [];
-        $free = self::freeModulesForFamily($familyId);
+        $free = array_merge(self::freeModulesForFamily($familyId), \App\Models\FamilyPack::coveredModules($familyId));
         $allModules = array_values(array_unique(array_filter(array_column(\App\Core\ModuleRegistry::ITEMS, 'module'))));
         return array_values(array_diff($allModules, $free));
     }

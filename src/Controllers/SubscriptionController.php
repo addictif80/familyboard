@@ -265,6 +265,7 @@ class SubscriptionController extends BaseController
         match ($kind) {
             'storage_member' => $this->syncMemberStorageSubscriptionObject($stripeSub),
             'storage_family' => $this->syncFamilyStorageSubscriptionObject($stripeSub),
+            'pack' => $this->syncPackSubscriptionObject($stripeSub),
             default => $this->syncSubscriptionObject($stripeSub),
         };
     }
@@ -326,6 +327,32 @@ class SubscriptionController extends BaseController
         } elseif ($status !== 'canceled') {
             $id = \App\Models\FamilyStorageSubscription::create($familyId, (int)$payer['id'], $productId, $stripeSub->id);
             if ($status !== 'active') \App\Models\FamilyStorageSubscription::updateStatus($id, $status);
+        }
+    }
+
+    /** Pack thématique (metadata.kind = 'pack', family_id, pack_id) : donne accès aux modules du pack, jamais au reste de Premium.
+     *  Le payeur doit être un membre de la famille indiquée dans les métadonnées (défense en profondeur : les métadonnées sont posées par notre propre Checkout). */
+    private function syncPackSubscriptionObject($stripeSub): void
+    {
+        $meta = $stripeSub->metadata;
+        $familyId = (int)($meta->family_id ?? 0);
+        $packId = (int)($meta->pack_id ?? 0);
+        $status = self::STORAGE_STATUS_MAP[$stripeSub->status] ?? null;
+        if (!$familyId || !$packId || !$status) return;
+        if ($status === 'grace') $status = 'past_due';
+
+        $payer = \App\Models\User::findByStripeCustomerId($stripeSub->customer);
+        if (!$payer || (int)$payer['family_id'] !== $familyId || !\App\Models\Pack::findById($packId)) {
+            error_log('Stripe pack webhook ignoré : payeur, famille ou pack incohérent (subscription ' . $stripeSub->id . ')');
+            return;
+        }
+
+        $existing = \App\Models\FamilyPack::findByStripeSubscriptionId($stripeSub->id);
+        if ($existing) {
+            $status === 'canceled' ? \App\Models\FamilyPack::cancel((int)$existing['id']) : \App\Models\FamilyPack::updateStatus((int)$existing['id'], $status);
+        } elseif ($status !== 'canceled') {
+            $id = \App\Models\FamilyPack::create($familyId, (int)$payer['id'], $packId, $stripeSub->id);
+            if ($status !== 'active') \App\Models\FamilyPack::updateStatus($id, $status);
         }
     }
 

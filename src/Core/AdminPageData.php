@@ -582,6 +582,17 @@ class AdminPageData
         ];
     }
 
+    private function packsAdmin(): array
+    {
+        $packs = \App\Models\Pack::getAll();
+        foreach ($packs as &$p) {
+            $p['module_list'] = \App\Models\Pack::modulesOf($p);
+            $p['subscribers'] = (int)(\App\Core\Database::fetch("SELECT COUNT(*) c FROM family_packs WHERE pack_id = ? AND status IN ('active','past_due')", [$p['id']])['c'] ?? 0);
+        }
+        unset($p);
+        return ['packsList' => $packs, 'packModules' => \App\Models\Family::MODULES];
+    }
+
     private function storageProducts(): array
     {
         return ['storageProducts' => \App\Models\StorageProduct::getAll()];

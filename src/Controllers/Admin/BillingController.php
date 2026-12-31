@@ -302,4 +302,45 @@ class BillingController extends AdminBaseController
         }
         $this->redirect('/admin/facturation/paliers-stockage?msg=storage_product_deactivated');
     }
+
+    // ── Packs thématiques ────────────────────────────────────────
+
+    public function savePack(array $params): void
+    {
+        $this->requireSuperAdmin();
+        $id = (int)($_POST['id'] ?? 0);
+        $existing = $id ? \App\Models\Pack::findById($id) : null;
+        $name = trim($_POST['name'] ?? '') ?: 'Pack';
+        $d = [
+            'id' => $id ?: null,
+            'code' => $existing['code'] ?? (preg_replace('/[^a-z0-9_]/', '', strtolower(trim($_POST['code'] ?? ''))) ?: ('pack_' . time())),
+            'name' => mb_substr($name, 0, 100),
+            'description' => mb_substr(trim($_POST['description'] ?? ''), 0, 255) ?: null,
+            'modules' => \App\Models\Pack::sanitizeModules((array)($_POST['modules'] ?? [])),
+            'price_monthly_cents' => max(0, (int)round(((float)str_replace(',', '.', $_POST['price_monthly'] ?? '0')) * 100)),
+            'sort_order' => (int)($_POST['sort_order'] ?? 0),
+            'active' => !empty($_POST['active']),
+        ];
+        // Un pack vide ou gratuit ne se vend pas : il reste inactif (aucun message d'erreur à l'utilisateur final, l'admin le voit ici).
+        if ($d['modules'] === '' || $d['price_monthly_cents'] <= 0) $d['active'] = false;
+        $id = \App\Models\Pack::save($d);
+
+        $msg = 'pack_saved';
+        if ($d['price_monthly_cents'] > 0 && StripeGateway::isConfigured()) {
+            try {
+                $stripe = StripeGateway::syncSingleProduct($d['name'], $d['price_monthly_cents'], $existing['stripe_product_id'] ?? null, $existing['stripe_price_id_monthly'] ?? null, $existing['price_monthly_cents'] ?? null);
+                \App\Models\Pack::setStripeIds($id, $stripe['stripe_product_id'], $stripe['stripe_price_id_monthly']);
+            } catch (\RuntimeException $e) {
+                $msg = 'pack_saved_stripe_error';
+            }
+        }
+        $this->redirect('/admin/facturation/packs?msg=' . $msg);
+    }
+
+    public function deactivatePack(array $params): void
+    {
+        $this->requireSuperAdmin();
+        if (\App\Models\Pack::findById((int)$params['id'])) \App\Models\Pack::deactivate((int)$params['id']);
+        $this->redirect('/admin/facturation/packs?msg=pack_deactivated');
+    }
 }

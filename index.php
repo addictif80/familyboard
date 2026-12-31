@@ -343,6 +343,8 @@ $router->get('/api/mail/unread', [MailController::class, 'unread']);
 $router->get('/api/mail/recent', [MailController::class, 'recent']);
 $router->post('/api/mail/scan/:id/adopt', [MailController::class, 'adopt']);
 $router->post('/api/mail/scan/:id/dismiss', [MailController::class, 'dismiss']);
+$router->post('/api/packs/:id/checkout', [\App\Controllers\PackController::class, 'checkout']);
+$router->post('/api/packs/portal', [\App\Controllers\PackController::class, 'portal']);
 $router->post('/api/storage/checkout', [MemberStorageController::class, 'checkout']);
 $router->post('/api/storage/request', [MemberStorageController::class, 'requestStorage']);
 $router->post('/api/storage/requests/:id/approve', [MemberStorageController::class, 'approveAndPay']);
@@ -768,6 +770,8 @@ $router->get('/admin/families/:id/charges', [\App\Controllers\Admin\BillingContr
 $router->post('/admin/families/:id/refund', [\App\Controllers\Admin\BillingController::class, 'refundCharge']);
 $router->post('/admin/storage/settings', [\App\Controllers\Admin\PlatformController::class, 'updateStorageSettings']);
 $router->post('/admin/storage/infra', [\App\Controllers\Admin\IntegrationsController::class, 'updateStorageInfraSettings']);
+$router->post('/admin/packs', [\App\Controllers\Admin\BillingController::class, 'savePack']);
+$router->post('/admin/packs/:id/deactivate', [\App\Controllers\Admin\BillingController::class, 'deactivatePack']);
 $router->post('/admin/storage/products', [\App\Controllers\Admin\BillingController::class, 'saveStorageProduct']);
 $router->post('/admin/storage/products/:id/deactivate', [\App\Controllers\Admin\BillingController::class, 'deactivateStorageProduct']);
 $router->post('/admin/storage/backfill', [\App\Controllers\Admin\PlatformController::class, 'runStorageBackfill']);

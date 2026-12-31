@@ -50,6 +50,7 @@ class AdminPages
                 'abonnements'     => ['title' => 'Abonnements', 'desc' => 'Abonnements des familles (Stripe et manuels)', 'template' => 'subscriptions-families', 'data' => ['billingLists']],
                 'plans'           => ['title' => 'Plans et paliers', 'desc' => 'Offres payantes proposées aux familles', 'template' => 'subscriptions-plans', 'data' => ['billingLists', 'billingSettings', 'stripePublic']],
                 'paliers-stockage'=> ['title' => 'Paliers de stockage', 'desc' => "Add-ons de stockage achetables par membre ou par famille", 'template' => 'storage-products', 'data' => ['storageProducts', 'stripePublic']],
+                'packs'           => ['title' => 'Packs thématiques', 'desc' => 'Modules vendus à l\'unité (Garde, Maison, Papiers) en plus de Premium', 'template' => 'packs', 'data' => ['packsAdmin', 'stripePublic']],
                 'litiges'         => ['title' => 'Litiges commerciaux', 'desc' => 'Contestations de paiement à traiter', 'template' => 'disputes', 'data' => ['disputes']],
                 'rapport-urssaf'  => ['title' => 'Rapport URSSAF', 'desc' => "Rapport mensuel de chiffre d'affaires", 'template' => 'subscriptions-urssaf', 'data' => ['urssaf', 'stripePublic']],
                 'reglages'        => ['title' => 'Réglages de facturation', 'desc' => 'Essai, délais de grâce, remise annuelle et modules gratuits', 'template' => 'subscriptions-settings', 'data' => ['billingSettings']],
