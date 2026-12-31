@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Core\Session;
+use App\Core\StripeEventLog;
 use App\Core\StripeGateway;
 use App\Models\AppSetting;
 use App\Models\Family;
@@ -192,9 +193,23 @@ class SubscriptionController extends BaseController
             exit;
         }
 
+        $obj = $event->data->object;
+        $type = (string)$event->type;
+        $eventId = (string)($event->id ?? '');
+        $log = $eventId !== '' ? StripeEventLog::claim($eventId, $type, StripeEventLog::objectId($type, $obj), (int)($event->created ?? 0)) : StripeEventLog::CLAIMED;
+        if ($log === StripeEventLog::BUSY) {
+            http_response_code(409);          // traité en ce moment par une autre requête : Stripe relivrera
+            echo 'busy';
+            return;
+        }
+        if ($log === StripeEventLog::DUPLICATE || $log === StripeEventLog::STALE) {
+            http_response_code(200);          // déjà traité, ou périmé : rien à faire, et surtout ne pas relivrer
+            echo $log;
+            return;
+        }
+
         try {
-            $obj = $event->data->object;
-            switch ($event->type) {
+            switch ($type) {
                 case 'checkout.session.completed':
                     if (!empty($obj->subscription)) {
                         $stripe = StripeGateway::client();
@@ -215,8 +230,15 @@ class SubscriptionController extends BaseController
                     break;
             }
         } catch (\Throwable $e) {
-            error_log('Stripe webhook handling error: ' . $e->getMessage());
+            // Avant : l'erreur était avalée et la réponse restait 200, donc Stripe ne relivrait jamais l'événement et l'abonnement
+            // restait faux. Maintenant : événement marqué en échec et réponse 500, Stripe relivre (avec délais croissants, jusqu'à 3 jours).
+            error_log('Stripe webhook handling error (' . $type . ' ' . $eventId . ') : ' . $e->getMessage());
+            if ($eventId !== '') StripeEventLog::failed($eventId, $e->getMessage());
+            http_response_code(500);
+            echo 'error';
+            return;
         }
+        if ($eventId !== '') StripeEventLog::done($eventId);
 
         http_response_code(200);
         echo 'ok';

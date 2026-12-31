@@ -45,6 +45,11 @@ class AdminAlerts
             $add(self::CRITICAL, 'Le cron ne tourne plus', "Aucun passage depuis $since — rappels, synchronisations et tâches planifiées sont à l'arrêt.", 'plateforme/sante');
         }
 
+        $stripeFailed = StripeEventLog::failedSummary();
+        if ($stripeFailed['count'] > 0) {
+            $add(self::CRITICAL, $stripeFailed['count'] . ' événement(s) Stripe non traité(s) sur 7 jours', 'Le plus ancien reçu le ' . $stripeFailed['oldest'] . ' (UTC). Stripe les relivre ; si cela dure, un abonnement peut être faux : voir le journal d\'erreurs (« Stripe webhook handling error »).', 'plateforme/sante');
+        }
+
         $migrations = PlatformHealth::migrationStatus();
         if (!empty($migrations['pending'])) {
             $detail = [];
