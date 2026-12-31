@@ -285,6 +285,7 @@ class CalendarController extends BaseController
             if (!$data['employment_profile_id']) $data['employment_leave_type'] = null;
             $id = Event::create($data);
             $event = Event::getById($id);
+            \App\Core\Webhooks::emitCalendarEvent('event.created', $event);
             foreach ($data['custody_schedule_ids'] as $scheduleId) {
                 CustodyActivityLog::record($scheduleId, $user['id'], 'event_created', $data['title'] ?? null);
             }
@@ -331,6 +332,7 @@ class CalendarController extends BaseController
             $data['employment_profile_id'] = $this->validateFamilyEmploymentProfileId($data['employment_profile_id'] ?? null, (int)$user['family_id']);
             if (!$data['employment_profile_id']) $data['employment_leave_type'] = null;
             Event::update($id, $data);
+            \App\Core\Webhooks::emitCalendarEvent('event.updated', Event::getById($id));
             foreach ($data['custody_schedule_ids'] as $scheduleId) {
                 CustodyActivityLog::record($scheduleId, $user['id'], 'event_updated', $data['title'] ?? $event['title']);
             }
@@ -370,6 +372,7 @@ class CalendarController extends BaseController
                 error_log('EventShare propagateDelete error: ' . $e->getMessage());
             }
             Event::delete($id);
+            \App\Core\Webhooks::emitCalendarEvent('event.deleted', $event);
             Notification::notifyFamily($user['family_id'], $user['id'], 'calendar', 'Événement supprimé',
                 $user['name'] . ' a supprimé : ' . $event['title'] . ' — ' . $this->eventDateLabel($event), BASE_URL . '/calendar');
             // Pas d'entity_type/entity_id ici : l'événement vient d'être supprimé, un clic sur

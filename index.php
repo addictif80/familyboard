@@ -921,6 +921,11 @@ $router->get('/api/vaultwarden/sync', [VaultwardenProxyController::class, 'sync'
 $router->post('/api/vaultwarden/ciphers', [VaultwardenProxyController::class, 'createCipher']);
 $router->post('/api/vaultwarden/ciphers/:id/update', [VaultwardenProxyController::class, 'updateCipher']);
 $router->post('/api/vaultwarden/ciphers/:id/delete', [VaultwardenProxyController::class, 'deleteCipher']);
+$router->post('/settings/webhooks', [\App\Controllers\Settings\WebhooksController::class, 'create']);
+$router->post('/settings/webhooks/:id/toggle', [\App\Controllers\Settings\WebhooksController::class, 'toggle']);
+$router->post('/settings/webhooks/:id/secret', [\App\Controllers\Settings\WebhooksController::class, 'regenerate']);
+$router->post('/settings/webhooks/:id/test', [\App\Controllers\Settings\WebhooksController::class, 'test']);
+$router->post('/settings/webhooks/:id/delete', [\App\Controllers\Settings\WebhooksController::class, 'delete']);
 $router->post('/settings/timers', [\App\Controllers\Settings\SharingController::class, 'createTimer']);
 $router->post('/settings/timers/:id/delete', [\App\Controllers\Settings\SharingController::class, 'deleteTimer']);
 $router->post('/settings/home-location', [\App\Controllers\Settings\FamilyController::class, 'updateHomeLocation']);

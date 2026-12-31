@@ -261,6 +261,13 @@ CronJobs::run('nextcloud_inbox', function () {
 // l'intégration abmailserver n'est pas activée.
 CronJobs::run('mail_notify', fn() => \App\Core\MailNotifier::run());
 
+// Webhooks sortants : envoi des livraisons en file (signées), nouvelles tentatives espacées, purge du journal.
+CronJobs::run('webhooks', function () {
+    $sent = \App\Core\Webhooks::processDue();
+    $purged = (int)date('i') === 7 ? \App\Core\Webhooks::purgeOld() : 0;   // purge une fois par heure
+    return $sent . ' livraison(s) traitée(s)' . ($purged ? ', ' . $purged . ' ancienne(s) purgée(s)' : '');
+});
+
 echo '[' . date('Y-m-d H:i:s') . '] Cron complete.' . PHP_EOL;
 
 // ──────────────────────────────────────────────────────────────────────────

@@ -114,6 +114,7 @@ class TaskController extends BaseController
                 unset($data['assigned_to']);
             }
             $taskId = TaskList::createTask($listId, $user['id'], $data);
+            \App\Core\Webhooks::emitTask('task.created', TaskList::getTask($taskId) ?? ['id' => $taskId, 'title' => (string)($data['title'] ?? '')], $list);
             if (!empty($data['assigned_to']) && (int)$data['assigned_to'] !== $user['id']) {
                 $dueLabel = !empty($data['due_date']) ? ' — échéance ' . \App\Core\DateHelper::format($data['due_date'], 'j F Y') : '';
                 Notification::create((int)$data['assigned_to'], 'task', 'Tâche assignée',
@@ -155,6 +156,7 @@ class TaskController extends BaseController
             $list = TaskList::getById($task['list_id']);
             if (!$list || $list['family_id'] !== $user['family_id']) return ['success' => false];
             $completed = TaskList::toggleTask($taskId);
+            if ($completed) \App\Core\Webhooks::emitTask('task.completed', $task, $list);
             return ['success' => true, 'completed' => $completed];
         });
     }

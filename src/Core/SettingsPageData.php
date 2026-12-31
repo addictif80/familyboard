@@ -42,6 +42,21 @@ class SettingsPageData
         return ($this->user['role'] ?? '') === 'admin';
     }
 
+    private function webhooks(): array
+    {
+        $endpoints = Webhooks::listForFamily($this->fid());
+        foreach ($endpoints as &$e) {
+            $e['deliveries'] = Webhooks::recentDeliveries((int)$e['id'], 8);
+            $e['event_keys'] = Webhooks::splitEvents((string)$e['events']);
+        }
+        unset($e);
+        // Le secret n'est montré qu'une fois, juste après sa création ou sa régénération (flash).
+        $once = Session::getFlash('webhook_secret');
+        $secretOnce = null;
+        if ($once !== null && str_contains($once, ':')) { [$sid, $sec] = explode(':', $once, 2); $secretOnce = ['id' => (int)$sid, 'secret' => $sec]; }
+        return ['webhookEndpoints' => $endpoints, 'webhookSecretOnce' => $secretOnce, 'webhookPremium' => \App\Models\FamilySubscription::isPremium($this->fid())];
+    }
+
     private function family(): array
     {
         return ['family' => Family::findById($this->fid())];

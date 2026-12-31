@@ -84,6 +84,7 @@ TXT;
             }
             $data['custody_schedule_ids'] = $this->validateFamilyScheduleIds((array)($data['custody_schedule_ids'] ?? []), $user['family_id']);
             $id     = Document::create($user['family_id'], $userId, $data, $file);
+            \App\Core\Webhooks::emitDocument((int)$user['family_id'], $id, (string)($data['title'] ?? ''), $data['custody_schedule_ids']);
             foreach ($data['custody_schedule_ids'] as $scheduleId) {
                 CustodyActivityLog::record($scheduleId, $user['id'], 'document_uploaded', $data['title'] ?? null);
             }

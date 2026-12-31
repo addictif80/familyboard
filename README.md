@@ -69,6 +69,7 @@ Au premier lancement, connectez-vous à `/admin` avec `ADMIN_USER` / `ADMIN_PASS
 | Sauvegarde et restauration (base, fichiers, clé) | [docs/SAUVEGARDE.md](docs/SAUVEGARDE.md) |
 | Migrations de base de données | [docs/MIGRATIONS.md](docs/MIGRATIONS.md) |
 | Monétisation : modèle de coûts, essai sans carte | [docs/MONETISATION.md](docs/MONETISATION.md) |
+| Webhooks sortants signés (n8n, Home Assistant…) | [docs/WEBHOOKS.md](docs/WEBHOOKS.md) |
 | Intégrations (ICS, CalDAV, Nextcloud, webhooks) : état et faisabilité | [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) |
 | Journal parental : chaîne d'empreintes et ses limites | [docs/JOURNAL_INTEGRITE.md](docs/JOURNAL_INTEGRITE.md) |
 | RGPD : registre des traitements et AIPD (base technique) | [docs/RGPD.md](docs/RGPD.md) |

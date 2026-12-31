@@ -17,7 +17,7 @@ code**, **ce que j'ai effectivement testé** (instance d'essai avec Nextcloud 35
 | **Stripe** | oui — checkout, portail, webhook | | essais locaux signés (lot 4) ; Stripe réel non joignable | voir `docs/STRIPE_WEBHOOK.md` |
 | **OCR** | oui — `OcrHelper` (binaires locaux) | | non repassé | traitement local, pas de service externe |
 | **Notifications** | Web Push (aes128gcm), e-mail | | push réel non testé | pas de ntfy / Gotify / Telegram |
-| **Webhooks sortants** | **non** | — | — | voir § 4 |
+| **Webhooks sortants** | oui, signés (Premium) | | testé avec serveur local ; pas encore avec n8n / Home Assistant réels | [WEBHOOKS.md](WEBHOOKS.md) |
 | **API publique / jetons d'API** | **non** | — | — | seule l'API interne liée à la session existe |
 | **Écriture depuis un agenda (CalDAV serveur)** | **non** | agenda → FamilyBoard | — | voir § 3 |
 
@@ -49,7 +49,7 @@ tous les événements à chaque passage. `tests/CalendarFeedTest.php` (12 vérif
 
 ## 4. Webhooks sortants et automatisation (n8n, Home Assistant, Zapier…)
 
-Absents. Conception recommandée, à faible risque :
+**Livrés** (voir [WEBHOOKS.md](WEBHOOKS.md) pour le fonctionnement réel). Conception d'origine :
 
 - Table `webhook_endpoints` (famille, URL https, secret, événements choisis, actif) et `webhook_deliveries` (statut, code, date, tentatives).
 - Événements de départ, stables et documentés : `event.created|updated|deleted`, `task.created|completed`, `shopping.item_added`, `document.added`,
@@ -78,7 +78,7 @@ simple sur la même file d'envoi (un POST par notification) : effort 1 jour, uti
 ## 7. Ordre recommandé
 
 1. ✅ Flux ICS conforme (fait ici).
-2. Webhooks sortants signés (3–4 j).
+2. ✅ Webhooks sortants signés ([WEBHOOKS.md](WEBHOOKS.md)).
 3. ntfy / Gotify (1 j).
 4. Vérifier sur appareils réels : abonnement Apple et Google, rafraîchissement, caractères accentués et émojis dans les titres (à faire par vous ou avec un appareil).
 5. Ne pas lancer de serveur CalDAV natif avant une demande réelle.
