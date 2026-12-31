@@ -1,144 +1,98 @@
-> **FamilyBoard est une application web** (site responsive et PWA installable sur Android et iOS), pas une application
-> Android native. L'ancien client Kotlin est archivé dans [`archive/android/`](archive/android/README.md) et n'est plus
-> maintenu ; le reste de ce document est en cours de réécriture et décrit encore l'ancien client.
+# FamilyBoard
 
-# FamilyBoard - Application Familiale Android
+Espace numérique familial **web** : agenda partagé, tâches et courses, documents, budget, garde alternée et coparentalité, santé,
+maison… dans un seul outil, hébergeable chez soi.
 
-Application Android native (Kotlin + Jetpack Compose) pour la gestion familiale :
-- 📅 Rendez-vous partagés
-- 📄 Documents familiaux
-- 💰 Budget commun
-- 📍 Géolocalisation temps réel
-- 🔔 Notifications natives
-- ⚡ Mise à jour automatique via GitHub Releases
+FamilyBoard est un **site responsive et une PWA** (installable sur Android et iOS depuis le navigateur). Il n'existe plus
+d'application Android native : l'ancien client Kotlin est archivé dans [`archive/android/`](archive/android/README.md) et n'est plus
+maintenu. Une seule application à faire évoluer, utilisable sur ordinateur, tablette et smartphone.
 
-## Fonctionnalités
+## Ce que fait FamilyBoard
 
-### 🔄 Mise à jour automatique
-- Vérification au démarrage et toutes les 4h
-- Téléchargement depuis GitHub Releases
-- Installation silencieuse (si permission) ou guidée
-- Support des mises à jour forcées
+Une quarantaine de modules, que chaque famille active ou non (Réglages > Modules, ou le choix guidé à l'inscription) :
 
-### 🔔 Notifications natives
-- Nouveaux rendez-vous
-- Nouveaux documents
-- Éléments de budget
-- Mises à jour disponibles
-- Canal de notification dédié par type
+| Au quotidien | Échanges | Souvenirs et projets | Argent et papiers |
+|---|---|---|---|
+| Calendrier, tâches et courses, repas, stock frigo, notes | Mur familial, chat, messages privés, messagerie e-mail, répertoire | Albums, listes de cadeaux, sondages, voyages, projets | Budget, documents, garanties, coffre-fort, additions, cartes de fidélité |
 
-### 📱 Raccourcis d'application (Appui long sur l'icône)
-- **Ajouter RDV** → Ouvre formulaire rendez-vous
-- **Ajouter Document** → Ouvre sélecteur de fichiers
-- **Ajouter Budget** → Ouvre formulaire budget
-- **Voir Localisation** → Ouvre carte famille
+| Santé et sécurité | Maison et enfants | Garde partagée | Démarches |
+|---|---|---|---|
+| Santé, traitements, fiches d'urgence, position | Bébé, scolarité, nounou, véhicules, animaux, compteurs, congés | Garde alternée, accès restreint de l'autre parent, journal parental | Litiges, courriers, démarches administratives, suivi d'un salarié |
 
-### 📍 Géolocalisation temps réel
-- Service avant-plan (foreground service)
-- Mise à jour position toutes les 10s (configurable)
-- Partage position avec membres famille
-- Fonctionne en arrière-plan (permission requise)
-- Optimisation batterie
+S'y ajoutent un tableau de bord personnalisable, un écran mural et un mode kiosque, un accès baby-sitter limité, un assistant IA
+optionnel et une recherche globale.
 
-## Architecture
+**Axe différenciant : la coparentalité.** Chaque foyer ne voit que ses données ; l'autre parent reçoit un accès restreint, explicite et
+séparé. Le journal parental est un historique horodaté et un outil d'organisation : ce n'est pas une preuve juridique incontestable.
 
-```
-app/
-├── data/
-│   ├── database/          # Room Database
-│   │   ├── dao/           # Data Access Objects
-│   │   ├── converters/    # Type Converters
-│   │   └── FamilyBoardDatabase.kt
-│   ├── model/             # Entités & DTOs
-│   ├── network/           # Retrofit API
-│   └── repository/        # Repository Pattern
-├── di/                    # Hilt Modules
-├── location/              # Service géolocalisation
-├── notification/          # Gestion notifications
-├── update/                # Auto-update Worker
-├── ui/
-│   ├── main/              # MainActivity & ViewModel
-│   └── theme/             # Material3 Theme
-└── FamilyBoardApplication.kt
-```
+## Offres
 
-## Dépendances principales
+La facturation est optionnelle (réglages d'administration). Activée, l'offre gratuite se limite à la liste de modules définie par
+l'administrateur (`sub_free_modules`) ; Premium ouvre tout ; un essai est possible. Le paiement passe par Stripe. Désactivée, tous les
+modules sont ouverts. Voir [docs/STRIPE_WEBHOOK.md](docs/STRIPE_WEBHOOK.md).
 
-- **Kotlin 2.0** + **Jetpack Compose**
-- **Hilt** (Injection de dépendances)
-- **Room** (Base de données locale)
-- **Retrofit + OkHttp** (API REST)
-- **WorkManager** (Tâches planifiées)
-- **Google Play Services Location** (GPS)
-- **Material3** (UI)
+## Technologies
 
-## Configuration requise
+- **Serveur :** PHP 8.2+ sans framework (routeur maison `index.php`, `src/Core`, `src/Models`, `src/Controllers`), MariaDB/MySQL.
+- **Client :** HTML rendu côté serveur, JavaScript sans framework, CSS maison ; service worker (`sw.js`) et manifeste PWA.
+- **Dépendances Composer :** `minishlink/web-push`, `dompdf/dompdf`, `stripe/stripe-php`, `maxmind-db/reader`.
+- **Intégrations facultatives :** Nextcloud (fichiers), annuaire LDAP, Vaultwarden, ABMailServer (messagerie), Stripe, notifications Web Push,
+  Ollama (IA locale), géolocalisation d'IP hors ligne (GeoLite2). Aucune n'est requise pour démarrer.
 
-- Android 8.0+ (API 26)
-- Permissions : Internet, Localisation (avant/arrière-plan), Notifications
-- API REST personnalisée (voir `ApiService.kt`)
+## Installation
 
-## Build & Release
+Résumé ; la procédure complète est dans [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-### Build local
 ```bash
-./gradlew assembleRelease
+git clone https://github.com/addictif80/familyboard.git && cd familyboard
+composer install --no-dev
+cp config/config.local.php.example config/config.local.php   # base de données, APP_URL, clé de chiffrement
 ```
 
-### GitHub Actions (CI/CD)
-Le workflow `.github/workflows/release.yml` :
-1. Build à chaque push sur `main`
-2. Crée un Release GitHub avec l'APK
-3. Publie les notes de version
+Les migrations s'appliquent seules à la première requête (`php tools/migrate.php --status` pour les consulter). Servez le dossier avec
+Apache (`.htaccess` fourni) et programmez la tâche planifiée :
 
-### Configuration GitHub Releases
-L'application attend un endpoint `/version/latest` retournant :
-```json
-{
-  "success": true,
-  "data": {
-    "version_code": 2,
-    "version_name": "1.1.0",
-    "download_url": "https://github.com/user/repo/releases/download/v1.1.0/app-release.apk",
-    "release_notes": "Nouvelles fonctionnalités...",
-    "force_update": false,
-    "min_supported_version": 1
-  }
-}
+```
+* * * * * php /chemin/familyboard/cron.php >> /var/log/familyboard-cron.log 2>&1
 ```
 
-## Personnalisation
+Au premier lancement, connectez-vous à `/admin` avec `ADMIN_USER` / `ADMIN_PASS` (`admin` / `changeme` par défaut, changement imposé) :
+**définissez `ADMIN_PASS` avant toute mise en ligne.**
 
-### Changer l'URL de l'API
-Modifier `R.string.api_base_url` dans `strings.xml`
+## Exploitation
 
-### Icônes & Thème
-- `res/mipmap/` : Icônes application
-- `ui/theme/Theme.kt` : Couleurs Material3
-- `res/drawable/` : Icônes raccourcis
+| Sujet | Document |
+|---|---|
+| Installation et mise à jour | [docs/INSTALLATION.md](docs/INSTALLATION.md) |
+| Sauvegarde et restauration (base, fichiers, clé) | [docs/SAUVEGARDE.md](docs/SAUVEGARDE.md) |
+| Migrations de base de données | [docs/MIGRATIONS.md](docs/MIGRATIONS.md) |
+| Webhook Stripe | [docs/STRIPE_WEBHOOK.md](docs/STRIPE_WEBHOOK.md) |
+| Protection contre les requêtes inter-sites | [docs/CSRF.md](docs/CSRF.md) |
+| Tests (unitaires, isolation entre familles, navigateur) | [docs/TESTS.md](docs/TESTS.md) |
+| Contrat de réception des scans de courrier | [docs/abmailserver-scan-contract.md](docs/abmailserver-scan-contract.md) |
+| Feuille de route | [docs/ROADMAP.md](docs/ROADMAP.md) |
 
-### Fréquence mise à jour
-Modifier `UpdateCheckWorker.WORK_NAME` intervalle (défaut: 4h)
+## Sécurité et données personnelles
 
-## Permissions détaillées
+- Chaque requête est rattachée à la famille de la session ; un test automatique (`tests/IsolationTest.php`) vérifie qu'une famille ne lit
+  ni n'écrit les données d'une autre sur plusieurs centaines d'URL.
+- Mots de passe hachés, double authentification (TOTP), jetons CSRF sur les formulaires, garde anti-requêtes inter-sites sur toutes les
+  écritures, secrets de configuration chiffrés au repos (`APP_ENCRYPTION_KEY`), accès aux fichiers contrôlé par route.
+- Le service worker ne met jamais en cache de pages ni de données de l'espace connecté.
+- Les données sont hébergées chez vous. Les informations de santé et de garde sont sensibles : voir la section RGPD de la feuille de route
+  (analyse d'impact à mener avant une exploitation commerciale).
+- Signaler une faille : ouvrez une alerte de sécurité privée sur le dépôt GitHub plutôt qu'une issue publique.
 
-| Permission | Utilisation |
-|------------|-------------|
-| `INTERNET` | Appels API REST |
-| `ACCESS_FINE_LOCATION` | GPS précis |
-| `ACCESS_BACKGROUND_LOCATION` | Tracking continu |
-| `FOREGROUND_SERVICE_LOCATION` | Service localisation |
-| `POST_NOTIFICATIONS` | Notifications Android 13+ |
-| `RECEIVE_BOOT_COMPLETED` | Redémarrage services |
-| `REQUEST_INSTALL_PACKAGES` | Installation APK update |
+## Développement et tests
 
-## Sécurité
+```bash
+FB_TEST_DB_OK=1 DB_NAME=familyboard_test bash tools/run-tests.sh
+```
 
-- Communication HTTPS uniquement
-- Token d'authentification stocké sécurisé (SharedPreferences chiffré recommandé)
-- Pas de logs sensibles en release
-- ProGuard activé pour release
+La CI GitHub (`.github/workflows/ci.yml`) exécute la même commande sur MariaDB 10.11 et PHP 8.3. Détails dans
+[docs/TESTS.md](docs/TESTS.md). Les dossiers `design/` (notes de conception) et `archive/` (ancien client Android) sont conservés
+pour mémoire.
 
 ## Licence
 
-Projet privé - Familial
+Aucun fichier de licence n'est présent dans le dépôt : tous droits réservés tant qu'il n'en est pas ajouté un.
