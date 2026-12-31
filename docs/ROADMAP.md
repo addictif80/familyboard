@@ -8,10 +8,12 @@ Priorités issues de l'audit de décembre 2026. ✅ = livré, ⏳ = à faire.
 ✅ secrets chiffrés au repos · ✅ CSRF sur toutes les écritures, déconnexion en POST · ✅ intégration continue · ✅ Android archivé.
 
 ## P2 : expérience
-✅ Choix guidé des modules à l'inscription · ✅ README et documentation d'installation ·
-⏳ navigation par univers (Famille, Coparentalité, Maison, Enfants, Finances, Documents) · ⏳ premier écran après connexion plus léger ·
-⏳ en-tête de la page d'accueil mobile · ⏳ réponses 422 plutôt que 500 sur champs manquants · ⏳ migration des fichiers legacy de
-`public/uploads/` vers `/files/{id}` (`scripts/backfill_stored_files.php`).
+✅ Choix guidé des modules à l'inscription · ✅ README et documentation d'installation · ✅ navigation en 6 univers (Famille, Coparentalité,
+Maison, Enfants, Finances, Documents) · ✅ premier écran après connexion allégé · ✅ en-tête de la page d'accueil sur mobile ·
+✅ album public servi par jeton (les photos derrière `/files/{id}` ne s'affichaient pas sans session) · ✅ procédure de migration des
+fichiers legacy de `public/uploads/` vers `/files/{id}`, avec manifeste et retour arrière ([MIGRATION_UPLOADS.md](MIGRATION_UPLOADS.md)) ;
+⏳ à exécuter en production · ⏳ réponses 422 plutôt que 500 sur champs manquants · ⏳ catégories de la page d'accueil publique alignées
+sur les 6 univers.
 
 ## P3 : fonctions
 ⏳ Tableaux de bord financiers · ⏳ chaîne d'intégrité du journal parental (jamais présentée comme preuve juridique) ·
