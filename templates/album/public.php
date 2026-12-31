@@ -28,7 +28,7 @@ if (!$album) {
     <div class="album-photo-grid" id="ap-photo-grid">
         <?php foreach ($photos as $photo): ?>
             <div class="album-photo">
-                <img src="<?= BASE_URL . htmlspecialchars($photo['image_path']) ?>" alt="" loading="lazy" onclick="apViewPhoto(this.src)">
+                <img src="<?= BASE_URL ?>/album/<?= htmlspecialchars($publicToken) ?>/photo/<?= (int)$photo['id'] ?>" alt="" loading="lazy" onclick="apViewPhoto(this.src)">
                 <div class="album-photo-meta">● <?= htmlspecialchars($photo['user_name'] ?? $photo['uploader_name'] ?? 'Invité') ?></div>
             </div>
         <?php endforeach; ?>

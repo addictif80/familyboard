@@ -29,7 +29,7 @@ if (apInput) {
             const div = document.createElement('div');
             div.className = 'album-photo';
             div.innerHTML = `
-                <img src="${BASE_URL}${result.image_path}" alt="" loading="lazy" onclick="apViewPhoto(this.src)">
+                <img src="${result.public_url}" alt="" loading="lazy" onclick="apViewPhoto(this.src)">
                 <div class="album-photo-meta">● ${escapeHtml(result.uploader_name)}</div>
             `;
             grid.prepend(div);

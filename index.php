@@ -546,6 +546,7 @@ $router->post('/api/albums/:id/public-link', [AlbumController::class, 'publicLin
 $router->post('/api/albums/:id/public-link/update', [AlbumController::class, 'publicLinkUpdate']);
 $router->post('/api/albums/:id/public-link/revoke', [AlbumController::class, 'publicLinkRevoke']);
 $router->get('/album/:token', [AlbumController::class, 'publicView']);
+$router->get('/album/:token/photo/:photoId', [AlbumController::class, 'publicPhoto']);
 $router->post('/album/:token/photos', [AlbumController::class, 'publicUpload']);
 
 // Tasks
