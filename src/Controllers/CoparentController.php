@@ -490,6 +490,11 @@ class CoparentController extends BaseController
             $data['family_id'] = (int)$schedule['family_id'];
             $data['user_id'] = $user['id'];
             $data['custody_schedule_ids'] = [$scheduleId];
+            \App\Core\Validate::fields($data, [
+                'title' => ['Le titre', 'required'],
+                'start_datetime' => ['La date de début', 'required', 'datetime'],
+                'end_datetime' => ['La date de fin', 'required', 'datetime'],
+            ]);
             $id = Event::create($data);
             CustodyActivityLog::record($scheduleId, $user['id'], 'event_created', $data['title'] ?? null);
             return ['success' => true, 'id' => $id];

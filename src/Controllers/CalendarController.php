@@ -272,6 +272,11 @@ class CalendarController extends BaseController
         $this->json(function () {
             $user = Session::user();
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'title' => ['Le titre', 'required'],
+                'start_datetime' => ['La date de début', 'required', 'datetime'],
+                'end_datetime' => ['La date de fin', 'required', 'datetime'],
+            ]);
             $data['family_id'] = $user['family_id'];
             $data['user_id'] = $user['id'];
             $data['color'] = $this->safeColor($data['color'] ?? null);
@@ -316,6 +321,11 @@ class CalendarController extends BaseController
                 return ['success' => false, 'error' => 'Non autorisé'];
             }
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'title' => ['Le titre', 'required'],
+                'start_datetime' => ['La date de début', 'required', 'datetime'],
+                'end_datetime' => ['La date de fin', 'required', 'datetime'],
+            ]);
             $data['color'] = $this->safeColor($data['color'] ?? null);
             $data['custody_schedule_ids'] = $this->validateFamilyScheduleIds($data['custody_schedule_ids'] ?? [], $user['family_id']);
             $data['employment_profile_id'] = $this->validateFamilyEmploymentProfileId($data['employment_profile_id'] ?? null, (int)$user['family_id']);
@@ -438,6 +448,10 @@ class CalendarController extends BaseController
         $this->json(function () {
             $user = Session::user();
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'name' => ['Le nom', 'required'],
+                'url' => ['L\'adresse du calendrier', 'required', 'url:http,https,webcal,webcals'],
+            ]);
             $id = CalDAVSource::create($user['family_id'], $user['id'], $data);
             // Initial sync
             $source = CalDAVSource::getById($id);

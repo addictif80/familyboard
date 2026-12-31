@@ -171,6 +171,10 @@ class BaseController
             $result = $fn();
             ob_end_clean(); // discard any spurious warnings/notices
             echo json_encode($result);
+        } catch (\App\Core\ValidationException $e) {
+            ob_end_clean();
+            http_response_code(422);
+            echo json_encode(['success' => false, 'error' => $e->getMessage(), 'fields' => $e->fields]);
         } catch (\Throwable $e) {
             ob_end_clean();
             http_response_code(500);

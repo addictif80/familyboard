@@ -83,6 +83,12 @@ class BudgetController extends BaseController
         $this->json(function () {
             $user = Session::user();
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'title' => ['Le libellé', 'required'],
+                'amount' => ['Le montant', 'required', 'number'],
+                'type' => ['Le type', 'required', 'in:income,expense'],
+                'date' => ['La date', 'required', 'date'],
+            ]);
             if (!empty($data['category_id']) && !Budget::categoryBelongsToFamily((int)$data['category_id'], $user['family_id'])) {
                 $data['category_id'] = null;
             }
@@ -103,6 +109,12 @@ class BudgetController extends BaseController
             $tx = Budget::getTransaction($id);
             if (!$tx || $tx['family_id'] !== $user['family_id']) return ['success' => false];
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'title' => ['Le libellé', 'required'],
+                'amount' => ['Le montant', 'required', 'number'],
+                'type' => ['Le type', 'required', 'in:income,expense'],
+                'date' => ['La date', 'required', 'date'],
+            ]);
             if (!empty($data['category_id']) && !Budget::categoryBelongsToFamily((int)$data['category_id'], $user['family_id'])) {
                 $data['category_id'] = null;
             }
@@ -133,6 +145,10 @@ class BudgetController extends BaseController
         $this->json(function () {
             $user = Session::user();
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'name' => ['Le nom de l\'objectif', 'required'],
+                'target_amount' => ['Le montant cible', 'required', 'number'],
+            ]);
             $id = Budget::createGoal($user['family_id'], $data);
             return ['success' => true, 'id' => $id];
         });
@@ -144,7 +160,12 @@ class BudgetController extends BaseController
         $this->json(function () use ($params) {
             $user = Session::user();
             $id = (int)$params['id'];
-            Budget::updateGoal($id, $user['family_id'], $this->jsonInput());
+            $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'name' => ['Le nom de l\'objectif', 'required'],
+                'target_amount' => ['Le montant cible', 'required', 'number'],
+            ]);
+            Budget::updateGoal($id, $user['family_id'], $data);
             return ['success' => true];
         });
     }
@@ -183,6 +204,11 @@ class BudgetController extends BaseController
         $this->json(function () {
             $user = Session::user();
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'title' => ['Le libellé', 'required'],
+                'amount' => ['Le montant', 'required', 'number'],
+                'type' => ['Le type', 'required', 'in:income,expense'],
+            ]);
             $userId = isset($data['user_id']) ? (int)$data['user_id'] : $user['id'];
             if (!User::belongsToFamily($userId, $user['family_id'])) $userId = $user['id'];
             if (!empty($data['category_id']) && !Budget::categoryBelongsToFamily((int)$data['category_id'], $user['family_id'])) {
@@ -205,6 +231,11 @@ class BudgetController extends BaseController
             $item = Budget::getRecurringItem($id);
             if (!$item || $item['family_id'] !== $user['family_id']) return ['success' => false];
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'title' => ['Le libellé', 'required'],
+                'amount' => ['Le montant', 'required', 'number'],
+                'type' => ['Le type', 'required', 'in:income,expense'],
+            ]);
             if (!isset($data['user_id']) || !User::belongsToFamily((int)$data['user_id'], $user['family_id'])) {
                 $data['user_id'] = $item['user_id'];
             }
