@@ -17,7 +17,7 @@ sur les 6 univers du menu.
 
 ## P3 : fonctions
 ⏳ Tableaux de bord financiers · ✅ chaîne d'empreintes du journal parental ([JOURNAL_INTEGRITE.md](JOURNAL_INTEGRITE.md) ; jamais présentée comme preuve juridique ; ancre quotidienne par e-mail à étudier) ·
-⏳ étude des intégrations CalDAV / ICS / webhooks · ✅ polices hébergées localement (plus aucun appel à Google Fonts) · ✅ AIPD et registre des traitements (base technique, [RGPD.md](RGPD.md) ; relecture juridique à faire).
+✅ étude des intégrations ([INTEGRATIONS.md](INTEGRATIONS.md) ; flux ICS rendu conforme) · ⏳ webhooks sortants signés · ⏳ ntfy / Gotify · ✅ polices hébergées localement (plus aucun appel à Google Fonts) · ✅ AIPD et registre des traitements (base technique, [RGPD.md](RGPD.md) ; relecture juridique à faire).
 
 ## P4 : offre
 ⏳ Analyse de coûts et de marge · ⏳ essai sans carte · ⏳ offres par packs.

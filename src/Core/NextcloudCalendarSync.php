@@ -90,7 +90,7 @@ class NextcloudCalendarSync
     private static function wrapVevent(string $vevent): string
     {
         return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FamilyBoard//Calendrier global//FR\r\n"
-            . $vevent . "\r\nEND:VCALENDAR\r\n";
+            . CalendarFeed::finalizeVevent($vevent) . "\r\nEND:VCALENDAR\r\n";
     }
 
     /** Synchronise tous les membres éligibles (compte LDAP provisionné) — utilisé par le cron
