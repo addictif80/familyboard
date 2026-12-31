@@ -1,0 +1,21 @@
+const { chromium } = require('playwright');
+const BASE = process.env.FB_URL || 'https://board.test';
+(async () => {
+  const b = await chromium.launch(); let ok = 0, ko = 0; const t = (l, c) => { if (c) ok++; else { ko++; console.log('ÉCHEC', l); } };
+  const ctx = await b.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage();
+  const ext = new Set(), fonts = []; p.on('request', r => { const u = new URL(r.url()); if (u.hostname !== new URL(BASE).hostname) ext.add(u.hostname); });
+  p.on('response', r => { if (/\.woff2/.test(r.url())) fonts.push([r.status(), r.headers()['content-type']]); });
+  const csp = []; p.on('console', m => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); });
+  await p.goto(BASE + '/'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
+  t('landing : aucun hôte externe ' + [...ext], ext.size === 0);
+  t('landing : Inter chargée', await p.evaluate(() => document.fonts.check("16px Inter")) && fonts.some(f => f[0] === 200));
+  t('landing : titre en Baloo 2', await p.evaluate(() => document.fonts.check("700 20px 'Baloo 2'")));
+  await p.goto(BASE + '/login'); await p.fill('input[name=email]', 'alice@famille-a.test'); await p.fill('input[name=password]', 'Test-Passw0rd!2026');
+  await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]); await p.waitForTimeout(1000); await p.evaluate(() => document.fonts.ready);
+  t('application : aucun hôte externe ' + [...ext], ext.size === 0);
+  const fam = await p.evaluate(() => getComputedStyle(document.body).fontFamily); t('application : police du corps ' + fam, /Inter/.test(fam));
+  t('polices servies en 200 woff2', fonts.length > 0 && fonts.every(f => f[0] === 304 || (f[0] === 200 && /woff2/.test(f[1] || ''))));
+  t('aucune violation CSP ' + csp.slice(0, 1), csp.length === 0);
+  const m = await ctx.request.get(BASE + '/public/fonts/inter-latin-var.woff2'); t('fichier de police direct 200', m.status() === 200);
+  await b.close(); console.log(ok, 'ok,', ko, 'échec(s)'); process.exit(ko ? 1 : 0);
+})();
