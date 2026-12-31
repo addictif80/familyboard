@@ -46,7 +46,7 @@ $statusLabel = ['pending' => 'En attente', 'sent' => 'Envoyé', 'failed' => 'Éc
         <p class="set-muted-sm" style="margin:.5rem 0">Événements :
             <?= htmlspecialchars(implode(' · ', array_map(fn($k) => Webhooks::EVENTS[$k], $ep['event_keys']))) ?></p>
         <?php if ($ep['deliveries']): ?>
-        <table class="admin-table">
+        <div class="table-scroll"><table class="admin-table">
             <thead><tr><th>Date (UTC)</th><th>Événement</th><th>État</th><th>Réponse</th></tr></thead>
             <tbody>
             <?php foreach ($ep['deliveries'] as $d): ?>
@@ -58,7 +58,7 @@ $statusLabel = ['pending' => 'En attente', 'sent' => 'Envoyé', 'failed' => 'Éc
                 </tr>
             <?php endforeach; ?>
             </tbody>
-        </table>
+        </table></div>
         <?php else: ?>
             <p class="set-muted-sm">Aucun envoi pour l'instant.</p>
         <?php endif; ?>

@@ -261,6 +261,13 @@ CronJobs::run('nextcloud_inbox', function () {
 // l'intégration abmailserver n'est pas activée.
 CronJobs::run('mail_notify', fn() => \App\Core\MailNotifier::run());
 
+// Notifications ntfy / Gotify : envoi des messages en file (3 tentatives), purge hebdomadaire du journal.
+CronJobs::run('push_channels', function () {
+    $sent = \App\Core\PushChannels::processDue();
+    $purged = (int)date('i') === 11 ? \App\Core\PushChannels::purgeOld() : 0;
+    return $sent . ' message(s) traité(s)' . ($purged ? ', ' . $purged . ' ancien(s) purgé(s)' : '');
+});
+
 // Webhooks sortants : envoi des livraisons en file (signées), nouvelles tentatives espacées, purge du journal.
 CronJobs::run('webhooks', function () {
     $sent = \App\Core\Webhooks::processDue();

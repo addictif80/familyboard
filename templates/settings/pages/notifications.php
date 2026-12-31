@@ -44,6 +44,47 @@
 </div>
 
     <!-- Push notifications -->
+    <!-- Canal ntfy / Gotify -->
+    <div class="card settings-section" id="push-channel-section">
+        <h3>📲 ntfy ou Gotify</h3>
+        <p class="set-muted">
+            Recevez aussi vos notifications dans l'application <strong>ntfy</strong> ou <strong>Gotify</strong> (serveur auto-hébergé ou ntfy.sh) : pratique sur iPhone sans
+            application installée, ou si vous préférez un outil à vous. Seuls l'agenda, les tâches, les documents, les garanties, le budget, les projets, les alertes
+            officielles et les minuteurs sont envoyés ; <strong>jamais</strong> les messages privés, le mur, le journal parental, la garde, la position ni les médicaments.
+            Vos réglages « Push » ci-dessus (types désactivés, heures calmes) s'appliquent. Le texte des notifications est envoyé tel quel au serveur choisi :
+            sur le service public ntfy.sh, un sujet est lisible par quiconque le connaît — utilisez un sujet long et imprévisible, ou un serveur à vous avec un jeton.
+        </p>
+        <?php if ($pushChannel): ?>
+            <p>
+                <span class="badge <?= (int)$pushChannel['is_active'] ? 'badge-ok' : 'badge-warn' ?>"><?= (int)$pushChannel['is_active'] ? 'Actif' : 'En pause' ?></span>
+                <strong><?= $pushChannel['kind'] === 'gotify' ? 'Gotify' : 'ntfy' ?></strong> — <span class="set-muted" style="word-break:break-all"><?= htmlspecialchars($pushChannel['server_url']) ?><?= $pushChannel['topic'] ? '/' . htmlspecialchars($pushChannel['topic']) : '' ?></span>
+                <?php if (!empty($pushChannel['disabled_reason'])): ?><br><small class="amount-expense"><?= htmlspecialchars($pushChannel['disabled_reason']) ?> — enregistrez à nouveau pour réactiver.</small><?php endif; ?>
+            </p>
+        <?php endif; ?>
+        <form method="POST" action="<?= BASE_URL ?>/settings/notifications/channel"><?= \App\Core\Csrf::field() ?>
+            <div class="form-group"><label>Service</label>
+                <select name="kind"><option value="ntfy" <?= ($pushChannel['kind'] ?? 'ntfy') === 'ntfy' ? 'selected' : '' ?>>ntfy</option><option value="gotify" <?= ($pushChannel['kind'] ?? '') === 'gotify' ? 'selected' : '' ?>>Gotify</option></select></div>
+            <div class="form-group"><label>Adresse du serveur (https)</label><input type="text" name="server_url" maxlength="300" required placeholder="https://ntfy.sh" value="<?= htmlspecialchars($pushChannel['server_url'] ?? '') ?>"></div>
+            <div class="form-group"><label>Sujet (ntfy uniquement)</label><input type="text" name="topic" maxlength="64" placeholder="ex. familyboard-x7k2q9m4" value="<?= htmlspecialchars($pushChannel['topic'] ?? '') ?>"></div>
+            <div class="form-group"><label>Jeton <?= $pushChannel && $pushChannel['has_token'] ? '(laissez vide pour conserver le jeton actuel)' : '(Gotify : obligatoire ; ntfy : facultatif)' ?></label><input type="password" name="token" maxlength="200" autocomplete="off"></div>
+            <button class="btn btn-primary">Enregistrer</button>
+        </form>
+        <?php if ($pushChannel): ?>
+        <div class="u-row-sm" style="margin-top:.75rem;gap:.4rem;flex-wrap:wrap">
+            <form method="POST" action="<?= BASE_URL ?>/settings/notifications/channel/test"><?= \App\Core\Csrf::field() ?><button class="btn btn-secondary btn-sm">Envoyer un test</button></form>
+            <form method="POST" action="<?= BASE_URL ?>/settings/notifications/channel/delete" onsubmit="return confirm('Supprimer ce canal ?')"><?= \App\Core\Csrf::field() ?><button class="btn btn-danger btn-sm">Supprimer</button></form>
+        </div>
+        <?php if ($pushChannelRecent): ?>
+        <div class="table-scroll"><table class="admin-table" style="margin-top:.75rem"><thead><tr><th>Date (UTC)</th><th>Message</th><th>État</th></tr></thead><tbody>
+            <?php foreach ($pushChannelRecent as $m): ?>
+                <tr><td><?= htmlspecialchars(substr((string)$m['created_at'], 0, 16)) ?></td><td><?= htmlspecialchars(mb_substr($m['title'], 0, 50)) ?></td>
+                    <td><?= ['pending' => 'En attente', 'sent' => 'Envoyé', 'failed' => 'Échec'][$m['status']] ?? $m['status'] ?><?= $m['error'] ? ' — <small>' . htmlspecialchars($m['error']) . '</small>' : '' ?></td></tr>
+            <?php endforeach; ?>
+        </tbody></table></div>
+        <?php endif; ?>
+        <?php endif; ?>
+    </div>
+
     <div class="card settings-section" id="push-notifications-section">
         <h3>🔔 Notifications push</h3>
         <p class="set-intro">

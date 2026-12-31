@@ -56,9 +56,11 @@ class Push
 
     /** $category : catégorie de notification (voir NotificationPreference) pour appliquer les préférences et
      *  les heures calmes de l'utilisateur ; null = jamais filtré (messages de sécurité, facturation…). */
-    public static function sendToUser(int $userId, string $title, string $message, ?string $link = null, ?string $category = null): void
+    public static function sendToUser(int $userId, string $title, string $message, ?string $link = null, ?string $category = null, ?string $type = null): void
     {
         if ($category !== null && !\App\Models\NotificationPreference::pushAllowed($userId, $category)) return;
+        // Canal ntfy / Gotify de l'utilisateur (file d'envoi, aucun réseau ici) : mêmes réglages Push, liste blanche de types.
+        PushChannels::enqueue($userId, $title, $message, $link, $type, $category);
         $subs = PushSubscription::getByUser($userId);
         if (!$subs) return;
 

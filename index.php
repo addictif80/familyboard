@@ -936,6 +936,9 @@ $router->post('/settings/password', [\App\Controllers\Settings\SecurityControlle
 $router->post('/settings/devices/:id/revoke', [\App\Controllers\Settings\SecurityController::class, 'revokeDevice']);
 $router->post('/settings/devices/revoke-others', [\App\Controllers\Settings\SecurityController::class, 'revokeOtherDevices']);
 $router->post('/settings/security/alerts', [\App\Controllers\Settings\SecurityController::class, 'updateAlerts']);
+$router->post('/settings/notifications/channel', [\App\Controllers\Settings\NotificationsController::class, 'saveChannel']);
+$router->post('/settings/notifications/channel/test', [\App\Controllers\Settings\NotificationsController::class, 'testChannel']);
+$router->post('/settings/notifications/channel/delete', [\App\Controllers\Settings\NotificationsController::class, 'deleteChannel']);
 $router->post('/settings/notifications', [\App\Controllers\Settings\NotificationsController::class, 'savePreferences']);
 $router->post('/settings/push-devices/:id/delete', [\App\Controllers\Settings\NotificationsController::class, 'removePushDevice']);
 $router->post('/api/nav/favorites', [\App\Controllers\NavController::class, 'saveFavorites']);

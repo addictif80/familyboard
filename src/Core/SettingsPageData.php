@@ -209,6 +209,12 @@ class SettingsPageData
         ];
     }
 
+    private function pushChannel(): array
+    {
+        $uid = (int)$this->user['id'];
+        return ['pushChannel' => PushChannels::get($uid), 'pushChannelRecent' => PushChannels::recent($uid, 5)];
+    }
+
     private function pushDevices(): array
     {
         return ['pushDevices' => Database::fetchAll('SELECT id, endpoint, user_agent, created_at FROM push_subscriptions WHERE user_id = ? ORDER BY id DESC', [(int)$this->user['id']])];

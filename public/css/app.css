@@ -3723,3 +3723,6 @@ kbd {
 .upcoming-date { display: flex; flex-direction: column; font-weight: 600; }
 .upcoming-title { overflow-wrap: anywhere; }
 @media (max-width: 520px) { .upcoming-item { grid-template-columns: 1fr auto; } .upcoming-date { grid-column: 1 / -1; flex-direction: row; gap: .5rem; align-items: baseline; } }
+
+/* Tableaux de réglages : défilement horizontal sur mobile plutôt qu'un débordement de la page */
+.table-scroll, .email-log-table { overflow-x: auto; max-width: 100%; }

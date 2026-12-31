@@ -16,7 +16,7 @@ code**, **ce que j'ai effectivement testé** (instance d'essai avec Nextcloud 35
 | **Messagerie (ABMailServer)** | oui — `Abmail` | | audit précédent ; courrier non testé (pas de SMTP) | |
 | **Stripe** | oui — checkout, portail, webhook | | essais locaux signés (lot 4) ; Stripe réel non joignable | voir `docs/STRIPE_WEBHOOK.md` |
 | **OCR** | oui — `OcrHelper` (binaires locaux) | | non repassé | traitement local, pas de service externe |
-| **Notifications** | Web Push (aes128gcm), e-mail | | push réel non testé | pas de ntfy / Gotify / Telegram |
+| **Notifications** | Web Push (aes128gcm), e-mail, ntfy, Gotify | | push réel et réception ntfy / Gotify non testés (serveurs non joignables d'ici) | [NOTIFICATIONS_NTFY_GOTIFY.md](NOTIFICATIONS_NTFY_GOTIFY.md) ; pas de Telegram |
 | **Webhooks sortants** | oui, signés (Premium) | | testé avec serveur local ; pas encore avec n8n / Home Assistant réels | [WEBHOOKS.md](WEBHOOKS.md) |
 | **API publique / jetons d'API** | **non** | — | — | seule l'API interne liée à la session existe |
 | **Écriture depuis un agenda (CalDAV serveur)** | **non** | agenda → FamilyBoard | — | voir § 3 |
@@ -79,6 +79,6 @@ simple sur la même file d'envoi (un POST par notification) : effort 1 jour, uti
 
 1. ✅ Flux ICS conforme (fait ici).
 2. ✅ Webhooks sortants signés ([WEBHOOKS.md](WEBHOOKS.md)).
-3. ntfy / Gotify (1 j).
+3. ✅ ntfy / Gotify ([NOTIFICATIONS_NTFY_GOTIFY.md](NOTIFICATIONS_NTFY_GOTIFY.md)).
 4. Vérifier sur appareils réels : abonnement Apple et Google, rafraîchissement, caractères accentués et émojis dans les titres (à faire par vous ou avec un appareil).
 5. Ne pas lancer de serveur CalDAV natif avant une demande réelle.
