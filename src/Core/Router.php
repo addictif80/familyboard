@@ -18,6 +18,7 @@ class Router
     public function dispatch(): void
     {
         $method = $_SERVER['REQUEST_METHOD'];
+        CrossSiteGuard::enforce();   // écritures venant d'un autre site refusées (CSRF), avant toute route
         $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
         // Remove base URL prefix

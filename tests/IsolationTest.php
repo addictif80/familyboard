@@ -190,6 +190,28 @@ $jarB = $login("$MB-b-admin@example.test");
 $jarC = $login("$MB-b-coparent@example.test");
 if (!$jarA || !$jarB || !$jarC) { echo "Isolation : connexion impossible, essai interrompu.\n- " . implode("\n- ", $fail) . "\n"; exit(1); }
 
+// ── CSRF : une écriture venue d'un autre site est refusée, la même venue de l'application passe ──
+// (avant les parcours d'écriture : ceux-ci modifient les réglages de B, dont les modules activés)
+$petsB = fn () => (int)Database::fetch('SELECT COUNT(*) c FROM pets WHERE family_id = ?', [$famB])['c'];
+$pet = json_encode(['name' => "$MB-chien", 'species' => 'dog']);
+$jsonH = ['Content-Type: application/json', 'Accept: application/json', 'X-Requested-With: XMLHttpRequest'];
+$n0 = $petsB();
+$r = $http('POST', '/api/pets', $jarB, ['body' => $pet, 'headers' => array_merge($jsonH, ['Sec-Fetch-Site: cross-site', 'Origin: https://attaquant.example'])]);
+$check($r['code'] === 403 && $petsB() === $n0, "CSRF : POST /api/pets venu d'un autre site → 403 et rien créé (code {$r['code']})");
+$r = $http('POST', '/api/pets', $jarB, ['body' => $pet, 'headers' => array_merge($jsonH, ['Sec-Fetch-Site: same-site'])]);
+$check($r['code'] === 403 && $petsB() === $n0, "CSRF : POST /api/pets venu d'un autre sous-domaine (same-site) → 403 (code {$r['code']})");
+$r = $http('POST', '/api/pets', $jarB, ['body' => $pet, 'headers' => array_merge($jsonH, ['Origin: https://attaquant.example'])]);
+$check($r['code'] === 403 && $petsB() === $n0, "CSRF : navigateur ancien (Origin étranger, sans Sec-Fetch-Site) → 403 (code {$r['code']})");
+$r = $http('POST', '/api/pets', $jarB, ['body' => $pet, 'headers' => array_merge($jsonH, ['Sec-Fetch-Site: same-origin', "Origin: $base"])]);
+$check($r['code'] !== 403 && $petsB() === $n0 + 1, "CSRF : la même requête venue de l'application passe et crée la ligne (code {$r['code']})");
+$r = $http('POST', '/api/pets', $jarB, ['body' => $pet, 'headers' => $jsonH]);
+$check($r['code'] !== 403, "CSRF : appel sans en-tête de navigateur (serveur à serveur) non bloqué par la garde (code {$r['code']})");
+// Déconnexion forcée par un site tiers : refusée, la session reste valide
+$tokenPage = $http('GET', '/settings', $jarC);
+$r = $http('POST', '/logout', $jarC, ['body' => '_csrf=x', 'headers' => ['Content-Type: application/x-www-form-urlencoded', 'Sec-Fetch-Site: cross-site']]);
+$still = $http('GET', '/', $jarC);
+$check($r['code'] === 403 && !str_contains($still['head'], '/login'), "CSRF : POST /logout venu d'un autre site → 403 et la session reste ouverte (codes {$r['code']} / {$still['code']})");
+
 // ── 4. Routes ──
 $index = (string)file_get_contents($root . '/index.php');
 preg_match_all('/\$router->(get|post|put|patch|delete)\(\'([^\']+)\'/', $index, $mm, PREG_SET_ORDER);
