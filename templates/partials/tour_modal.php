@@ -62,6 +62,8 @@ var Tour = (function () {
     ])) ?>;
     var helpLinks = <?= json_encode($_tourHelp, JSON_UNESCAPED_SLASHES | JSON_FORCE_OBJECT) ?>;
     var autoKey = <?= json_encode($_tourAutoKey) ?>;
+    // Lu par le bandeau d'installation (app.js) : jamais deux messages d'accueil en même temps.
+    window.__fbTourAuto = !!autoKey;
 
     function render(key) {
         var g = guides[key];

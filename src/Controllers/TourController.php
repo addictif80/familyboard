@@ -21,6 +21,13 @@ class TourController extends BaseController
                 return ['error' => 'invalid'];
             }
             User::markTourSeen((int)$user['id'], $key);
+            // La visite du tableau de bord EST la présentation générale : la fermer ne doit pas en rouvrir une deuxième sur la page
+            // suivante (le guide « global » s'ouvrait sinon dès qu'un module avait déjà été vu).
+            if ($key === 'dashboard') User::markTourSeen((int)$user['id'], 'global');
+            // L'utilisateur de la session est celui lu à la connexion : sans ce rafraîchissement, la visite se rouvrait à chaque
+            // page jusqu'à la prochaine connexion (hasSeenTour() lit cette copie).
+            $fresh = \App\Core\Database::fetch('SELECT tours_seen FROM users WHERE id = ?', [(int)$user['id']]);
+            if ($fresh && isset($_SESSION['user'])) $_SESSION['user']['tours_seen'] = $fresh['tours_seen'];
             return ['success' => true];
         });
     }

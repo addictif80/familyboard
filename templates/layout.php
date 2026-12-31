@@ -162,6 +162,7 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
 <div class="impersonation-banner" id="pwa-onboarding-banner" style="background:#2E6E4A;display:none">
     <span id="pwa-onboarding-text"></span>
     <a href="<?= BASE_URL ?>/settings/apparence#pwa-install-section" id="pwa-onboarding-link" class="btn btn-sm">Voir comment faire</a>
+    <button type="button" id="pwa-onboarding-close" class="btn btn-sm" aria-label="Masquer ce message" title="Masquer ce message" style="padding:.15rem .5rem">✕</button>
 </div>
 <?php endif; ?>
 </div>
