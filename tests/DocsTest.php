@@ -12,7 +12,7 @@ foreach (['Kotlin + Jetpack', 'Room Database', 'GitHub Releases', 'foreground se
 preg_match_all('/\]\(((?:docs|archive)\/[^)#]+)/', $readme, $m);
 check('le README renvoie vers des documents', count($m[1]) >= 8);
 foreach (array_unique($m[1]) as $path) check("lien interne existant : $path", file_exists(BASE_PATH . '/' . $path));
-foreach (['docs/INSTALLATION.md', 'docs/ROADMAP.md'] as $f) check("$f présent", is_file(BASE_PATH . '/' . $f));
+foreach (['docs/INSTALLATION.md', 'docs/ROADMAP.md', 'docs/RGPD.md', 'docs/MIGRATION_UPLOADS.md'] as $f) check("$f présent", is_file(BASE_PATH . '/' . $f));
 check('config.local.php.example documente APP_URL', str_contains(file_get_contents(BASE_PATH . '/config/config.local.php.example'), 'APP_URL'));
 
 echo "\n$pass vérification(s) réussie(s), $fail échec(s).\n";
