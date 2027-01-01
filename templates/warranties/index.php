@@ -19,8 +19,8 @@ $statusLabel = [
 
     <!-- Toolbar -->
     <?php Ui::pageHead('Garanties', '🛡️', 'Factures, durées de garantie et échéances',
-    '<button class="btn btn-primary" data-quick-add onclick="openWarrantyModal()">+ Ajouter une garantie</button>'); ?>
-    <div class="mod-search"><input type="search" id="warranty-search" class="warranty-search" placeholder="🔍 Rechercher…" aria-label="Rechercher une garantie" value="<?= htmlspecialchars($search) ?>" oninput="searchWarranties(this.value)"></div>
+    '<button class="btn btn-primary" data-quick-add data-on-click="openWarrantyModal()">+ Ajouter une garantie</button>'); ?>
+    <div class="mod-search"><input type="search" id="warranty-search" class="warranty-search" placeholder="🔍 Rechercher…" aria-label="Rechercher une garantie" value="<?= htmlspecialchars($search) ?>" data-on-input="searchWarranties(this.value)"></div>
 
     <!-- Expiring soon alert strip -->
     <?php if (!empty($expiringSoon)): ?>
@@ -46,12 +46,12 @@ $statusLabel = [
         <?php $st = $statusLabel[$w['status']] ?? $statusLabel['none']; ?>
         <div class="warranty-card <?= $st['cls'] ?> u-pointer" data-id="<?= $w['id'] ?>"
              data-search="<?= htmlspecialchars(strtolower($w['title'] . ' ' . $w['brand'] . ' ' . $w['model'] . ' ' . $w['serial_number'] . ' ' . $w['store'])) ?>"
-             onclick="openRecordPreview('warranty', <?= (int)$w['id'] ?>)">
+             data-on-click="openRecordPreview('warranty', <?= (int)$w['id'] ?>)">
             <div class="wc-header">
                 <span class="wc-status-badge <?= $st['cls'] ?>"><?= $st['label'] ?></span>
-                <div class="wc-actions" onclick="event.stopPropagation()">
-                    <button class="btn-icon-sm" onclick="openEditWarrantyModal(<?= htmlspecialchars(json_encode($w)) ?>)" title="Modifier">✏️</button>
-                    <button class="btn-icon-sm" onclick="deleteWarranty(<?= $w['id'] ?>)" title="Supprimer">🗑</button>
+                <div class="wc-actions" data-on-click="event.stopPropagation()">
+                    <button class="btn-icon-sm" data-on-click="openEditWarrantyModal(<?= htmlspecialchars(json_encode($w)) ?>)" title="Modifier">✏️</button>
+                    <button class="btn-icon-sm" data-on-click="deleteWarranty(<?= $w['id'] ?>)" title="Supprimer">🗑</button>
                 </div>
             </div>
 
@@ -112,11 +112,11 @@ $statusLabel = [
 <?php Ui::wizardStep('Qu\'avez-vous acheté ?', 'Déposez la facture : les champs se remplissent tout seuls.', 'Achat'); ?>
 <!-- File upload + OCR -->
 <div class="wm-upload-zone" id="wm-drop-zone"
-                 ondragover="event.preventDefault();this.classList.add('drag-over')"
-                 ondragleave="this.classList.remove('drag-over')"
-                 ondrop="handleWarrantyDrop(event)">
-                <input type="file" id="wm-file" accept="image/*,application/pdf" style="display:none" onchange="handleWarrantyFile(this.files[0])">
-                <div id="wm-upload-label" onclick="document.getElementById('wm-file').click()" class="u-pointer">
+                 data-on-dragover="this.classList.add('drag-over')" data-prevent
+                 data-on-dragleave="this.classList.remove('drag-over')"
+                 data-on-drop="handleWarrantyDrop(event)">
+                <input type="file" id="wm-file" accept="image/*,application/pdf" style="display:none" data-on-change="handleWarrantyFile(this.files[0])">
+                <div id="wm-upload-label" data-on-click="fb.click('wm-file')" class="u-pointer">
                     <span style="font-size:2rem">📄</span>
                     <p>Glissez votre facture ici ou <u>cliquez pour choisir</u></p>
                     <small class="u-muted">JPEG, PNG, PDF — max 20 Mo</small>
