@@ -15,26 +15,26 @@ use App\Core\Ui;
                     <?php if ($schedule['recurrence_type'] !== 'none'): ?>
                         <span class="recurrence-badge" title="Périodicité active">🔄</span>
                     <?php endif; ?>
-                    <button onclick="openEditScheduleModal(<?= htmlspecialchars(json_encode($schedule)) ?>)" class="btn-chip">✏️</button>
-                    <button onclick="openVacationModal(<?= (int)$schedule['id'] ?>, <?= htmlspecialchars(json_encode($schedule['child_name'])) ?>)" class="btn-chip" title="Périodes de vacances">🏖️</button>
+                    <button data-on-click="openEditScheduleModal(<?= htmlspecialchars(json_encode($schedule)) ?>)" class="btn-chip">✏️</button>
+                    <button data-on-click="openVacationModal(<?= (int)$schedule['id'] ?>, <?= htmlspecialchars(json_encode($schedule['child_name'])) ?>)" class="btn-chip" title="Périodes de vacances">🏖️</button>
                     <?php if ($user['role'] === 'admin'): ?>
-                    <button onclick="openInviteCoparentModal(<?= (int)$schedule['id'] ?>)" class="btn-chip" title="Inviter un co-parent">🔒</button>
-                    <button onclick="openManageAccessModal(<?= (int)$schedule['id'] ?>, <?= htmlspecialchars(json_encode($schedule['child_name'])) ?>)" class="btn-chip" title="Gérer les accès co-parent">👥</button>
+                    <button data-on-click="openInviteCoparentModal(<?= (int)$schedule['id'] ?>)" class="btn-chip" title="Inviter un co-parent">🔒</button>
+                    <button data-on-click="openManageAccessModal(<?= (int)$schedule['id'] ?>, <?= htmlspecialchars(json_encode($schedule['child_name'])) ?>)" class="btn-chip" title="Gérer les accès co-parent">👥</button>
                     <?php endif; ?>
                     <?php if ($additionsEnabled && !empty($coparentsBySchedule[$schedule['id']])): ?>
                         <?php $cp = $coparentsBySchedule[$schedule['id']][0]; ?>
                         <a class="btn-chip" title="Partager une dépense avec <?= htmlspecialchars($cp['name']) ?>"
                            href="<?= BASE_URL ?>/additions?share_with=<?= (int)$cp['id'] ?>&share_label=<?= urlencode($schedule['child_name']) ?>">💰</a>
                     <?php endif; ?>
-                    <button onclick="openActivityLogModal(<?= (int)$schedule['id'] ?>, <?= htmlspecialchars(json_encode($schedule['child_name'])) ?>)" class="btn-chip" title="Journal d'activité">📜</button>
-                    <button onclick="deleteSchedule(<?= $schedule['id'] ?>)" class="btn-chip">✕</button>
+                    <button data-on-click="openActivityLogModal(<?= (int)$schedule['id'] ?>, <?= htmlspecialchars(json_encode($schedule['child_name'])) ?>)" class="btn-chip" title="Journal d'activité">📜</button>
+                    <button data-on-click="deleteSchedule(<?= $schedule['id'] ?>)" class="btn-chip">✕</button>
                 </span>
             <?php endforeach; ?>
         </div>
         <div class="custody-actions">
-            <button class="btn btn-secondary btn-sm" onclick="openScheduleModal()">+ Enfant</button>
-            <button class="btn btn-secondary btn-sm" onclick="openProposalModal()">📅 Proposition de garde</button>
-            <button class="btn btn-primary btn-sm" onclick="openCustodyEventModal()">+ Exception de garde</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="openScheduleModal()">+ Enfant</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="openProposalModal()">📅 Proposition de garde</button>
+            <button class="btn btn-primary btn-sm" data-on-click="openCustodyEventModal()">+ Exception de garde</button>
         </div>
     </div>
 
@@ -53,9 +53,9 @@ use App\Core\Ui;
                 <?php foreach ($checklistItems as $ci): ?>
                 <label class="custody-checklist-item">
                     <input type="checkbox" <?= $ci['checked'] ? 'checked' : '' ?>
-                           onchange="toggleCustodyChecklistItem(<?= (int)$ci['id'] ?>, this.checked)">
+                           data-on-change="toggleCustodyChecklistItem(<?= (int)$ci['id'] ?>, this.checked)">
                     <span><?= htmlspecialchars($ci['label']) ?></span>
-                    <button type="button" class="btn-chip" title="Supprimer ce modèle" onclick="deleteCustodyChecklistItem(<?= (int)$ci['id'] ?>)">✕</button>
+                    <button type="button" class="btn-chip" title="Supprimer ce modèle" data-on-click="deleteCustodyChecklistItem(<?= (int)$ci['id'] ?>)">✕</button>
                 </label>
                 <?php endforeach; ?>
             </div>
@@ -70,7 +70,7 @@ use App\Core\Ui;
                 <option value="<?= (int)$s['id'] ?>"><?= htmlspecialchars($s['child_name']) ?></option>
                 <?php endforeach; ?>
             </select>
-            <button class="btn btn-secondary btn-sm" onclick="addCustodyChecklistItem()">+ Ajouter</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="addCustodyChecklistItem()">+ Ajouter</button>
         </div>
     </div>
     <?php endif; ?>
@@ -99,7 +99,7 @@ use App\Core\Ui;
 <?php Ui::wizardStep('Quel enfant ?', 'Choisissez l\'enfant et une couleur.', 'Enfant'); ?>
 <div class="form-group" id="schedule-child-select-group">
                 <label for="schedule-child-select">Enfant</label>
-                <select id="schedule-child-select" onchange="onScheduleChildSelect()" data-recap="Enfant">
+                <select id="schedule-child-select" data-on-change="onScheduleChildSelect()" data-recap="Enfant">
                     <?php foreach ($familyChildren as $fc): ?>
                         <option value="<?= $fc['id'] ?>" data-color="<?= htmlspecialchars($fc['color']) ?>"><?= htmlspecialchars($fc['name']) ?></option>
                     <?php endforeach; ?>
@@ -119,7 +119,7 @@ use App\Core\Ui;
 <p class="section-label">Périodicité automatique</p>
 <div class="form-group">
                 <label for="schedule-recurrence-type">Type de récurrence</label>
-                <select id="schedule-recurrence-type" onchange="toggleRecurrenceFields(this.value)" data-recap="Type de récurrence">
+                <select id="schedule-recurrence-type" data-on-change="toggleRecurrenceFields(this.value)" data-recap="Type de récurrence">
                     <option value="none">Aucune (saisie manuelle)</option>
                     <option value="every_other_day">1 jour sur 2</option>
                     <option value="every_other_week">1 semaine sur 2</option>
@@ -174,7 +174,7 @@ use App\Core\Ui;
                 <div class="parent-block">
                     <div class="parent-block-header">
                         <strong>Parent 1</strong> <small>(commence en premier)</small>
-                        <select class="fill-from-member btn-text" onchange="fillParentFromMember(1, this)" title="Remplir depuis un membre">
+                        <select class="fill-from-member btn-text" data-on-change="fillParentFromMember(1, this)" title="Remplir depuis un membre">
                             <option value="">Remplir depuis un membre…</option>
                             <?php foreach ($members as $m): ?>
                                 <option value="<?= $m['id'] ?>" data-name="<?= htmlspecialchars($m['name']) ?>" data-color="<?= htmlspecialchars($m['color']) ?>"><?= htmlspecialchars($m['name']) ?></option>
@@ -198,7 +198,7 @@ use App\Core\Ui;
                 <div class="parent-block">
                     <div class="parent-block-header">
                         <strong>Parent 2</strong>
-                        <select class="fill-from-member btn-text" onchange="fillParentFromMember(2, this)" title="Remplir depuis un membre">
+                        <select class="fill-from-member btn-text" data-on-change="fillParentFromMember(2, this)" title="Remplir depuis un membre">
                             <option value="">Remplir depuis un membre…</option>
                             <?php foreach ($members as $m): ?>
                                 <option value="<?= $m['id'] ?>" data-name="<?= htmlspecialchars($m['name']) ?>" data-color="<?= htmlspecialchars($m['color']) ?>"><?= htmlspecialchars($m['name']) ?></option>
@@ -282,14 +282,14 @@ use App\Core\Ui;
     <div class="modal modal-xl">
         <div class="modal-header">
             <h3>📅 Proposition de garde</h3>
-            <button onclick="closeModal('proposal-modal')">✕</button>
+            <button data-on-click="closeModal('proposal-modal')">✕</button>
         </div>
         <div class="modal-body">
             <!-- Setup bar -->
             <div class="proposal-setup">
                 <div class="form-group">
                     <label>Enfant</label>
-                    <select id="proposal-schedule-id" onchange="proposalUpdateParentInfo()">
+                    <select id="proposal-schedule-id" data-on-change="proposalUpdateParentInfo()">
                         <option value="">— Choisir —</option>
                         <?php foreach ($schedules as $s): ?>
                             <option value="<?= $s['id'] ?>"
@@ -311,7 +311,7 @@ use App\Core\Ui;
                     <label>Au</label>
                     <input type="date" id="proposal-end">
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="generateProposal()">Générer</button>
+                <button class="btn btn-primary btn-sm" data-on-click="generateProposal()">Générer</button>
             </div>
 
             <!-- Parent legend + counters -->
@@ -320,28 +320,28 @@ use App\Core\Ui;
                     <span class="legend-dot" id="proposal-p1-dot"></span>
                     <span id="proposal-p1-name">Parent 1</span>
                     <strong id="proposal-p1-count">0 j</strong>
-                    <button class="btn btn-xs" onclick="proposalFillWeekdays(1)" title="Attribuer tous les jours de semaine">Semaine</button>
-                    <button class="btn btn-xs" onclick="proposalFillWeekends(1)" title="Attribuer tous les weekends">Weekend</button>
-                    <button class="btn btn-xs" onclick="proposalFillAll(1)" title="Tout attribuer">Tout</button>
+                    <button class="btn btn-xs" data-on-click="proposalFillWeekdays(1)" title="Attribuer tous les jours de semaine">Semaine</button>
+                    <button class="btn btn-xs" data-on-click="proposalFillWeekends(1)" title="Attribuer tous les weekends">Weekend</button>
+                    <button class="btn btn-xs" data-on-click="proposalFillAll(1)" title="Tout attribuer">Tout</button>
                 </div>
                 <div class="proposal-legend-item" id="proposal-p2-legend">
                     <span class="legend-dot" id="proposal-p2-dot"></span>
                     <span id="proposal-p2-name">Parent 2</span>
                     <strong id="proposal-p2-count">0 j</strong>
-                    <button class="btn btn-xs" onclick="proposalFillWeekdays(2)" title="Attribuer tous les jours de semaine">Semaine</button>
-                    <button class="btn btn-xs" onclick="proposalFillWeekends(2)" title="Attribuer tous les weekends">Weekend</button>
-                    <button class="btn btn-xs" onclick="proposalFillAll(2)" title="Tout attribuer">Tout</button>
+                    <button class="btn btn-xs" data-on-click="proposalFillWeekdays(2)" title="Attribuer tous les jours de semaine">Semaine</button>
+                    <button class="btn btn-xs" data-on-click="proposalFillWeekends(2)" title="Attribuer tous les weekends">Weekend</button>
+                    <button class="btn btn-xs" data-on-click="proposalFillAll(2)" title="Tout attribuer">Tout</button>
                 </div>
-                <button class="btn btn-xs btn-secondary" onclick="proposalClearAll()" title="Effacer toutes les attributions">Effacer tout</button>
+                <button class="btn btn-xs btn-secondary" data-on-click="proposalClearAll()" title="Effacer toutes les attributions">Effacer tout</button>
             </div>
 
             <!-- Calendar grid -->
             <div id="proposal-calendar" class="proposal-calendar"></div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('proposal-modal')">Fermer</button>
-            <button class="btn btn-secondary" id="proposal-export-btn" style="display:none" onclick="exportProposalAsImage()">📷 Exporter en image</button>
-            <button class="btn btn-primary" id="proposal-apply-btn" style="display:none" onclick="applyProposal()">✅ Appliquer au calendrier</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('proposal-modal')">Fermer</button>
+            <button class="btn btn-secondary" id="proposal-export-btn" style="display:none" data-on-click="exportProposalAsImage()">📷 Exporter en image</button>
+            <button class="btn btn-primary" id="proposal-apply-btn" style="display:none" data-on-click="applyProposal()">✅ Appliquer au calendrier</button>
         </div>
     </div>
 </div>
@@ -409,7 +409,7 @@ use App\Core\Ui;
     <div class="modal">
         <div class="modal-header">
             <h3 id="manage-access-title">Accès co-parent 👥</h3>
-            <button onclick="closeModal('manage-access-modal')">✕</button>
+            <button data-on-click="closeModal('manage-access-modal')">✕</button>
         </div>
         <div class="modal-body">
             <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem">
@@ -421,7 +421,7 @@ use App\Core\Ui;
             <div id="manage-access-list"></div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('manage-access-modal')">Fermer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('manage-access-modal')">Fermer</button>
         </div>
     </div>
 </div>
@@ -431,13 +431,13 @@ use App\Core\Ui;
     <div class="modal modal-lg">
         <div class="modal-header">
             <h3 id="activity-log-title">Journal d'activité</h3>
-            <button onclick="closeModal('activity-log-modal')">✕</button>
+            <button data-on-click="closeModal('activity-log-modal')">✕</button>
         </div>
         <div class="modal-body">
             <div id="activity-log-content"><div class="skel skel-text" aria-hidden="true" style="width:90%"></div><div class="skel skel-text" aria-hidden="true" style="width:75%"></div><div class="skel skel-text" aria-hidden="true" style="width:60%"></div></div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('activity-log-modal')">Fermer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('activity-log-modal')">Fermer</button>
         </div>
     </div>
 </div>
