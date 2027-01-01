@@ -30,13 +30,13 @@ use App\Core\Ui;
                         · <?= \App\Core\DateHelper::fromUtc($f['discovered_at'], 'd/m/Y H:i') ?>
                     </div>
                 </div>
-                <button class="btn btn-secondary btn-sm" onclick="ncinboxDismiss(<?= (int)$f['id'] ?>)">Ignorer</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="ncinboxDismiss(<?= (int)$f['id'] ?>)">Ignorer</button>
             </div>
 
             <div class="form-row u-mt-md">
                 <div class="form-group">
                     <label>Rattacher à</label>
-                    <select id="ncinbox-module-<?= (int)$f['id'] ?>" onchange="ncinboxToggleFields(<?= (int)$f['id'] ?>)">
+                    <select id="ncinbox-module-<?= (int)$f['id'] ?>" data-on-change="ncinboxToggleFields(<?= (int)$f['id'] ?>)">
                         <option value="documents">🗂️ Documents</option>
                         <option value="warranties">🧾 Garanties</option>
                         <option value="deals">🏷️ Bons plans</option>
@@ -68,7 +68,7 @@ use App\Core\Ui;
             <?php if (empty($students)): ?><p class="form-hint ncinbox-field-school" style="display:none;color:var(--danger)">Aucun élève enregistré dans le module Scolaire.</p><?php endif; ?>
             <?php if (empty($disputes)): ?><p class="form-hint ncinbox-field-disputes" style="display:none;color:var(--danger)">Aucun litige enregistré.</p><?php endif; ?>
 
-            <button class="btn btn-primary btn-sm ncinbox-attach-btn u-mt-sm" onclick="ncinboxAttach(<?= (int)$f['id'] ?>)">Rattacher</button>
+            <button class="btn btn-primary btn-sm ncinbox-attach-btn u-mt-sm" data-on-click="ncinboxAttach(<?= (int)$f['id'] ?>)">Rattacher</button>
         </div>
         <?php endforeach; ?>
     </div>
