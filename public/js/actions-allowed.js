@@ -17,6 +17,7 @@ window.FBActionsAllowed = [
     'deleteAddition',
     'deleteContact',
     'deletePayment',
+    'deleteProcedure',
     'editPlan',
     'editStorageProduct',
     'filterSystemNotifyUsers',
@@ -33,6 +34,7 @@ window.FBActionsAllowed = [
     'openNewLoyaltyCardModal',
     'openNewMeterModal',
     'openNewPetModal',
+    'openNewProcedureModal',
     'openNewProfileModal',
     'openNewStudentModal',
     'openNewTravelModal',
@@ -66,6 +68,7 @@ window.FBActionsAllowed = [
     'toggleAdminModalLogoutOption',
     'toggleAiAssistantPanel',
     'toggleParticipantPaid',
+    'toggleProcedureDone',
     'toggleSystemNotifyRecipients',
     'toggleTheme',
 ];

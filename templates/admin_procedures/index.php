@@ -18,7 +18,7 @@ $subjectLabel = function ($type, $id) use ($subjects) {
 ?>
 <?php ob_start(); ?>
         <?php if (!empty($subjects)): ?>
-        <button class="btn btn-primary btn-sm" onclick="openNewProcedureModal()">+ Nouvelle démarche</button>
+        <button class="btn btn-primary btn-sm" data-on-click="openNewProcedureModal()">+ Nouvelle démarche</button>
         <?php endif; ?>
     
 <?php $__ph = ob_get_clean(); Ui::pageStart('Démarches administratives', '🪪', '', $__ph); ?>
@@ -40,13 +40,13 @@ $subjectLabel = function ($type, $id) use ($subjects) {
                     }
                 ?>
                 <tr style="<?= $p['done'] ? 'opacity:.5' : '' ?>">
-                    <td data-label="Fait"><input type="checkbox" <?= $p['done'] ? 'checked' : '' ?> onchange="toggleProcedureDone(<?= $p['id'] ?>, this.checked)"></td>
+                    <td data-label="Fait"><input type="checkbox" <?= $p['done'] ? 'checked' : '' ?> data-on-change="toggleProcedureDone(<?= $p['id'] ?>, this.checked)"></td>
                     <td data-label="Échéance" style="<?= $style ?>"><?= (new DateTime($p['deadline_date']))->format('d/m/Y') ?></td>
                     <td data-label="Concerne"><?= htmlspecialchars($subjectLabel($p['subject_type'], $p['subject_id'])) ?></td>
                     <td data-label="Type"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></td>
                     <td data-label="Titre"><?= htmlspecialchars($p['title']) ?></td>
                     <td data-label="Notes"><?= htmlspecialchars($p['notes'] ?? '') ?></td>
-                    <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" onclick="deleteProcedure(<?= $p['id'] ?>)">🗑</button></td>
+                    <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" data-on-click="deleteProcedure(<?= $p['id'] ?>)">🗑</button></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($procedures)): ?>
