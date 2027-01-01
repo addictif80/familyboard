@@ -14,7 +14,7 @@ use App\Core\Ui;
 
     <div class="card settings-section">
         <?php if (empty($user['vault_invited_at'])): ?>
-            <button type="button" class="btn btn-primary" id="vault-invite-btn" onclick="requestVaultInvite()">Créer mon coffre-fort</button>
+            <button type="button" class="btn btn-primary" id="vault-invite-btn" data-on-click="requestVaultInvite()">Créer mon coffre-fort</button>
         <?php else: ?>
             <p class="alert alert-success" style="margin-bottom:.75rem">
                 Invitation envoyée le <?= htmlspecialchars(substr($user['vault_invited_at'], 0, 10)) ?>. Vérifiez vos e-mails
@@ -34,19 +34,19 @@ use App\Core\Ui;
         <?php if (!empty($user['vault_invited_at'])): ?>
         <hr style="margin:1rem 0;border-color:var(--border)">
         <div id="bw-locked-panel">
-            <button type="button" class="btn btn-secondary" onclick="bwOpenUnlockModal()">🔓 Gérer mes identifiants dans FamilyBoard</button>
+            <button type="button" class="btn btn-secondary" data-on-click="bwOpenUnlockModal()">🔓 Gérer mes identifiants dans FamilyBoard</button>
         </div>
         <div id="bw-unlocked-panel" style="display:none">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem">
                 <strong>Mes identifiants</strong>
                 <div style="display:flex;gap:.5rem">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="bwOpenNewItemModal()">+ Ajouter</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="bwLock()">🔒 Verrouiller</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-on-click="bwOpenNewItemModal()">+ Ajouter</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-on-click="bwLock()">🔒 Verrouiller</button>
                 </div>
             </div>
             <div id="bw-search-wrap" style="display:none;margin-bottom:.75rem;position:relative">
                 <input type="search" id="bw-search" placeholder="🔍 Rechercher un identifiant (nom, identifiant…)"
-                       oninput="bwFilterItems()" data-on-keydown="bwClearFilter(this)" data-key="Escape"
+                       data-on-input="bwFilterItems()" data-on-keydown="bwClearFilter(this)" data-key="Escape"
                        style="width:100%;padding:.55rem .75rem">
             </div>
             <div id="bw-items-list"></div>
@@ -60,7 +60,7 @@ use App\Core\Ui;
     <div class="modal modal-sm">
         <div class="modal-header">
             <h3>🔓 Déverrouiller mon coffre</h3>
-            <button onclick="closeModal('bw-unlock-modal')">✕</button>
+            <button data-on-click="closeModal('bw-unlock-modal')">✕</button>
         </div>
         <div class="modal-body">
             <div id="bw-unlock-kdf-warning" style="display:none;background:color-mix(in srgb, var(--warning) 15%, transparent);border-left:3px solid var(--warning);border-radius:6px;padding:.75rem 1rem;font-size:.85rem">
@@ -69,14 +69,14 @@ use App\Core\Ui;
             </div>
             <div class="form-group" id="bw-unlock-password-group" style="display:none">
                 <label>Mot de passe maître</label>
-                <input type="password" id="bw-unlock-password" onkeydown="if(event.key==='Enter')bwUnlock()">
+                <input type="password" id="bw-unlock-password" data-on-keydown="bwUnlock()" data-key="Enter">
                 <small class="form-hint">Jamais envoyé à FamilyBoard — tout le déchiffrement se fait dans votre navigateur.</small>
             </div>
             <p style="color:var(--danger);font-size:.85rem" id="bw-unlock-error"></p>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('bw-unlock-modal')">Annuler</button>
-            <button class="btn btn-primary" id="bw-unlock-submit" style="display:none" onclick="bwUnlock()">Déverrouiller</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('bw-unlock-modal')">Annuler</button>
+            <button class="btn btn-primary" id="bw-unlock-submit" style="display:none" data-on-click="bwUnlock()">Déverrouiller</button>
         </div>
     </div>
 </div>
