@@ -57,7 +57,7 @@ final class Ui
         echo '<div class="modal-overlay" id="' . self::e($id) . '" style="display:none">';
         echo '<div class="' . self::e($class) . '" role="dialog" aria-modal="true" aria-labelledby="' . self::e($titleId) . '">';
         echo '<div class="modal-header"><h3 id="' . self::e($titleId) . '">' . self::e($title) . '</h3>';
-        echo '<button type="button" onclick="closeModal(\'' . self::e($id) . '\')" aria-label="Fermer">✕</button></div>';
+        echo '<button type="button" data-on-click="closeModal(\'' . self::e($id) . '\')" aria-label="Fermer">✕</button></div>';
         echo '<div class="modal-body' . (isset($opts['bodyClass']) ? ' ' . self::e($opts['bodyClass']) : '') . '">';
     }
 
@@ -281,7 +281,7 @@ final class Ui
         echo '<div class="modal modal-lg wiz" role="dialog" aria-modal="true" aria-labelledby="' . self::e($tid) . '" data-submit="' . self::e($submitJs) . '" data-submit-label="' . self::e($opts['submitLabel'] ?? 'Enregistrer') . '">';
         echo '<div class="wiz-top"><div class="wiz-top-row"><h3 id="' . self::e($tid) . '">'
             . (!empty($opts['icon']) ? '<span aria-hidden="true">' . self::e($opts['icon']) . '</span> ' : '') . self::e($title) . '</h3>';
-        echo '<button type="button" class="wiz-close" onclick="closeModal(\'' . self::e($id) . '\')" aria-label="Fermer">✕</button></div>';
+        echo '<button type="button" class="wiz-close" data-on-click="closeModal(\'' . self::e($id) . '\')" aria-label="Fermer">✕</button></div>';
         echo '<div class="wiz-progress" role="progressbar" aria-valuemin="1"><div class="wiz-progress-bar"></div></div>';
         echo '<div class="wiz-count" aria-live="polite"></div></div>';
         echo '<div class="wiz-body">';
