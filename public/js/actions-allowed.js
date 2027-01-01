@@ -83,6 +83,7 @@ window.FBActionsAllowed = [
     'testVaultwarden',
     'toggleAdminModalLogoutOption',
     'toggleAiAssistantPanel',
+    'toggleFamilyType',
     'toggleParticipantPaid',
     'toggleProcedureDone',
     'toggleSystemNotifyRecipients',

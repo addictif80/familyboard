@@ -37,11 +37,11 @@ ob_start();
         <div id="family-choice">
             <div class="radio-group">
                 <label class="radio-option">
-                    <input type="radio" name="family_type" value="new" checked onchange="toggleFamilyType(this)">
+                    <input type="radio" name="family_type" value="new" checked data-on-change="toggleFamilyType(this)">
                     <span>Créer une nouvelle famille</span>
                 </label>
                 <label class="radio-option">
-                    <input type="radio" name="family_type" value="join" onchange="toggleFamilyType(this)">
+                    <input type="radio" name="family_type" value="join" data-on-change="toggleFamilyType(this)">
                     <span>Rejoindre une famille existante</span>
                 </label>
             </div>
