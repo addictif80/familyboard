@@ -12,14 +12,14 @@ $chips = array_map(fn($c) => ['label' => $c['store_name'], 'icon' => '💳', 'hr
 if ($selected) {
     Ui::pageStart($selected['store_name'], '💳', 'À présenter en caisse',
         '<button class="btn btn-secondary" onclick=\'openEditLoyaltyCardModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
-        . '<button class="btn btn-ghost u-danger" onclick="deleteLoyaltyCard(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
+        . '<button class="btn btn-ghost u-danger" data-on-click="deleteLoyaltyCard(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Cartes de fidélité', '💳', 'Toutes vos cartes, toujours dans la poche');
 }
 if ($cards) Ui::chips($chips, 'openNewLoyaltyCardModal()', '+ Nouvelle carte');
 
 if (!$selected) {
-    Ui::emptyState('💳', 'Ajoutez votre première carte', 'Numérisez le code-barres une fois : il s\'affiche en grand à chaque passage en caisse.', '<button class="btn btn-primary" data-quick-add onclick="openNewLoyaltyCardModal()">+ Nouvelle carte</button>');
+    Ui::emptyState('💳', 'Ajoutez votre première carte', 'Numérisez le code-barres une fois : il s\'affiche en grand à chaque passage en caisse.', '<button class="btn btn-primary" data-quick-add data-on-click="openNewLoyaltyCardModal()">+ Nouvelle carte</button>');
 } else { ?>
     <!-- Grande carte, prête à être présentée en caisse -->
     <div class="loyalty-card-display" style="background:<?= htmlspecialchars($selected['card_color']) ?>">
@@ -49,19 +49,19 @@ Ui::pageEnd();
 <?php Ui::wizardStep('Quelle enseigne ?', 'Le magasin et une couleur pour reconnaître la carte.', 'Enseigne'); ?>
 <div class="form-group flex-2">
                     <label for="loyalty-card-store">Magasin / enseigne</label>
-                    <input type="text" id="loyalty-card-store" list="loyalty-brand-list" placeholder="Carrefour, Fnac, Sephora…" oninput="LoyaltyCards.matchBrandColor(this.value)" data-recap="Magasin / enseigne" required>
+                    <input type="text" id="loyalty-card-store" list="loyalty-brand-list" placeholder="Carrefour, Fnac, Sephora…" data-on-input="LoyaltyCards.matchBrandColor(this.value)" data-recap="Magasin / enseigne" required>
                     <datalist id="loyalty-brand-list"></datalist>
                 </div>
 <div class="form-group">
                     <label for="loyalty-card-color">Couleur</label>
-                    <input type="color" id="loyalty-card-color" value="#7C5CFF" onchange="LoyaltyCards.markColorTouched()" data-recap="Couleur">
+                    <input type="color" id="loyalty-card-color" value="#7C5CFF" data-on-change="LoyaltyCards.markColorTouched()" data-recap="Couleur">
                 </div>
 <?php Ui::wizardStep('Quel est le numéro ?', 'Saisissez-le ou scannez le code-barres.', 'Numéro'); ?>
 <div class="form-group flex-2">
                     <label>Numéro de carte</label>
                     <div class="u-row-gap">
                         <input type="text" id="loyalty-card-barcode" placeholder="Numéro inscrit sous le code-barres" data-recap="Numéro de carte" required class="u-flex-1">
-                        <button type="button" class="btn btn-secondary" id="loyalty-card-scan-btn" onclick="LoyaltyCards.openScanner()" style="display:none" title="Scanner avec l'appareil photo">📷</button>
+                        <button type="button" class="btn btn-secondary" id="loyalty-card-scan-btn" data-on-click="LoyaltyCards.openScanner()" style="display:none" title="Scanner avec l'appareil photo">📷</button>
                     </div>
                 </div>
 <div class="form-group">
@@ -85,14 +85,14 @@ Ui::pageEnd();
     <div class="modal">
         <div class="modal-header">
             <h3>📷 Scanner le code-barres</h3>
-            <button onclick="LoyaltyCards.closeScanner()">✕</button>
+            <button data-on-click="LoyaltyCards.closeScanner()">✕</button>
         </div>
         <div class="modal-body">
             <video id="loyalty-scanner-video" autoplay playsinline muted style="width:100%;border-radius:12px;background:#000"></video>
             <p style="color:var(--text-muted);font-size:.82rem;margin-top:.6rem">Présentez le code-barres de la carte devant la caméra.</p>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="LoyaltyCards.closeScanner()">Annuler</button>
+            <button class="btn btn-secondary" data-on-click="LoyaltyCards.closeScanner()">Annuler</button>
         </div>
     </div>
 </div>
