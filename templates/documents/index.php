@@ -17,7 +17,7 @@ $totalDocs = array_sum($typeCounts);
         </div>
         <ul class="lists-menu">
             <li class="list-item <?= $filterType === '' ? 'active' : '' ?>">
-                <a href="javascript:void(0)" class="list-link" onclick="filterByType('')">
+                <a href="javascript:void(0)" class="list-link" data-on-click="filterByType('')">
                     <span class="list-name">📁 Tous</span>
                     <span class="list-count"><?= $totalDocs ?></span>
                 </a>
@@ -25,7 +25,7 @@ $totalDocs = array_sum($typeCounts);
             <?php foreach ($allTypes as $tKey => $tDef): ?>
                 <?php $cnt = $typeCounts[$tKey] ?? 0; if ($cnt === 0 && $filterType !== $tKey) continue; ?>
                 <li class="list-item <?= $filterType === $tKey ? 'active' : '' ?>">
-                    <a href="javascript:void(0)" class="list-link" onclick="filterByType('<?= $tKey ?>')">
+                    <a href="javascript:void(0)" class="list-link" data-on-click="filterByType('<?= $tKey ?>')">
                         <span class="list-dot" style="background:<?= htmlspecialchars($tDef['color']) ?>"></span>
                         <span class="list-name"><?= $tDef['icon'] ?> <?= htmlspecialchars($tDef['label']) ?></span>
                         <?php if ($cnt > 0): ?><span class="list-count"><?= $cnt ?></span><?php endif; ?>
@@ -48,9 +48,9 @@ $totalDocs = array_sum($typeCounts);
                 <input type="search" id="docs-search" class="docs-search"
                        placeholder="🔍 Rechercher dans vos documents…"
                        value="<?= htmlspecialchars($search) ?>"
-                       oninput="searchDocs(this.value)">
+                       data-on-input="searchDocs(this.value)">
             </div>
-            <button class="btn btn-primary" data-quick-add onclick="openDocModal()">+ Ajouter un document</button>
+            <button class="btn btn-primary" data-quick-add data-on-click="openDocModal()">+ Ajouter un document</button>
         </div>
 
         <!-- Expiry alert -->
@@ -70,10 +70,10 @@ $totalDocs = array_sum($typeCounts);
         <?php if (count($members) > 1): ?>
         <div class="docs-member-filters">
             <span class="inline-label">Membre :</span>
-            <button class="doc-filter-chip small <?= $filterUser === 0 ? 'active' : '' ?>" onclick="filterByUser(0)">Tous</button>
+            <button class="doc-filter-chip small <?= $filterUser === 0 ? 'active' : '' ?>" data-on-click="filterByUser(0)">Tous</button>
             <?php foreach ($members as $m): ?>
                 <button class="doc-filter-chip small <?= $filterUser === (int)$m['id'] ? 'active' : '' ?>"
-                        onclick="filterByUser(<?= $m['id'] ?>)">
+                        data-on-click="filterByUser(<?= $m['id'] ?>)">
                     <?= \App\Core\Avatar::html($m['avatar'] ?? null, $m['color'], $m['name'], 'user-avatar-xs') ?>
                     <?= htmlspecialchars($m['name']) ?>
                 </button>
@@ -85,21 +85,21 @@ $totalDocs = array_sum($typeCounts);
         <div class="docs-grid" id="docs-grid">
             <?php if (empty($documents)): ?>
                 <?php \App\Core\Ui::emptyState('🗂️', 'Aucun document', "Ajoutez vos pièces d'identité, justificatifs, contrats…",
-                    '<button class="btn btn-primary" onclick="openDocModal()">+ Ajouter un document</button>', extraClass: 'empty-state-wide'); ?>
+                    '<button class="btn btn-primary" data-on-click="openDocModal()">+ Ajouter un document</button>', extraClass: 'empty-state-wide'); ?>
             <?php else: ?>
             <?php foreach ($documents as $doc): ?>
         <div class="doc-card" data-id="<?= $doc['id'] ?>" data-type="<?= htmlspecialchars($doc['doc_type']) ?>"
              style="border-left:4px solid <?= htmlspecialchars($doc['type_color']) ?>"
-             onclick="openDocDetail(<?= htmlspecialchars(json_encode($doc)) ?>)">
+             data-on-click="openDocDetail(<?= htmlspecialchars(json_encode($doc)) ?>)">
 
             <div class="doc-card-head">
                 <span class="doc-card-icon-badge" style="background:color-mix(in srgb, <?= htmlspecialchars($doc['type_color']) ?> 16%, var(--card-bg))"><?= $doc['type_icon'] ?></span>
                 <?php if (in_array($doc['expiry_status'] ?? '', ['critical', 'soon'], true)): ?>
                     <span class="doc-expiring-pill">expire bientôt</span>
                 <?php endif; ?>
-                <div class="doc-card-actions" onclick="event.stopPropagation()">
-                    <button class="btn-icon-sm" onclick="openEditDocModal(<?= htmlspecialchars(json_encode($doc)) ?>)" title="Modifier">✏️</button>
-                    <button class="btn-icon-sm" onclick="deleteDoc(<?= $doc['id'] ?>)" title="Supprimer">🗑</button>
+                <div class="doc-card-actions" data-on-click="event.stopPropagation()">
+                    <button class="btn-icon-sm" data-on-click="openEditDocModal(<?= htmlspecialchars(json_encode($doc)) ?>)" title="Modifier">✏️</button>
+                    <button class="btn-icon-sm" data-on-click="deleteDoc(<?= $doc['id'] ?>)" title="Supprimer">🗑</button>
                 </div>
             </div>
 
@@ -138,9 +138,9 @@ $totalDocs = array_sum($typeCounts);
                         <?php endforeach; ?></div>
                     <?php if ($doc['file_path']): ?>
                         <a href="<?= BASE_URL ?>/documents/file/<?= $doc['id'] ?>" target="_blank"
-                           class="doc-file-badge" onclick="event.stopPropagation()">📎 Voir</a>
+                           class="doc-file-badge" data-on-click="event.stopPropagation()">📎 Voir</a>
                         <a href="<?= BASE_URL ?>/documents/file/<?= $doc['id'] ?>?download=1"
-                           class="doc-file-badge" onclick="event.stopPropagation()" title="Télécharger">⬇️</a>
+                           class="doc-file-badge" data-on-click="event.stopPropagation()" title="Télécharger">⬇️</a>
                     <?php endif; ?>
                     <?php if ($doc['tags']): ?>
                         <?php foreach (array_slice(explode(',', $doc['tags']), 0, 3) as $tag): ?>
@@ -162,12 +162,12 @@ $totalDocs = array_sum($typeCounts);
 <?php Ui::wizardStep('Quel document ?', 'Déposez le fichier : on détecte le type et on remplit les champs.', 'Document'); ?>
 <!-- File upload zone -->
 <div class="wm-upload-zone" id="doc-drop-zone"
-                 ondragover="event.preventDefault();this.classList.add('drag-over')"
-                 ondragleave="this.classList.remove('drag-over')"
-                 ondrop="handleDocDrop(event)">
+                 data-on-dragover="this.classList.add('drag-over')" data-prevent
+                 data-on-dragleave="this.classList.remove('drag-over')"
+                 data-on-drop="handleDocDrop(event)">
                 <input type="file" id="doc-file" accept="image/*,application/pdf" style="display:none"
-                       onchange="handleDocFile(this.files[0])">
-                <div id="doc-upload-label" onclick="document.getElementById('doc-file').click()" class="u-pointer">
+                       data-on-change="handleDocFile(this.files[0])">
+                <div id="doc-upload-label" data-on-click="fb.click('doc-file')" class="u-pointer">
                     <span class="upload-icon">📄</span>
                     <p>Glissez votre document ici ou <u>cliquez pour choisir</u></p>
                     <small class="u-muted">JPEG, PNG, PDF — max 20 Mo · OCR + 2D-Doc automatique</small>
@@ -177,8 +177,8 @@ $totalDocs = array_sum($typeCounts);
 <!-- 2D-Doc scan actions (always visible) -->
 <div class="twodoc-actions">
                 <button class="btn btn-secondary btn-sm" id="doc-btn-scan-image"
-                        style="display:none" onclick="scan2DDocFromUpload()">🔲 Lire le 2D-Doc</button>
-                <button class="btn btn-secondary btn-sm" onclick="openCameraScanner()">📷 Scanner avec la caméra</button>
+                        style="display:none" data-on-click="scan2DDocFromUpload()">🔲 Lire le 2D-Doc</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="openCameraScanner()">📷 Scanner avec la caméra</button>
                 <span class="twodoc-hint">Lit le code 2D-Doc des CNI, avis d'imposition, cartes grises…</span>
             </div>
 <div id="doc-ocr-status" class="status-line" style="display:none"></div>
@@ -186,8 +186,8 @@ $totalDocs = array_sum($typeCounts);
 <div id="doc-2ddoc-result" style="display:none" class="twodoc-result">
                 <div class="twodoc-result-head">
                     <div id="doc-2ddoc-type" class="twodoc-type-badge"></div>
-                    <button class="btn btn-sm btn-primary" onclick="apply2DocAndCollapse()">✅ Pré-remplir le formulaire</button>
-                    <button class="btn btn-sm btn-secondary" onclick="document.getElementById('doc-2ddoc-result').style.display='none'">✕</button>
+                    <button class="btn btn-sm btn-primary" data-on-click="apply2DocAndCollapse()">✅ Pré-remplir le formulaire</button>
+                    <button class="btn btn-sm btn-secondary" data-on-click="fb.display('doc-2ddoc-result', 'none')">✕</button>
                 </div>
                 <table class="twodoc-fields-table" id="doc-2ddoc-fields"></table>
             </div>
@@ -242,7 +242,7 @@ $totalDocs = array_sum($typeCounts);
 <?php if (!empty($custodySchedules)): ?>
             <div class="form-group">
                 <label class="radio-option radio-plain">
-                    <input type="checkbox" id="doc-custody-toggle" onchange="document.getElementById('doc-custody-select-wrap').style.display = this.checked ? '' : 'none'">
+                    <input type="checkbox" id="doc-custody-toggle" data-on-change="fb.displayIf('doc-custody-select-wrap', this.checked, '', 'none')">
                     <span>Garde alternée</span>
                 </label>
                 <div id="doc-custody-select-wrap" class="u-mt-sm" style="display:none">
@@ -272,7 +272,7 @@ $totalDocs = array_sum($typeCounts);
     <div class="modal twodoc-camera-modal">
         <div class="modal-header">
             <h3>📷 Scanner le 2D-Doc</h3>
-            <button onclick="stopCameraScanner()">✕</button>
+            <button data-on-click="stopCameraScanner()">✕</button>
         </div>
         <div class="modal-body modal-body-flush">
             <div class="camera-container">
@@ -291,7 +291,7 @@ $totalDocs = array_sum($typeCounts);
             <p class="camera-hint" id="twodoc-camera-status">Pointez la caméra vers le code 2D-Doc</p>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="stopCameraScanner()">Annuler</button>
+            <button class="btn btn-secondary" data-on-click="stopCameraScanner()">Annuler</button>
         </div>
     </div>
 </div>
@@ -301,11 +301,11 @@ $totalDocs = array_sum($typeCounts);
     <div class="modal modal-lg">
         <div class="modal-header" id="doc-detail-header">
             <h3 id="doc-detail-title">Document</h3>
-            <button onclick="closeModal('doc-detail-modal')">✕</button>
+            <button data-on-click="closeModal('doc-detail-modal')">✕</button>
         </div>
         <div class="modal-body" id="doc-detail-body"></div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('doc-detail-modal')">Fermer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('doc-detail-modal')">Fermer</button>
             <button class="btn btn-primary" id="doc-detail-edit-btn">✏️ Modifier</button>
         </div>
     </div>
@@ -322,9 +322,9 @@ $totalDocs = array_sum($typeCounts);
                 l'historique du nouveau document) — ou gardez les deux comme documents distincts.
             </p>
 <?php \App\Core\Ui::modalFooter('modal-footer-wrap'); ?>
-            <button class="btn btn-secondary" onclick="closeModal('duplicate-doc-modal')">Annuler</button>
-            <button class="btn btn-secondary" onclick="resolveDuplicateDoc('keep')">Garder les deux</button>
-            <button class="btn btn-primary" onclick="resolveDuplicateDoc('replace')">Remplacer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('duplicate-doc-modal')">Annuler</button>
+            <button class="btn btn-secondary" data-on-click="resolveDuplicateDoc('keep')">Garder les deux</button>
+            <button class="btn btn-primary" data-on-click="resolveDuplicateDoc('replace')">Remplacer</button>
 <?php \App\Core\Ui::modalEnd(); ?>
 
 <script nonce="<?= \App\Core\Csp::nonce() ?>">
