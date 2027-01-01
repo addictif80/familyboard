@@ -56,12 +56,12 @@ $kioskToken = $params['token'] ?? '';
             <h1>👶 Mode baby-sitter actif</h1>
             <p>Les informations familiales sont masquées sur cet écran pendant la garde.</p>
             <div id="kiosk-qr"></div>
-            <button type="button" class="btn btn-primary btn-lg" onclick="showFamilyInfo()">Afficher les infos de la famille</button>
+            <button type="button" class="btn btn-primary btn-lg" data-on-click="showFamilyInfo()">Afficher les infos de la famille</button>
         </div>
     </div>
 
     <div id="kiosk-iframe-overlay" class="kiosk-iframe-overlay" style="display:none">
-        <button type="button" class="kiosk-iframe-close" onclick="closeFamilyInfo()">✕ Fermer</button>
+        <button type="button" class="kiosk-iframe-close" data-on-click="closeFamilyInfo()">✕ Fermer</button>
         <iframe id="kiosk-iframe" src="about:blank"></iframe>
     </div>
 
