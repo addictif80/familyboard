@@ -300,6 +300,7 @@ window.FBActionsAllowed = [
     'selectThemeChoice',
     'sendAssistantMessage',
     'sendCommLogMessage',
+    'sendDirectMessage',
     'sendMessage',
     'sendTestSmtpEmail',
     'setChartType',

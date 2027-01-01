@@ -27,8 +27,8 @@ ob_start();
 
         <div class="chat-input-bar">
             <input type="text" id="dm-input" placeholder="Votre message…" maxlength="2000"
-                   onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendDirectMessage();}">
-            <button onclick="sendDirectMessage()" class="btn btn-primary">➤</button>
+                   data-on-keydown="sendDirectMessage()" data-key="Enter" data-no-shift data-prevent>
+            <button data-on-click="sendDirectMessage()" class="btn btn-primary">➤</button>
         </div>
     </div>
 </div>
