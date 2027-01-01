@@ -27,7 +27,7 @@ async function openAlbumPicker() {
         return;
     }
     grid.innerHTML = photos.map(p => `
-        <div class="album-photo" onclick="pickAlbumPhoto(${p.id}, '${escapeHtml(p.image_path)}')">
+        <div class="album-photo" data-on-click="pickAlbumPhoto(${p.id}, '${escapeHtml(p.image_path)}')">
             <img src="${BASE_URL}${escapeHtml(p.image_path)}" alt="" loading="lazy">
         </div>
     `).join('');

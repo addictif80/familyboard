@@ -13,8 +13,8 @@
         <?php if ($post['user_id'] === $user['id'] || $user['role'] === 'admin'): ?>
             <div class="post-actions-btns">
                 <button class="btn-icon-sm" title="Modifier"
-                    onclick="openEditPost(<?= htmlspecialchars(json_encode(['id' => $post['id'], 'content' => $post['content']])) ?>)">✏️</button>
-                <form method="POST" action="<?= BASE_URL ?>/wall/<?= $post['id'] ?>/delete" class="post-delete" onsubmit="return confirmSubmit(this,'Supprimer ce post ?')"><?= \App\Core\Csrf::field() ?>
+                    data-on-click="openEditPost(<?= htmlspecialchars(json_encode(['id' => $post['id'], 'content' => $post['content']])) ?>)">✏️</button>
+                <form method="POST" action="<?= BASE_URL ?>/wall/<?= $post['id'] ?>/delete" class="post-delete" data-on-submit="return confirmSubmit(this,'Supprimer ce post ?')"><?= \App\Core\Csrf::field() ?>
                     <button type="submit" class="btn-icon-sm">🗑</button>
                 </form>
             </div>
@@ -33,17 +33,17 @@
 
     <?php if ($post['image_path']): ?>
         <div class="post-image">
-            <img src="<?= BASE_URL . htmlspecialchars($post['image_path']) ?>" alt="Photo" loading="lazy" onclick="openLightbox(this.src)">
+            <img src="<?= BASE_URL . htmlspecialchars($post['image_path']) ?>" alt="Photo" loading="lazy" data-on-click="openLightbox(this.src)">
         </div>
     <?php endif; ?>
 
     <div class="post-footer">
         <button class="reaction-btn <?= $post['user_reaction'] ? 'reacted' : '' ?>"
-                onclick="toggleReaction(<?= $post['id'] ?>, this)"
+                data-on-click="toggleReaction(<?= $post['id'] ?>, this)"
                 data-count="<?= $post['reaction_count'] ?>">
             <span class="heart" aria-hidden="true">❤️</span> <span class="reaction-count"><?= $post['reaction_count'] ?></span>
         </button>
-        <button class="comment-toggle-btn" onclick="toggleComments(<?= $post['id'] ?>)">
+        <button class="comment-toggle-btn" data-on-click="toggleComments(<?= $post['id'] ?>)">
             💬 <?= $post['comment_count'] ?> commentaire<?= $post['comment_count'] != 1 ? 's' : '' ?>
         </button>
     </div>
@@ -64,8 +64,8 @@
         <div class="comment-form">
             <input type="text" placeholder="Ajouter un commentaire…" class="comment-input"
                    id="comment-input-<?= $post['id'] ?>"
-                   onkeydown="if(event.key==='Enter')addComment(<?= $post['id'] ?>)">
-            <button onclick="addComment(<?= $post['id'] ?>)" class="btn btn-sm btn-primary">Envoyer</button>
+                   data-on-keydown="addComment(<?= $post['id'] ?>)" data-key="Enter">
+            <button data-on-click="addComment(<?= $post['id'] ?>)" class="btn btn-sm btn-primary">Envoyer</button>
         </div>
     </div>
 </div>
