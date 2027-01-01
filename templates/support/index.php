@@ -11,14 +11,14 @@ use App\Core\Ui;
             <h2 class="u-m-0">🎫 Tickets de support</h2>
             <p style="color:var(--text-muted);font-size:.85rem;margin:.25rem 0 0">Contactez l'administrateur pour toute question ou problème.</p>
         </div>
-        <button class="btn btn-primary" onclick="openModal('new-ticket-modal')">+ Nouveau ticket</button>
+        <button class="btn btn-primary" data-on-click="openModal('new-ticket-modal')">+ Nouveau ticket</button>
     </div>
 
     <?php if (empty($tickets)): ?>
         <div class="empty-state-full">
             <div style="font-size:3rem">🎫</div>
             <p>Aucun ticket de support pour le moment.</p>
-            <button class="btn btn-primary" onclick="openModal('new-ticket-modal')">Ouvrir un ticket</button>
+            <button class="btn btn-primary" data-on-click="openModal('new-ticket-modal')">Ouvrir un ticket</button>
         </div>
     <?php else: ?>
     <div class="card">
