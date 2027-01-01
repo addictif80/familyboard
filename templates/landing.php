@@ -40,7 +40,7 @@
             <?php if (!empty($pricingPlans)): ?><a href="#tarifs" class="landing-nav-link">Tarifs</a><?php endif; ?>
             <a href="<?= BASE_URL ?>/faq" class="landing-nav-link">FAQ</a>
             <a href="<?= BASE_URL ?>/login" class="landing-nav-link">Connexion</a>
-            <button class="theme-toggle-landing" onclick="toggleTheme()" title="Changer de thème" aria-label="Changer de thème">🌓</button>
+            <button class="theme-toggle-landing" data-on-click="toggleTheme()" title="Changer de thème" aria-label="Changer de thème">🌓</button>
             <a href="<?= BASE_URL ?>/register" class="btn btn-primary landing-nav-cta">Essayer<span class="landing-nav-cta-more"> gratuitement</span></a>
         </div>
     </nav>
@@ -116,7 +116,7 @@
                 </ul>
                 <div class="cp-actions">
                     <a href="<?= BASE_URL ?>/register" class="btn btn-primary cp-cta"><?= (!empty($pricingPlans) && $trialDays > 0) ? 'Essayer la garde partagée — ' . (int)$trialDays . ' jours offerts' : 'Organiser notre garde' ?></a>
-                    <a href="#features-detail" class="cp-link" onclick="var r=document.getElementById('mc-garde'); if (r) r.checked = true;">Voir les modules de garde →</a>
+                    <a href="#features-detail" class="cp-link" data-on-click="fb.checked('mc-garde', true)">Voir les modules de garde →</a>
                 </div>
                 <p class="cp-note"><?= (!empty($pricingPlans) && $trialDays > 0) ? 'Commencez sans carte bancaire ; l\'essai de ' . (int)$trialDays . ' jours s\'applique à votre premier abonnement.' : 'Créez votre famille en quelques minutes.' ?> L'autre parent est invité par un simple code.</p>
             </div>
