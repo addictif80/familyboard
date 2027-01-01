@@ -32,7 +32,7 @@ ob_start();
         <p style="font-size:.9rem">
             Envoyez ou faites suivre un PDF, une photo ou un document Word/Excel/PowerPoint à
             <strong id="mail-scan-address"><?= htmlspecialchars($mail['mail_scan_address']) ?></strong>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('mail-scan-address').textContent)">Copier</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-on-click="navigator.clipboard.writeText(document.getElementById('mail-scan-address').textContent)">Copier</button>
         </p>
         <ul class="u-muted-sm mod-bullets">
             <li>Le texte est lu automatiquement (OCR) et le document est rangé dans <a href="<?= BASE_URL ?>/documents">Documents</a>.</li>
@@ -50,8 +50,8 @@ ob_start();
         <div class="mail-review-row mod-row" id="review-<?= (int)$f['id'] ?>">
             <span class="u-flex-1 u-break"><?= htmlspecialchars($f['original_name']) ?>
                 <small class="u-muted"> — <?= htmlspecialchars(date('d/m/Y', strtotime($f['created_at']))) ?></small></span>
-            <button class="btn btn-primary btn-sm" onclick="mailReview(<?= (int)$f['id'] ?>, 'adopt')">Ranger dans Documents</button>
-            <button class="btn btn-secondary btn-sm" onclick="mailReview(<?= (int)$f['id'] ?>, 'dismiss')">Supprimer</button>
+            <button class="btn btn-primary btn-sm" data-on-click="mailReview(<?= (int)$f['id'] ?>, 'adopt')">Ranger dans Documents</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="mailReview(<?= (int)$f['id'] ?>, 'dismiss')">Supprimer</button>
         </div>
         <?php endforeach; ?>
     </div>
