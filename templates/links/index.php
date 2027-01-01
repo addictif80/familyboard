@@ -25,7 +25,7 @@ function _linkCard(array $l, bool $isAdmin, bool $showStatus): string
             <span class="link-card-coparent-badge" title="Visible par un accès co-parent">🔒</span>
         <?php endif; ?>
         <a href="<?= $l['status'] === 'approved' ? BASE_URL . '/links/' . (int)$l['id'] . '/go' : '#' ?>"
-           <?= $l['status'] === 'approved' ? 'target="_blank" rel="noopener noreferrer"' : 'onclick="return false" style="cursor:default"' ?>>
+           <?= $l['status'] === 'approved' ? 'target="_blank" rel="noopener noreferrer"' : 'data-on-click="" data-prevent style="cursor:default"' ?>>
             <div class="link-card-thumb <?= $l['image_path'] ? 'has-image' : '' ?>"
                  <?= $l['image_path'] ? 'style="background-image:url(\'' . htmlspecialchars(BASE_URL . $l['image_path']) . '\')"' : '' ?>>
                 <?= $l['image_path'] ? '' : '🔗' ?>
@@ -52,15 +52,15 @@ function _linkCard(array $l, bool $isAdmin, bool $showStatus): string
                     <!-- Géré uniquement par l'administrateur système, depuis /admin. -->
                 <?php elseif ($isAdmin && $l['status'] === 'pending'): ?>
                     <span style="display:flex;gap:.3rem">
-                        <button class="btn btn-primary btn-sm" onclick="approveLink(<?= (int)$l['id'] ?>)">✓</button>
-                        <button class="btn btn-danger btn-sm" onclick="rejectLink(<?= (int)$l['id'] ?>)">✕</button>
+                        <button class="btn btn-primary btn-sm" data-on-click="approveLink(<?= (int)$l['id'] ?>)">✓</button>
+                        <button class="btn btn-danger btn-sm" data-on-click="rejectLink(<?= (int)$l['id'] ?>)">✕</button>
                     </span>
                 <?php elseif ($isAdmin): ?>
                     <span style="display:flex;gap:.3rem">
                         <?php if (empty($l['image_path'])): ?>
-                            <button class="btn btn-secondary btn-sm" title="Réessayer de récupérer l'image du site" onclick="refreshLinkPreview(<?= (int)$l['id'] ?>)">🔄</button>
+                            <button class="btn btn-secondary btn-sm" title="Réessayer de récupérer l'image du site" data-on-click="refreshLinkPreview(<?= (int)$l['id'] ?>)">🔄</button>
                         <?php endif; ?>
-                        <button class="btn btn-danger btn-sm" onclick="deleteLink(<?= (int)$l['id'] ?>)">🗑️</button>
+                        <button class="btn btn-danger btn-sm" data-on-click="deleteLink(<?= (int)$l['id'] ?>)">🗑️</button>
                     </span>
                 <?php endif; ?>
             </div>
@@ -71,7 +71,7 @@ function _linkCard(array $l, bool $isAdmin, bool $showStatus): string
 }
 ?>
 <?php ob_start(); ?>
-    <button class="btn btn-primary" onclick="openLinkModal()"><?= $isAdmin ? '+ Ajouter un lien' : '+ Proposer un lien' ?></button>
+    <button class="btn btn-primary" data-on-click="openLinkModal()"><?= $isAdmin ? '+ Ajouter un lien' : '+ Proposer un lien' ?></button>
 <?php $__ph = ob_get_clean(); Ui::pageStart('Portail de liens', '🔗', '', $__ph); ?>
 
 <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1.25rem">
@@ -133,7 +133,7 @@ function _linkCard(array $l, bool $isAdmin, bool $showStatus): string
 <?php Ui::wizardStep('Qui peut le voir ?', '', 'Visibilité'); ?>
 <div class="form-group">
                 <label class="radio-option">
-                    <input type="checkbox" id="link-coparent" onchange="toggleLinkCoparentChildren()">
+                    <input type="checkbox" id="link-coparent" data-on-change="toggleLinkCoparentChildren()">
                     <span>Visible par un accès co-parent</span>
                 </label>
                 <?php if (!empty($schedules)): ?>
