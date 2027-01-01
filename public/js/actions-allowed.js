@@ -104,6 +104,7 @@ window.FBActionsAllowed = [
     'prepareNewsletterForm',
     'prepareSystemNotifyForm',
     'refundCharge',
+    'reserveItem',
     'respondParticipant',
     'saveFreeTierOverrides',
     'selectAddition',
@@ -132,4 +133,5 @@ window.FBActionsAllowed = [
     'toggleProcedureDone',
     'toggleSystemNotifyRecipients',
     'toggleTheme',
+    'unreserveItem',
 ];
