@@ -25,7 +25,7 @@ use App\Core\Ui;
                 </option>
             <?php endforeach; ?>
         </select>
-        <button class="btn btn-secondary btn-sm" onclick="openAccountsModal()">🏦 Comptes</button>
+        <button class="btn btn-secondary btn-sm" data-on-click="openAccountsModal()">🏦 Comptes</button>
         <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/budget/report.pdf?month=<?= $month . $accountQs ?>" target="_blank">🖨️ Rapport</a>
     </div>
 
@@ -130,7 +130,7 @@ use App\Core\Ui;
     <div class="card u-mb-lg">
         <div class="card-header">
             <h3>🔁 Dépenses fixes &amp; revenus récurrents</h3>
-            <button class="btn btn-primary btn-sm" onclick="openRecurringModal()">+ Ajouter</button>
+            <button class="btn btn-primary btn-sm" data-on-click="openRecurringModal()">+ Ajouter</button>
         </div>
         <?php if (empty($recurring)): ?>
             <p class="empty-state">Aucun élément récurrent. Ajoutez vos loyers, salaires, abonnements…</p>
@@ -197,8 +197,8 @@ use App\Core\Ui;
                         </td>
                         <td><?= $r['alert_days_before'] > 0 ? $r['alert_days_before'] . 'j avant' : '—' ?></td>
                         <td>
-                            <button class="btn-icon-sm" onclick="openEditRecurringModal(<?= htmlspecialchars(json_encode($r)) ?>)" title="Modifier">✏️</button>
-                            <button class="btn-icon-sm" onclick="deleteRecurring(<?= $r['id'] ?>)" title="Supprimer">🗑</button>
+                            <button class="btn-icon-sm" data-on-click="openEditRecurringModal(<?= htmlspecialchars(json_encode($r)) ?>)" title="Modifier">✏️</button>
+                            <button class="btn-icon-sm" data-on-click="deleteRecurring(<?= $r['id'] ?>)" title="Supprimer">🗑</button>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -264,7 +264,7 @@ use App\Core\Ui;
         <div class="card">
             <div class="card-header">
                 <h3>Transactions du mois</h3>
-                <button class="btn btn-primary btn-sm" data-quick-add onclick="openTransactionModal()">+ Ajouter</button>
+                <button class="btn btn-primary btn-sm" data-quick-add data-on-click="openTransactionModal()">+ Ajouter</button>
             </div>
             <div class="transactions-list" id="transactions-list">
                 <?php foreach ($transactions as $tx): ?>
@@ -277,7 +277,7 @@ use App\Core\Ui;
                         <span class="tx-amount <?= $tx['type'] === 'income' ? 'amount-income' : 'amount-expense' ?>">
                             <?= $tx['type'] === 'income' ? '+' : '-' ?><?= number_format($tx['amount'], 2, ',', ' ') ?> €
                         </span>
-                        <button class="btn-icon-sm" onclick="deleteTransaction(<?= $tx['id'] ?>)">🗑</button>
+                        <button class="btn-icon-sm" data-on-click="deleteTransaction(<?= $tx['id'] ?>)">🗑</button>
                     </div>
                 <?php endforeach; ?>
                 <?php if (empty($transactions)): ?>
@@ -292,7 +292,7 @@ use App\Core\Ui;
             <div class="card">
                 <div class="card-header">
                     <h3>Objectifs d'épargne</h3>
-                    <button class="btn btn-sm btn-secondary" onclick="openGoalModal()">+</button>
+                    <button class="btn btn-sm btn-secondary" data-on-click="openGoalModal()">+</button>
                 </div>
                 <?php foreach ($goals as $goal): ?>
                     <?php $pct = $goal['target_amount'] > 0 ? min(100, round($goal['current_amount'] / $goal['target_amount'] * 100)) : 0; ?>
@@ -309,8 +309,8 @@ use App\Core\Ui;
                             <?php if ($goal['deadline']): ?>
                                 <small>Échéance: <?= \App\Core\DateHelper::long($goal['deadline']) ?></small>
                             <?php endif; ?>
-                            <button class="btn-icon-sm" onclick="openEditGoalModal(<?= htmlspecialchars(json_encode($goal)) ?>)">✏️</button>
-                            <button class="btn-icon-sm" onclick="deleteGoal(<?= $goal['id'] ?>)">🗑</button>
+                            <button class="btn-icon-sm" data-on-click="openEditGoalModal(<?= htmlspecialchars(json_encode($goal)) ?>)">✏️</button>
+                            <button class="btn-icon-sm" data-on-click="deleteGoal(<?= $goal['id'] ?>)">🗑</button>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -324,8 +324,8 @@ use App\Core\Ui;
                 <div class="card-header">
                     <h3>📊 Graphique par catégorie</h3>
                     <div class="u-row-gap">
-                        <button class="btn btn-sm btn-secondary" id="chart-btn-expense" onclick="setChartType('expense')">Dépenses</button>
-                        <button class="btn btn-sm btn-secondary" id="chart-btn-income"  onclick="setChartType('income')">Revenus</button>
+                        <button class="btn btn-sm btn-secondary" id="chart-btn-expense" data-on-click="setChartType('expense')">Dépenses</button>
+                        <button class="btn btn-sm btn-secondary" id="chart-btn-income"  data-on-click="setChartType('income')">Revenus</button>
                     </div>
                 </div>
                 <div class="chart-box">
@@ -341,7 +341,7 @@ use App\Core\Ui;
             <div class="card u-mt-lg">
                 <div class="card-header">
                     <h3>Par catégorie</h3>
-                    <button class="btn btn-sm btn-secondary" onclick="openCategoryModal()">⚙️</button>
+                    <button class="btn btn-sm btn-secondary" data-on-click="openCategoryModal()">⚙️</button>
                 </div>
                 <?php foreach ($breakdown as $cat): ?>
                     <div class="cat-bar">
@@ -363,7 +363,7 @@ use App\Core\Ui;
 <?php Ui::wizardStep('Dépense ou recette ?', 'Choisissez le type, puis le titre et le montant.', 'Mouvement'); ?>
 <label class="radio-option"><input type="radio" name="tx-type-r" id="tx-type-expense" value="expense" checked> 💸 Dépense</label>
 <label class="radio-option"><input type="radio" name="tx-type-r" id="tx-type-income"  value="income">  💵 Revenu</label>
-<div class="form-group"><label>Titre</label><input type="text" id="tx-title" placeholder="Courses, salaire…" onblur="suggestTxCategory()" data-recap="Titre"></div>
+<div class="form-group"><label>Titre</label><input type="text" id="tx-title" placeholder="Courses, salaire…" data-on-blur="suggestTxCategory()" data-recap="Titre"></div>
 <div class="form-group"><label>Montant (€)</label><input type="number" id="tx-amount" step="0.01" min="0" data-recap="Montant (€)"></div>
 <?php Ui::wizardStep('Quand, et dans quelle catégorie ?', 'Date, catégorie et compte.', 'Classement'); ?>
 <div class="form-group"><label>Date</label><input type="date" id="tx-date" value="<?= date('Y-m-d') ?>" data-recap="Date"></div>
@@ -402,7 +402,7 @@ use App\Core\Ui;
 <?php Ui::wizardStep('À quel rythme ?', 'Fréquence, jour du mois et mois de renouvellement.', 'Rythme'); ?>
 <div class="form-group">
                     <label for="rec-frequency">Fréquence</label>
-                    <select id="rec-frequency" onchange="toggleRecurringFrequency()" data-recap="Fréquence">
+                    <select id="rec-frequency" data-on-change="toggleRecurringFrequency()" data-recap="Fréquence">
                         <option value="monthly">Mensuelle</option>
                         <option value="yearly">Annuelle</option>
                     </select>
@@ -490,12 +490,12 @@ use App\Core\Ui;
                     <div class="cat-manage-item" data-id="<?= $cat['id'] ?>">
                         <span><?= htmlspecialchars($cat['icon']) ?> <?= htmlspecialchars($cat['name']) ?></span>
                         <span class="u-row-sm">
-                            <select onchange="updateCategoryType(<?= $cat['id'] ?>, this.value)" class="select-sm">
+                            <select data-on-change="updateCategoryType(<?= $cat['id'] ?>, this.value)" class="select-sm">
                                 <?php foreach (\App\Models\Budget::BUDGET_TYPES as $slug => $label): ?>
                                     <option value="<?= $slug ?>" <?= ($cat['budget_type'] ?? 'needs') === $slug ? 'selected' : '' ?>><?= $label ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <button onclick="deleteCategory(<?= $cat['id'] ?>)" class="btn-icon-sm">🗑</button>
+                            <button data-on-click="deleteCategory(<?= $cat['id'] ?>)" class="btn-icon-sm">🗑</button>
                         </span>
                     </div>
                 <?php endforeach; ?>
@@ -510,7 +510,7 @@ use App\Core\Ui;
                         <option value="<?= $slug ?>"><?= $label ?></option>
                     <?php endforeach; ?>
                 </select>
-                <button class="btn btn-primary btn-sm" onclick="createCategory()">Ajouter</button>
+                <button class="btn btn-primary btn-sm" data-on-click="createCategory()">Ajouter</button>
             </div>
             <small class="form-hint">Le type (Besoin/Envie/Épargne) alimente la carte "Règle 50/30/20" ci-dessus.</small>
 <?php \App\Core\Ui::modalEnd(); ?>
@@ -524,8 +524,8 @@ use App\Core\Ui;
                             — <small class="u-muted"><?= htmlspecialchars(implode(', ', array_map(fn($o) => $o['name'], $a['owners']))) ?: 'aucun propriétaire' ?></small>
                         </span>
                         <span>
-                            <button onclick='openEditAccountModal(<?= htmlspecialchars(json_encode($a)) ?>)' class="btn-icon-sm">✏️</button>
-                            <button onclick="deleteAccount(<?= $a['id'] ?>)" class="btn-icon-sm">🗑</button>
+                            <button data-on-click='openEditAccountModal(<?= htmlspecialchars(json_encode($a)) ?>)' class="btn-icon-sm">✏️</button>
+                            <button data-on-click="deleteAccount(<?= $a['id'] ?>)" class="btn-icon-sm">🗑</button>
                         </span>
                     </div>
                 <?php endforeach; ?>
@@ -552,8 +552,8 @@ use App\Core\Ui;
                 <input type="checkbox" id="account-closed"> Compte clôturé (gardé pour l'historique, masqué des sélecteurs actifs)
             </label>
             <div class="u-row-start">
-                <button class="btn btn-secondary btn-sm" id="account-cancel-edit" style="display:none" onclick="resetAccountForm()">Annuler la modification</button>
-                <button class="btn btn-primary btn-sm" onclick="saveAccount()">Enregistrer</button>
+                <button class="btn btn-secondary btn-sm" id="account-cancel-edit" style="display:none" data-on-click="resetAccountForm()">Annuler la modification</button>
+                <button class="btn btn-primary btn-sm" data-on-click="saveAccount()">Enregistrer</button>
             </div>
 <?php \App\Core\Ui::modalEnd(); ?>
 
