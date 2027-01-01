@@ -11,14 +11,14 @@
                     <label>Code famille à ajouter</label>
                     <input type="text" id="friend-code-input" placeholder="Ex. A1B2C3D4" style="text-transform:uppercase">
                 </div>
-                <button class="btn btn-primary set-nowrap" onclick="sendFriendRequest()">Envoyer la demande</button>
+                <button class="btn btn-primary set-nowrap" data-on-click="sendFriendRequest()">Envoyer la demande</button>
             </div>
             <div id="friend-requests-incoming">
                 <?php foreach ($friendFamiliesIncoming as $fr): ?>
                 <div class="card" style="padding:.75rem 1rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
                     <span style="flex:1">Demande reçue de <strong><?= htmlspecialchars($fr['requester_family_name']) ?></strong></span>
-                    <button class="btn btn-primary btn-sm" onclick="respondFriendRequest(<?= (int)$fr['id'] ?>, 'accept')">Accepter</button>
-                    <button class="btn btn-secondary btn-sm" onclick="respondFriendRequest(<?= (int)$fr['id'] ?>, 'decline')">Refuser</button>
+                    <button class="btn btn-primary btn-sm" data-on-click="respondFriendRequest(<?= (int)$fr['id'] ?>, 'accept')">Accepter</button>
+                    <button class="btn btn-secondary btn-sm" data-on-click="respondFriendRequest(<?= (int)$fr['id'] ?>, 'decline')">Refuser</button>
                 </div>
                 <?php endforeach; ?>
             </div>
@@ -36,7 +36,7 @@
                 <?php foreach ($friendFamiliesAccepted as $ff): ?>
                 <li class="card" style="padding:.6rem 1rem;display:flex;align-items:center;gap:.75rem">
                     <span style="flex:1"><?= htmlspecialchars($ff['family_name']) ?></span>
-                    <button class="btn btn-secondary btn-sm" onclick="removeFriendFamily(<?= (int)$ff['id'] ?>, '<?= htmlspecialchars(addslashes($ff['family_name'])) ?>')">Retirer</button>
+                    <button class="btn btn-secondary btn-sm" data-on-click="removeFriendFamily(<?= (int)$ff['id'] ?>, '<?= htmlspecialchars(addslashes($ff['family_name'])) ?>')">Retirer</button>
                 </li>
                 <?php endforeach; ?>
             </ul>
@@ -74,7 +74,7 @@
             <label>Consignes pour la baby-sitter (optionnel)</label>
             <textarea id="sitter-instructions" rows="3" placeholder="Ex : coucher à 20h, pas d'écran après le dîner…"></textarea>
         </div>
-        <button type="button" class="btn btn-primary" onclick="createSitterLink()">+ Générer un lien</button>
+        <button type="button" class="btn btn-primary" data-on-click="createSitterLink()">+ Générer un lien</button>
         <div id="sitter-new-link" class="set-mt"></div>
 
         <div id="sitter-links-list" style="margin-top:1.25rem">
@@ -90,7 +90,7 @@
                         </small>
                     </div>
                     <?php if ($active): ?>
-                    <button class="btn btn-danger btn-sm" onclick="revokeSitterLink(<?= $link['id'] ?>)">Révoquer</button>
+                    <button class="btn btn-danger btn-sm" data-on-click="revokeSitterLink(<?= $link['id'] ?>)">Révoquer</button>
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
@@ -115,7 +115,7 @@
                 <input type="text" id="kiosk-label" placeholder="Ex : Tablette cuisine">
             </div>
         </div>
-        <button type="button" class="btn btn-primary" onclick="createKioskLink()">+ Générer un accès</button>
+        <button type="button" class="btn btn-primary" data-on-click="createKioskLink()">+ Générer un accès</button>
         <div id="kiosk-new-link" class="set-mt"></div>
 
         <div id="kiosk-links-list" style="margin-top:1.25rem">
@@ -130,8 +130,8 @@
                         <small><?= $active ? '✅ Actif' : '⛔ Révoqué' ?> · créé le <?= \App\Core\DateHelper::fromUtc($link['created_at'], 'd/m/Y') ?></small>
                     </div>
                     <?php if ($active): ?>
-                    <button class="btn btn-secondary btn-sm" onclick="showKioskLinkModal('<?= htmlspecialchars($link['token'], ENT_QUOTES) ?>', '<?= htmlspecialchars($link['short_code'], ENT_QUOTES) ?>', '<?= htmlspecialchars($link['label'], ENT_QUOTES) ?>')">🔗 Voir le lien</button>
-                    <button class="btn btn-danger btn-sm" onclick="revokeKioskLink(<?= $link['id'] ?>)">Révoquer</button>
+                    <button class="btn btn-secondary btn-sm" data-on-click="showKioskLinkModal('<?= htmlspecialchars($link['token'], ENT_QUOTES) ?>', '<?= htmlspecialchars($link['short_code'], ENT_QUOTES) ?>', '<?= htmlspecialchars($link['label'], ENT_QUOTES) ?>')">🔗 Voir le lien</button>
+                    <button class="btn btn-danger btn-sm" data-on-click="revokeKioskLink(<?= $link['id'] ?>)">Révoquer</button>
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
@@ -144,7 +144,7 @@
         <div class="modal">
             <div class="modal-header">
                 <h3 id="kiosk-link-modal-title">Écran mural</h3>
-                <button onclick="closeModal('kiosk-link-modal')">✕</button>
+                <button data-on-click="closeModal('kiosk-link-modal')">✕</button>
             </div>
             <div class="modal-body" style="text-align:center">
                 <div id="kiosk-qr-container" style="display:inline-block;margin-bottom:1rem"></div>
@@ -220,10 +220,10 @@
             <input type="hidden" name="sender_address" value="<?= htmlspecialchars($family['sender_address'] ?? '') ?>">
             <input type="hidden" name="sender_postal_city" value="<?= htmlspecialchars($family['sender_postal_city'] ?? '') ?>">
             <div class="form-group">
-                <label><input type="radio" name="dark_mode_type" value="off" <?= $darkType === 'off' ? 'checked' : '' ?> onchange="toggleDarkModeFields()"> Désactivé</label><br>
-                <label><input type="radio" name="dark_mode_type" value="fixed" <?= $darkType === 'fixed' ? 'checked' : '' ?> onchange="toggleDarkModeFields()"> Horaires fixes</label><br>
+                <label><input type="radio" name="dark_mode_type" value="off" <?= $darkType === 'off' ? 'checked' : '' ?> data-on-change="toggleDarkModeFields()"> Désactivé</label><br>
+                <label><input type="radio" name="dark_mode_type" value="fixed" <?= $darkType === 'fixed' ? 'checked' : '' ?> data-on-change="toggleDarkModeFields()"> Horaires fixes</label><br>
                 <label>
-                    <input type="radio" name="dark_mode_type" value="sunset" <?= $darkType === 'sunset' ? 'checked' : '' ?> onchange="toggleDarkModeFields()" <?= empty($family['home_lat']) ? 'disabled' : '' ?>>
+                    <input type="radio" name="dark_mode_type" value="sunset" <?= $darkType === 'sunset' ? 'checked' : '' ?> data-on-change="toggleDarkModeFields()" <?= empty($family['home_lat']) ? 'disabled' : '' ?>>
                     Du coucher au lever du soleil
                     <?php if (empty($family['home_lat'])): ?><small class="set-muted">(configurez d'abord le Domicile ci-dessus)</small><?php endif; ?>
                 </label>

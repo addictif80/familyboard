@@ -196,7 +196,7 @@
         </p>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
             <input type="text" id="referral-link" readonly value="" style="flex:1;min-width:220px">
-            <button type="button" class="btn btn-secondary" onclick="copyReferralLink()">🔗 Copier le lien</button>
+            <button type="button" class="btn btn-secondary" data-on-click="copyReferralLink()">🔗 Copier le lien</button>
         </div>
         <script nonce="<?= \App\Core\Csp::nonce() ?>">
         document.getElementById('referral-link').value = window.location.origin + <?= json_encode(BASE_URL) ?> + '/register?ref=' + <?= json_encode($referralCode) ?>;

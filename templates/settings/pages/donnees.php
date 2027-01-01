@@ -60,7 +60,7 @@
                 </select>
             </div>
         </div>
-        <button type="button" class="btn btn-secondary" onclick="submitTestimonial()">Envoyer mon témoignage</button>
+        <button type="button" class="btn btn-secondary" data-on-click="submitTestimonial()">Envoyer mon témoignage</button>
         <?php if (!empty($myTestimonials)): ?>
         <table class="admin-table set-mt">
             <thead><tr><th>Témoignage</th><th>Statut</th></tr></thead>
@@ -93,7 +93,7 @@
                 Vous êtes le seul membre de cette famille : supprimer votre compte supprimera aussi toute la famille et ses données.
             <?php endif; ?>
         </p>
-        <button type="button" class="btn btn-danger" onclick="openDeleteAccountModal()">🗑 Supprimer mon compte</button>
+        <button type="button" class="btn btn-danger" data-on-click="openDeleteAccountModal()">🗑 Supprimer mon compte</button>
     </div>
 
 <!-- Delete account modal -->
@@ -101,7 +101,7 @@
     <div class="modal">
         <div class="modal-header">
             <h3>⚠️ Supprimer mon compte</h3>
-            <button onclick="closeModal('delete-account-modal')">✕</button>
+            <button data-on-click="closeModal('delete-account-modal')">✕</button>
         </div>
         <div class="modal-body">
             <div id="dam-admin-choice" style="display:none">
@@ -123,8 +123,8 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('delete-account-modal')">Annuler</button>
-            <button class="btn btn-danger" onclick="confirmDeleteAccount()">Supprimer définitivement</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('delete-account-modal')">Annuler</button>
+            <button class="btn btn-danger" data-on-click="confirmDeleteAccount()">Supprimer définitivement</button>
         </div>
     </div>
 </div>

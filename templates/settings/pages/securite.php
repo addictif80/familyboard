@@ -32,21 +32,21 @@
 
         <div id="tfa-status-none" style="display:<?= $twoFactorMethod === null ? 'block' : 'none' ?>">
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                <button type="button" class="btn btn-primary" onclick="startTfaTotpSetup()">📱 Utiliser une application</button>
-                <button type="button" class="btn btn-secondary" onclick="enableTfaEmail()">✉️ Utiliser mon email</button>
+                <button type="button" class="btn btn-primary" data-on-click="startTfaTotpSetup()">📱 Utiliser une application</button>
+                <button type="button" class="btn btn-secondary" data-on-click="enableTfaEmail()">✉️ Utiliser mon email</button>
             </div>
         </div>
 
         <div id="tfa-status-totp" style="display:<?= $twoFactorMethod === 'totp' ? 'block' : 'none' ?>">
             <p class="alert alert-success" style="margin-bottom:.75rem">Activée via une application d'authentification.</p>
-            <button type="button" class="btn btn-danger btn-sm" onclick="openTfaDisableModal()">Désactiver la double authentification</button>
+            <button type="button" class="btn btn-danger btn-sm" data-on-click="openTfaDisableModal()">Désactiver la double authentification</button>
         </div>
 
         <div id="tfa-status-email" style="display:<?= $twoFactorMethod === 'email' ? 'block' : 'none' ?>">
             <p class="alert alert-success" style="margin-bottom:.75rem">Activée par code envoyé à votre email.</p>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="startTfaTotpSetup()">📱 Passer à une application</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="openTfaDisableModal()">Désactiver</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="startTfaTotpSetup()">📱 Passer à une application</button>
+                <button type="button" class="btn btn-danger btn-sm" data-on-click="openTfaDisableModal()">Désactiver</button>
             </div>
         </div>
 
@@ -63,8 +63,8 @@
                 <input type="text" id="tfa-totp-code" inputmode="numeric" maxlength="6" placeholder="123456" style="letter-spacing:3px">
             </div>
             <div style="display:flex;gap:.5rem">
-                <button type="button" class="btn btn-primary" onclick="confirmTfaTotpSetup()">Confirmer et activer</button>
-                <button type="button" class="btn btn-secondary" onclick="cancelTfaTotpSetup()">Annuler</button>
+                <button type="button" class="btn btn-primary" data-on-click="confirmTfaTotpSetup()">Confirmer et activer</button>
+                <button type="button" class="btn btn-secondary" data-on-click="cancelTfaTotpSetup()">Annuler</button>
             </div>
         </div>
 
@@ -105,10 +105,10 @@
     <div class="set-actions">
         <?php if (count($devices) > 1): ?>
         <form method="POST" action="<?= BASE_URL ?>/settings/devices/revoke-others"><?= \App\Core\Csrf::field() ?>
-            <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirm('Déconnecter tous les autres appareils ?')">Déconnecter tous les autres appareils</button>
+            <button type="submit" class="btn btn-secondary btn-sm" data-on-click="" data-confirm="Déconnecter tous les autres appareils ?">Déconnecter tous les autres appareils</button>
         </form>
         <?php endif; ?>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="confirmLogoutAllDevices()">🔌 Tout déconnecter, y compris celui-ci</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-on-click="confirmLogoutAllDevices()">🔌 Tout déconnecter, y compris celui-ci</button>
     </div>
     <form method="POST" action="<?= BASE_URL ?>/settings/security/alerts" class="set-divider"><?= \App\Core\Csrf::field() ?>
         <label class="consent-row" style="border:0;padding:0">
@@ -158,7 +158,7 @@
     <div class="modal">
         <div class="modal-header">
             <h3>Désactiver la double authentification</h3>
-            <button onclick="closeModal('tfa-disable-modal')">✕</button>
+            <button data-on-click="closeModal('tfa-disable-modal')">✕</button>
         </div>
         <div class="modal-body">
             <p>Confirmez votre mot de passe pour désactiver la double authentification.</p>
@@ -168,8 +168,8 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('tfa-disable-modal')">Annuler</button>
-            <button class="btn btn-danger" onclick="confirmTfaDisable()">Désactiver</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('tfa-disable-modal')">Annuler</button>
+            <button class="btn btn-danger" data-on-click="confirmTfaDisable()">Désactiver</button>
         </div>
     </div>
 </div>

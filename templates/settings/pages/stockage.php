@@ -29,10 +29,10 @@
                 </p>
                 <div class="form-group" style="text-align:left;max-width:320px">
                     <label>Mot de passe FamilyBoard</label>
-                    <input type="password" id="settings-connect-storage-password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')settingsConnectNextcloudStorage()">
+                    <input type="password" id="settings-connect-storage-password" autocomplete="current-password" placeholder="••••••••" data-on-keydown="settingsConnectNextcloudStorage()" data-key="Enter">
                 </div>
                 <p id="settings-connect-storage-error" style="color:var(--danger,#E74C3C);font-size:.85rem;display:none"></p>
-                <button class="btn btn-primary btn-sm" id="settings-connect-storage-btn" onclick="settingsConnectNextcloudStorage()">Connecter mon espace de stockage</button>
+                <button class="btn btn-primary btn-sm" id="settings-connect-storage-btn" data-on-click="settingsConnectNextcloudStorage()">Connecter mon espace de stockage</button>
             </div>
             <script nonce="<?= \App\Core\Csp::nonce() ?>">
             async function settingsConnectNextcloudStorage() {

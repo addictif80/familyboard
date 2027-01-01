@@ -189,7 +189,7 @@ async function createSitterLink() {
             <div style="margin-bottom:.5rem">Lien créé pour « ${escapeHtml(r.link.label)} » :</div>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                 <input type="text" readonly value="${escapeHtml(r.link.url)}"
-                       style="flex:1;min-width:200px" onclick="this.select()">
+                       style="flex:1;min-width:200px" data-on-click="this.select()">
                 <button type="button" class="btn btn-secondary btn-sm" data-on-click="copyCode(this.dataset.url)" data-url="${escapeHtml(r.link.url)}">📋 Copier</button>
             </div>
         </div>`;
@@ -206,7 +206,7 @@ async function createSitterLink() {
             <strong>${escapeHtml(r.link.label)}</strong>
             <small>✅ Actif · expire le ${new Date(r.link.expires_at.replace(' ', 'T') + 'Z').toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: APP_TIMEZONE })}</small>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="revokeSitterLink(${r.link.id})">Révoquer</button>
+        <button class="btn btn-danger btn-sm" data-on-click="revokeSitterLink(${r.link.id})">Révoquer</button>
     `;
     list.prepend(div);
 }
@@ -237,7 +237,7 @@ async function createKioskLink() {
             <div style="margin-bottom:.5rem">Accès créé pour « ${escapeHtml(r.link.label)} » — ouvrez ce lien sur la tablette :</div>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                 <input type="text" readonly value="${escapeHtml(r.link.url)}"
-                       style="flex:1;min-width:200px" onclick="this.select()">
+                       style="flex:1;min-width:200px" data-on-click="this.select()">
                 <button type="button" class="btn btn-secondary btn-sm" data-on-click="copyCode(this.dataset.url)" data-url="${escapeHtml(r.link.url)}">📋 Copier</button>
                 <a href="${escapeHtml(r.link.url)}" target="_blank" class="btn btn-secondary btn-sm">Ouvrir</a>
             </div>
@@ -256,7 +256,7 @@ async function createKioskLink() {
             <small>✅ Actif · créé le ${new Date(r.link.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('fr-FR', { timeZone: APP_TIMEZONE })}</small>
         </div>
         <button class="btn btn-secondary btn-sm" data-on-click="showKioskLinkModal(this.dataset.token, this.dataset.code, this.dataset.label)" data-token="${escapeHtml(r.link.token)}" data-code="${escapeHtml(r.link.short_code)}" data-label="${escapeHtml(r.link.label)}">🔗 Voir le lien</button>
-        <button class="btn btn-danger btn-sm" onclick="revokeKioskLink(${r.link.id})">Révoquer</button>
+        <button class="btn btn-danger btn-sm" data-on-click="revokeKioskLink(${r.link.id})">Révoquer</button>
     `;
     list.prepend(div);
 }

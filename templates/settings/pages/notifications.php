@@ -72,7 +72,7 @@
         <?php if ($pushChannel): ?>
         <div class="u-row-sm" style="margin-top:.75rem;gap:.4rem;flex-wrap:wrap">
             <form method="POST" action="<?= BASE_URL ?>/settings/notifications/channel/test"><?= \App\Core\Csrf::field() ?><button class="btn btn-secondary btn-sm">Envoyer un test</button></form>
-            <form method="POST" action="<?= BASE_URL ?>/settings/notifications/channel/delete" onsubmit="return confirm('Supprimer ce canal ?')"><?= \App\Core\Csrf::field() ?><button class="btn btn-danger btn-sm">Supprimer</button></form>
+            <form method="POST" action="<?= BASE_URL ?>/settings/notifications/channel/delete" data-on-submit="" data-confirm="Supprimer ce canal ?"><?= \App\Core\Csrf::field() ?><button class="btn btn-danger btn-sm">Supprimer</button></form>
         </div>
         <?php if ($pushChannelRecent): ?>
         <div class="table-scroll"><table class="admin-table" style="margin-top:.75rem"><thead><tr><th>Date (UTC)</th><th>Message</th><th>État</th></tr></thead><tbody>
@@ -91,7 +91,7 @@
             Recevez une notification directement sur cet appareil (ordinateur ou mobile) dès qu'un événement
             vous concerne, même quand l'application est fermée.
         </p>
-        <button type="button" class="btn btn-primary" id="push-toggle-btn" onclick="togglePushNotifications()">
+        <button type="button" class="btn btn-primary" id="push-toggle-btn" data-on-click="togglePushNotifications()">
             Activer les notifications push
         </button>
         <p id="push-status" class="push-status" style="font-size:.8rem;margin-top:.5rem"></p>

@@ -39,8 +39,8 @@ $statusLabel = ['pending' => 'En attente', 'sent' => 'Envoyé', 'failed' => 'Éc
             <div class="u-row-sm" style="flex-wrap:wrap;gap:.35rem">
                 <form method="POST" action="<?= BASE_URL ?>/settings/webhooks/<?= (int)$ep['id'] ?>/test"><?= Csrf::field() ?><button class="btn btn-secondary btn-sm">Tester</button></form>
                 <form method="POST" action="<?= BASE_URL ?>/settings/webhooks/<?= (int)$ep['id'] ?>/toggle"><?= Csrf::field() ?><button class="btn btn-secondary btn-sm"><?= (int)$ep['is_active'] ? 'Mettre en pause' : 'Réactiver' ?></button></form>
-                <form method="POST" action="<?= BASE_URL ?>/settings/webhooks/<?= (int)$ep['id'] ?>/secret" onsubmit="return confirm('Générer un nouveau secret ? L\'ancien cessera de fonctionner.')"><?= Csrf::field() ?><button class="btn btn-secondary btn-sm">Nouveau secret</button></form>
-                <form method="POST" action="<?= BASE_URL ?>/settings/webhooks/<?= (int)$ep['id'] ?>/delete" onsubmit="return confirm('Supprimer ce point d\'accès et son journal ?')"><?= Csrf::field() ?><button class="btn btn-danger btn-sm">Supprimer</button></form>
+                <form method="POST" action="<?= BASE_URL ?>/settings/webhooks/<?= (int)$ep['id'] ?>/secret" data-on-submit="" data-confirm="Générer un nouveau secret ? L&#39;ancien cessera de fonctionner."><?= Csrf::field() ?><button class="btn btn-secondary btn-sm">Nouveau secret</button></form>
+                <form method="POST" action="<?= BASE_URL ?>/settings/webhooks/<?= (int)$ep['id'] ?>/delete" data-on-submit="" data-confirm="Supprimer ce point d&#39;accès et son journal ?"><?= Csrf::field() ?><button class="btn btn-danger btn-sm">Supprimer</button></form>
             </div>
         </div>
         <p class="set-muted-sm" style="margin:.5rem 0">Événements :
