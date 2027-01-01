@@ -352,8 +352,8 @@ var BabyApp = (() => {
                     <span class="timeline-icon">${EVENT_LABELS[e.type]}</span>
                     ${qty}${notes}
                     <div class="timeline-actions">
-                        <button class="btn-icon-sm" onclick="BabyApp.editEvent(${e.id})" title="Modifier">✏️</button>
-                        <button class="btn-icon-sm" onclick="BabyApp.deleteEventItem(${e.id})" title="Supprimer">🗑️</button>
+                        <button class="btn-icon-sm" data-on-click="BabyApp.editEvent(${e.id})" title="Modifier">✏️</button>
+                        <button class="btn-icon-sm" data-on-click="BabyApp.deleteEventItem(${e.id})" title="Supprimer">🗑️</button>
                     </div>
                 </div>`;
             } else {
@@ -367,9 +367,9 @@ var BabyApp = (() => {
                     <span class="timeline-icon">😴 Sommeil${dur}</span>
                     ${notes}
                     <div class="timeline-actions">
-                        ${active ? `<button class="btn btn-warning btn-xs" onclick="BabyApp.stopSleep(${s.id})">Arrêter</button>` : ''}
-                        <button class="btn-icon-sm" onclick="BabyApp.editSleep(${s.id})" title="Modifier">✏️</button>
-                        <button class="btn-icon-sm" onclick="BabyApp.deleteSleepItem(${s.id})" title="Supprimer">🗑️</button>
+                        ${active ? `<button class="btn btn-warning btn-xs" data-on-click="BabyApp.stopSleep(${s.id})">Arrêter</button>` : ''}
+                        <button class="btn-icon-sm" data-on-click="BabyApp.editSleep(${s.id})" title="Modifier">✏️</button>
+                        <button class="btn-icon-sm" data-on-click="BabyApp.deleteSleepItem(${s.id})" title="Supprimer">🗑️</button>
                     </div>
                 </div>`;
             }
@@ -541,7 +541,7 @@ var BabyApp = (() => {
                 ${it.image_path ? `<img src="${BASE_URL + it.image_path}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">` : ''}
                 <strong style="font-size:.85rem">${escHtml(it.title)}</strong>
                 ${it.price ? `<span class="text-muted" style="font-size:.8rem">${Number(it.price).toFixed(2)} €</span>` : ''}
-                <button class="btn-icon" title="Supprimer" onclick="BabyApp.deleteBirthListItem(${it.id})" style="align-self:flex-end">🗑</button>
+                <button class="btn-icon" title="Supprimer" data-on-click="BabyApp.deleteBirthListItem(${it.id})" style="align-self:flex-end">🗑</button>
             </div>
         `).join('');
     }
@@ -616,14 +616,14 @@ var BabyApp = (() => {
         }
         el.innerHTML = list.map(c => {
             const imgs = (c.images || []).map(img =>
-                `<img src="${BASE_URL + img.path}" class="echo-thumb" onclick="BabyApp.openLightbox('${BASE_URL + img.path}')" title="${escHtml(img.name || '')}">
-                 <button class="echo-delete" onclick="BabyApp.deletePregnancyImage(${img.id})" title="Supprimer">✕</button>`
+                `<img src="${BASE_URL + img.path}" class="echo-thumb" data-on-click="BabyApp.openLightbox('${BASE_URL + img.path}')" title="${escHtml(img.name || '')}">
+                 <button class="echo-delete" data-on-click="BabyApp.deletePregnancyImage(${img.id})" title="Supprimer">✕</button>`
             ).join('');
             return `<div class="consult-card">
                 <div class="consult-header">
                     <strong>${formatDatetime(c.consult_date)}</strong>
                     ${c.practitioner ? `<span class="consult-practitioner">👨‍⚕️ ${escHtml(c.practitioner)}</span>` : ''}
-                    <button class="btn-icon-sm" onclick="BabyApp.deletePregConsult(${c.id})" title="Supprimer">🗑️</button>
+                    <button class="btn-icon-sm" data-on-click="BabyApp.deletePregConsult(${c.id})" title="Supprimer">🗑️</button>
                 </div>
                 ${c.details ? `<p class="consult-details">${escHtml(c.details)}</p>` : ''}
                 ${imgs ? `<div class="echo-gallery">${imgs}</div>` : ''}
@@ -680,7 +680,7 @@ var BabyApp = (() => {
         const wrap = document.getElementById('pc-image-inputs');
         const d = document.createElement('div');
         d.className = 'image-field';
-        d.innerHTML = `<input type="file" name="image_${idx}" accept="image/*" onchange="BabyApp.previewImage(this, ${idx})">`;
+        d.innerHTML = `<input type="file" name="image_${idx}" accept="image/*" data-on-change="BabyApp.previewImage(this, ${idx})">`;
         wrap.appendChild(d);
     }
 
@@ -806,11 +806,11 @@ var BabyApp = (() => {
             if (r) {
                 const age = r.age_months != null ? ` (à ${monthsLabel(r.age_months)})` : '';
                 return `<div class="milestone-row done"><div><strong>✅ ${escHtml(it.label)}</strong><br><span style="font-size:.85rem">le ${formatDate(r.achieved_on)}${age}</span> ${range}</div>
-                    <button class="btn btn-secondary btn-sm" onclick="BabyApp.deleteMilestone(${r.id})" aria-label="Retirer cette étape">Retirer</button></div>`;
+                    <button class="btn btn-secondary btn-sm" data-on-click="BabyApp.deleteMilestone(${r.id})" aria-label="Retirer cette étape">Retirer</button></div>`;
             }
             return `<div class="milestone-row"><div><strong>${escHtml(it.label)}</strong><br>${range}</div>
                 <div class="milestone-add"><input type="date" id="ms-date-${it.code}" value="${today}" max="${today}" aria-label="Date de l'étape">
-                <button class="btn btn-primary btn-sm" onclick="BabyApp.noteMilestone('${it.code}')">Noter</button></div></div>`;
+                <button class="btn btn-primary btn-sm" data-on-click="BabyApp.noteMilestone('${it.code}')">Noter</button></div></div>`;
         };
         let html = '';
         for (const [key, name] of Object.entries(data.domains)) {
@@ -821,7 +821,7 @@ var BabyApp = (() => {
             html += '<h4 style="margin:1rem 0 .4rem">Étapes personnelles</h4>' + data.custom.map(r => {
                 const age = r.age_months != null ? ` (à ${monthsLabel(r.age_months)})` : '';
                 return `<div class="milestone-row done"><div><strong>⭐ ${escHtml(r.label)}</strong><br><span style="font-size:.85rem">le ${formatDate(r.achieved_on)}${age}</span></div>
-                    <button class="btn btn-secondary btn-sm" onclick="BabyApp.deleteMilestone(${r.id})" aria-label="Retirer cette étape">Retirer</button></div>`;
+                    <button class="btn btn-secondary btn-sm" data-on-click="BabyApp.deleteMilestone(${r.id})" aria-label="Retirer cette étape">Retirer</button></div>`;
             }).join('');
         }
         el.innerHTML = html;
@@ -872,8 +872,8 @@ var BabyApp = (() => {
                     <strong>${formatDatetime(c.consult_at)}</strong>
                     ${c.practitioner ? `<span class="consult-practitioner">👨‍⚕️ ${escHtml(c.practitioner)}</span>` : ''}
                     <div class="consult-actions">
-                        <button class="btn-icon-sm" onclick="BabyApp.editConsultation(${c.id})" title="Modifier">✏️</button>
-                        <button class="btn-icon-sm" onclick="BabyApp.deleteConsultation(${c.id})" title="Supprimer">🗑️</button>
+                        <button class="btn-icon-sm" data-on-click="BabyApp.editConsultation(${c.id})" title="Modifier">✏️</button>
+                        <button class="btn-icon-sm" data-on-click="BabyApp.deleteConsultation(${c.id})" title="Supprimer">🗑️</button>
                     </div>
                 </div>
                 ${c.details ? `<p class="consult-details">${escHtml(c.details)}</p>` : ''}
