@@ -23,8 +23,8 @@ if (empty($participations)) {
             </div>
             <div class="mod-panel-actions">
             <?php if ($p['status'] === 'pending'): ?>
-                <button class="btn btn-primary btn-sm" onclick="guestRespond(<?= (int)$p['id'] ?>, 'accept')">Accepter</button>
-                <button class="btn btn-secondary btn-sm" onclick="guestRespond(<?= (int)$p['id'] ?>, 'decline')">Refuser</button>
+                <button class="btn btn-primary btn-sm" data-on-click="guestRespond(<?= (int)$p['id'] ?>, 'accept')">Accepter</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="guestRespond(<?= (int)$p['id'] ?>, 'decline')">Refuser</button>
             <?php else: ?>
                 <span class="badge <?= $p['status'] === 'accepted' ? 'badge-ok' : '' ?>"><?= $statusLbl[$p['status']] ?? $p['status'] ?></span>
             <?php endif; ?>
