@@ -165,10 +165,10 @@ function renderCalendar() {
     let html = `
     <div class="cal-wrapper">
         <div class="cal-nav">
-            <button onclick="prevMonth()" class="btn btn-secondary btn-sm">‹</button>
+            <button data-on-click="prevMonth()" class="btn btn-secondary btn-sm">‹</button>
             <h3>${fmtMonthYear(year, month)}</h3>
-            <button onclick="nextMonth()" class="btn btn-secondary btn-sm">›</button>
-            <button onclick="goToday()" class="btn btn-secondary btn-sm" style="margin-left:.5rem">Aujourd'hui</button>
+            <button data-on-click="nextMonth()" class="btn btn-secondary btn-sm">›</button>
+            <button data-on-click="goToday()" class="btn btn-secondary btn-sm" style="margin-left:.5rem">Aujourd'hui</button>
         </div>
         <div class="cal-grid">
             ${dayNames.map(d => `<div class="cal-dayname">${d}</div>`).join('')}
@@ -192,7 +192,7 @@ function renderCalendar() {
             ).join('') + '</div>';
 
         html += `<div class="cal-day ${isCurrentMonth ? '' : 'cal-other-month'} ${isToday ? 'cal-today' : ''}"
-                      onclick="handleDayClick('${dateStr}')">
+                      data-on-click="handleDayClick('${dateStr}')">
             <span class="cal-day-num">${d.getDate()}</span>
             ${dotsHtml}
             <div class="cal-events">`;
@@ -259,7 +259,7 @@ function renderMobileAgenda(dateStr) {
 
     let inner = `<div class="cal-agenda-header">
         <span class="cal-agenda-title">${label.charAt(0).toUpperCase() + label.slice(1)}</span>
-        <button class="btn btn-primary btn-sm" onclick="openEventModal('${dateStr}')">+ Ajouter</button>
+        <button class="btn btn-primary btn-sm" data-on-click="openEventModal('${dateStr}')">+ Ajouter</button>
     </div>`;
 
     inner += dayEvents.length
@@ -324,7 +324,7 @@ function calendarShowError(message) {
         '<div class="empty-icon">⚠️</div>' +
         '<h3>Calendrier indisponible</h3>' +
         '<p>' + escapeHtml(message) + '</p>' +
-        '<button class="btn btn-primary btn-sm" onclick="loadEvents()">Réessayer</button>' +
+        '<button class="btn btn-primary btn-sm" data-on-click="loadEvents()">Réessayer</button>' +
         '</div>';
 }
 
@@ -818,8 +818,8 @@ async function loadShareInvitations() {
         parts.push(
             '<div class="card share-alert-card" style="padding:.85rem 1rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">' +
             '<span style="flex:1"><strong>' + esc(inv.origin_family_name) + '</strong> vous invite à « ' + esc(inv.title) + ' » — ' + esc(when) + '</span>' +
-            '<button class="btn btn-primary btn-sm" onclick="respondShareInvitation(' + inv.id + `, 'accept')">Accepter</button>` +
-            '<button class="btn btn-secondary btn-sm" onclick="respondShareInvitation(' + inv.id + `, 'decline')">Refuser</button>` +
+            '<button class="btn btn-primary btn-sm" data-on-click="respondShareInvitation(' + inv.id + `, 'accept')">Accepter</button>` +
+            '<button class="btn btn-secondary btn-sm" data-on-click="respondShareInvitation(' + inv.id + `, 'decline')">Refuser</button>` +
             '</div>'
         );
     });
@@ -831,8 +831,8 @@ async function loadShareInvitations() {
         parts.push(
             '<div class="card share-alert-card" style="padding:.85rem 1rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">' +
             '<span style="flex:1"><strong>' + esc(ch.origin_family_name) + '</strong> ' + label + ' un événement partagé' + (title ? (' « ' + esc(title) + ' »') : '') + '</span>' +
-            '<button class="btn btn-primary btn-sm" onclick="resolveShareChange(' + ch.id + `, 'accept')">Accepter</button>` +
-            '<button class="btn btn-secondary btn-sm" onclick="resolveShareChange(' + ch.id + `, 'decline')">Refuser</button>` +
+            '<button class="btn btn-primary btn-sm" data-on-click="resolveShareChange(' + ch.id + `, 'accept')">Accepter</button>` +
+            '<button class="btn btn-secondary btn-sm" data-on-click="resolveShareChange(' + ch.id + `, 'decline')">Refuser</button>` +
             '</div>'
         );
     });

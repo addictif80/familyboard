@@ -11,7 +11,7 @@ use App\Core\Ui;
         <div class="calendar-filters">
             <?php foreach ($members as $member): ?>
                 <label class="member-filter" style="--color:<?= htmlspecialchars($member['color']) ?>">
-                    <input type="checkbox" checked data-member="<?= $member['id'] ?>" onchange="filterCalendar()">
+                    <input type="checkbox" checked data-member="<?= $member['id'] ?>" data-on-change="filterCalendar()">
                     <?= htmlspecialchars($member['name']) ?>
                 </label>
             <?php endforeach; ?>
@@ -19,33 +19,33 @@ use App\Core\Ui;
         <div class="calendar-actions">
             <?php if (!empty($custodySchedules)): ?>
             <label class="member-filter" data-tone="orange">
-                <input type="checkbox" id="custody-toggle" onchange="loadEvents()">
+                <input type="checkbox" id="custody-toggle" data-on-change="loadEvents()">
                 👶 Garde alternée
             </label>
             <?php endif; ?>
             <?php if (!empty($hasProjects)): ?>
             <label class="member-filter" data-tone="green">
-                <input type="checkbox" id="projects-toggle" onchange="loadEvents()">
+                <input type="checkbox" id="projects-toggle" data-on-change="loadEvents()">
                 📋 Projets
             </label>
             <?php endif; ?>
             <label class="member-filter" data-tone="blue">
-                <input type="checkbox" id="vacations-toggle" checked onchange="loadEvents()">
+                <input type="checkbox" id="vacations-toggle" checked data-on-change="loadEvents()">
                 🏖 Congés
             </label>
             <?php if (!empty($schoolZone)): ?>
             <label class="member-filter" data-tone="violet">
-                <input type="checkbox" id="school-toggle" checked onchange="loadEvents()">
+                <input type="checkbox" id="school-toggle" checked data-on-change="loadEvents()">
                 🎓 Vacances scolaires
             </label>
             <?php endif; ?>
             <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/leave?new=1">
                 + Congé
             </a>
-            <button class="btn btn-secondary btn-sm" onclick="openCalDAVModal()">
+            <button class="btn btn-secondary btn-sm" data-on-click="openCalDAVModal()">
                 🔗 CalDAV
             </button>
-            <button class="btn btn-primary btn-sm" data-quick-add onclick="openEventModal()">
+            <button class="btn btn-primary btn-sm" data-quick-add data-on-click="openEventModal()">
                 + Événement
             </button>
         </div>
@@ -65,8 +65,8 @@ use App\Core\Ui;
                 <?php if ($source['last_sync']): ?>
                     <small>Sync: <?= \App\Core\DateHelper::fromUtc($source['last_sync'], 'd/m H:i') ?></small>
                 <?php endif; ?>
-                <button class="btn-icon-sm" onclick="syncCalDAV(<?= $source['id'] ?>, this)">🔄</button>
-                <button class="btn-icon-sm" onclick="deleteCalDAV(<?= $source['id'] ?>)">🗑</button>
+                <button class="btn-icon-sm" data-on-click="syncCalDAV(<?= $source['id'] ?>, this)">🔄</button>
+                <button class="btn-icon-sm" data-on-click="deleteCalDAV(<?= $source['id'] ?>)">🗑</button>
             </div>
         <?php endforeach; ?>
     </div>
@@ -97,7 +97,7 @@ use App\Core\Ui;
                 </div>
 <div class="form-group">
                     <label>
-                        <input type="checkbox" id="event-allday" onchange="toggleAllDay(this)"> Toute la journée
+                        <input type="checkbox" id="event-allday" data-on-change="toggleAllDay(this)"> Toute la journée
                     </label>
                 </div>
 <?php Ui::wizardStep('Quel style ?', 'Couleur et récurrence.', 'Style'); ?>
@@ -119,7 +119,7 @@ use App\Core\Ui;
 <?php if (!empty($custodySchedules)): ?>
             <div class="form-group">
                 <label>
-                    <input type="checkbox" id="event-custody-toggle" onchange="document.getElementById('event-custody-select-wrap').style.display = this.checked ? '' : 'none'">
+                    <input type="checkbox" id="event-custody-toggle" data-on-change="fb.displayIf('event-custody-select-wrap', this.checked, '', 'none')">
                     Garde alternée
                 </label>
                 <div id="event-custody-select-wrap" class="u-mt-sm" style="display:none">
@@ -136,7 +136,7 @@ use App\Core\Ui;
 <?php if (!empty($employmentProfiles)): ?>
             <div class="form-group">
                 <label>
-                    <input type="checkbox" id="event-employment-toggle" onchange="document.getElementById('event-employment-select-wrap').style.display = this.checked ? '' : 'none'">
+                    <input type="checkbox" id="event-employment-toggle" data-on-change="fb.displayIf('event-employment-select-wrap', this.checked, '', 'none')">
                     Congé / absence salarié
                 </label>
                 <div id="event-employment-select-wrap" class="u-mt-sm" style="display:none">
@@ -157,7 +157,7 @@ use App\Core\Ui;
 <?php if (!empty($friendFamilies)): ?>
             <div class="form-group" id="event-share-wrap">
                 <label>
-                    <input type="checkbox" id="event-share-toggle" onchange="document.getElementById('event-share-select-wrap').style.display = this.checked ? '' : 'none'">
+                    <input type="checkbox" id="event-share-toggle" data-on-change="fb.displayIf('event-share-select-wrap', this.checked, '', 'none')">
                     Inviter une famille amie
                 </label>
                 <div id="event-share-select-wrap" class="u-mt-sm" style="display:none">
@@ -201,7 +201,7 @@ use App\Core\Ui;
 <?php \App\Core\Ui::modalStart('day-modal', 'Journée'); ?>
             <div id="day-modal-list" class="cal-day-list"></div>
 <?php \App\Core\Ui::modalFooter(); ?>
-            <button class="btn btn-secondary" onclick="closeModal('day-modal')">Fermer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('day-modal')">Fermer</button>
             <button class="btn btn-primary" id="day-modal-add">+ Ajouter un événement</button>
 <?php \App\Core\Ui::modalEnd(); ?>
 
