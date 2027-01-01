@@ -43,10 +43,10 @@ $formId = 'ec-' . $subjectType . '-' . $subjectId;
     </div>
 </div>
 <div class="mod-form-actions">
-    <button type="button" class="btn btn-primary" onclick="saveEmergencyCard('<?= $subjectType ?>', <?= $subjectId ?>, '<?= $formId ?>')">Enregistrer</button>
+    <button type="button" class="btn btn-primary" data-on-click="saveEmergencyCard('<?= $subjectType ?>', <?= $subjectId ?>, '<?= $formId ?>')">Enregistrer</button>
     <?php if ($card): ?>
-    <button type="button" class="btn btn-secondary" onclick="showEmergencyQr('<?= htmlspecialchars($card['public_token']) ?>')">📱 Voir le QR code</button>
-    <button type="button" class="btn btn-secondary" onclick="viewEmergencyAccessLog(<?= (int)$card['id'] ?>)">🕓 Journal d'accès</button>
-    <button type="button" class="btn btn-ghost" onclick="regenerateEmergencyLink(<?= (int)$card['id'] ?>)">🔄 Régénérer le lien</button>
+    <button type="button" class="btn btn-secondary" data-on-click="showEmergencyQr('<?= htmlspecialchars($card['public_token']) ?>')">📱 Voir le QR code</button>
+    <button type="button" class="btn btn-secondary" data-on-click="viewEmergencyAccessLog(<?= (int)$card['id'] ?>)">🕓 Journal d'accès</button>
+    <button type="button" class="btn btn-ghost" data-on-click="regenerateEmergencyLink(<?= (int)$card['id'] ?>)">🔄 Régénérer le lien</button>
     <?php endif; ?>
 </div>
