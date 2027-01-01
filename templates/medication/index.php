@@ -133,12 +133,13 @@ function addTreatmentTimeRow(value) {
     const row = document.createElement('div');
     row.className = 'treatment-time-row';
     row.innerHTML = `<input type="time" value="${value || ''}" class="treatment-time-input">
-        <button type="button" class="btn btn-secondary btn-sm" data-on-click="this.parentElement.remove()">✕</button>`;
+        <button type="button" class="btn btn-secondary btn-sm" data-on-click="fb.remove(this.parentElement)">✕</button>`;
     list.appendChild(row);
 }
 
 function openTreatmentModal(ownerType, childId, treatment) {
-    document.getElementById('treatment-modal-title').textContent = treatment ? 'Modifier le traitement' : 'Ajouter un traitement';
+    const modalTitle = document.getElementById('modal-treatment-title');   // titre généré par l'assistant de saisie (Ui::wizardStart('modal-treatment'…))
+    if (modalTitle) modalTitle.textContent = treatment ? 'Modifier le traitement' : 'Ajouter un traitement';
     document.getElementById('treatment-id').value = treatment ? treatment.id : '';
     document.getElementById('treatment-owner-type').value = ownerType;
     document.getElementById('treatment-owner-child-id').value = childId || '';

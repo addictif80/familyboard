@@ -134,7 +134,8 @@ async function cpSubmitLink() {
     const scheduleSelect = document.getElementById('cp-link-schedule');
     const scheduleId = scheduleSelect ? parseInt(scheduleSelect.value) : cpCurrentScheduleId;
 
-    const btn = document.getElementById('cp-link-modal-submit');
+    // Assistant de saisie : le bouton d'envoi n'a plus cet identifiant (repli sur un bouton détaché pour que le reste du code fonctionne inchangé).
+    const btn = document.getElementById('cp-link-modal-submit') || document.createElement('button');
     const originalLabel = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Vérification du lien…';

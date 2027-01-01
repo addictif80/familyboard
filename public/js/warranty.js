@@ -217,7 +217,8 @@ async function saveWarranty() {
     const title = document.getElementById('wm-name').value.trim();
     if (!title) { Dialog.toast('La désignation est obligatoire.', 'error'); return; }
 
-    const btn = document.getElementById('wm-save-btn');
+    // Assistant de saisie : le bouton d'envoi n'a plus cet identifiant (repli sur un bouton détaché pour que le reste du code fonctionne inchangé).
+    const btn = document.getElementById('wm-save-btn') || document.createElement('button');
     btn.disabled = true;
     btn.textContent = 'Enregistrement…';
 

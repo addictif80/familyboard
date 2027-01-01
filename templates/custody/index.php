@@ -276,6 +276,8 @@ use App\Core\Ui;
             </div>
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
+<?php /* Suppression d'une exception existante : bouton affiché par openCustodyEventModal() en modification (il avait disparu avec l'assistant de saisie et faisait échouer l'ouverture du formulaire). */ ?>
+<div class="u-mt-lg"><button type="button" class="btn btn-danger" id="custody-event-delete-btn" style="display:none" data-on-click="deleteCustodyEvent()">Supprimer cette période</button></div>
 <?php Ui::wizardEnd(); ?>
 <!-- Proposal Modal -->
 <div class="modal-overlay" id="proposal-modal" style="display:none">

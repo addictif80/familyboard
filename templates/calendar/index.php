@@ -196,6 +196,8 @@ use App\Core\Ui;
             </details>
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
+<?php /* Suppression d'un événement existant : bouton affiché par openEventModal() en modification (il avait disparu avec l'assistant de saisie, ce qui faisait échouer l'ouverture du formulaire). */ ?>
+<div class="u-mt-lg"><button type="button" class="btn btn-danger" id="event-delete-btn" style="display:none" data-on-click="deleteEvent()">Supprimer cet événement</button></div>
 <?php Ui::wizardEnd(); ?>
 <!-- Day details Modal — liste tous les événements d'une journée (desktop) -->
 <?php \App\Core\Ui::modalStart('day-modal', 'Journée'); ?>
