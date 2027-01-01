@@ -25,7 +25,7 @@ function renderPublicTasks(tasks) {
         return;
     }
     ul.innerHTML = tasks.map(t => `
-        <li class="public-task" onclick="togglePublicTask(${t.id})">
+        <li class="public-task" data-on-click="togglePublicTask(${t.id})">
             <span class="public-task-icon">${t.is_completed ? '✅' : '⬜'}</span>
             <span class="${t.is_completed ? 'public-task-done' : ''}">${publicEscapeHtml(t.title)}</span>
         </li>
