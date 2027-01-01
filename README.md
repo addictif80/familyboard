@@ -70,7 +70,7 @@ Au premier lancement, connectez-vous à `/admin` avec `ADMIN_USER` / `ADMIN_PASS
 | Migrations de base de données | [docs/MIGRATIONS.md](docs/MIGRATIONS.md) |
 | Monétisation : modèle de coûts, essai sans carte | [docs/MONETISATION.md](docs/MONETISATION.md) |
 | Webhooks sortants signés (n8n, Home Assistant…) | [docs/WEBHOOKS.md](docs/WEBHOOKS.md) |
-| Politique de sécurité du contenu (CSP, nonce) | [docs/CSP.md](docs/CSP.md) |
+| Politique de sécurité du contenu (CSP, nonce) et actions de l'interface (`data-on-*`) | [docs/CSP.md](docs/CSP.md) |
 | Packs thématiques (modules à l'unité) | [docs/PACKS.md](docs/PACKS.md) |
 | Notifications ntfy et Gotify | [docs/NOTIFICATIONS_NTFY_GOTIFY.md](docs/NOTIFICATIONS_NTFY_GOTIFY.md) |
 | Intégrations (ICS, CalDAV, Nextcloud, webhooks) : état et faisabilité | [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) |

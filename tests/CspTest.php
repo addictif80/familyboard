@@ -14,7 +14,7 @@ function check(string $l, bool $ok): void { global $pass, $fail; if ($ok) $pass+
 $p = Csp::policy();
 preg_match("/script-src ([^;]*);/", $p, $m); $scriptSrc = $m[1] ?? '';
 check("script-src : 'self' + nonce, sans 'unsafe-inline' ni 'unsafe-eval'", str_contains($scriptSrc, "'self'") && str_contains($scriptSrc, "'nonce-") && !str_contains($scriptSrc, 'unsafe'));
-check("script-src-attr : reliquat documenté (gestionnaires en ligne)", str_contains($p, "script-src-attr 'unsafe-inline'"));
+check("script-src-attr : 'none' (plus aucun gestionnaire en ligne, voir InlineHandlersTest)", str_contains($p, "script-src-attr 'none'") && !str_contains($p, "script-src-attr 'unsafe-inline'"));
 check('objets et base interdits, formulaires limités à l\'origine', str_contains($p, "object-src 'none'") && str_contains($p, "base-uri 'self'") && str_contains($p, "form-action 'self'") && str_contains($p, "frame-ancestors 'self'"));
 check('aucun domaine tiers de script', !preg_match('#script-src[^;]*https?://#', $p));
 check('nonce : 22 caractères base64url, stable dans une requête', preg_match('/^[A-Za-z0-9_-]{22}$/', Csp::nonce()) === 1 && Csp::nonce() === Csp::nonce());
