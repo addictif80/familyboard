@@ -8,8 +8,8 @@ use App\Core\Ui;
 <div class="contacts-page">
     <?php Ui::pageHead('Répertoire', '📒', 'Les contacts de la famille, avec export vers votre smartphone',
     '<a href="' . BASE_URL . '/contacts/export.vcf" class="btn btn-secondary" title="Exporter tous les contacts pour import sur smartphone">📲 Exporter .vcf</a>'
-    . '<button class="btn btn-primary" data-quick-add onclick="openContactModal()">+ Ajouter un contact</button>'); ?>
-    <div class="mod-search"><input type="search" id="contact-search" class="form-control" placeholder="🔍 Rechercher un contact…" aria-label="Rechercher un contact" oninput="filterContacts()"></div>
+    . '<button class="btn btn-primary" data-quick-add data-on-click="openContactModal()">+ Ajouter un contact</button>'); ?>
+    <div class="mod-search"><input type="search" id="contact-search" class="form-control" placeholder="🔍 Rechercher un contact…" aria-label="Rechercher un contact" data-on-input="filterContacts()"></div>
 
     <?php
         $systemContacts  = array_values(array_filter($contacts, fn($c) => !empty($c['is_system'])));
@@ -38,7 +38,7 @@ use App\Core\Ui;
         <div class="empty-state-full">
             <div style="font-size:3rem">📒</div>
             <p>Aucun contact pour le moment.</p>
-            <button class="btn btn-primary" onclick="openContactModal()">Ajouter le premier contact</button>
+            <button class="btn btn-primary" data-on-click="openContactModal()">Ajouter le premier contact</button>
         </div>
     <?php else: ?>
     <div class="contacts-grid" id="contacts-grid">
@@ -48,7 +48,7 @@ use App\Core\Ui;
             $initial  = mb_strtoupper(mb_substr($c['first_name'], 0, 1));
         ?>
         <div class="contact-card" data-search="<?= htmlspecialchars(strtolower($fullName . ' ' . $c['email'] . ' ' . $c['phone'])) ?>"
-             onclick="openViewModal(<?= htmlspecialchars(json_encode($c)) ?>)">
+             data-on-click="openViewModal(<?= htmlspecialchars(json_encode($c)) ?>)">
             <div class="contact-avatar" style="background:<?= htmlspecialchars($c['color']) ?>">
                 <?php if ($c['avatar']): ?>
                     <img src="<?= BASE_URL . htmlspecialchars($c['avatar']) ?>" alt="">
@@ -59,10 +59,10 @@ use App\Core\Ui;
             <div class="contact-info">
                 <div class="contact-name"><?= htmlspecialchars($fullName) ?> <?php if (!empty($c['custody_schedule_ids'])): ?><span title="Partagé avec le co-parent">🔒</span><?php endif; ?></div>
                 <?php if ($c['phone']): ?>
-                    <div class="contact-line">📞 <a href="tel:<?= htmlspecialchars($c['phone']) ?>" onclick="event.stopPropagation()"><?= htmlspecialchars($c['phone']) ?></a></div>
+                    <div class="contact-line">📞 <a href="tel:<?= htmlspecialchars($c['phone']) ?>" data-on-click="event.stopPropagation()"><?= htmlspecialchars($c['phone']) ?></a></div>
                 <?php endif; ?>
                 <?php if ($c['email']): ?>
-                    <div class="contact-line">✉️ <a href="mailto:<?= htmlspecialchars($c['email']) ?>" onclick="event.stopPropagation()"><?= htmlspecialchars($c['email']) ?></a></div>
+                    <div class="contact-line">✉️ <a href="mailto:<?= htmlspecialchars($c['email']) ?>" data-on-click="event.stopPropagation()"><?= htmlspecialchars($c['email']) ?></a></div>
                 <?php endif; ?>
                 <?php if (!empty($c['name_day'])): ?>
                     <?php [$fm, $fd] = explode('-', $c['name_day']); ?>
@@ -98,7 +98,7 @@ use App\Core\Ui;
     <div class="modal modal-contact-view">
         <div class="modal-header">
             <h3>Détails du contact</h3>
-            <button onclick="closeModal('contact-view-modal')">✕</button>
+            <button data-on-click="closeModal('contact-view-modal')">✕</button>
         </div>
         <div class="modal-body" id="contact-view-body"></div>
         <div class="modal-footer" id="contact-view-footer"></div>
@@ -111,22 +111,22 @@ use App\Core\Ui;
 <?php Ui::wizardStep('Qui est-ce ?', 'Prénom et nom, avec une photo si vous voulez.', 'Identité'); ?>
 <!-- Avatar upload -->
 <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
-                <div class="contact-avatar" id="ce-avatar-preview" style="background:#4A90D9;cursor:pointer" onclick="document.getElementById('ce-avatar-file').click()" title="Cliquer pour choisir une photo">
+                <div class="contact-avatar" id="ce-avatar-preview" style="background:#4A90D9;cursor:pointer" data-on-click="fb.click('ce-avatar-file')" title="Cliquer pour choisir une photo">
                     <span id="ce-avatar-initial">?</span>
                 </div>
                 <div>
-                    <input type="file" id="ce-avatar-file" accept="image/*" style="display:none" onchange="previewAvatar(this)">
-                    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('ce-avatar-file').click()">📷 Choisir une photo</button>
+                    <input type="file" id="ce-avatar-file" accept="image/*" style="display:none" data-on-change="previewAvatar(this)">
+                    <button class="btn btn-secondary btn-sm" data-on-click="fb.click('ce-avatar-file')">📷 Choisir une photo</button>
                     <div style="font-size:.78rem;color:var(--text-muted);margin-top:.2rem">Cliquer sur l'avatar ou le bouton</div>
                 </div>
                 <div class="form-group" style="margin:0;flex:none">
                     <label style="font-size:.8rem">Couleur</label>
-                    <input type="color" id="ce-color" value="#4A90D9" onchange="document.getElementById('ce-avatar-preview').style.background=this.value">
+                    <input type="color" id="ce-color" value="#4A90D9" data-on-change="fb.background('ce-avatar-preview', this.value)">
                 </div>
             </div>
 <div class="form-group">
                     <label for="ce-firstname">Prénom *</label>
-                    <input type="text" id="ce-firstname" placeholder="Jean" oninput="updateAvatarInitial()" data-recap="Prénom" required>
+                    <input type="text" id="ce-firstname" placeholder="Jean" data-on-input="updateAvatarInitial()" data-recap="Prénom" required>
                 </div>
 <div class="form-group">
                     <label for="ce-lastname">Nom</label>
@@ -162,7 +162,7 @@ use App\Core\Ui;
 <?php if (!empty($custodySchedules)): ?>
             <div class="form-group">
                 <label class="radio-option" style="border:none;padding:0">
-                    <input type="checkbox" id="ce-custody-toggle" onchange="document.getElementById('ce-custody-select-wrap').style.display = this.checked ? '' : 'none'">
+                    <input type="checkbox" id="ce-custody-toggle" data-on-change="fb.displayIf('ce-custody-select-wrap', this.checked, '', 'none')">
                     <span>Garde alternée</span>
                 </label>
                 <div id="ce-custody-select-wrap" style="display:none;margin-top:.4rem">
