@@ -15,14 +15,14 @@ $chips = array_map(fn($t) => ['label' => $t['title'], 'icon' => '✈️', 'href'
 if ($selected) {
     Ui::pageStart($selected['title'], '✈️', (string)$selected['destination'],
         '<button class="btn btn-secondary" onclick=\'openEditTravelModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
-        . '<button class="btn btn-ghost u-danger" onclick="deleteTravel(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
+        . '<button class="btn btn-ghost u-danger" data-on-click="deleteTravel(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Voyages & réservations', '✈️', 'Dates, budget et réservations de chaque voyage');
 }
 if ($travels) Ui::chips($chips, 'openNewTravelModal()', '+ Nouveau voyage');
 
 if (!$selected) {
-    Ui::emptyState('✈️', 'Préparez votre premier voyage', 'Rassemblez dates, budget, billets et réservations au même endroit.', '<button class="btn btn-primary" data-quick-add onclick="openNewTravelModal()">+ Nouveau voyage</button>');
+    Ui::emptyState('✈️', 'Préparez votre premier voyage', 'Rassemblez dates, budget, billets et réservations au même endroit.', '<button class="btn btn-primary" data-quick-add data-on-click="openNewTravelModal()">+ Nouveau voyage</button>');
 } else {
     $total = array_sum(array_map(fn($r) => (int)($r['cost_cents'] ?? 0), $reservations));
     $over = $selected['budget_cents'] !== null && $total > (int)$selected['budget_cents'];
@@ -33,7 +33,7 @@ if (!$selected) {
     ], (string)$selected['notes']);
 
     Ui::panelStart('🧳 Réservations', 'Vols, hébergements, locations : avec leur numéro de confirmation.',
-        '<button class="btn btn-primary" onclick="openModal(\'reservation-modal\')">+ Ajouter une réservation</button>');
+        '<button class="btn btn-primary" data-on-click="openModal(\'reservation-modal\')">+ Ajouter une réservation</button>');
     if (empty($reservations)) {
         Ui::emptyState('🧳', 'Aucune réservation enregistrée', 'Notez votre premier billet ou hébergement.', '', extraClass: 'empty-state-compact');
     } else { ?>
@@ -47,7 +47,7 @@ if (!$selected) {
                 <td data-label="Type"><?= $rt['icon'] ?> <?= htmlspecialchars($rt['label']) ?></td>
                 <td data-label="Réservation"><?= htmlspecialchars($r['title']) ?><?= $r['confirmation_number'] ? ' — n° ' . htmlspecialchars($r['confirmation_number']) : '' ?><?= $r['notes'] ? ' — ' . htmlspecialchars($r['notes']) : '' ?></td>
                 <td data-label="Coût"><?= $eur($r['cost_cents']) ?: '—' ?></td>
-                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer la réservation" onclick="deleteReservation(<?= $r['id'] ?>)">🗑</button></td>
+                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer la réservation" data-on-click="deleteReservation(<?= $r['id'] ?>)">🗑</button></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
