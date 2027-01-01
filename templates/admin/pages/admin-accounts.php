@@ -55,7 +55,7 @@ $meId = AdminAuth::id();
             <td>
                 <form method="POST" action="<?= BASE_URL ?>/admin/accounts/<?= (int)$a['id'] ?>/role" style="display:flex;gap:.3rem">
                     <?= \App\Core\Csrf::field() ?>
-                    <select name="role" aria-label="Rôle de <?= $h($a['username']) ?>" onchange="this.form.submit()">
+                    <select name="role" aria-label="Rôle de <?= $h($a['username']) ?>" data-on-change="this.form.submit()">
                         <?php foreach (AdminAuth::ROLES as $rk => $r): ?><option value="<?= $rk ?>"<?= $a['role'] === $rk ? ' selected' : '' ?>><?= $h($r['label']) ?></option><?php endforeach; ?>
                     </select>
                     <noscript><button class="btn btn-secondary btn-sm">OK</button></noscript>
@@ -73,7 +73,7 @@ $meId = AdminAuth::id();
                 <div style="display:flex;gap:.3rem;flex-wrap:wrap">
                 <?php
                 $act = fn(string $path, string $label, string $confirm = '', string $cls = 'btn-secondary') =>
-                    '<form method="POST" action="' . BASE_URL . '/admin/accounts/' . (int)$a['id'] . '/' . $path . '"' . ($confirm ? ' onsubmit="return confirm(' . htmlspecialchars(json_encode($confirm), ENT_QUOTES) . ')"' : '') . '>'
+                    '<form method="POST" action="' . BASE_URL . '/admin/accounts/' . (int)$a['id'] . '/' . $path . '"' . ($confirm ? ' data-on-submit="" data-confirm=" . htmlspecialchars(json_encode($confirm), ENT_QUOTES) . "' : '') . '>'
                     . \App\Core\Csrf::field() . '<button class="btn ' . $cls . ' btn-sm">' . $label . '</button></form>';
                 echo $act('reset-password', 'Réinitialiser le mot de passe', 'Générer un nouveau mot de passe temporaire et déconnecter ce compte ?');
                 if ((int)$a['totp_enabled']) echo $act('reset-2fa', 'Retirer la 2FA', 'Retirer la double authentification de ce compte ?');

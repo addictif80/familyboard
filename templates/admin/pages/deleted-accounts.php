@@ -29,14 +29,14 @@
                 <td style="display:flex;gap:.4rem;flex-wrap:wrap">
                     <?php if (!$du['purged_at']): ?>
                         <form method="POST" action="<?= BASE_URL ?>/admin/deleted-users/<?= $du['id'] ?>/purge"
-                              onsubmit="return confirm('Purger définitivement les données de <?= htmlspecialchars(addslashes($du['name'])) ?> ? Cette action est irréversible : documents, événements, journal parental, photos et liens seront supprimés, fichiers compris.')">
+                              data-on-submit="return confirm('Purger définitivement les données de <?= htmlspecialchars(addslashes($du['name'])) ?> ? Cette action est irréversible : documents, événements, journal parental, photos et liens seront supprimés, fichiers compris.')">
                             <?= \App\Core\Csrf::field() ?>
                             <button class="btn btn-danger btn-sm">Purger les données</button>
                         </form>
                     <?php endif; ?>
                     <?php if (!empty($du['data_export_html']) || !empty($du['reason'])): ?>
                         <form method="POST" action="<?= BASE_URL ?>/admin/deleted-users/<?= $du['id'] ?>/resend-report"
-                              onsubmit="return confirm('Renvoyer le rapport de suppression à <?= htmlspecialchars(addslashes($du['email'])) ?> ?')">
+                              data-on-submit="return confirm('Renvoyer le rapport de suppression à <?= htmlspecialchars(addslashes($du['email'])) ?> ?')">
                             <?= \App\Core\Csrf::field() ?>
                             <button class="btn btn-secondary btn-sm">📧 Renvoyer le rapport</button>
                         </form>

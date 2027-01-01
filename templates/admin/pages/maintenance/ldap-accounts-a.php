@@ -6,7 +6,7 @@
                 e-mail de réinitialisation et invalide leurs sessions en cours — la connexion suivante
                 provisionnera leur compte LDAP/Nextcloud avec le nouveau mot de passe choisi.
             </p>
-            <form method="POST" action="<?= BASE_URL ?>/admin/users/migrate-ldap" onsubmit="return confirm('Envoyer un e-mail de réinitialisation à <?= $legacyLdapUserCount ?> compte(s) et déconnecter leurs sessions en cours ?')">
+            <form method="POST" action="<?= BASE_URL ?>/admin/users/migrate-ldap" data-on-submit="return confirm('Envoyer un e-mail de réinitialisation à <?= $legacyLdapUserCount ?> compte(s) et déconnecter leurs sessions en cours ?')">
                 <?= \App\Core\Csrf::field() ?>
                 <button type="submit" class="btn btn-secondary btn-sm" <?= $legacyLdapUserCount ? '' : 'disabled' ?>>📧 Migrer les comptes restants vers LDAP</button>
             </form>
@@ -71,7 +71,7 @@
                             <td><?= htmlspecialchars($m['label']) ?></td>
                             <td style="font-family:monospace;font-size:.78rem"><?= htmlspecialchars($m['dn']) ?></td>
                             <td>
-                                <form method="POST" action="<?= BASE_URL ?>/admin/users/move-ldap-account" onsubmit="return confirm('Déplacer le compte LDAP de <?= htmlspecialchars(addslashes($m['label'])) ?> vers le bon conteneur ?')">
+                                <form method="POST" action="<?= BASE_URL ?>/admin/users/move-ldap-account" data-on-submit="return confirm('Déplacer le compte LDAP de <?= htmlspecialchars(addslashes($m['label'])) ?> vers le bon conteneur ?')">
                                     <?= \App\Core\Csrf::field() ?>
                                     <input type="hidden" name="username" value="<?= htmlspecialchars($m['username']) ?>">
                                     <button type="submit" class="btn btn-secondary btn-sm">📍 Déplacer</button>

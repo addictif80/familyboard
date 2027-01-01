@@ -17,7 +17,7 @@ $q = fn(array $extra) => http_build_query(array_merge($_GET, $extra));
         <form method="POST" action="<?= BASE_URL ?>/admin/users/activity-backfill"><?= \App\Core\Csrf::field() ?>
             <button type="submit" class="btn btn-secondary btn-sm">▶️ Lancer en simulation</button>
         </form>
-        <form method="POST" action="<?= BASE_URL ?>/admin/users/activity-backfill" onsubmit="return confirm('Appliquer la reconstitution ? Des entrées approximatives seront ajoutées au journal (dates de création/modification existantes, sans IP ni contenu). Action idempotente, sans suppression de données.');"><?= \App\Core\Csrf::field() ?>
+        <form method="POST" action="<?= BASE_URL ?>/admin/users/activity-backfill" data-on-submit="" data-confirm="Appliquer la reconstitution ? Des entrées approximatives seront ajoutées au journal (dates de création/modification existantes, sans IP ni contenu). Action idempotente, sans suppression de données."><?= \App\Core\Csrf::field() ?>
             <input type="hidden" name="apply" value="1">
             <button type="submit" class="btn btn-primary btn-sm">✅ Appliquer</button>
         </form>
@@ -40,7 +40,7 @@ $q = fn(array $extra) => http_build_query(array_merge($_GET, $extra));
 </details>
 <form method="GET" action="<?= $adminPageUrl ?>" class="card" style="padding:.8rem 1rem;margin-bottom:1rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end">
     <div class="form-group" style="margin:0"><label for="ua-family">Famille</label>
-        <select id="ua-family" name="family" onchange="this.form.submit()"><option value="">Toutes</option>
+        <select id="ua-family" name="family" data-on-change="this.form.submit()"><option value="">Toutes</option>
             <?php foreach ($uaFamilies as $fam): ?><option value="<?= (int)$fam['id'] ?>"<?= (int)($f['family_id'] ?? 0) === (int)$fam['id'] ? ' selected' : '' ?>><?= $h($fam['name']) ?></option><?php endforeach; ?>
         </select></div>
     <?php if (!empty($uaFamilyMembers)): ?>

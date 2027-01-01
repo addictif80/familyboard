@@ -14,9 +14,9 @@
                     <?php endif; ?>
                     <td><?= $sp['active'] ? '✅' : '⛔' ?></td>
                     <td style="display:flex;gap:.3rem">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="editStorageProduct(<?= htmlspecialchars(json_encode($sp), ENT_QUOTES) ?>)">Modifier</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-on-click="editStorageProduct(<?= htmlspecialchars(json_encode($sp), ENT_QUOTES) ?>)">Modifier</button>
                         <?php if ($sp['active']): ?>
-                        <form method="POST" action="<?= BASE_URL ?>/admin/storage/products/<?= $sp['id'] ?>/deactivate" onsubmit="return confirm('Désactiver ce palier ? Il ne sera plus proposé aux nouvelles souscriptions.');"><?= \App\Core\Csrf::field() ?>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/storage/products/<?= $sp['id'] ?>/deactivate" data-on-submit="" data-confirm="Désactiver ce palier ? Il ne sera plus proposé aux nouvelles souscriptions."><?= \App\Core\Csrf::field() ?>
                             <button type="submit" class="btn btn-danger btn-sm">Désactiver</button>
                         </form>
                         <?php endif; ?>
@@ -28,7 +28,7 @@
         <?php if (!$storageStripeLinked): ?>
         <p style="color:var(--text-muted);font-size:.8rem;margin:-.5rem 0 1rem">La colonne de prix Stripe apparaîtra une fois une clé renseignée dans l'page « Abonnements → Clés Stripe ».</p>
         <?php endif; ?>
-        <button type="button" class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="newStorageProduct()">+ Nouveau palier</button>
+        <button type="button" class="btn btn-primary btn-sm" style="align-self:flex-start" data-on-click="newStorageProduct()">+ Nouveau palier</button>
 
         <form method="POST" action="<?= BASE_URL ?>/admin/storage/products" id="storage-product-form" class="card" style="padding:1.25rem;max-width:640px;margin-top:1rem"><?= \App\Core\Csrf::field() ?>
             <input type="hidden" name="id" id="storage-product-id">

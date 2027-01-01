@@ -17,7 +17,7 @@ $statusBadge = fn($s) => ['active' => 'admin-badge-ok', 'trialing' => 'admin-bad
     <a class="btn btn-secondary btn-sm" href="<?= AdminPages::url('clients/familles') ?>">← Toutes les familles</a>
     <span class="viz-range">Famille #<?= $fid ?> · créée le <?= \App\Core\DateHelper::fromUtc($f['created_at'], 'd/m/Y') ?> · fuseau <?= $h($f['timezone'] ?? 'Europe/Paris') ?></span>
     <?php if ($canGdpr): ?>
-    <form method="POST" action="<?= BASE_URL ?>/admin/families/<?= $fid ?>/export" class="viz-export" onsubmit="return confirm('Générer l\'archive complète des données de cette famille (RGPD) ? L\'opération est inscrite au journal d\'audit.')">
+    <form method="POST" action="<?= BASE_URL ?>/admin/families/<?= $fid ?>/export" class="viz-export" data-on-submit="" data-confirm="Générer l&#39;archive complète des données de cette famille (RGPD) ? L&#39;opération est inscrite au journal d&#39;audit.">
         <?= \App\Core\Csrf::field() ?><button class="btn btn-secondary btn-sm">Exporter les données (RGPD)</button>
     </form>
     <?php endif; ?>
@@ -81,7 +81,7 @@ $statusBadge = fn($s) => ['active' => 'admin-badge-ok', 'trialing' => 'admin-bad
         </form>
         <?php endif; ?>
         <?php if ($sub && !empty($sub['stripe_customer_id'])): ?>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="openChargesModal(<?= $fid ?>, <?= $h(json_encode($f['name'])) ?>)">Paiements et remboursements</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-on-click="openChargesModal(<?= $fid ?>, <?= $h(json_encode($f['name'])) ?>)">Paiements et remboursements</button>
         <?php endif; ?>
     <?php endif; ?>
     <?php if ($canWrite): ?>

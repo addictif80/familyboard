@@ -10,7 +10,7 @@
             <form method="POST" action="<?= BASE_URL ?>/admin/storage/nextcloud-file-migration"><?= \App\Core\Csrf::field() ?>
                 <button type="submit" class="btn btn-secondary btn-sm">▶️ Lancer en simulation</button>
             </form>
-            <form method="POST" action="<?= BASE_URL ?>/admin/storage/nextcloud-file-migration" onsubmit="return confirm('Transférer réellement les documents vers Nextcloud ? Chaque fichier local n\'est supprimé qu\'après confirmation du transfert, jamais avant.');"><?= \App\Core\Csrf::field() ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/storage/nextcloud-file-migration" data-on-submit="" data-confirm="Transférer réellement les documents vers Nextcloud ? Chaque fichier local n&#39;est supprimé qu&#39;après confirmation du transfert, jamais avant."><?= \App\Core\Csrf::field() ?>
                 <input type="hidden" name="apply" value="1">
                 <button type="submit" class="btn btn-primary btn-sm">✅ Appliquer</button>
             </form>
@@ -60,7 +60,7 @@
             <form method="POST" action="<?= BASE_URL ?>/admin/storage/nextcloud-file-rename"><?= \App\Core\Csrf::field() ?>
                 <button type="submit" class="btn btn-secondary btn-sm">▶️ Lancer en simulation</button>
             </form>
-            <form method="POST" action="<?= BASE_URL ?>/admin/storage/nextcloud-file-rename" onsubmit="return confirm('Renommer réellement ces fichiers sur Nextcloud ?');"><?= \App\Core\Csrf::field() ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/storage/nextcloud-file-rename" data-on-submit="" data-confirm="Renommer réellement ces fichiers sur Nextcloud ?"><?= \App\Core\Csrf::field() ?>
                 <input type="hidden" name="apply" value="1">
                 <button type="submit" class="btn btn-primary btn-sm">✅ Appliquer</button>
             </form>

@@ -85,7 +85,7 @@
                     <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
                 </div>
             </form>
-            <form method="POST" action="<?= BASE_URL ?>/admin/highlights/<?= (int)$h['id'] ?>/delete" style="margin-top:.5rem" onsubmit="return confirmSubmit(this,'Supprimer cette mise en avant ?')"><?= \App\Core\Csrf::field() ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/highlights/<?= (int)$h['id'] ?>/delete" style="margin-top:.5rem" data-on-submit="return confirmSubmit(this,'Supprimer cette mise en avant ?')"><?= \App\Core\Csrf::field() ?>
                 <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
             </form>
         </div>

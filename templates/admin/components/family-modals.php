@@ -4,7 +4,7 @@
             <div class="modal">
                 <div class="modal-header">
                     <h3 id="charges-modal-title">Paiements</h3>
-                    <button onclick="closeModal('charges-modal')">✕</button>
+                    <button data-on-click="closeModal('charges-modal')">✕</button>
                 </div>
                 <div class="modal-body">
                     <div id="charges-list"><p class="empty-state">Chargement…</p></div>
@@ -17,7 +17,7 @@
             <div class="modal">
                 <div class="modal-header">
                     <h3 id="free-tier-modal-title">Offre gratuite</h3>
-                    <button onclick="closeModal('free-tier-modal')">✕</button>
+                    <button data-on-click="closeModal('free-tier-modal')">✕</button>
                 </div>
                 <div class="modal-body">
                     <form id="free-tier-form" method="POST">
@@ -44,8 +44,8 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary" onclick="closeModal('free-tier-modal')">Annuler</button>
-                    <button class="btn btn-primary" onclick="saveFreeTierOverrides()">Enregistrer</button>
+                    <button class="btn btn-secondary" data-on-click="closeModal('free-tier-modal')">Annuler</button>
+                    <button class="btn btn-primary" data-on-click="saveFreeTierOverrides()">Enregistrer</button>
                 </div>
             </div>
         </div>

@@ -58,7 +58,7 @@
                     <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
                 </div>
             </form>
-            <form method="POST" action="<?= BASE_URL ?>/admin/roadmap/<?= (int)$ri['id'] ?>/delete" style="margin-top:.5rem" onsubmit="return confirm('Supprimer cette idée ?')"><?= \App\Core\Csrf::field() ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/roadmap/<?= (int)$ri['id'] ?>/delete" style="margin-top:.5rem" data-on-submit="" data-confirm="Supprimer cette idée ?"><?= \App\Core\Csrf::field() ?>
                 <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
             </form>
         </div>

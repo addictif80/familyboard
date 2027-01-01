@@ -40,7 +40,7 @@
             <div style="display:flex;gap:.5rem;align-items:center">
                 <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
                 <?php if (!empty($abmailTokenSet)): ?>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testAbmail()">🔌 Tester la connexion</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testAbmail()">🔌 Tester la connexion</button>
                 <?php endif; ?>
             </div>
             <div id="abmail-test-result" style="margin-top:.75rem"></div>

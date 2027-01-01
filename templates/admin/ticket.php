@@ -54,11 +54,11 @@ require BASE_PATH . '/templates/admin/shell_start.php';
                     <p style="color:var(--text-muted);font-size:.85rem">
                         Fichier en cause : <code><?= htmlspecialchars($ticket['error_file']) ?></code><?= $ticket['error_line'] ? ' (ligne ' . (int)$ticket['error_line'] . ')' : '' ?>
                     </p>
-                    <button class="btn btn-primary btn-sm" onclick="aiAnalyzeTicket(<?= $ticket['id'] ?>)" id="ai-analyze-btn">🤖 Analyser avec l'IA</button>
+                    <button class="btn btn-primary btn-sm" data-on-click="aiAnalyzeTicket(<?= $ticket['id'] ?>)" id="ai-analyze-btn">🤖 Analyser avec l'IA</button>
 
                 <?php elseif ($ticket['ai_fix_status'] === 'error'): ?>
                     <p style="color:var(--danger)">❌ <?= htmlspecialchars($ticket['ai_fix_error'] ?? 'Erreur inconnue.') ?></p>
-                    <button class="btn btn-secondary btn-sm" onclick="aiAnalyzeTicket(<?= $ticket['id'] ?>)">Réessayer</button>
+                    <button class="btn btn-secondary btn-sm" data-on-click="aiAnalyzeTicket(<?= $ticket['id'] ?>)">Réessayer</button>
 
                 <?php elseif ($ticket['ai_fix_status'] === 'proposed'): ?>
                     <div style="background:color-mix(in srgb, var(--accent) 10%, transparent);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem 1rem;margin-bottom:1rem">
@@ -68,8 +68,8 @@ require BASE_PATH . '/templates/admin/shell_start.php';
                     <p style="font-size:.85rem;color:var(--text-muted)">Fichier : <code><?= htmlspecialchars($ticket['error_file']) ?></code></p>
                     <?= \App\Core\TextDiff::renderHtml($ticket['ai_fix_original_content'], $ticket['ai_fix_proposed_content']) ?>
                     <div style="display:flex;gap:.5rem;margin-top:1rem">
-                        <button class="btn btn-primary btn-sm" onclick="aiPublishFix(<?= $ticket['id'] ?>)">✅ Valider et publier sur GitHub</button>
-                        <button class="btn btn-secondary btn-sm" onclick="aiRejectFix(<?= $ticket['id'] ?>)">❌ Rejeter</button>
+                        <button class="btn btn-primary btn-sm" data-on-click="aiPublishFix(<?= $ticket['id'] ?>)">✅ Valider et publier sur GitHub</button>
+                        <button class="btn btn-secondary btn-sm" data-on-click="aiRejectFix(<?= $ticket['id'] ?>)">❌ Rejeter</button>
                     </div>
                     <p style="font-size:.78rem;color:var(--text-muted);margin-top:.5rem">
                         La validation ouvre une Pull Request sur GitHub — aucun fichier n'est modifié directement sur ce serveur. Fusionner la Pull Request reste une action séparée, sur GitHub.

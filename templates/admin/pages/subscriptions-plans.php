@@ -15,9 +15,9 @@
                     <?php endif; ?>
                     <td><?= $p['active'] ? '✅' : '⛔' ?></td>
                     <td style="display:flex;gap:.3rem">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="editPlan(<?= htmlspecialchars(json_encode($p), ENT_QUOTES) ?>)">Modifier</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-on-click="editPlan(<?= htmlspecialchars(json_encode($p), ENT_QUOTES) ?>)">Modifier</button>
                         <?php if ($p['active']): ?>
-                        <form method="POST" action="<?= BASE_URL ?>/admin/plans/<?= $p['id'] ?>/deactivate" onsubmit="return confirm('Désactiver ce palier ? Il ne sera plus proposé aux nouvelles souscriptions.');"><?= \App\Core\Csrf::field() ?>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/plans/<?= $p['id'] ?>/deactivate" data-on-submit="" data-confirm="Désactiver ce palier ? Il ne sera plus proposé aux nouvelles souscriptions."><?= \App\Core\Csrf::field() ?>
                             <button type="submit" class="btn btn-danger btn-sm">Désactiver</button>
                         </form>
                         <?php endif; ?>
@@ -29,7 +29,7 @@
         <?php if (!$subStripeLinked): ?>
         <p style="color:var(--text-muted);font-size:.8rem;margin:-.5rem 0 1rem">Les colonnes de prix Stripe apparaîtront une fois une clé renseignée dans l'Intégrations › Stripe.</p>
         <?php endif; ?>
-        <button type="button" class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="newPlan()">+ Nouveau palier</button>
+        <button type="button" class="btn btn-primary btn-sm" style="align-self:flex-start" data-on-click="newPlan()">+ Nouveau palier</button>
 
         <form method="POST" action="<?= BASE_URL ?>/admin/plans" id="plan-form" class="card" style="padding:1.25rem;max-width:640px;margin-top:1rem"><?= \App\Core\Csrf::field() ?>
             <input type="hidden" name="id" id="plan-id">

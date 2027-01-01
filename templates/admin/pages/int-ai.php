@@ -40,7 +40,7 @@
             <div style="display:flex;gap:.5rem;align-items:center">
                 <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
                 <?php if ($ollamaSettings): ?>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testOllama()">🔌 Tester la connexion</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testOllama()">🔌 Tester la connexion</button>
                 <?php endif; ?>
             </div>
             <div id="ollama-test-result" style="margin-top:.75rem"></div>
@@ -64,7 +64,7 @@
             <div style="display:flex;gap:.5rem;align-items:center">
                 <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
                 <?php if ($oneMinSettings): ?>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testOneMinAi()">🔌 Tester la connexion</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testOneMinAi()">🔌 Tester la connexion</button>
                 <?php endif; ?>
             </div>
             <div id="onemin-test-result" style="margin-top:.75rem"></div>
@@ -93,7 +93,7 @@
             <div style="display:flex;gap:.5rem;align-items:center">
                 <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
                 <?php if ($tavilyApiKey): ?>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testTavilyKey()">🔌 Tester la clé</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testTavilyKey()">🔌 Tester la clé</button>
                 <?php endif; ?>
             </div>
             <div id="tavily-test-result" style="margin-top:.75rem"></div>

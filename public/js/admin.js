@@ -289,7 +289,7 @@ async function openChargesModal(familyId, familyName) {
             : (c.amount_refunded > 0 ? `<span class="badge">Partiellement remboursé (${(c.amount_refunded / 100).toFixed(2).replace('.', ',')} ${c.currency})</span>` : '');
         return `<div class="cat-manage-item" data-charge-id="${c.id}">
             <span>${escapeHtml(c.created)} — ${escapeHtml(c.description)} — <strong>${amount}</strong> ${refundedLabel}</span>
-            ${!c.refunded ? `<button class="btn btn-danger btn-sm" onclick="refundCharge('${c.id}')">Rembourser</button>` : ''}
+            ${!c.refunded ? `<button class="btn btn-danger btn-sm" data-on-click="refundCharge('${c.id}')">Rembourser</button>` : ''}
         </div>`;
     }).join('');
 }

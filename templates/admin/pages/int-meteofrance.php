@@ -25,7 +25,7 @@
             <div style="display:flex;gap:.5rem;align-items:center">
                 <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
                 <?php if ($meteoFranceApiKey): ?>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testMeteoFranceKey()">🔌 Tester la clé</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testMeteoFranceKey()">🔌 Tester la clé</button>
                 <?php endif; ?>
             </div>
             <div id="meteofrance-test-result" style="margin-top:.75rem"></div>

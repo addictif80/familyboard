@@ -10,8 +10,8 @@ $notifPages = $historyNotifsTotal > 0 ? (int)ceil($historyNotifsTotal / $history
 </p>
 
 <div class="settings-tabs">
-    <button type="button" class="settings-tab-btn active" data-tab="history-emails" onclick="switchAdminSubTab('history-emails')">📧 E-mails</button>
-    <button type="button" class="settings-tab-btn" data-tab="history-notifications" onclick="switchAdminSubTab('history-notifications')">📨 Notifications</button>
+    <button type="button" class="settings-tab-btn active" data-tab="history-emails" data-on-click="switchAdminSubTab('history-emails')">📧 E-mails</button>
+    <button type="button" class="settings-tab-btn" data-tab="history-notifications" data-on-click="switchAdminSubTab('history-notifications')">📨 Notifications</button>
 </div>
 <script nonce="<?= \App\Core\Csp::nonce() ?>">
 function switchAdminSubTab(tab) {
@@ -82,7 +82,7 @@ switchAdminSubTab(<?= json_encode($sub) ?>);
                 <td><span class="doc-tag"><?= htmlspecialchars($e['type']) ?></span></td>
                 <td><?= $e['status'] === 'sent' ? '✅ Envoyé' : '❌ Échec' ?><?= $e['error_message'] ? '<div style="font-size:.72rem;color:var(--danger-text)">' . htmlspecialchars($e['error_message']) . '</div>' : '' ?></td>
                 <td><?= htmlspecialchars($e['sender_name'] ?: 'Système') ?></td>
-                <td><button type="button" class="btn btn-secondary btn-sm" onclick="showHistoryPreview(<?= htmlspecialchars(json_encode($e['subject'])) ?>, this)" data-body-b64="<?= base64_encode($e['body']) ?>">👁 Voir</button></td>
+                <td><button type="button" class="btn btn-secondary btn-sm" data-on-click="showHistoryPreview(<?= htmlspecialchars(json_encode($e['subject'])) ?>, this)" data-body-b64="<?= base64_encode($e['body']) ?>">👁 Voir</button></td>
             </tr>
         <?php endforeach; ?>
         <?php if (empty($historyEmails)): ?>
@@ -150,7 +150,7 @@ switchAdminSubTab(<?= json_encode($sub) ?>);
                 <td><?= htmlspecialchars($n['title']) ?></td>
                 <td>
                     <?php if ($n['system_content_html']): ?>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="showHistoryPreview(<?= htmlspecialchars(json_encode($n['title'])) ?>, this)" data-body-b64="<?= base64_encode($n['system_content_html']) ?>">👁 Voir</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-on-click="showHistoryPreview(<?= htmlspecialchars(json_encode($n['title'])) ?>, this)" data-body-b64="<?= base64_encode($n['system_content_html']) ?>">👁 Voir</button>
                     <?php else: ?>
                         <span style="font-size:.82rem;color:var(--text-muted)"><?= htmlspecialchars(mb_strimwidth((string)$n['message'], 0, 100, '…')) ?></span>
                     <?php endif; ?>
@@ -179,13 +179,13 @@ switchAdminSubTab(<?= json_encode($sub) ?>);
     <div class="modal modal-lg">
         <div class="modal-header">
             <h3 id="history-preview-title">Aperçu</h3>
-            <button onclick="closeModal('history-preview-modal')">✕</button>
+            <button data-on-click="closeModal('history-preview-modal')">✕</button>
         </div>
         <div class="modal-body">
             <iframe id="history-preview-iframe" sandbox="" style="width:100%;height:60vh;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff"></iframe>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('history-preview-modal')">Fermer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('history-preview-modal')">Fermer</button>
         </div>
     </div>
 </div>

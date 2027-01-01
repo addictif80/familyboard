@@ -15,7 +15,7 @@
             <div style="display:flex;gap:.5rem;align-items:center">
                 <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
                 <?php if ($githubConfigured): ?>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testGithub()">🔌 Tester la connexion</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testGithub()">🔌 Tester la connexion</button>
                 <?php endif; ?>
             </div>
             <div id="github-test-result" style="margin-top:.75rem"></div>
