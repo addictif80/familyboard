@@ -25,7 +25,7 @@ ob_start();
             </div>
             <?php endif; ?>
         </div>
-        <button class="dash-chip dash-chip-ghost" onclick="Dashboard.openWidgetManager()">✨ Personnaliser</button>
+        <button class="dash-chip dash-chip-ghost" data-on-click="Dashboard.openWidgetManager()">✨ Personnaliser</button>
     </div>
     <div class="hero-alert" id="hero-alert" style="display:none"></div>
 </div>
@@ -49,7 +49,7 @@ ob_start();
         <?php foreach ($todayAgenda['items'] as $_t): ?>
         <li class="today-item today-<?= htmlspecialchars($_t['urgency']) ?>" <?= isset($_t['task_id']) ? 'data-task-id="' . (int)$_t['task_id'] . '"' : '' ?>>
             <?php if (isset($_t['task_id'])): ?>
-            <input type="checkbox" class="today-check" aria-label="Terminer : <?= htmlspecialchars($_t['title']) ?>" onchange="completeTodayTask(this)">
+            <input type="checkbox" class="today-check" aria-label="Terminer : <?= htmlspecialchars($_t['title']) ?>" data-on-change="completeTodayTask(this)">
             <?php else: ?>
             <span class="today-icon" aria-hidden="true"><?= $_t['icon'] ?></span>
             <?php endif; ?>
@@ -187,7 +187,7 @@ ob_start();
 <!-- Widget toolbar -->
 <div class="widget-toolbar">
     <span class="widget-toolbar-title">Widgets</span>
-    <button class="btn btn-sm" onclick="Dashboard.openWidgetManager()">Personnaliser</button>
+    <button class="btn btn-sm" data-on-click="Dashboard.openWidgetManager()">Personnaliser</button>
 </div>
 
 <!-- Widget grid -->
@@ -209,7 +209,7 @@ ob_start();
             case 'quick_access': ?>
                 <div class="card-header">
                     <h3><?= $meta['icon'] ?> <?= $meta['label'] ?></h3>
-                    <button type="button" class="btn-text" onclick="Dashboard.openQuickAccessEditor()">⚙️ Modifier</button>
+                    <button type="button" class="btn-text" data-on-click="Dashboard.openQuickAccessEditor()">⚙️ Modifier</button>
                 </div>
                 <?php if (empty($quickAccess['selected'])): ?>
                     <p class="empty-state">Choisissez vos modules préférés pour y accéder en un clic.</p>
@@ -235,7 +235,7 @@ ob_start();
                 <?php else: ?>
                     <ul class="event-list">
                         <?php foreach ($events as $event): ?>
-                            <li class="event-item" style="cursor:pointer" onclick="openRecordPreview('event', <?= (int)$event['id'] ?>)">
+                            <li class="event-item" style="cursor:pointer" data-on-click="openRecordPreview('event', <?= (int)$event['id'] ?>)">
                                 <span class="event-dot" style="background:<?= htmlspecialchars($event['color']) ?>"></span>
                                 <div class="event-info">
                                     <strong><?= htmlspecialchars($event['title']) ?></strong>
@@ -264,7 +264,7 @@ ob_start();
                 <?php else: ?>
                     <ul class="post-preview-list">
                         <?php foreach ($posts as $post): ?>
-                            <li class="post-preview-item" style="cursor:pointer" onclick="openRecordPreview('post', <?= (int)$post['id'] ?>)">
+                            <li class="post-preview-item" style="cursor:pointer" data-on-click="openRecordPreview('post', <?= (int)$post['id'] ?>)">
                                 <?= \App\Core\Avatar::html($post['user_avatar'] ?? null, $post['user_color'], $post['user_name'], 'user-avatar-sm') ?>
                                 <div style="flex:1;min-width:0">
                                     <strong><?= htmlspecialchars($post['user_name']) ?></strong>
@@ -276,7 +276,7 @@ ob_start();
                                     <?php endif; ?>
                                     <small><?= \App\Core\DateHelper::fromUtc($post['created_at'], 'd/m \à H:i') ?></small>
                                 </div>
-                                <a href="<?= BASE_URL ?>/wall#post-<?= $post['id'] ?>" class="btn-text" style="flex-shrink:0;align-self:center" onclick="event.stopPropagation()">Lire</a>
+                                <a href="<?= BASE_URL ?>/wall#post-<?= $post['id'] ?>" class="btn-text" style="flex-shrink:0;align-self:center" data-on-click="event.stopPropagation()">Lire</a>
                             </li>
                         <?php endforeach; ?>
                     </ul>
@@ -294,8 +294,8 @@ ob_start();
                     <ul class="task-widget-list">
                         <?php foreach ($tasks as $t): ?>
                             <li class="task-widget-item" data-task-id="<?= (int)$t['id'] ?>">
-                                <input type="checkbox" class="task-widget-check" onclick="widgetToggleTask(event, <?= (int)$t['id'] ?>)">
-                                <span class="task-widget-name" style="cursor:pointer" onclick="openRecordPreview('task', <?= (int)$t['id'] ?>)"><?= htmlspecialchars($t['title']) ?></span>
+                                <input type="checkbox" class="task-widget-check" data-on-click="widgetToggleTask(event, <?= (int)$t['id'] ?>)">
+                                <span class="task-widget-name" style="cursor:pointer" data-on-click="openRecordPreview('task', <?= (int)$t['id'] ?>)"><?= htmlspecialchars($t['title']) ?></span>
                                 <span class="task-widget-list-name"><?= htmlspecialchars($t['list_name']) ?></span>
                             </li>
                         <?php endforeach; ?>
@@ -314,7 +314,7 @@ ob_start();
                     <ul class="custody-list">
                         <?php foreach ($custody as $c): ?>
                             <?php $clickable = is_numeric($c['id']); ?>
-                            <li class="custody-item" <?= $clickable ? 'style="cursor:pointer" onclick="openRecordPreview(\'custody_event\', ' . (int)$c['id'] . ')"' : '' ?>>
+                            <li class="custody-item" <?= $clickable ? 'style="cursor:pointer" data-on-click="openRecordPreview(\'custody_event\', ' . (int)$c['id'] . ')"' : '' ?>>
                                 <span class="custody-dot" style="background:<?= htmlspecialchars($c['schedule_color']) ?>"></span>
                                 <strong><?= htmlspecialchars($c['child_name']) ?></strong> chez <?= htmlspecialchars($c['parent_name']) ?>
                                 <?php if ($c['arrival_time']): ?>
@@ -354,7 +354,7 @@ ob_start();
                 <?php else: ?>
                     <ul class="event-list">
                         <?php foreach (array_slice($birthdays, 0, 6) as $b): ?>
-                            <li class="event-item" style="cursor:pointer" onclick="openRecordPreview('<?= htmlspecialchars($b['type']) ?>', <?= (int)$b['id'] ?>)">
+                            <li class="event-item" style="cursor:pointer" data-on-click="openRecordPreview('<?= htmlspecialchars($b['type']) ?>', <?= (int)$b['id'] ?>)">
                                 <span class="event-dot" style="background:<?= htmlspecialchars($b['color']) ?>"></span>
                                 <div class="event-info">
                                     <strong><?= htmlspecialchars($b['name']) ?></strong>
@@ -459,7 +459,7 @@ ob_start();
                 <?php else: ?>
                     <ul class="event-list">
                         <?php foreach ($projects as $p): ?>
-                            <li class="event-item" style="cursor:pointer" onclick="window.location.href='<?= BASE_URL ?>/projects?id=<?= (int)$p['id'] ?>'">
+                            <li class="event-item" style="cursor:pointer" data-on-click="" data-href="<?= BASE_URL ?>/projects?id=<?= (int)$p['id'] ?>">
                                 <span class="event-dot" style="background:var(--primary)"></span>
                                 <div class="event-info">
                                     <strong><?= htmlspecialchars($p['title'] ?? $p['name'] ?? '') ?></strong>
@@ -503,7 +503,7 @@ ob_start();
                 <?php else: ?>
                     <ul class="event-list">
                         <?php foreach ($polls as $p): ?>
-                            <li class="event-item" style="cursor:pointer" onclick="window.location.href='<?= BASE_URL ?>/polls'">
+                            <li class="event-item" style="cursor:pointer" data-on-click="" data-href="<?= BASE_URL ?>/polls">
                                 <span class="event-dot" style="background:var(--info)"></span>
                                 <div class="event-info">
                                     <strong><?= htmlspecialchars($p['question']) ?></strong>
@@ -563,7 +563,7 @@ ob_start();
                 <?php else: ?>
                     <ul class="event-list">
                         <?php foreach ($vehicles as $v): ?>
-                            <li class="event-item" style="cursor:pointer" onclick="window.location.href='<?= BASE_URL ?>/vehicles?id=<?= (int)$v['id'] ?>'">
+                            <li class="event-item" style="cursor:pointer" data-on-click="" data-href="<?= BASE_URL ?>/vehicles?id=<?= (int)$v['id'] ?>">
                                 <span class="event-dot" style="background:var(--primary)"></span>
                                 <div class="event-info"><strong><?= htmlspecialchars($v['name']) ?></strong></div>
                             </li>
@@ -582,7 +582,7 @@ ob_start();
                 <?php else: ?>
                     <ul class="event-list">
                         <?php foreach ($pets as $p): ?>
-                            <li class="event-item" style="cursor:pointer" onclick="window.location.href='<?= BASE_URL ?>/pets?id=<?= (int)$p['id'] ?>'">
+                            <li class="event-item" style="cursor:pointer" data-on-click="" data-href="<?= BASE_URL ?>/pets?id=<?= (int)$p['id'] ?>">
                                 <span class="event-dot" style="background:var(--accent)"></span>
                                 <div class="event-info"><strong><?= htmlspecialchars($p['name']) ?></strong></div>
                             </li>
@@ -601,7 +601,7 @@ ob_start();
                 <?php else: ?>
                     <ul class="event-list">
                         <?php foreach ($travels as $t): ?>
-                            <li class="event-item" style="cursor:pointer" onclick="window.location.href='<?= BASE_URL ?>/travels?id=<?= (int)$t['id'] ?>'">
+                            <li class="event-item" style="cursor:pointer" data-on-click="" data-href="<?= BASE_URL ?>/travels?id=<?= (int)$t['id'] ?>">
                                 <span class="event-dot" style="background:var(--info)"></span>
                                 <div class="event-info">
                                     <strong><?= htmlspecialchars($t['title']) ?></strong>
@@ -625,7 +625,7 @@ ob_start();
                         <?php foreach ($meters as $m):
                             $mt = \App\Models\Meter::TYPES[$m['meter_type']] ?? ['icon' => '📊'];
                         ?>
-                            <li class="event-item" style="cursor:pointer" onclick="window.location.href='<?= BASE_URL ?>/meters?id=<?= (int)$m['id'] ?>'">
+                            <li class="event-item" style="cursor:pointer" data-on-click="" data-href="<?= BASE_URL ?>/meters?id=<?= (int)$m['id'] ?>">
                                 <span class="event-dot" style="background:var(--warning)"></span>
                                 <div class="event-info"><strong><?= $mt['icon'] ?> <?= htmlspecialchars($m['name']) ?></strong></div>
                             </li>
@@ -649,7 +649,7 @@ ob_start();
     <div class="modal modal-xl">
         <div class="modal-header">
             <h2>✨ Personnaliser le tableau de bord</h2>
-            <button class="modal-close" onclick="Dashboard.closeWidgetManager()">✕</button>
+            <button class="modal-close" data-on-click="Dashboard.closeWidgetManager()">✕</button>
         </div>
         <div class="modal-body">
             <p style="color:var(--text-muted);font-size:.88rem;margin-bottom:1rem">
@@ -670,7 +670,7 @@ ob_start();
                             <span class="widget-manager-label"><?= $meta['label'] ?></span>
                             <label class="toggle-switch">
                                 <input type="checkbox" <?= $w['enabled'] ? 'checked' : '' ?>
-                                       onchange="Dashboard.toggleWidget('<?= $slug ?>', this.checked)">
+                                       data-on-change="Dashboard.toggleWidget('<?= $slug ?>', this.checked)">
                                 <span class="toggle-slider"></span>
                             </label>
                         </li>
@@ -679,8 +679,8 @@ ob_start();
             <?php endforeach; ?>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-primary" onclick="Dashboard.saveWidgets()">Enregistrer ✨</button>
-            <button class="btn btn-secondary" onclick="Dashboard.closeWidgetManager()">Fermer</button>
+            <button class="btn btn-primary" data-on-click="Dashboard.saveWidgets()">Enregistrer ✨</button>
+            <button class="btn btn-secondary" data-on-click="Dashboard.closeWidgetManager()">Fermer</button>
         </div>
     </div>
 </div>
@@ -691,21 +691,21 @@ ob_start();
     <div class="modal">
         <div class="modal-header">
             <h3>✨ Le point de la semaine</h3>
-            <button class="modal-close" onclick="Dashboard.dismissWeeklyDigest()">✕</button>
+            <button class="modal-close" data-on-click="Dashboard.dismissWeeklyDigest()">✕</button>
         </div>
         <div class="modal-body">
             <p style="white-space:pre-wrap;line-height:1.5"><?= nl2br(htmlspecialchars($weeklyDigest['content'])) ?></p>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-primary" onclick="Dashboard.dismissWeeklyDigest()">Compris, merci !</button>
+            <button class="btn btn-primary" data-on-click="Dashboard.dismissWeeklyDigest()">Compris, merci !</button>
         </div>
     </div>
 </div>
 <?php endif; ?>
 
 <!-- Bouton d'ajout rapide (mobile/PWA) -->
-<button type="button" class="dash-fab" id="dash-fab" onclick="Dashboard.openQuickAdd()" aria-label="Ajouter rapidement">+</button>
-<div class="dash-sheet-overlay" id="dash-sheet-overlay" style="display:none" onclick="Dashboard.closeQuickAdd()"></div>
+<button type="button" class="dash-fab" id="dash-fab" data-on-click="Dashboard.openQuickAdd()" aria-label="Ajouter rapidement">+</button>
+<div class="dash-sheet-overlay" id="dash-sheet-overlay" style="display:none" data-on-click="Dashboard.closeQuickAdd()"></div>
 <div class="dash-sheet" id="dash-sheet" style="display:none">
     <div class="dash-sheet-handle"></div>
     <h2>Ajouter rapidement</h2>
@@ -718,7 +718,7 @@ ob_start();
 </div>
 
 <!-- Choix personnel des modules épinglés au widget "Accès rapides" -->
-<div class="dash-sheet-overlay" id="quick-access-sheet-overlay" style="display:none" onclick="Dashboard.closeQuickAccessEditor()"></div>
+<div class="dash-sheet-overlay" id="quick-access-sheet-overlay" style="display:none" data-on-click="Dashboard.closeQuickAccessEditor()"></div>
 <div class="dash-sheet" id="quick-access-sheet" style="display:none">
     <div class="dash-sheet-handle"></div>
     <h2>⚡ Accès rapides</h2>
@@ -728,14 +728,14 @@ ob_start();
         <?php foreach ($quickAccess['available'] as $qa): ?>
             <label class="quick-access-picker-item <?= in_array($qa['slug'], $_qaSelectedSlugs) ? 'quick-access-picker-item-on' : '' ?>" data-slug="<?= $qa['slug'] ?>">
                 <input type="checkbox" value="<?= $qa['slug'] ?>" <?= in_array($qa['slug'], $_qaSelectedSlugs) ? 'checked' : '' ?>
-                       onchange="this.closest('label').classList.toggle('quick-access-picker-item-on', this.checked)">
+                       data-on-change="fb.toggleClass(this.closest('label'), 'quick-access-picker-item-on', this.checked)">
                 <span class="quick-access-icon" aria-hidden="true"><?= $qa['icon'] ?></span>
                 <span><?= htmlspecialchars($qa['label']) ?></span>
             </label>
         <?php endforeach; ?>
     </div>
     <div class="dash-sheet-grid" style="margin-top:1rem">
-        <button type="button" class="btn btn-primary" style="grid-column:1/-1" onclick="Dashboard.saveQuickAccessSelection()">Enregistrer</button>
+        <button type="button" class="btn btn-primary" style="grid-column:1/-1" data-on-click="Dashboard.saveQuickAccessSelection()">Enregistrer</button>
     </div>
 </div>
 
