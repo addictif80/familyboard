@@ -7,10 +7,10 @@ use App\Core\Ui;
 ?>
 <?php
 Ui::pageStart('Sondages familiaux', '🗳️', 'Proposez une question, chacun vote : idéal pour décider vite (« on mange où ce soir ? »)',
-    '<button class="btn btn-primary" data-quick-add onclick="openPollModal()">+ Nouveau sondage</button>');
+    '<button class="btn btn-primary" data-quick-add data-on-click="openPollModal()">+ Nouveau sondage</button>');
 ?>
 <?php if (empty($polls)): ?>
-    <?php Ui::emptyState('🗳️', 'Aucun sondage pour le moment', 'Lancez une question à la famille et suivez les votes en direct.', '<button class="btn btn-primary" onclick="openPollModal()">Créer le premier sondage</button>'); ?>
+    <?php Ui::emptyState('🗳️', 'Aucun sondage pour le moment', 'Lancez une question à la famille et suivez les votes en direct.', '<button class="btn btn-primary" data-on-click="openPollModal()">Créer le premier sondage</button>'); ?>
 <?php else: foreach ($polls as $poll): ?>
 <div class="poll-card mod-poll <?= $poll['is_closed'] ? 'wishlist-purchased' : '' ?>">
     <div class="mod-card-head">
@@ -23,8 +23,8 @@ Ui::pageStart('Sondages familiaux', '🗳️', 'Proposez une question, chacun vo
         </div>
         <?php if ((int)$poll['user_id'] === (int)$user['id'] || $user['role'] === 'admin'): ?>
         <div class="mod-card-actions">
-            <button class="btn btn-secondary btn-sm" onclick="togglePollClosed(<?= (int)$poll['id'] ?>)"><?= $poll['is_closed'] ? '🔓 Rouvrir' : '🔒 Clore' ?></button>
-            <button class="btn btn-danger btn-sm" onclick="deletePoll(<?= (int)$poll['id'] ?>)">🗑️</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="togglePollClosed(<?= (int)$poll['id'] ?>)"><?= $poll['is_closed'] ? '🔓 Rouvrir' : '🔒 Clore' ?></button>
+            <button class="btn btn-danger btn-sm" data-on-click="deletePoll(<?= (int)$poll['id'] ?>)">🗑️</button>
         </div>
         <?php endif; ?>
     </div>
@@ -35,7 +35,7 @@ Ui::pageStart('Sondages familiaux', '🗳️', 'Proposez une question, chacun vo
             $voted = $poll['my_vote'] === (int)$opt['id'];
         ?>
         <div class="poll-option <?= $voted ? 'poll-option-voted' : '' ?>"
-             <?= $poll['is_closed'] ? '' : 'onclick="votePoll(' . (int)$poll['id'] . ',' . (int)$opt['id'] . ')"' ?>>
+             <?= $poll['is_closed'] ? '' : 'data-on-click="votePoll(' . (int)$poll['id'] . ',' . (int)$opt['id'] . ')"' ?>>
             <div class="poll-option-bar" style="width:<?= $pct ?>%"></div>
             <div class="poll-option-content">
                 <span><?= $voted ? '✓ ' : '' ?><?= htmlspecialchars($opt['label']) ?></span>
@@ -55,8 +55,8 @@ Ui::pageStart('Sondages familiaux', '🗳️', 'Proposez une question, chacun vo
         <div class="poll-decision">
             <span>🏆 <strong><?= htmlspecialchars($winner['label']) ?></strong> gagne</span>
             <div class="u-row-wrap">
-                <button class="btn btn-secondary btn-sm" onclick="actOnPoll(<?= (int)$poll['id'] ?>, 'event')">📅 Créer un événement</button>
-                <button class="btn btn-secondary btn-sm" onclick="actOnPoll(<?= (int)$poll['id'] ?>, 'task')">✅ Créer une tâche</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="actOnPoll(<?= (int)$poll['id'] ?>, 'event')">📅 Créer un événement</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="actOnPoll(<?= (int)$poll['id'] ?>, 'task')">✅ Créer une tâche</button>
             </div>
         </div>
         <?php endif; ?>
@@ -79,7 +79,7 @@ Ui::pageStart('Sondages familiaux', '🗳️', 'Proposez une question, chacun vo
                     <input type="text" class="poll-option-input" placeholder="Option 1">
                     <input type="text" class="poll-option-input" placeholder="Option 2">
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="addPollOptionField()">+ Ajouter une option</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="addPollOptionField()">+ Ajouter une option</button>
             </div>
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
