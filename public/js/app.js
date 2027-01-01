@@ -205,7 +205,7 @@ const Dialog = (() => {
     return { toast, alert, confirm, undoableRemove };
 })();
 
-/** Helper for forms with confirmation: <form onsubmit="return confirmSubmit(this,'msg')"> */
+/** Helper for forms with confirmation: <form data-on-submit="return confirmSubmit(this,'msg')"> */
 function confirmSubmit(form, msg) {
     Dialog.confirm(msg).then(ok => { if (ok) form.submit(); });
     return false;
