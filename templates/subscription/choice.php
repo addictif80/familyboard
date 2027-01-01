@@ -88,7 +88,7 @@
                     <li><span class="ok">✓</span> Membres toujours illimités</li>
                     <li><span class="ko">✕</span> Données premium supprimées après <?= $graceDays ?> jours sans abonnement</li>
                 </ul>
-                <button type="button" class="btn btn-secondary" style="width:100%" onclick="document.getElementById('view-choice').hidden=true;document.getElementById('view-confirm').hidden=false;window.scrollTo(0,0)">
+                <button type="button" class="btn btn-secondary" style="width:100%" data-on-click="fb.swap('view-choice', 'view-confirm')">
                     Je préfère l'offre gratuite limitée
                 </button>
             </div>
@@ -124,7 +124,7 @@
             </p>
 
             <div style="display:flex;flex-direction:column;gap:.6rem">
-                <button type="button" class="btn btn-primary" onclick="document.getElementById('view-confirm').hidden=true;document.getElementById('view-choice').hidden=false;window.scrollTo(0,0)">
+                <button type="button" class="btn btn-primary" data-on-click="fb.swap('view-confirm', 'view-choice')">
                     Annuler, je reste Premium
                 </button>
                 <form method="POST" action="<?= BASE_URL ?>/abonnement/confirm-free">
