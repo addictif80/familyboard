@@ -12,14 +12,14 @@ $chips = array_map(fn($p) => ['label' => $p['name'], 'icon' => '🐾', 'href' =>
 if ($selected) {
     Ui::pageStart($selected['name'], '🐾', trim(($selected['species'] ?: '') . ($selected['breed'] ? ' — ' . $selected['breed'] : '')),
         '<button class="btn btn-secondary" onclick=\'openEditPetModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
-        . '<button class="btn btn-ghost u-danger" onclick="deletePet(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
+        . '<button class="btn btn-ghost u-danger" data-on-click="deletePet(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Animaux', '🐾', 'Fiches, vétérinaire et carnet de soins');
 }
 if ($pets) Ui::chips($chips, 'openNewPetModal()', '+ Nouvel animal');
 
 if (!$selected) {
-    Ui::emptyState('🐾', 'Ajoutez votre premier animal', 'Gardez son vétérinaire, ses vaccins et ses soins au même endroit, avec des rappels.', '<button class="btn btn-primary" data-quick-add onclick="openNewPetModal()">+ Nouvel animal</button>');
+    Ui::emptyState('🐾', 'Ajoutez votre premier animal', 'Gardez son vétérinaire, ses vaccins et ses soins au même endroit, avec des rappels.', '<button class="btn btn-primary" data-quick-add data-on-click="openNewPetModal()">+ Nouvel animal</button>');
 } else {
     Ui::facts([
         ['label' => 'Date de naissance', 'value' => $fmt($selected['birth_date'])],
@@ -27,7 +27,7 @@ if (!$selected) {
     ], (string)$selected['notes']);
 
     Ui::panelStart('💉 Carnet de soins', 'Vaccins, vermifuges, visites : avec rappel à la prochaine échéance.',
-        '<button class="btn btn-primary" onclick="openModal(\'care-modal\')">+ Ajouter un soin</button>');
+        '<button class="btn btn-primary" data-on-click="openModal(\'care-modal\')">+ Ajouter un soin</button>');
     if (empty($careEntries)) {
         Ui::emptyState('💉', 'Aucun soin enregistré', 'Notez le premier vaccin ou la dernière visite.', '', extraClass: 'empty-state-compact');
     } else { ?>
@@ -41,7 +41,7 @@ if (!$selected) {
                 <td data-label="Type"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></td>
                 <td data-label="Titre"><?= htmlspecialchars($c['title']) ?></td>
                 <td data-label="Rappel"><?= $fmt($c['reminder_date']) ?: '—' ?></td>
-                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer le soin" onclick="deleteCareEntry(<?= $c['id'] ?>)">🗑</button></td>
+                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer le soin" data-on-click="deleteCareEntry(<?= $c['id'] ?>)">🗑</button></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
