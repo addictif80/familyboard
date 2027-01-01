@@ -33,6 +33,25 @@ altéré ne peut pas désigner un autre fichier du serveur).
    retourne à sa place et la ligne est retirée. L'ancienne valeur n'est écrasée que si elle n'a pas changé depuis la lecture.
 3. **Manifeste.** Chaque déplacement est écrit dans `storage/backfill-manifests/uploads-AAAAMMJJ-HHMMSS-xxxxxx.jsonl`.
 
+## Pré-vol (10 minutes, sans rien modifier)
+
+À lancer sur le serveur, avec l'utilisateur du serveur web (ici `www-data`), avant le créneau de migration :
+
+```bash
+cd /chemin/de/familyboard
+# 1. Combien de fichiers et quel volume sont concernés ? (la migration déplace, ne duplique pas : pas d'espace supplémentaire à prévoir hors manifeste)
+find public/uploads -type f | wc -l ; du -sh public/uploads
+# 2. Le dossier cible existe-t-il et est-il inscriptible par PHP ?
+sudo -u www-data test -w storage && echo "storage : inscriptible" || echo "storage : NON inscriptible"
+# 3. La sauvegarde la plus récente contient-elle bien public/uploads/ et est-elle récente ?
+sudo -u www-data php scripts/backup-status.php
+# 4. Simulation (n'écrit rien) : lire le rapport
+sudo -u www-data php scripts/backfill_stored_files.php
+```
+
+Décision : si « chemins inattendus » ou « fichiers manquants » sont nombreux, les examiner avant d'appliquer (ils sont ignorés, pas supprimés). Choisir un créneau
+peu chargé : la migration est reprenable et sans coupure, mais une image en cours de déplacement peut s'afficher en erreur pendant quelques millisecondes.
+
 ## Procédure
 
 Tout se lance **avec l'utilisateur du serveur web** (sinon les dossiers créés dans `storage/images/` ne seraient pas lisibles par PHP) :
