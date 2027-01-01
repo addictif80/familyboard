@@ -23,9 +23,9 @@ if ($selected) {
     $bits = array_filter([$selected['class_name'], $selected['school_name']]);
     $actions = $readOnly ? '<span class="badge">👁 Lecture seule</span>' : '';
     if ($canEdit) {
-        $actions .= '<button class="btn btn-secondary" onclick="openLinksModal()">🔗 Liens</button>'
-                  . '<button class="btn btn-secondary" onclick="openEditStudentModal()">✏️ Modifier</button>'
-                  . '<button class="btn btn-ghost u-danger" onclick="deleteStudent()">🗑 Supprimer</button>';
+        $actions .= '<button class="btn btn-secondary" data-on-click="openLinksModal()">🔗 Liens</button>'
+                  . '<button class="btn btn-secondary" data-on-click="openEditStudentModal()">✏️ Modifier</button>'
+                  . '<button class="btn btn-ghost u-danger" data-on-click="deleteStudent()">🗑 Supprimer</button>';
     }
     Ui::pageStart($selected['name'], '🎓', implode(' · ', $bits), $actions);
 } else {
@@ -35,7 +35,7 @@ if ($students) Ui::chips($chips, $canEdit ? 'openNewStudentModal()' : '', '+ Nou
 
 if (!$selected) {
     Ui::emptyState('🎓', $isCoparent ? 'Aucun élève ne vous est lié' : 'Ajoutez un premier élève', $isCoparent ? '' : 'Suivez emploi du temps, notes, absences, activités et bulletins au même endroit.',
-        $isCoparent ? '' : '<button class="btn btn-primary" data-quick-add onclick="openNewStudentModal()">+ Nouvel élève</button>');
+        $isCoparent ? '' : '<button class="btn btn-primary" data-quick-add data-on-click="openNewStudentModal()">+ Nouvel élève</button>');
 } else {
     if ($linkedTaskList) Ui::note('Liste de tâches/courses liée : <a href="' . BASE_URL . '/tasks?list=' . (int)$linkedTaskList['id'] . '">📋 ' . htmlspecialchars($linkedTaskList['name']) . '</a>', '📋');
     Ui::stats([
@@ -57,9 +57,9 @@ if (!$selected) {
     <!-- Emploi du temps -->
     <?php Ui::tabPanelStart('timetable', true); ?>
         <?php if (empty($subjects)): ?>
-            <?php Ui::emptyState('🧑‍🏫', 'Ajoutez d\'abord une matière', 'Un créneau d\'emploi du temps est rattaché à une matière.', '<button class="btn btn-primary" onclick="switchSchoolTab(\'subjects\')">Aller aux matières</button>'); ?>
+            <?php Ui::emptyState('🧑‍🏫', 'Ajoutez d\'abord une matière', 'Un créneau d\'emploi du temps est rattaché à une matière.', '<button class="btn btn-primary" data-on-click="switchSchoolTab(\'subjects\')">Aller aux matières</button>'); ?>
         <?php else: ?>
-            <?php Ui::panelStart('Semaine type', '', $canEdit ? '<button class="btn btn-primary" onclick="openModal(\'slot-modal\')">+ Ajouter un créneau</button>' : ''); ?>
+            <?php Ui::panelStart('Semaine type', '', $canEdit ? '<button class="btn btn-primary" data-on-click="openModal(\'slot-modal\')">+ Ajouter un créneau</button>' : ''); ?>
             <?php if (empty($timetable)): ?>
                 <?php Ui::emptyState('📅', 'Aucun créneau', '', '', extraClass: 'empty-state-compact'); ?>
             <?php endif; ?>
@@ -74,7 +74,7 @@ if (!$selected) {
                             <strong style="color:<?= htmlspecialchars($slot['subject_color']) ?>"><?= htmlspecialchars($slot['subject_name']) ?></strong>
                             <small><?= substr($slot['start_time'], 0, 5) ?>–<?= substr($slot['end_time'], 0, 5) ?><?= $slot['room'] ? ' · Salle ' . htmlspecialchars($slot['room']) : '' ?><?= $slot['teacher_name'] ? ' · ' . htmlspecialchars($slot['teacher_name']) : '' ?></small>
                         </div>
-                        <?php if ($canEdit): ?><button class="btn-icon" aria-label="Supprimer le créneau" onclick="deleteTimetableSlot(<?= $slot['id'] ?>)">🗑</button><?php endif; ?>
+                        <?php if ($canEdit): ?><button class="btn-icon" aria-label="Supprimer le créneau" data-on-click="deleteTimetableSlot(<?= $slot['id'] ?>)">🗑</button><?php endif; ?>
                     </div>
                     <?php endforeach; ?>
                 </div>
@@ -96,9 +96,9 @@ if (!$selected) {
             <?php Ui::panelEnd(); ?>
         <?php endif; ?>
         <?php if (empty($subjects) && $canWrite): ?>
-            <?php Ui::emptyState('📊', 'Ajoutez d\'abord une matière', 'Une note est rattachée à une matière.', '<button class="btn btn-primary" onclick="switchSchoolTab(\'subjects\')">Aller aux matières</button>'); ?>
+            <?php Ui::emptyState('📊', 'Ajoutez d\'abord une matière', 'Une note est rattachée à une matière.', '<button class="btn btn-primary" data-on-click="switchSchoolTab(\'subjects\')">Aller aux matières</button>'); ?>
         <?php else: ?>
-            <?php Ui::panelStart('Notes', '', ($canWrite ? '<button class="btn btn-primary" onclick="openModal(\'grade-modal\')">+ Ajouter une note</button>' : '')); ?>
+            <?php Ui::panelStart('Notes', '', ($canWrite ? '<button class="btn btn-primary" data-on-click="openModal(\'grade-modal\')">+ Ajouter une note</button>' : '')); ?>
             <?php if (empty($grades)): ?>
                 <?php Ui::emptyState('📊', 'Aucune note enregistrée', '', '', extraClass: 'empty-state-compact'); ?>
             <?php endif; ?>
@@ -110,7 +110,7 @@ if (!$selected) {
                     <?php if ($g['title']): ?> · <?= htmlspecialchars($g['title']) ?><?php endif; ?>
                     <br><small><?= DateHelper::format($g['grade_date'], 'd/m/Y') ?> · <?= htmlspecialchars($g['author_name']) ?><?= $g['comment'] ? ' — ' . htmlspecialchars($g['comment']) : '' ?></small>
                 </div>
-                <?php if ($canWrite): ?><button class="btn-icon" aria-label="Supprimer la note" onclick="deleteGrade(<?= $g['id'] ?>)">🗑</button><?php endif; ?>
+                <?php if ($canWrite): ?><button class="btn-icon" aria-label="Supprimer la note" data-on-click="deleteGrade(<?= $g['id'] ?>)">🗑</button><?php endif; ?>
             </div>
             <?php endforeach; ?>
             <?php Ui::panelEnd(); ?>
@@ -119,7 +119,7 @@ if (!$selected) {
 
     <!-- Absences -->
     <?php Ui::tabPanelStart('absences'); ?>
-        <?php Ui::panelStart('Absences', '', $canWrite ? '<button class="btn btn-primary" onclick="openModal(\'absence-modal\')">+ Ajouter une absence</button>' : ''); ?>
+        <?php Ui::panelStart('Absences', '', $canWrite ? '<button class="btn btn-primary" data-on-click="openModal(\'absence-modal\')">+ Ajouter une absence</button>' : ''); ?>
         <?php if (empty($absences)): ?>
             <?php Ui::emptyState('🚫', 'Aucune absence enregistrée', '', '', extraClass: 'empty-state-compact'); ?>
         <?php endif; ?>
@@ -133,8 +133,8 @@ if (!$selected) {
                 <br><small><?= htmlspecialchars($a['reason'] ?: 'Motif non renseigné') ?> · <?= htmlspecialchars($a['author_name']) ?></small>
             </div>
             <?php if ($canWrite): ?>
-            <button class="btn btn-secondary btn-sm" onclick="toggleAbsenceJustified(<?= $a['id'] ?>, <?= $a['justified'] ? 'false' : 'true' ?>)"><?= $a['justified'] ? 'Marquer non justifiée' : 'Marquer justifiée' ?></button>
-            <button class="btn-icon" aria-label="Supprimer l'absence" onclick="deleteAbsence(<?= $a['id'] ?>)">🗑</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="toggleAbsenceJustified(<?= $a['id'] ?>, <?= $a['justified'] ? 'false' : 'true' ?>)"><?= $a['justified'] ? 'Marquer non justifiée' : 'Marquer justifiée' ?></button>
+            <button class="btn-icon" aria-label="Supprimer l'absence" data-on-click="deleteAbsence(<?= $a['id'] ?>)">🗑</button>
             <?php endif; ?>
         </div>
         <?php endforeach; ?>
@@ -143,7 +143,7 @@ if (!$selected) {
 
     <!-- Matières & profs -->
     <?php Ui::tabPanelStart('subjects'); ?>
-        <?php Ui::panelStart('Matières & professeurs', 'Le sport/EPS est une matière comme les autres.', $canEdit ? '<button class="btn btn-primary" onclick="openModal(\'subject-modal\')">+ Ajouter une matière</button>' : ''); ?>
+        <?php Ui::panelStart('Matières & professeurs', 'Le sport/EPS est une matière comme les autres.', $canEdit ? '<button class="btn btn-primary" data-on-click="openModal(\'subject-modal\')">+ Ajouter une matière</button>' : ''); ?>
         <?php if (empty($subjects)): ?>
             <?php Ui::emptyState('🧑‍🏫', 'Aucune matière', '', '', extraClass: 'empty-state-compact'); ?>
         <?php endif; ?>
@@ -153,7 +153,7 @@ if (!$selected) {
                 <strong style="color:<?= htmlspecialchars($sub['color']) ?>"><?= htmlspecialchars($sub['name']) ?></strong>
                 <small><?= $sub['teacher_name'] ? htmlspecialchars($sub['teacher_name']) : 'Professeur non renseigné' ?></small>
             </div>
-            <?php if ($canEdit): ?><button class="btn-icon" aria-label="Supprimer la matière" onclick="deleteSubject(<?= $sub['id'] ?>)">🗑</button><?php endif; ?>
+            <?php if ($canEdit): ?><button class="btn-icon" aria-label="Supprimer la matière" data-on-click="deleteSubject(<?= $sub['id'] ?>)">🗑</button><?php endif; ?>
         </div>
         <?php endforeach; ?>
         <?php Ui::panelEnd(); ?>
@@ -161,7 +161,7 @@ if (!$selected) {
 
     <!-- Activités -->
     <?php Ui::tabPanelStart('activities'); ?>
-        <?php Ui::panelStart('Activités extra-scolaires', '', $canEdit ? '<button class="btn btn-primary" onclick="openModal(\'activity-modal\')">+ Ajouter une activité</button>' : ''); ?>
+        <?php Ui::panelStart('Activités extra-scolaires', '', $canEdit ? '<button class="btn btn-primary" data-on-click="openModal(\'activity-modal\')">+ Ajouter une activité</button>' : ''); ?>
         <?php if (empty($activities)): ?>
             <?php Ui::emptyState('🏅', 'Aucune activité extra-scolaire', '', '', extraClass: 'empty-state-compact'); ?>
         <?php endif; ?>
@@ -176,7 +176,7 @@ if (!$selected) {
                     <?= $act['notes'] ? '<br>' . nl2br(htmlspecialchars($act['notes'])) : '' ?>
                 </small>
             </div>
-            <?php if ($canEdit): ?><button class="btn-icon" aria-label="Supprimer l'activité" onclick="deleteActivity(<?= $act['id'] ?>)">🗑</button><?php endif; ?>
+            <?php if ($canEdit): ?><button class="btn-icon" aria-label="Supprimer l'activité" data-on-click="deleteActivity(<?= $act['id'] ?>)">🗑</button><?php endif; ?>
         </div>
         <?php endforeach; ?>
         <?php Ui::panelEnd(); ?>
@@ -184,7 +184,7 @@ if (!$selected) {
 
     <!-- Documents -->
     <?php Ui::tabPanelStart('documents'); ?>
-        <?php Ui::panelStart('Bulletins et documents', 'PDF, Word, Excel, images ou e-mail (.eml) — 20 Mo max.', $canWrite ? '<button class="btn btn-primary" onclick="openModal(\'schooldoc-modal\')">+ Ajouter un document</button>' : ''); ?>
+        <?php Ui::panelStart('Bulletins et documents', 'PDF, Word, Excel, images ou e-mail (.eml) — 20 Mo max.', $canWrite ? '<button class="btn btn-primary" data-on-click="openModal(\'schooldoc-modal\')">+ Ajouter un document</button>' : ''); ?>
         <?php if (empty($documents)): ?>
             <?php Ui::emptyState('📎', 'Aucun document', '', '', extraClass: 'empty-state-compact'); ?>
         <?php endif; ?>
@@ -195,7 +195,7 @@ if (!$selected) {
                 <small><?= htmlspecialchars($doc['file_original']) ?> · ajouté par <?= htmlspecialchars($doc['uploader_name']) ?> le <?= DateHelper::fromUtc($doc['uploaded_at'], 'd/m/Y à H:i') ?></small>
             </div>
             <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/school/students/<?= $selected['id'] ?>/documents/<?= $doc['id'] ?>" target="_blank">Télécharger</a>
-            <?php if ($canWrite): ?><button class="btn-icon" aria-label="Supprimer le document" onclick="deleteSchoolDocument(<?= $doc['id'] ?>)">🗑</button><?php endif; ?>
+            <?php if ($canWrite): ?><button class="btn-icon" aria-label="Supprimer le document" data-on-click="deleteSchoolDocument(<?= $doc['id'] ?>)">🗑</button><?php endif; ?>
         </div>
         <?php endforeach; ?>
         <?php if (!empty($linkedDocuments)): ?>
@@ -217,7 +217,7 @@ if (!$selected) {
 <?php Ui::wizardStep('Quel élève ?', 'L\'enfant concerné.', 'Élève'); ?>
 <div class="form-group" id="student-child-select-group">
                 <label for="student-child-select">Enfant</label>
-                <select id="student-child-select" onchange="onStudentChildSelect()" data-recap="Enfant" required>
+                <select id="student-child-select" data-on-change="onStudentChildSelect()" data-recap="Enfant" required>
                     <?php foreach ($familyChildren as $fc): ?>
                         <option value="<?= $fc['id'] ?>" data-color="<?= htmlspecialchars($fc['color']) ?>"><?= htmlspecialchars($fc['name']) ?></option>
                     <?php endforeach; ?>
@@ -334,7 +334,7 @@ if (!$selected) {
     <div class="modal">
         <div class="modal-header">
             <h3>Liens de l'élève</h3>
-            <button onclick="closeModal('links-modal')">✕</button>
+            <button data-on-click="closeModal('links-modal')">✕</button>
         </div>
         <div class="modal-body">
             <div class="form-group">
@@ -348,7 +348,7 @@ if (!$selected) {
                 <small class="u-muted">Le compte lié garde tous ses droits normaux, avec en plus ses notes/absences/bulletins en lecture seule.</small>
             </div>
             <div class="form-group">
-                <label><input type="checkbox" id="link-is-coparent" onchange="toggleCoparentSelect()" <?= !empty($selected['linked_coparent_id']) ? 'checked' : '' ?>> Co-parent</label>
+                <label><input type="checkbox" id="link-is-coparent" data-on-change="toggleCoparentSelect()" <?= !empty($selected['linked_coparent_id']) ? 'checked' : '' ?>> Co-parent</label>
                 <select id="link-coparent" style="<?= empty($selected['linked_coparent_id']) ? 'display:none' : '' ?>">
                     <option value="">— Choisir un compte co-parent —</option>
                     <?php foreach ($familyCoparents as $c): ?>
@@ -383,8 +383,8 @@ if (!$selected) {
             </div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('links-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveLinks()">Enregistrer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('links-modal')">Annuler</button>
+            <button class="btn btn-primary" data-on-click="saveLinks()">Enregistrer</button>
         </div>
     </div>
 </div>
