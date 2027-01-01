@@ -19,7 +19,7 @@ use App\Core\Ui;
             Créez votre espace FamilyBoard complet — vous garderez cet accès de garde partagée en plus.
         </p>
     </div>
-    <button class="btn btn-secondary btn-sm" onclick="cpOpenCreateFamilyModal()">Créer ma propre famille</button>
+    <button class="btn btn-secondary btn-sm" data-on-click="cpOpenCreateFamilyModal()">Créer ma propre famille</button>
 </div>
 <?php endif; ?>
 
@@ -37,7 +37,7 @@ use App\Core\Ui;
 <?php if (count($schedules) > 1): ?>
 <div class="form-group coparent-child-picker">
     <label>Enfant</label>
-    <select id="cp-schedule-select" onchange="cpSwitchSchedule(this.value)">
+    <select id="cp-schedule-select" data-on-change="cpSwitchSchedule(this.value)">
         <?php foreach ($schedules as $s): ?>
             <option value="<?= (int)$s['id'] ?>"><?= htmlspecialchars($s['child_name']) ?></option>
         <?php endforeach; ?>
@@ -46,23 +46,23 @@ use App\Core\Ui;
 <?php endif; ?>
 
 <div class="coparent-tabs">
-    <button class="coparent-tab active" data-panel="cp-panel-calendar" onclick="cpShowTab('cp-panel-calendar')">📅 Calendrier de garde</button>
-    <button class="coparent-tab" data-panel="cp-panel-journal" onclick="cpShowTab('cp-panel-journal')">📝 Journal parental</button>
-    <button class="coparent-tab" data-panel="cp-panel-albums" onclick="cpShowTab('cp-panel-albums')">🖼️ Albums</button>
-    <button class="coparent-tab" data-panel="cp-panel-documents" onclick="cpShowTab('cp-panel-documents')">🗂️ Documents</button>
-    <button class="coparent-tab" data-panel="cp-panel-health" onclick="cpShowTab('cp-panel-health')">🏥 Santé</button>
-    <button class="coparent-tab" data-panel="cp-panel-events" onclick="cpShowTab('cp-panel-events')">📆 Évènements</button>
-    <button class="coparent-tab" data-panel="cp-panel-activity" onclick="cpShowTab('cp-panel-activity')">📜 Journal d'activité</button>
-    <button class="coparent-tab" data-panel="cp-panel-links" onclick="cpShowTab('cp-panel-links')">🔗 Liens utiles</button>
-    <button class="coparent-tab" data-panel="cp-panel-additions" onclick="cpShowTab('cp-panel-additions')">🧾 Additions</button>
-    <button class="coparent-tab" data-panel="cp-panel-notifications" onclick="cpShowTab('cp-panel-notifications')">🔔 Notifications</button>
+    <button class="coparent-tab active" data-panel="cp-panel-calendar" data-on-click="cpShowTab('cp-panel-calendar')">📅 Calendrier de garde</button>
+    <button class="coparent-tab" data-panel="cp-panel-journal" data-on-click="cpShowTab('cp-panel-journal')">📝 Journal parental</button>
+    <button class="coparent-tab" data-panel="cp-panel-albums" data-on-click="cpShowTab('cp-panel-albums')">🖼️ Albums</button>
+    <button class="coparent-tab" data-panel="cp-panel-documents" data-on-click="cpShowTab('cp-panel-documents')">🗂️ Documents</button>
+    <button class="coparent-tab" data-panel="cp-panel-health" data-on-click="cpShowTab('cp-panel-health')">🏥 Santé</button>
+    <button class="coparent-tab" data-panel="cp-panel-events" data-on-click="cpShowTab('cp-panel-events')">📆 Évènements</button>
+    <button class="coparent-tab" data-panel="cp-panel-activity" data-on-click="cpShowTab('cp-panel-activity')">📜 Journal d'activité</button>
+    <button class="coparent-tab" data-panel="cp-panel-links" data-on-click="cpShowTab('cp-panel-links')">🔗 Liens utiles</button>
+    <button class="coparent-tab" data-panel="cp-panel-additions" data-on-click="cpShowTab('cp-panel-additions')">🧾 Additions</button>
+    <button class="coparent-tab" data-panel="cp-panel-notifications" data-on-click="cpShowTab('cp-panel-notifications')">🔔 Notifications</button>
 </div>
 
 <div class="coparent-panel active" id="cp-panel-calendar">
     <div class="card mod-panel-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
             <h3 class="u-m-0">Prochains jours de garde</h3>
-            <button class="btn btn-primary btn-sm" onclick="cpOpenProposalModal()">Proposer des jours</button>
+            <button class="btn btn-primary btn-sm" data-on-click="cpOpenProposalModal()">Proposer des jours</button>
         </div>
         <div id="cp-custody-list"><div class="skel skel-text" aria-hidden="true" style="width:85%"></div><div class="skel skel-text" aria-hidden="true" style="width:65%"></div><div class="skel skel-text" aria-hidden="true" style="width:75%"></div></div>
     </div>
@@ -72,10 +72,10 @@ use App\Core\Ui;
     <div class="card mod-panel-card">
         <div id="cp-journal-list" style="display:flex;flex-direction:column;gap:.6rem;max-height:400px;overflow-y:auto;margin-bottom:1rem"></div>
         <div style="display:flex;gap:.5rem;align-items:center">
-            <input type="text" id="cp-journal-input" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')cpSendJournal()" class="u-flex-1">
+            <input type="text" id="cp-journal-input" placeholder="Écrire un message…" data-on-keydown="cpSendJournal()" data-key="Enter" class="u-flex-1">
             <span class="voice-record-timer" id="cp-voice-timer"></span>
             <button type="button" class="voice-record-btn" id="cp-voice-btn" title="Message vocal">🎤</button>
-            <button class="btn btn-primary" onclick="cpSendJournal()">Envoyer</button>
+            <button class="btn btn-primary" data-on-click="cpSendJournal()">Envoyer</button>
         </div>
     </div>
 </div>
@@ -103,7 +103,7 @@ use App\Core\Ui;
                 <input type="file" id="cp-doc-file">
             </div>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="cpUploadDocument()">Envoyer</button>
+        <button class="btn btn-primary btn-sm" data-on-click="cpUploadDocument()">Envoyer</button>
     </div>
     <div class="card mod-panel-card">
         <h3 class="u-mt-0">Documents</h3>
@@ -146,7 +146,7 @@ use App\Core\Ui;
                 <input type="datetime-local" id="cp-event-end">
             </div>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="cpCreateEvent()">Ajouter</button>
+        <button class="btn btn-primary btn-sm" data-on-click="cpCreateEvent()">Ajouter</button>
     </div>
     <div class="card mod-panel-card">
         <h3 class="u-mt-0">Évènements à venir</h3>
@@ -168,7 +168,7 @@ use App\Core\Ui;
     <div class="card mod-panel-card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
             <h3 class="u-m-0">🔗 Liens utiles</h3>
-            <button class="btn btn-primary btn-sm" onclick="cpOpenLinkModal()">+ Proposer un lien</button>
+            <button class="btn btn-primary btn-sm" data-on-click="cpOpenLinkModal()">+ Proposer un lien</button>
         </div>
         <p style="color:var(--text-muted);font-size:.85rem;margin:.5rem 0 0">
             Liens partagés par la famille et marqués visibles pour votre accès. Une proposition de
@@ -213,13 +213,13 @@ use App\Core\Ui;
     <div class="modal">
         <div class="modal-header">
             <h3 id="cp-event-detail-title">Évènement</h3>
-            <button onclick="closeModal('cp-event-detail-modal')">✕</button>
+            <button data-on-click="closeModal('cp-event-detail-modal')">✕</button>
         </div>
         <div class="modal-body">
             <div id="cp-event-detail-body"></div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('cp-event-detail-modal')">Fermer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('cp-event-detail-modal')">Fermer</button>
         </div>
     </div>
 </div>
@@ -243,7 +243,7 @@ use App\Core\Ui;
             évènement concerne cette garde partagée (nouveau message, document, évènement…), même
             quand l'application est fermée.
         </p>
-        <button type="button" class="btn btn-primary" id="cp-push-toggle-btn" onclick="cpTogglePushNotifications()">
+        <button type="button" class="btn btn-primary" id="cp-push-toggle-btn" data-on-click="cpTogglePushNotifications()">
             Activer les notifications push
         </button>
         <p id="cp-push-status" class="push-status" style="font-size:.8rem;margin-top:.5rem"></p>
@@ -255,13 +255,13 @@ use App\Core\Ui;
     <div class="modal modal-lg">
         <div class="modal-header">
             <h3>Proposer des jours de garde</h3>
-            <button onclick="closeModal('cp-proposal-modal')">✕</button>
+            <button data-on-click="closeModal('cp-proposal-modal')">✕</button>
         </div>
         <div class="modal-body">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
-                <button class="btn btn-secondary btn-sm" onclick="cpProposalShiftMonth(-1)">← Mois préc.</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="cpProposalShiftMonth(-1)">← Mois préc.</button>
                 <strong id="cp-proposal-month-label"></strong>
-                <button class="btn btn-secondary btn-sm" onclick="cpProposalShiftMonth(1)">Mois suiv. →</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="cpProposalShiftMonth(1)">Mois suiv. →</button>
             </div>
             <div style="display:flex;gap:1rem;align-items:center;margin-bottom:.75rem;font-size:.85rem">
                 <span><span class="cp-legend-dot" id="cp-legend-p1"></span> <span id="cp-p1-name">Parent 1</span></span>
@@ -271,8 +271,8 @@ use App\Core\Ui;
             <div id="cp-proposal-grid" class="cp-proposal-grid"></div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('cp-proposal-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="cpSubmitProposal()">Envoyer la proposition</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('cp-proposal-modal')">Annuler</button>
+            <button class="btn btn-primary" data-on-click="cpSubmitProposal()">Envoyer la proposition</button>
         </div>
     </div>
 </div>
@@ -282,14 +282,14 @@ use App\Core\Ui;
     <div class="modal modal-lg">
         <div class="modal-header">
             <h3 id="cp-album-title">Album</h3>
-            <button onclick="closeModal('cp-album-modal')">✕</button>
+            <button data-on-click="closeModal('cp-album-modal')">✕</button>
         </div>
         <div class="modal-body">
             <input type="hidden" id="cp-album-id">
             <div style="margin-bottom:.75rem">
                 <label class="btn btn-secondary btn-sm" for="cp-album-photo-input">
                     📷 Ajouter une photo
-                    <input type="file" id="cp-album-photo-input" accept="image/*" style="display:none" onchange="cpUploadAlbumPhoto()">
+                    <input type="file" id="cp-album-photo-input" accept="image/*" style="display:none" data-on-change="cpUploadAlbumPhoto()">
                 </label>
             </div>
             <div id="cp-album-photos" class="album-photo-grid"></div>
