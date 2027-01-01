@@ -277,6 +277,7 @@
         background: function (id, value) { var e = global.document.getElementById(id); if (e) e.style.background = value; },
         scrollInto: function (id, behavior) { var e = global.document.getElementById(id); if (e) e.scrollIntoView({ behavior: behavior || 'smooth' }); },
         scrollTop: function () { global.scrollTo(0, 0); },
+        submitById: function (id) { var f = global.document.getElementById(id); if (f) { if (f.requestSubmit) f.requestSubmit(); else f.submit(); } },
         submitForm: function (el) { var f = el && (el.form || (el.closest && el.closest('form'))); if (f) { if (f.requestSubmit) f.requestSubmit(); else f.submit(); } },
         addClass: function (el, cls) { if (el) el.classList.add(cls); },
         removeClass: function (el, cls) { if (el) el.classList.remove(cls); },

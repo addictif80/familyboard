@@ -17,7 +17,7 @@ $totalDocs = array_sum($typeCounts);
         </div>
         <ul class="lists-menu">
             <li class="list-item <?= $filterType === '' ? 'active' : '' ?>">
-                <a href="javascript:void(0)" class="list-link" data-on-click="filterByType('')">
+                <a href="#" class="list-link" data-on-click="filterByType('')">
                     <span class="list-name">📁 Tous</span>
                     <span class="list-count"><?= $totalDocs ?></span>
                 </a>
@@ -25,7 +25,7 @@ $totalDocs = array_sum($typeCounts);
             <?php foreach ($allTypes as $tKey => $tDef): ?>
                 <?php $cnt = $typeCounts[$tKey] ?? 0; if ($cnt === 0 && $filterType !== $tKey) continue; ?>
                 <li class="list-item <?= $filterType === $tKey ? 'active' : '' ?>">
-                    <a href="javascript:void(0)" class="list-link" data-on-click="filterByType('<?= $tKey ?>')">
+                    <a href="#" class="list-link" data-on-click="filterByType('<?= $tKey ?>')">
                         <span class="list-dot" style="background:<?= htmlspecialchars($tDef['color']) ?>"></span>
                         <span class="list-name"><?= $tDef['icon'] ?> <?= htmlspecialchars($tDef['label']) ?></span>
                         <?php if ($cnt > 0): ?><span class="list-count"><?= $cnt ?></span><?php endif; ?>

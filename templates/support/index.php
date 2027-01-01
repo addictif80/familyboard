@@ -47,7 +47,7 @@ use App\Core\Ui;
 
 <!-- Nouveau ticket (assistant) -->
 <form id="new-ticket-form" method="POST" action="<?= BASE_URL ?>/support"><?= \App\Core\Csrf::field() ?></form>
-<?php Ui::wizardStart('new-ticket-modal', 'Nouveau ticket de support', "document.getElementById('new-ticket-form').requestSubmit()", ['icon' => '🎫', 'submitLabel' => 'Envoyer']); ?>
+<?php Ui::wizardStart('new-ticket-modal', 'Nouveau ticket de support', "fb.submitById(\'new-ticket-form\')", ['icon' => '🎫', 'submitLabel' => 'Envoyer']); ?>
 <?php Ui::wizardStep('Quel est le sujet ?', 'Résumez votre problème ou votre question en une phrase.', 'Sujet'); ?>
     <div class="form-group"><label for="ticket-subject">Sujet</label><input type="text" id="ticket-subject" form="new-ticket-form" name="subject" data-recap="Sujet" required placeholder="Décrivez brièvement votre problème…"></div>
 <?php Ui::wizardStep('Dites-nous tout', 'Plus vous donnez de détails, plus vite nous pourrons vous aider.', 'Message'); ?>

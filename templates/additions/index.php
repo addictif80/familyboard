@@ -46,7 +46,7 @@ if (!empty($otherFamilyParticipations)) {
         <ul class="lists-menu">
             <?php foreach ($additions as $i => $a): ?>
                 <li class="list-item <?= $i === 0 ? 'active' : '' ?>">
-                    <a href="javascript:void(0)" class="list-link" data-on-click="selectAddition(<?= (int)$a['id'] ?>)">
+                    <a href="#" class="list-link" data-on-click="selectAddition(<?= (int)$a['id'] ?>)">
                         <span class="list-name"><?= $a['is_cagnotte'] ? '🪙 ' : '🧾 ' ?><?= htmlspecialchars($a['title']) ?></span>
                     </a>
                 </li>

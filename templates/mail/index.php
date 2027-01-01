@@ -32,7 +32,7 @@ ob_start();
         <p style="font-size:.9rem">
             Envoyez ou faites suivre un PDF, une photo ou un document Word/Excel/PowerPoint à
             <strong id="mail-scan-address"><?= htmlspecialchars($mail['mail_scan_address']) ?></strong>
-            <button type="button" class="btn btn-secondary btn-sm" data-on-click="navigator.clipboard.writeText(document.getElementById('mail-scan-address').textContent)">Copier</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-on-click="fb.copyText('mail-scan-address')">Copier</button>
         </p>
         <ul class="u-muted-sm mod-bullets">
             <li>Le texte est lu automatiquement (OCR) et le document est rangé dans <a href="<?= BASE_URL ?>/documents">Documents</a>.</li>

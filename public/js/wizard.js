@@ -69,11 +69,12 @@
             if (state.i === steps.length - 1) {
                 // Soumission : exécute l'appel du script de page (ex. « addHealthEntry() »).
                 next.disabled = true;
-                // Pas de new Function() : la CSP du site n'autorise pas unsafe-eval. Un gestionnaire onclick en ligne, lui, est permis.
+                // Pas de new Function() : la CSP du site n'autorise pas unsafe-eval. L'appel passe par un attribut data-on-click, exécuté par
+                // public/js/actions.js (fonction de la liste blanche uniquement ; liste alimentée par les appels Ui::wizardStart).
                 const trigger = document.createElement('button');
                 trigger.type = 'button';
                 trigger.hidden = true;
-                trigger.setAttribute('onclick', root.dataset.submit);
+                trigger.setAttribute('data-on-click', root.dataset.submit);
                 root.appendChild(trigger);
                 try { trigger.click(); } finally { trigger.remove(); setTimeout(() => { next.disabled = false; }, 1500); }
                 return;

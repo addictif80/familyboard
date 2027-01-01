@@ -192,7 +192,7 @@ use App\Core\Ui;
 
 <!-- Add / Edit Baby -->
 <form id="form-baby" data-on-submit="BabyApp.saveBaby(event)"></form>
-<?php Ui::wizardStart('modal-baby', 'Nouveau bébé', 'document.getElementById(\'form-baby\').requestSubmit()', ['icon' => '🍼']); ?>
+<?php Ui::wizardStart('modal-baby', 'Nouveau bébé', 'fb.submitById(\'form-baby\')', ['icon' => '🍼']); ?>
 <?php Ui::wizardStep('Comment s\'appelle le bébé ?', 'Son prénom suffit pour commencer.', 'Prénom'); ?>
 <div class="form-group">
                     <label for="baby-form-name">Prénom *</label>
@@ -201,7 +201,7 @@ use App\Core\Ui;
 <?php Ui::wizardEnd(); ?>
 <!-- Birth form -->
 <form id="form-birth" data-on-submit="BabyApp.saveBirth(event)"></form>
-<?php Ui::wizardStart('modal-birth', 'Informations de naissance', 'document.getElementById(\'form-birth\').requestSubmit()', ['icon' => '👶']); ?>
+<?php Ui::wizardStart('modal-birth', 'Informations de naissance', 'fb.submitById(\'form-birth\')', ['icon' => '👶']); ?>
 <?php Ui::wizardStep('Quand est-il né ?', 'La date et l\'heure de la naissance.', 'Naissance'); ?>
 <div class="form-group">
                         <label for="birth-date">Date de naissance</label>
@@ -230,7 +230,7 @@ use App\Core\Ui;
 <?php Ui::wizardEnd(); ?>
 <!-- Pregnancy form -->
 <form id="form-pregnancy" data-on-submit="BabyApp.savePregnancy(event)"></form>
-<?php Ui::wizardStart('modal-pregnancy', 'Informations de grossesse', 'document.getElementById(\'form-pregnancy\').requestSubmit()', ['icon' => '🤰']); ?>
+<?php Ui::wizardStart('modal-pregnancy', 'Informations de grossesse', 'fb.submitById(\'form-pregnancy\')', ['icon' => '🤰']); ?>
 <?php Ui::wizardStep('Quelles sont les dates clés ?', 'Date des dernières règles et date prévue d\'accouchement.', 'Dates'); ?>
 <div class="form-group">
                     <label for="preg-lmp">Date des dernières règles (DDR)</label>
@@ -277,7 +277,7 @@ use App\Core\Ui;
 <?php Ui::wizardEnd(); ?>
 <!-- Baby event form -->
 <form id="form-event" data-on-submit="BabyApp.saveEvent(event)"></form>
-<?php Ui::wizardStart('modal-event', 'Ajouter un événement', 'document.getElementById(\'form-event\').requestSubmit()', ['icon' => '🍼']); ?>
+<?php Ui::wizardStart('modal-event', 'Ajouter un événement', 'fb.submitById(\'form-event\')', ['icon' => '🍼']); ?>
 <?php Ui::wizardStep('Que s\'est-il passé ?', 'Le type d\'événement et le moment.', 'Événement'); ?>
 <div class="form-group">
                     <label for="event-type">Type *</label>
@@ -307,7 +307,7 @@ use App\Core\Ui;
 <?php Ui::wizardEnd(); ?>
 <!-- Sleep form -->
 <form id="form-sleep" data-on-submit="BabyApp.saveSleep(event)"></form>
-<?php Ui::wizardStart('modal-sleep', 'Sommeil', 'document.getElementById(\'form-sleep\').requestSubmit()', ['icon' => '😴']); ?>
+<?php Ui::wizardStart('modal-sleep', 'Sommeil', 'fb.submitById(\'form-sleep\')', ['icon' => '😴']); ?>
 <?php Ui::wizardStep('Quelle période de sommeil ?', 'Début et fin.', 'Sommeil'); ?>
 <div class="form-group">
                         <label for="sleep-start">Début *</label>
@@ -327,7 +327,7 @@ use App\Core\Ui;
 <?php Ui::wizardEnd(); ?>
 <!-- Post-birth consultation form -->
 <form id="form-consult" data-on-submit="BabyApp.saveConsultation(event)"></form>
-<?php Ui::wizardStart('modal-consult', 'Consultation médicale', 'document.getElementById(\'form-consult\').requestSubmit()', ['icon' => '🩺']); ?>
+<?php Ui::wizardStart('modal-consult', 'Consultation médicale', 'fb.submitById(\'form-consult\')', ['icon' => '🩺']); ?>
 <?php Ui::wizardStep('Quelle consultation ?', 'La date, l\'heure et le praticien.', 'Consultation'); ?>
 <div class="form-group">
                         <label for="consult-at">Date et heure *</label>

@@ -93,10 +93,15 @@ final class ActionsAllowed
             if (preg_match_all('/Ui::chips\([^;]*?,\s*(?:\$\w+\s*\?\s*)?\'([A-Za-z_$][\w$.]*)\(/s', $src, $mm)) {
                 foreach ($mm[1] as $n) $names[$n] = true;
             }
+            if (preg_match_all('/Ui::wizardStart\(\s*\'[^\']*\'\s*,\s*\'(?:[^\'\\\\]|\\\\.)*\'\s*,\s*\'([A-Za-z_$][\w$.]*)\(/s', $src, $mm)) {
+                foreach ($mm[1] as $n) $names[$n] = true;
+            }
             if (preg_match_all('/Ui::tabs\(\s*\[.*?\]\s*,\s*\'([A-Za-z_$][\w$.]*)\'/s', $src, $mm)) {
                 foreach ($mm[1] as $n) $names[$n] = true;
             }
         }
+        // Les aides génériques fb.* (public/js/actions.js) sont toujours permises : inutile de les lister.
+        $names = array_filter($names, fn($k) => !str_starts_with((string)$k, 'fb.'), ARRAY_FILTER_USE_KEY);
         $list = array_keys($names);
         sort($list);
         return $list;
