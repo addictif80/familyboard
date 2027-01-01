@@ -14,17 +14,17 @@ $chips = array_map(fn($d) => ['label' => $d['title'] . ($d['status'] === 'closed
 if ($selected) {
     $open = $selected['status'] === 'open';
     Ui::pageStart($selected['title'], '⚖️', $open ? '🟠 Dossier en cours' : '⚪ Dossier clos',
-        '<button class="btn btn-secondary" onclick="openEditDisputeModal()">✏️ Modifier</button>'
-        . '<button class="btn btn-secondary" onclick="toggleDisputeStatus()">' . ($open ? '✅ Clore' : '🔄 Rouvrir') . '</button>'
-        . '<button class="btn btn-secondary" onclick="openShareModal()">🔗 Partager</button>'
-        . '<button class="btn btn-ghost u-danger" onclick="deleteDispute()">🗑 Supprimer</button>');
+        '<button class="btn btn-secondary" data-on-click="openEditDisputeModal()">✏️ Modifier</button>'
+        . '<button class="btn btn-secondary" data-on-click="toggleDisputeStatus()">' . ($open ? '✅ Clore' : '🔄 Rouvrir') . '</button>'
+        . '<button class="btn btn-secondary" data-on-click="openShareModal()">🔗 Partager</button>'
+        . '<button class="btn btn-ghost u-danger" data-on-click="deleteDispute()">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Dossiers de litige', '⚖️', 'Pièces, échanges et chronologie : tout pour défendre vos droits');
 }
 if ($disputes) Ui::chips($chips, 'openNewDisputeModal()', '+ Nouveau dossier');
 
 if (!$selected) {
-    Ui::emptyState('⚖️', 'Ouvrez votre premier dossier', 'Rassemblez pièces jointes et échanges, et partagez le dossier par lien sécurisé.', '<button class="btn btn-primary" data-quick-add onclick="openNewDisputeModal()">+ Nouveau dossier</button>');
+    Ui::emptyState('⚖️', 'Ouvrez votre premier dossier', 'Rassemblez pièces jointes et échanges, et partagez le dossier par lien sécurisé.', '<button class="btn btn-primary" data-quick-add data-on-click="openNewDisputeModal()">+ Nouveau dossier</button>');
 } else {
     Ui::facts([
         ['label' => 'Partie adverse', 'value' => (string)$selected['opposing_party']],
@@ -43,18 +43,18 @@ if (!$selected) {
                 <small>ajouté par <?= htmlspecialchars($doc['uploader_name']) ?> le <?= DateHelper::fromUtc($doc['uploaded_at'], 'd/m/Y à H:i') ?></small>
             </div>
             <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/disputes/<?= $selected['id'] ?>/documents/<?= $doc['id'] ?>" target="_blank">Télécharger</a>
-            <button class="btn btn-ghost btn-sm u-danger" onclick="deleteDisputeDocument(<?= $doc['id'] ?>)">Supprimer</button>
+            <button class="btn btn-ghost btn-sm u-danger" data-on-click="deleteDisputeDocument(<?= $doc['id'] ?>)">Supprimer</button>
         </div>
         <?php endforeach; ?>
     </div>
-    <form id="dispute-doc-form" class="mod-inline-fields u-mt-md" onsubmit="return false">
+    <form id="dispute-doc-form" class="mod-inline-fields u-mt-md" data-on-submit="" data-prevent>
         <input type="file" id="dispute-doc-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.eml,image/*" aria-label="Pièce jointe">
-        <button type="button" class="btn btn-primary" onclick="uploadDisputeDocument()">+ Ajouter</button>
+        <button type="button" class="btn btn-primary" data-on-click="uploadDisputeDocument()">+ Ajouter</button>
     </form>
     <?php Ui::panelEnd();
 
     Ui::panelStart('🗂️ Traçabilité des échanges', 'Appels, e-mails et courriers : datés, pour garder la preuve.',
-        '<button type="button" class="btn btn-primary" onclick="openModal(\'exchange-modal\')">+ Ajouter un échange</button>');
+        '<button type="button" class="btn btn-primary" data-on-click="openModal(\'exchange-modal\')">+ Ajouter un échange</button>');
     ?>
     <div id="dispute-exchange-list">
         <?php if (empty($exchanges)): ?><p class="u-muted-sm">Aucun échange enregistré.</p><?php endif; ?>
@@ -64,7 +64,7 @@ if (!$selected) {
                 <strong><?= $exchangeTypeLabel[$ex['type']] ?> — <?= htmlspecialchars($ex['contact_info']) ?></strong>
                 <small><?= DateHelper::format($ex['exchange_date'], 'd/m/Y') ?> · <?= htmlspecialchars($ex['author_name']) ?><?= $ex['notes'] ? ' — ' . htmlspecialchars($ex['notes']) : '' ?></small>
             </div>
-            <button class="btn btn-ghost btn-sm u-danger" onclick="deleteDisputeExchange(<?= $ex['id'] ?>)">Supprimer</button>
+            <button class="btn btn-ghost btn-sm u-danger" data-on-click="deleteDisputeExchange(<?= $ex['id'] ?>)">Supprimer</button>
         </div>
         <?php endforeach; ?>
     </div>
@@ -131,7 +131,7 @@ Ui::pageEnd();
     <div class="modal">
         <div class="modal-header">
             <h3>Partager le dossier</h3>
-            <button onclick="closeModal('share-dispute-modal')">✕</button>
+            <button data-on-click="closeModal('share-dispute-modal')">✕</button>
         </div>
         <div class="modal-body u-center">
             <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">
@@ -146,8 +146,8 @@ Ui::pageEnd();
                 <a href="#" target="_blank" class="btn btn-secondary btn-sm" id="dispute-share-open-link">Ouvrir</a>
             </div>
             <div style="display:flex;gap:.5rem;justify-content:center">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="regenerateDisputeShare()">🔄 Régénérer</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="revokeDisputeShare()">Révoquer</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="regenerateDisputeShare()">🔄 Régénérer</button>
+                <button type="button" class="btn btn-danger btn-sm" data-on-click="revokeDisputeShare()">Révoquer</button>
             </div>
         </div>
     </div>
