@@ -76,7 +76,7 @@ function appendMessage(msg, own) {
             ${text}
             <div class="message-time">${formatMsgTime(msg.created_at)}</div>
         </div>
-        ${isOwn ? `<button class="msg-delete-btn" onclick="deleteMessage(${msg.id})" title="Supprimer">✕</button>` : ''}
+        ${isOwn ? `<button class="msg-delete-btn" data-on-click="deleteMessage(${msg.id})" title="Supprimer">✕</button>` : ''}
     `;
 
     container.appendChild(div);

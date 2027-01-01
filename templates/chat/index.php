@@ -30,7 +30,7 @@ ob_start();
                     <div class="message-time"><?= \App\Core\DateHelper::fromUtc($msg['created_at'], 'H:i') ?></div>
                 </div>
                 <?php if ($isOwn || $user['role'] === 'admin'): ?>
-                    <button class="msg-delete-btn" onclick="deleteMessage(<?= $msg['id'] ?>)" title="Supprimer">✕</button>
+                    <button class="msg-delete-btn" data-on-click="deleteMessage(<?= $msg['id'] ?>)" title="Supprimer">✕</button>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
@@ -38,10 +38,10 @@ ob_start();
 
     <div class="chat-input-bar">
         <input type="text" id="chat-input" placeholder="Votre message…" maxlength="2000"
-               onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}">
+               data-on-keydown="sendMessage()" data-key="Enter" data-no-shift data-prevent>
         <span class="voice-record-timer" id="chat-voice-timer"></span>
         <button type="button" class="voice-record-btn" id="chat-voice-btn" title="Message vocal">🎤</button>
-        <button onclick="sendMessage()" class="btn btn-primary">➤</button>
+        <button data-on-click="sendMessage()" class="btn btn-primary">➤</button>
     </div>
 </div>
 
