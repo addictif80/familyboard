@@ -279,5 +279,8 @@ window.FBActionsAllowed = [
     'updateCategoryType',
     'uploadDisputeDocument',
     'viewEmergencyAccessLog',
+    'wallStartTimer',
+    'wallStopTimer',
+    'wallToggle',
     'widgetToggleTask',
 ];

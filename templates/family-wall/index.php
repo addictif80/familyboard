@@ -63,8 +63,8 @@ $todayStr = date('Y-m-d');
              <?php endif; ?>>
             <span class="fw-timer-label"><?= htmlspecialchars($t['label']) ?></span>
             <span class="fw-timer-value"><?= $t['run_id'] ? '--:--' : (int)$t['duration_minutes'] . ' min' ?></span>
-            <button type="button" class="fw-timer-btn fw-timer-start" onclick="wallStartTimer(<?= (int)$t['id'] ?>)" <?= $t['run_id'] ? 'style="display:none"' : '' ?>>▶</button>
-            <button type="button" class="fw-timer-btn fw-timer-stop" onclick="wallStopTimer(<?= (int)$t['id'] ?>)" <?= $t['run_id'] ? '' : 'style="display:none"' ?>>⏹</button>
+            <button type="button" class="fw-timer-btn fw-timer-start" data-on-click="wallStartTimer(<?= (int)$t['id'] ?>)" <?= $t['run_id'] ? 'style="display:none"' : '' ?>>▶</button>
+            <button type="button" class="fw-timer-btn fw-timer-stop" data-on-click="wallStopTimer(<?= (int)$t['id'] ?>)" <?= $t['run_id'] ? '' : 'style="display:none"' ?>>⏹</button>
         </div>
         <?php endforeach; ?>
     </div>
@@ -155,7 +155,7 @@ $todayStr = date('Y-m-d');
                     <div class="fw-all-done">✓ Tout est fait !</div>
                     <?php else: ?>
                     <?php foreach ($list['pending'] as $task): ?>
-                    <div class="fw-task" id="fwt-<?= $task['id'] ?>" onclick="wallToggle(<?= $task['id'] ?>, this)">
+                    <div class="fw-task" id="fwt-<?= $task['id'] ?>" data-on-click="wallToggle(<?= $task['id'] ?>, this)">
                         <div class="fw-task-cb"></div>
                         <span class="fw-task-lbl"><?= htmlspecialchars($task['title']) ?></span>
                         <?php if ($task['due_date'] && $task['due_date'] < $todayStr): ?>
@@ -185,7 +185,7 @@ $todayStr = date('Y-m-d');
                     <div class="fw-all-done">✓ Liste vide</div>
                     <?php else: ?>
                     <?php foreach ($list['pending'] as $task): ?>
-                    <div class="fw-task" id="fwt-<?= $task['id'] ?>" onclick="wallToggle(<?= $task['id'] ?>, this)">
+                    <div class="fw-task" id="fwt-<?= $task['id'] ?>" data-on-click="wallToggle(<?= $task['id'] ?>, this)">
                         <div class="fw-task-cb"></div>
                         <span class="fw-task-lbl"><?= htmlspecialchars($task['title']) ?></span>
                     </div>
