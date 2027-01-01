@@ -16,7 +16,7 @@ if (!$trustee) {
     Ui::publicStart('Coffre-fort numérique', '🔐', ($family['name'] ?? 'Famille') . ' — bonjour ' . $trustee['name'] . ', vous êtes la personne de confiance.');
     if ($trustee['status'] === 'none' || $trustee['status'] === 'denied') {
         Ui::note('En cas de décès ou d\'incapacité d\'un membre de cette famille, vous pouvez demander l\'accès au coffre-fort numérique. Un administrateur de la famille devra valider votre demande avant toute ouverture.', '🔐');
-        echo '<button class="btn btn-primary btn-lg" onclick="requestVaultAccess()">Demander l\'accès</button>';
+        echo '<button class="btn btn-primary btn-lg" data-on-click="requestVaultAccess()">Demander l\'accès</button>';
     } elseif ($trustee['status'] === 'requested') {
         Ui::note('⏳ Votre demande d\'accès est en attente de validation par un administrateur de la famille.', '⏳', 'warn');
     } elseif ($trustee['status'] === 'approved') {

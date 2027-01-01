@@ -10,7 +10,7 @@ use App\Models\Vault;
 <?php ob_start(); ?>
         <div style="display:flex;gap:.5rem">
             <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/api/vault/download-all">⬇️ Tout télécharger</a>
-            <button class="btn btn-primary btn-sm" onclick="openNewEntryModal()">+ Nouvelle entrée</button>
+            <button class="btn btn-primary btn-sm" data-on-click="openNewEntryModal()">+ Nouvelle entrée</button>
         </div>
     
 <?php $__ph = ob_get_clean(); Ui::pageStart('Coffre-fort numérique', '🔐', '', $__ph); ?>
@@ -31,8 +31,8 @@ use App\Models\Vault;
                                 <?php if ($e['file_path']): ?><div><a href="<?= BASE_URL ?>/api/vault/entries/<?= $e['id'] ?>/file" target="_blank">📎 <?= htmlspecialchars($e['file_original']) ?></a></div><?php endif; ?>
                             </td>
                             <td style="width:80px;text-align:right">
-                                <button class="btn-icon" title="Modifier" onclick='openEditEntryModal(<?= json_encode($e) ?>)'>✏️</button>
-                                <button class="btn-icon" title="Supprimer" onclick="deleteEntry(<?= $e['id'] ?>)">🗑</button>
+                                <button class="btn-icon" title="Modifier" data-on-click='openEditEntryModal(<?= json_encode($e) ?>)'>✏️</button>
+                                <button class="btn-icon" title="Supprimer" data-on-click="deleteEntry(<?= $e['id'] ?>)">🗑</button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -47,7 +47,7 @@ use App\Models\Vault;
 
     <div class="tasks-header" style="margin-top:1.5rem">
         <h2>🤝 Personnes de confiance</h2>
-        <button class="btn btn-secondary btn-sm" onclick="openNewTrusteeModal()">+ Ajouter</button>
+        <button class="btn btn-secondary btn-sm" data-on-click="openNewTrusteeModal()">+ Ajouter</button>
     </div>
     <div class="card settings-section">
         <table class="admin-table">
@@ -56,26 +56,26 @@ use App\Models\Vault;
             <?php foreach ($trustees as $t): ?>
                 <tr>
                     <td><?= htmlspecialchars($t['name']) ?><div class="u-muted-xs"><?= htmlspecialchars($t['email']) ?><?= $t['relationship'] ? ' — ' . htmlspecialchars($t['relationship']) : '' ?></div></td>
-                    <td><a href="#" onclick="copyTrusteeLink('<?= htmlspecialchars($t['access_token']) ?>');return false;">🔗 Copier le lien</a></td>
+                    <td><a href="#" data-on-click="copyTrusteeLink('<?= htmlspecialchars($t['access_token']) ?>')" data-prevent>🔗 Copier le lien</a></td>
                     <td>
                         <?php if ($t['status'] === 'none'): ?>
                             <span class="u-muted">Aucune demande</span>
                         <?php elseif ($t['status'] === 'requested'): ?>
                             <span style="color:var(--warning-text);font-weight:600">⏳ Demande en attente</span>
                             <div style="margin-top:.3rem">
-                                <button class="btn btn-primary btn-sm" onclick="decideTrustee(<?= $t['id'] ?>, true)">Approuver</button>
-                                <button class="btn btn-secondary btn-sm" onclick="decideTrustee(<?= $t['id'] ?>, false)">Refuser</button>
+                                <button class="btn btn-primary btn-sm" data-on-click="decideTrustee(<?= $t['id'] ?>, true)">Approuver</button>
+                                <button class="btn btn-secondary btn-sm" data-on-click="decideTrustee(<?= $t['id'] ?>, false)">Refuser</button>
                             </div>
                         <?php elseif ($t['status'] === 'approved'): ?>
                             <span style="color:var(--success);font-weight:600">✅ Accès approuvé</span>
                             <div style="margin-top:.3rem">
-                                <button class="btn btn-secondary btn-sm" onclick="revokeTrustee(<?= $t['id'] ?>)">Révoquer</button>
+                                <button class="btn btn-secondary btn-sm" data-on-click="revokeTrustee(<?= $t['id'] ?>)">Révoquer</button>
                             </div>
                         <?php else: ?>
                             <span class="u-danger">Refusé</span>
                         <?php endif; ?>
                     </td>
-                    <td><button class="btn-icon" title="Supprimer" onclick="deleteTrustee(<?= $t['id'] ?>)">🗑</button></td>
+                    <td><button class="btn-icon" title="Supprimer" data-on-click="deleteTrustee(<?= $t['id'] ?>)">🗑</button></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($trustees)): ?>
@@ -109,7 +109,7 @@ use App\Models\Vault;
             </div>
 <div class="form-group">
                 <label for="entry-document-id">Document déjà présent dans « Documents »</label>
-                <select id="entry-document-id" onchange="onEntryDocumentChange()" data-recap="Document déjà présent dans « Documents »">
+                <select id="entry-document-id" data-on-change="onEntryDocumentChange()" data-recap="Document déjà présent dans « Documents »">
                     <option value="">— Aucun, uploader un fichier ci-dessous —</option>
                     <?php foreach ($documents as $doc): ?>
                         <option value="<?= $doc['id'] ?>"><?= htmlspecialchars($doc['title']) ?><?= $doc['file_original'] ? ' (' . htmlspecialchars($doc['file_original']) . ')' : '' ?></option>
