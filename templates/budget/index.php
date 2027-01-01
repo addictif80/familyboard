@@ -17,7 +17,7 @@ use App\Core\Ui;
         <h3><?= \App\Core\DateHelper::monthYearUc($month . '-01') ?></h3>
         <a href="?month=<?= $nextMonth . $accountQs ?>" class="btn btn-secondary btn-sm">›</a>
 
-        <select id="budget-account-filter" onchange="location.href = '?month=<?= $month ?>' + (this.value ? '&account_id=' + this.value : '')" class="u-ml-auto">
+        <select id="budget-account-filter" data-on-change="budgetSelectAccount(this)" data-month="<?= $month ?>" class="u-ml-auto">
             <option value="">Tous les comptes</option>
             <?php foreach ($accounts as $a): ?>
                 <option value="<?= $a['id'] ?>" <?= ((int)($accountId ?? 0) === (int)$a['id']) ? 'selected' : '' ?>>

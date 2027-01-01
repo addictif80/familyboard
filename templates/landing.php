@@ -412,6 +412,8 @@
         <p><a href="<?= BASE_URL ?>/faq">FAQ</a> · <a href="<?= BASE_URL ?>/confidentialite">Confidentialité</a> · <a href="<?= BASE_URL ?>/cgu">CGU</a></p>
     </footer>
 </div>
+<script src="<?= ASSETS_URL ?>/js/actions-allowed.js?v=<?= APP_VERSION ?>"></script>
+<script src="<?= ASSETS_URL ?>/js/actions.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= ASSETS_URL ?>/js/app.js?v=<?= APP_VERSION ?>"></script>
 <script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Menu de la page d'accueil sur petit écran : ouvre/ferme le panneau, se referme au choix d'un lien, à Échap ou hors du menu.

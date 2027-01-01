@@ -89,12 +89,12 @@ $statusBadge = fn($s) => ['active' => 'admin-badge-ok', 'trialing' => 'admin-bad
             <input type="hidden" name="enabled" value="<?= $f['storage_quota_unlimited'] ? '0' : '1' ?>">
             <button class="btn btn-secondary btn-sm"><?= $f['storage_quota_unlimited'] ? 'Stockage illimité : désactiver' : 'Stockage illimité' ?></button>
         </form>
-        <button type="button" class="btn btn-secondary btn-sm" onclick='openFreeTierModal(<?= $h(json_encode([
+        <button type="button" class="btn btn-secondary btn-sm" data-on-click="openFreeTierModal(JSON.parse(this.dataset.family))" data-family="<?= $h(json_encode([
             "id" => $fid, "name" => $f['name'],
             "extra_modules" => array_values(array_filter(explode(",", $f["free_tier_extra_modules"] ?? ""))),
             "family_storage_gb" => $f["free_tier_family_storage_gb"] ?? null,
             "personal_storage_gb" => $f["free_tier_personal_storage_gb"] ?? null,
-        ])) ?>)'>Offre gratuite personnalisée</button>
+        ])) ?>">Offre gratuite personnalisée</button>
     <?php endif; ?>
     <?php if (!$canBilling && !$canWrite): ?><p class="viz-note">Lecture seule pour votre rôle.</p><?php endif; ?>
     </div>

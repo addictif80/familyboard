@@ -281,6 +281,8 @@ const BASE_URL     = <?= json_encode(BASE_URL) ?>;
 const APP_TIMEZONE = <?= json_encode(APP_TIMEZONE) ?>;
 const WALL_WEATHER_CITY = <?= json_encode($weatherCity ?? '') ?>;
 </script>
+<script src="<?= ASSETS_URL ?>/js/actions-allowed.js?v=<?= APP_VERSION ?>"></script>
+<script src="<?= ASSETS_URL ?>/js/actions.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= ASSETS_URL ?>/js/app.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= ASSETS_URL ?>/js/family-wall.js?v=<?= APP_VERSION ?>"></script>
 </body>

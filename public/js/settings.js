@@ -190,7 +190,7 @@ async function createSitterLink() {
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                 <input type="text" readonly value="${escapeHtml(r.link.url)}"
                        style="flex:1;min-width:200px" onclick="this.select()">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="copyCode('${r.link.url.replace(/'/g, "\\'")}')">📋 Copier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="copyCode(this.dataset.url)" data-url="${escapeHtml(r.link.url)}">📋 Copier</button>
             </div>
         </div>`;
     labelInput.value = '';
@@ -238,7 +238,7 @@ async function createKioskLink() {
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                 <input type="text" readonly value="${escapeHtml(r.link.url)}"
                        style="flex:1;min-width:200px" onclick="this.select()">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="copyCode('${r.link.url.replace(/'/g, "\\'")}')">📋 Copier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="copyCode(this.dataset.url)" data-url="${escapeHtml(r.link.url)}">📋 Copier</button>
                 <a href="${escapeHtml(r.link.url)}" target="_blank" class="btn btn-secondary btn-sm">Ouvrir</a>
             </div>
         </div>`;
@@ -255,7 +255,7 @@ async function createKioskLink() {
             <strong>${escapeHtml(r.link.label)}</strong>
             <small>✅ Actif · créé le ${new Date(r.link.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('fr-FR', { timeZone: APP_TIMEZONE })}</small>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="showKioskLinkModal('${r.link.token}', '${r.link.short_code}', '${escapeHtml(r.link.label).replace(/'/g, "\\'")}')">🔗 Voir le lien</button>
+        <button class="btn btn-secondary btn-sm" data-on-click="showKioskLinkModal(this.dataset.token, this.dataset.code, this.dataset.label)" data-token="${escapeHtml(r.link.token)}" data-code="${escapeHtml(r.link.short_code)}" data-label="${escapeHtml(r.link.label)}">🔗 Voir le lien</button>
         <button class="btn btn-danger btn-sm" onclick="revokeKioskLink(${r.link.id})">Révoquer</button>
     `;
     list.prepend(div);
@@ -556,6 +556,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // ---- Thème du compte : mémorisé côté serveur pour suivre l'utilisateur d'un appareil à l'autre ----
+/** Marque le bouton de thème choisi (état visuel + aria-pressed) puis enregistre le thème du compte. */
+function selectThemeChoice(btn, theme) {
+    btn.parentNode.querySelectorAll('.theme-choice').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
+    setAccountTheme(theme);
+}
+
 async function setAccountTheme(theme) {
     try {
         localStorage.setItem('fb-theme', theme === 'auto' ? '' : theme);

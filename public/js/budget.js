@@ -1,3 +1,8 @@
+/** Filtre par compte : recharge la page du mois affiché (data-month) avec le compte choisi. */
+function budgetSelectAccount(select) {
+    location.href = '?month=' + select.dataset.month + (select.value ? '&account_id=' + select.value : '');
+}
+
 // ============================================
 // FamilyBoard - Budget JS
 // ============================================

@@ -60,9 +60,9 @@ function eventsForDate(dateStr, memberIds) {
 // Action déclenchée au clic sur un événement, selon son type.
 function eventClickAction(e) {
     const type = e.extendedProps && e.extendedProps.type;
-    if (type === 'custody')  return `window.location='${BASE_URL}/custody'`;
-    if (type === 'project')  return `window.location='${BASE_URL}/projects/${e.extendedProps.project_id}'`;
-    if (type === 'birthday') return `window.location='${BASE_URL}/contacts'`;
+    if (type === 'custody')  return `fb.goto('${BASE_URL}/custody')`;
+    if (type === 'project')  return `fb.goto('${BASE_URL}/projects/${Number(e.extendedProps.project_id)}')`;
+    if (type === 'birthday') return `fb.goto('${BASE_URL}/contacts')`;
     if (type === 'leave') return `deleteVacationPrompt(${e.extendedProps.leave_id})`;
     if (type === 'school_holiday') return '';
     return `openEventDetails(${JSON.stringify(e.id)})`;
@@ -79,7 +79,7 @@ function eventIconPrefix(e) {
 function eventRowHtml(e, prefix) {
     const onClick = eventClickAction(e);
     const time = e.start && e.start.length > 10 ? fmtEventTime(e.start) : 'Toute la journée';
-    return `<div class="cal-agenda-event" onclick="${prefix || ''}${onClick}" style="cursor:${onClick ? 'pointer' : 'default'}">` +
+    return `<div class="cal-agenda-event" data-on-click="${escapeHtml((prefix || '') + onClick)}" style="cursor:${onClick ? 'pointer' : 'default'}">` +
         `<span class="cal-agenda-dot" style="background:${safeColor(e.color)}"></span>` +
         `<div class="cal-agenda-info">` +
             `<div class="cal-agenda-name">${eventIconPrefix(e)}${escapeHtml(e.title)}</div>` +
@@ -210,7 +210,7 @@ function renderCalendar() {
             // puces non cliquables) ; titre échappé dans son intégralité.
             html += `<div class="cal-event${isCustody ? ' cal-event-custody' : ''}"
                           style="background:${safeColor(e.color)};${isSchool ? 'opacity:.85;cursor:default' : 'cursor:pointer'}"
-                          onclick="event.stopPropagation();${onClick}"
+                          data-stop data-on-click="${escapeHtml(onClick)}"
                           title="${escapeHtml(e.title + typeLabel + eventShareTitleSuffix(e))}">
                 ${eventIconPrefix(e)}${escapeHtml(e.title)}
             </div>`;
@@ -219,7 +219,7 @@ function renderCalendar() {
         // (auparavant elle était purement décorative : impossible de voir les événements cachés).
         if (dayEvents.length > 3) {
             html += `<button type="button" class="cal-more"
-                          onclick="event.stopPropagation();openDayModal('${dateStr}')"
+                          data-stop data-on-click="openDayModal('${dateStr}')"
                           title="Voir les ${dayEvents.length} événements de cette journée">+${dayEvents.length - 3}</button>`;
         }
 

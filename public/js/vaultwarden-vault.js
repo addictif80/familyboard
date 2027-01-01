@@ -163,6 +163,12 @@ function bwHighlight(text, query) {
     return escapeHtml(text.slice(0, idx)) + '<mark>' + escapeHtml(text.slice(idx, idx + query.length)) + '</mark>' + escapeHtml(text.slice(idx + query.length));
 }
 
+/** Échap dans le champ de recherche : vide le champ et réaffiche tout. */
+function bwClearFilter(input) {
+    input.value = '';
+    bwFilterItems();
+}
+
 function bwFilterItems() {
     bwRenderItems(document.getElementById('bw-search').value);
 }

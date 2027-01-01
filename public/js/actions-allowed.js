@@ -1,0 +1,26 @@
+/* FICHIER GÉNÉRÉ — ne pas modifier à la main. Régénération : php tools/gen-actions-allowed.php
+ * Liste blanche des fonctions appelables par les attributs data-on-* (voir public/js/actions.js et src/Core/ActionsAllowed.php). */
+window.FBActionsAllowed = [
+    'budgetSelectAccount',
+    'bwClearFilter',
+    'closeModal',
+    'copyCode',
+    'deleteContact',
+    'openContactModal',
+    'openDayModal',
+    'openFreeTierModal',
+    'openNewDisputeModal',
+    'openNewLoyaltyCardModal',
+    'openNewMeterModal',
+    'openNewPetModal',
+    'openNewProfileModal',
+    'openNewStudentModal',
+    'openNewTravelModal',
+    'openNewVehicleModal',
+    'selectThemeChoice',
+    'showKioskLinkModal',
+    'switchEmploymentTab',
+    'switchHealthTab',
+    'switchSchoolTab',
+    'toggleAiAssistantPanel',
+];

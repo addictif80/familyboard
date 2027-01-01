@@ -5,7 +5,7 @@
     <div class="theme-choices" role="group" aria-label="Thème">
         <?php foreach (['auto' => ['🖥️', 'Automatique'], 'light' => ['☀️', 'Clair'], 'dark' => ['🌙', 'Sombre']] as $tk => [$ti, $tl]): ?>
         <button type="button" class="theme-choice<?= $userTheme === $tk ? ' active' : '' ?>" aria-pressed="<?= $userTheme === $tk ? 'true' : 'false' ?>"
-                onclick="this.parentNode.querySelectorAll('.theme-choice').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); }); this.classList.add('active'); this.setAttribute('aria-pressed', 'true'); setAccountTheme('<?= $tk ?>')">
+                data-on-click="selectThemeChoice(this, '<?= $tk ?>')">
             <span aria-hidden="true"><?= $ti ?></span><?= $tl ?>
         </button>
         <?php endforeach; ?>

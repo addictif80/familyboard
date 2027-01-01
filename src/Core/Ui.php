@@ -122,7 +122,7 @@ final class Ui
         foreach ($tabs as $t) {
             $key = (string)$t['key'];
             echo '<button type="button" role="tab" class="mod-tab settings-tab-btn' . ($key === $active ? ' active' : '') . '" data-tab="' . self::e($key) . '"'
-                . ' onclick="' . self::e($jsFn) . '(\'' . self::e($key) . '\')">';
+                . ' data-on-click="' . self::e($jsFn) . '(\'' . self::e($key) . '\')">';
             if (!empty($t['icon'])) echo '<span aria-hidden="true">' . self::e((string)$t['icon']) . '</span> ';
             echo self::e((string)$t['label']);
             if (isset($t['count']) && $t['count'] !== null && $t['count'] !== '') echo ' <span class="mod-tab-count">' . self::e((string)$t['count']) . '</span>';
@@ -184,7 +184,7 @@ final class Ui
                 . (!empty($it['active']) ? ' aria-current="page"' : '') . '>'
                 . (!empty($it['icon']) ? '<span aria-hidden="true">' . self::e((string)$it['icon']) . '</span> ' : '') . self::e((string)$it['label']) . '</a>';
         }
-        if ($addJs !== '') echo '<button type="button" class="mod-chip mod-chip-add" data-quick-add onclick="' . self::e($addJs) . '">' . self::e($addLabel) . '</button>';
+        if ($addJs !== '') echo '<button type="button" class="mod-chip mod-chip-add" data-quick-add data-on-click="' . self::e($addJs) . '">' . self::e($addLabel) . '</button>';
         echo '</nav>';
     }
 

@@ -65,7 +65,7 @@ $_renderNavItem = function (array $item, ?string $section, bool $dup = false) us
                 <?php if ($isLocked): ?>
                 <a href="<?= htmlspecialchars($upsellHref) ?>" class="nav-link" title="Débloquer avec Premium">
                 <?php elseif (isset($item['action'])): ?>
-                <button type="button" onclick="<?= htmlspecialchars($item['action']) ?>" class="nav-link nav-link-button">
+                <button type="button" data-on-click="<?= htmlspecialchars($item['action']) ?>" class="nav-link nav-link-button">
                 <?php else: ?>
                 <a href="<?= BASE_URL . htmlspecialchars($item['route']) ?>" class="nav-link"<?= $isActive ? ' aria-current="page"' : '' ?>>
                 <?php endif; ?>

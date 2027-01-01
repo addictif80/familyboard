@@ -3732,3 +3732,6 @@ kbd {
 .milestone-row.done,.pack-row.done{background:var(--surface-2,#f4faf5)}
 .milestone-add{display:flex;gap:.4rem;align-items:center;flex-shrink:0}
 @media (max-width:600px){.milestone-row,.pack-row{flex-direction:column;align-items:stretch}.milestone-add{justify-content:space-between}}
+
+/* Survol des cases de choix de modules (remplace des gestionnaires onmouseover/onmouseout en ligne). */
+.module-pick:hover { background: var(--bg); }

@@ -43,7 +43,7 @@ final class ModuleRegistry
     public const ITEMS = [
         ['slug' => 'dashboard', 'label' => 'Tableau de bord', 'icon' => '🏠', 'section' => null, 'module' => null, 'route' => '/', 'exact' => true, 'key' => 'h'],
         ['slug' => 'family-wall', 'label' => 'Écran mural', 'icon' => '📺', 'section' => null, 'module' => 'family-wall', 'route' => '/family-wall'],
-        ['slug' => 'ai_assistant', 'label' => 'Assistant IA', 'icon' => '🤖', 'section' => null, 'module' => 'ai_assistant', 'action' => 'toggleAiAssistantPanel()', 'when' => 'ai_ready'],
+        ['slug' => 'ai_assistant', 'label' => 'Assistant IA', 'icon' => '🤖', 'section' => null, 'module' => 'ai_assistant', 'action' => 'toggleAiAssistantPanel()' /* fb-action: toggleAiAssistantPanel */, 'when' => 'ai_ready'],
         ['slug' => 'calendar', 'label' => 'Calendrier', 'icon' => '📅', 'section' => 'famille', 'module' => 'calendar', 'route' => '/calendar', 'key' => 'c'],
         ['slug' => 'tasks', 'label' => 'Tâches & Courses', 'icon' => '✅', 'section' => 'famille', 'module' => 'tasks', 'route' => '/tasks', 'key' => 't'],
         ['slug' => 'meals', 'label' => 'Repas', 'icon' => '🍽️', 'section' => 'famille', 'module' => 'meals', 'route' => '/meals', 'key' => 'r'],

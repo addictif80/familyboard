@@ -9,8 +9,7 @@
         <form method="POST" action="<?= BASE_URL ?>/settings/modules"><?= \App\Core\Csrf::field() ?>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.6rem;margin-bottom:1rem">
                 <?php foreach (\App\Models\Family::MODULES as $slug => $mod): ?>
-                <label style="display:flex;align-items:center;gap:.55rem;padding:.5rem .65rem;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background .12s"
-                       onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+                <label class="module-pick" style="display:flex;align-items:center;gap:.55rem;padding:.5rem .65rem;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:background .12s">
                     <input type="checkbox" name="modules[]" value="<?= $slug ?>"
                            <?= !in_array($slug, $_disabledMods) ? 'checked' : '' ?>
                            style="width:16px;height:16px;cursor:pointer">

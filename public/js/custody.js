@@ -60,7 +60,7 @@ function renderCustodyCalendar() {
             const isRecurring = e.extendedProps?.is_recurring;
             html += `<div class="cal-event ${isRecurring ? 'cal-event-recurring' : ''}"
                           style="background:${e.color};${isRecurring ? 'border-left:3px solid rgba(255,255,255,.7)' : ''}"
-                          onclick="event.stopPropagation();${isRecurring ? 'openCustodyEventModal(\'' + dateStr + '\')' : 'openEditCustodyEvent(\'' + e.id + '\')'}"
+                          data-stop data-on-click="${isRecurring ? 'openCustodyEventModal(\'' + dateStr + '\')' : 'openEditCustodyEvent(\'' + e.id + '\')'}"
                           title="${escapeHtml(e.title)}${isRecurring ? ' (récurrent)' : ''}">
                 ${escapeHtml(e.title)}${isRecurring ? ' 🔄' : ''}
             </div>`;
@@ -117,7 +117,7 @@ function renderCustodyMobileAgenda(dateStr) {
             const onClick = isRecurring
                 ? `openCustodyEventModal('${dateStr}')`
                 : `openEditCustodyEvent('${e.id}')`;
-            inner += `<div class="cal-agenda-event" onclick="${onClick}" style="cursor:pointer">
+            inner += `<div class="cal-agenda-event" data-on-click="${onClick}" style="cursor:pointer">
                 <span class="cal-agenda-dot" style="background:${e.color || '#4A90D9'}"></span>
                 <div class="cal-agenda-info">
                     <div class="cal-agenda-name">${escapeHtml(e.title)}${isRecurring ? ' 🔄' : ''}</div>

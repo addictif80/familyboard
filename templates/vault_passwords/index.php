@@ -46,7 +46,7 @@ use App\Core\Ui;
             </div>
             <div id="bw-search-wrap" style="display:none;margin-bottom:.75rem;position:relative">
                 <input type="search" id="bw-search" placeholder="🔍 Rechercher un identifiant (nom, identifiant…)"
-                       oninput="bwFilterItems()" onkeydown="if(event.key==='Escape'){this.value='';bwFilterItems();}"
+                       oninput="bwFilterItems()" data-on-keydown="bwClearFilter(this)" data-key="Escape"
                        style="width:100%;padding:.55rem .75rem">
             </div>
             <div id="bw-items-list"></div>

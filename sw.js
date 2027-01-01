@@ -25,6 +25,8 @@ self.addEventListener('install', e => {
             new URL(`${BASE}/public/css/app.css?v=${VERSION}`, location).href,
             new URL(`${BASE}/public/css/fonts.css?v=${VERSION}`, location).href,
             new URL(`${BASE}/public/fonts/inter-latin-var.woff2`, location).href,
+            new URL(`${BASE}/public/js/actions-allowed.js?v=${VERSION}`, location).href,
+            new URL(`${BASE}/public/js/actions.js?v=${VERSION}`, location).href,
             new URL(`${BASE}/public/js/app.js?v=${VERSION}`,  location).href,
             new URL(`${BASE}/public/offline.html`, location).href,
         ])).catch(() => { /* ignore cache errors, SW must activate regardless */ })

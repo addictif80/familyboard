@@ -71,6 +71,8 @@ $kioskToken = $params['token'] ?? '';
         const KIOSK_REFRESH_SECONDS = 20;
     </script>
     <script src="<?= ASSETS_URL ?>/js/vendor/qrcode.js?v=<?= APP_VERSION ?>"></script>
+    <script src="<?= ASSETS_URL ?>/js/actions-allowed.js?v=<?= APP_VERSION ?>"></script>
+    <script src="<?= ASSETS_URL ?>/js/actions.js?v=<?= APP_VERSION ?>"></script>
     <script src="<?= ASSETS_URL ?>/js/kiosk.js?v=<?= APP_VERSION ?>"></script>
 <?php endif; ?>
 

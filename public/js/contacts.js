@@ -67,8 +67,8 @@ function openViewModal(contact) {
     footer.innerHTML = contact.is_system
         ? `<a href="tel:${esc(contact.phone)}" class="btn btn-primary">📞 Appeler</a>`
         : `<a href="${BASE_URL}/contacts/${contact.id}/vcard" class="btn btn-secondary btn-sm" title="Télécharger la fiche vCard">📲 vCard</a>
-           <button class="btn btn-secondary" onclick="closeModal('contact-view-modal');openContactModal(${JSON.stringify(contact).replace(/</g,'\\u003c')})">✏️ Modifier</button>
-           <button class="btn btn-danger"    onclick="closeModal('contact-view-modal');deleteContact(${contact.id})">🗑 Supprimer</button>`;
+           <button class="btn btn-secondary" data-on-click="closeModal('contact-view-modal');openContactModal(JSON.parse(this.dataset.contact))" data-contact="${esc(JSON.stringify(contact))}">✏️ Modifier</button>
+           <button class="btn btn-danger"    data-on-click="closeModal('contact-view-modal');deleteContact(${Number(contact.id)})">🗑 Supprimer</button>`;
 
     openModal('contact-view-modal');
 }
@@ -215,8 +215,8 @@ function buildContactCard(c) {
         <div class="contact-avatar" style="background:${safeColor(c.color)}">${avatarInner}</div>
         <div class="contact-info">
             <div class="contact-name">${esc(fullName)} ${c.custody_schedule_ids ? '<span title="Partagé avec le co-parent">🔒</span>' : ''}</div>
-            ${c.phone ? `<div class="contact-line">📞 <a href="tel:${esc(c.phone)}" onclick="event.stopPropagation()">${esc(c.phone)}</a></div>` : ''}
-            ${c.email ? `<div class="contact-line">✉️ <a href="mailto:${esc(c.email)}" onclick="event.stopPropagation()">${esc(c.email)}</a></div>` : ''}
+            ${c.phone ? `<div class="contact-line">📞 <a href="tel:${esc(c.phone)}" data-on-click="" data-stop>${esc(c.phone)}</a></div>` : ''}
+            ${c.email ? `<div class="contact-line">✉️ <a href="mailto:${esc(c.email)}" data-on-click="" data-stop>${esc(c.email)}</a></div>` : ''}
         </div>
     `;
     return div;
