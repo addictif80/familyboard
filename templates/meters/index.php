@@ -15,14 +15,14 @@ if ($selected) {
     $num = fn($v) => $v !== null ? number_format($v, 2, ',', ' ') . ' ' . $unit : '—';
     Ui::pageStart($selected['name'], $t['icon'], $t['label'] . ($selected['provider'] ? ' — ' . $selected['provider'] : ''),
         '<button class="btn btn-secondary" onclick=\'openEditMeterModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
-        . '<button class="btn btn-ghost u-danger" onclick="deleteMeter(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
+        . '<button class="btn btn-ghost u-danger" data-on-click="deleteMeter(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Compteurs', '📊', 'Eau, électricité, gaz : relevés et consommation');
 }
 if ($meters) Ui::chips($chips, 'openNewMeterModal()', '+ Nouveau compteur');
 
 if (!$selected) {
-    Ui::emptyState('📊', 'Ajoutez votre premier compteur', 'Relevez vos index pour suivre la consommation d\'eau, d\'électricité ou de gaz.', '<button class="btn btn-primary" data-quick-add onclick="openNewMeterModal()">+ Nouveau compteur</button>');
+    Ui::emptyState('📊', 'Ajoutez votre premier compteur', 'Relevez vos index pour suivre la consommation d\'eau, d\'électricité ou de gaz.', '<button class="btn btn-primary" data-quick-add data-on-click="openNewMeterModal()">+ Nouveau compteur</button>');
 } else {
     $last = $series ? end($series) : null;
     Ui::stats([
@@ -30,7 +30,7 @@ if (!$selected) {
         ['icon' => '📈', 'value' => $last && $last['consumption'] !== null ? number_format($last['consumption'], 2, ',', ' ') . ' ' . $selected['unit'] : '—', 'label' => 'Dernière période'],
         ['icon' => '📅', 'value' => $last ? $fmt($last['reading_at']) : '—', 'label' => 'Dernier relevé'],
     ]);
-    Ui::panelStart('Relevés', '', '<button class="btn btn-primary" onclick="openModal(\'reading-modal\')">+ Ajouter un relevé</button>');
+    Ui::panelStart('Relevés', '', '<button class="btn btn-primary" data-on-click="openModal(\'reading-modal\')">+ Ajouter un relevé</button>');
     if (empty($series)) {
         Ui::emptyState('🧾', 'Aucun relevé enregistré', 'Ajoutez le premier index pour commencer le suivi.', '', extraClass: 'empty-state-compact');
     } else { ?>
@@ -57,7 +57,7 @@ if (!$selected) {
                     <td data-label="Consommation"><?= $num($s['consumption']) ?></td>
                 <?php endif; ?>
                 <td data-label="Notes"><?= htmlspecialchars($s['notes'] ?? '') ?></td>
-                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer le relevé" onclick="deleteReading(<?= $s['id'] ?>)">🗑</button></td>
+                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer le relevé" data-on-click="deleteReading(<?= $s['id'] ?>)">🗑</button></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
@@ -75,7 +75,7 @@ Ui::pageEnd();
 <?php Ui::wizardStep('Quel compteur ?', 'Un nom clair et son type.', 'Compteur'); ?>
     <div class="form-group"><label for="meter-name">Nom</label><input type="text" id="meter-name" data-recap="Nom" required placeholder="Compteur électrique principal"></div>
     <div class="form-group"><label for="meter-type">Type</label>
-        <select id="meter-type" data-recap="Type" onchange="onMeterTypeChange()">
+        <select id="meter-type" data-recap="Type" data-on-change="onMeterTypeChange()">
             <?php foreach (Meter::TYPES as $slug => $t): ?><option value="<?= $slug ?>" data-unit="<?= htmlspecialchars($t['unit']) ?>"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></option><?php endforeach; ?>
         </select></div>
     <div class="form-group" id="meter-hp-hc-row" style="display:none">
