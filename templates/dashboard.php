@@ -276,7 +276,7 @@ ob_start();
                                     <?php endif; ?>
                                     <small><?= \App\Core\DateHelper::fromUtc($post['created_at'], 'd/m \à H:i') ?></small>
                                 </div>
-                                <a href="<?= BASE_URL ?>/wall#post-<?= $post['id'] ?>" class="btn-text" style="flex-shrink:0;align-self:center" data-on-click="event.stopPropagation()">Lire</a>
+                                <a href="<?= BASE_URL ?>/wall#post-<?= $post['id'] ?>" class="btn-text" style="flex-shrink:0;align-self:center" data-on-click="" data-stop>Lire</a>
                             </li>
                         <?php endforeach; ?>
                     </ul>

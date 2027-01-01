@@ -100,7 +100,7 @@
                                 <option value="is_not" <?= $c['operator'] === 'is_not' ? 'selected' : '' ?>>n'est pas</option>
                             </select>
                             <input type="text" name="condition_value[]" placeholder="valeur (voir aide)" value="<?= htmlspecialchars($c['value'] ?? '') ?>">
-                            <button type="button" class="btn btn-secondary btn-sm" data-on-click="this.parentNode.remove()">✕</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-on-click="fb.remove(this.parentNode)">✕</button>
                         </div>
                         <?php endforeach; ?>
                     </div>
@@ -184,7 +184,7 @@
                     '<select name="condition_type[]">' + typeHtml + '</select>' +
                     '<select name="condition_operator[]" style="width:120px"><option value="is">est</option><option value="is_not">n\'est pas</option></select>' +
                     '<input type="text" name="condition_value[]" placeholder="valeur (voir aide)">' +
-                    '<button type="button" class="btn btn-secondary btn-sm" data-on-click="this.parentNode.remove()">✕</button>';
+                    '<button type="button" class="btn btn-secondary btn-sm" data-on-click="fb.remove(this.parentNode)">✕</button>';
                 wrap.appendChild(row);
             };
 

@@ -97,7 +97,7 @@ $totalDocs = array_sum($typeCounts);
                 <?php if (in_array($doc['expiry_status'] ?? '', ['critical', 'soon'], true)): ?>
                     <span class="doc-expiring-pill">expire bientôt</span>
                 <?php endif; ?>
-                <div class="doc-card-actions" data-on-click="event.stopPropagation()">
+                <div class="doc-card-actions" data-on-click="" data-stop>
                     <button class="btn-icon-sm" data-on-click="openEditDocModal(<?= htmlspecialchars(json_encode($doc)) ?>)" title="Modifier">✏️</button>
                     <button class="btn-icon-sm" data-on-click="deleteDoc(<?= $doc['id'] ?>)" title="Supprimer">🗑</button>
                 </div>
@@ -138,9 +138,9 @@ $totalDocs = array_sum($typeCounts);
                         <?php endforeach; ?></div>
                     <?php if ($doc['file_path']): ?>
                         <a href="<?= BASE_URL ?>/documents/file/<?= $doc['id'] ?>" target="_blank"
-                           class="doc-file-badge" data-on-click="event.stopPropagation()">📎 Voir</a>
+                           class="doc-file-badge" data-on-click="" data-stop>📎 Voir</a>
                         <a href="<?= BASE_URL ?>/documents/file/<?= $doc['id'] ?>?download=1"
-                           class="doc-file-badge" data-on-click="event.stopPropagation()" title="Télécharger">⬇️</a>
+                           class="doc-file-badge" data-on-click="" data-stop title="Télécharger">⬇️</a>
                     <?php endif; ?>
                     <?php if ($doc['tags']): ?>
                         <?php foreach (array_slice(explode(',', $doc['tags']), 0, 3) as $tag): ?>
@@ -162,8 +162,8 @@ $totalDocs = array_sum($typeCounts);
 <?php Ui::wizardStep('Quel document ?', 'Déposez le fichier : on détecte le type et on remplit les champs.', 'Document'); ?>
 <!-- File upload zone -->
 <div class="wm-upload-zone" id="doc-drop-zone"
-                 data-on-dragover="this.classList.add('drag-over')" data-prevent
-                 data-on-dragleave="this.classList.remove('drag-over')"
+                 data-on-dragover="fb.addClass(this, 'drag-over')" data-prevent
+                 data-on-dragleave="fb.removeClass(this, 'drag-over')"
                  data-on-drop="handleDocDrop(event)">
                 <input type="file" id="doc-file" accept="image/*,application/pdf" style="display:none"
                        data-on-change="handleDocFile(this.files[0])">

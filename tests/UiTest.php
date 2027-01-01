@@ -51,7 +51,7 @@ $check($balanced($m), 'modale : balises div équilibrées');
 $check(str_starts_with($m, '<div class="modal-overlay" id="event-modal" style="display:none">'), 'modale : recouvrement masqué avec son id');
 $check(str_contains($m, '<div class="modal modal-sm foo" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">'), 'modale : taille, classes, rôle ARIA');
 $check(str_contains($m, '<h3 id="event-modal-title">L&#039;événement &lt;1&gt;</h3>'), 'modale : titre échappé, id du titre');
-$check(str_contains($m, "onclick=\"closeModal('event-modal')\"") && str_contains($m, 'aria-label="Fermer"'), 'modale : bouton fermer');
+$check(str_contains($m, "data-on-click=\"closeModal('event-modal')\"") && str_contains($m, 'aria-label="Fermer"'), 'modale : bouton fermer');
 $check(str_contains($m, '<div class="modal-body u-center"><p>corps</p></div><div class="modal-footer"><button>OK</button></div></div></div>'), 'modale : corps, pied, fermeture');
 $noFoot = $render(function () { Ui::modalStart('a', 'A', ['size' => 'lg']); echo 'x'; Ui::modalEnd(); });
 $check($balanced($noFoot) && str_contains($noFoot, 'modal modal-lg'), 'modale sans pied : équilibrée');

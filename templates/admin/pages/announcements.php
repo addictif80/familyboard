@@ -61,7 +61,7 @@
                                 <button type="submit" class="btn btn-secondary btn-sm">Publier</button>
                             </form>
                         <?php endif; ?>
-                        <form method="POST" action="<?= BASE_URL ?>/admin/announcements/<?= $a['id'] ?>/delete" data-on-submit="return confirmSubmit(this, 'Supprimer cette annonce ?')"><?= \App\Core\Csrf::field() ?>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/announcements/<?= $a['id'] ?>/delete" data-on-submit="" data-confirm="Supprimer cette annonce ?"><?= \App\Core\Csrf::field() ?>
                             <button type="submit" class="btn btn-danger btn-sm">🗑</button>
                         </form>
                     </td>

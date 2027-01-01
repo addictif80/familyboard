@@ -189,7 +189,7 @@ async function createSitterLink() {
             <div style="margin-bottom:.5rem">Lien créé pour « ${escapeHtml(r.link.label)} » :</div>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                 <input type="text" readonly value="${escapeHtml(r.link.url)}"
-                       style="flex:1;min-width:200px" data-on-click="this.select()">
+                       style="flex:1;min-width:200px" data-on-click="fb.select(this)">
                 <button type="button" class="btn btn-secondary btn-sm" data-on-click="copyCode(this.dataset.url)" data-url="${escapeHtml(r.link.url)}">📋 Copier</button>
             </div>
         </div>`;
@@ -237,7 +237,7 @@ async function createKioskLink() {
             <div style="margin-bottom:.5rem">Accès créé pour « ${escapeHtml(r.link.label)} » — ouvrez ce lien sur la tablette :</div>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                 <input type="text" readonly value="${escapeHtml(r.link.url)}"
-                       style="flex:1;min-width:200px" data-on-click="this.select()">
+                       style="flex:1;min-width:200px" data-on-click="fb.select(this)">
                 <button type="button" class="btn btn-secondary btn-sm" data-on-click="copyCode(this.dataset.url)" data-url="${escapeHtml(r.link.url)}">📋 Copier</button>
                 <a href="${escapeHtml(r.link.url)}" target="_blank" class="btn btn-secondary btn-sm">Ouvrir</a>
             </div>

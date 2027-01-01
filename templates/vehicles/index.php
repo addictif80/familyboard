@@ -19,7 +19,7 @@ $chips = array_map(fn($v) => ['label' => $v['name'], 'icon' => '🚗', 'href' =>
 if ($selected) {
     $sub = trim(trim($selected['brand'] . ' ' . $selected['model']) . ($selected['plate'] ? ' — ' . $selected['plate'] : ''), ' —');
     Ui::pageStart($selected['name'], '🚗', $sub,
-        '<button class="btn btn-secondary" onclick=\'openEditVehicleModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
+        '<button class="btn btn-secondary" data-on-click=\'openEditVehicleModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
         . '<button class="btn btn-ghost u-danger" data-on-click="deleteVehicle(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Véhicules', '🚗', 'Assurance, contrôle technique et entretien');

@@ -11,7 +11,7 @@
  * Grammaire :  [return] chemin.de.fonction( argument, … ) [;]   — plusieurs appels possibles, séparés par « ; » (« return » : un seul)
  *   argument : nombre (négatif possible), 'texte' ou "texte", true, false, null, undefined,
  *              this | event suivis de .propriété, [indice], .closest('sélecteur'), .querySelector('sélecteur'),
- *              document.getElementById('id'), JSON.parse(argument)
+ *              document.getElementById('id'), JSON.parse(argument), littéral JSON {…} ou […] (données pures)
  */
 (function (global) {
     'use strict';
@@ -62,10 +62,24 @@
             return list;
         }
     };
+    /** Littéral JSON {…} ou […] : données pures (json_encode côté serveur), lues par JSON.parse — jamais évaluées comme du code. */
+    Parser.prototype.jsonLiteral = function () {
+        var start = this.i, depth = 0, inStr = false;
+        for (; this.i < this.s.length; this.i++) {
+            var ch = this.s[this.i];
+            if (inStr) { if (ch === '\\') this.i++; else if (ch === '"') inStr = false; continue; }
+            if (ch === '"') inStr = true;
+            else if (ch === '{' || ch === '[') depth++;
+            else if (ch === '}' || ch === ']') { depth--; if (depth === 0) { this.i++; break; } }
+        }
+        try { return { lit: JSON.parse(this.s.slice(start, this.i)) }; }
+        catch (e) { throw new Error('JSON invalide dans : ' + this.s); }
+    };
     /** Expression d'argument → nœud : {lit:valeur} | {root:'this'|'event'|'document'|'JSON', steps:[…]} | {not:nœud} */
     Parser.prototype.expr = function () {
         var c = this.peek();
         if (c === '!') { this.i++; return { not: this.expr() }; }
+        if (c === '{' || c === '[') return this.jsonLiteral();
         if (c === "'" || c === '"') return { lit: this.string() };
         if (c === '-' || /[0-9]/.test(c)) {
             var m = /^-?\d+(\.\d+)?/.exec(this.s.slice(this.i));
@@ -283,6 +297,7 @@
         removeClass: function (el, cls) { if (el) el.classList.remove(cls); },
         toggleClass: function (el, cls, cond) { if (el) el.classList.toggle(cls, cond); },
         copyText: function (id) { var e = global.document.getElementById(id); if (e && global.navigator.clipboard) global.navigator.clipboard.writeText(e.textContent); },
+        select: function (el) { if (el && el.select) el.select(); },
         remove: function (el) { if (el && el.remove) el.remove(); },
         /** Bascule entre deux vues : masque la première, affiche la seconde, remonte en haut de page. */
         swap: function (hideId, showId) { fb.hidden(hideId, true); fb.hidden(showId, false); global.scrollTo(0, 0); },

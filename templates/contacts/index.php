@@ -59,10 +59,10 @@ use App\Core\Ui;
             <div class="contact-info">
                 <div class="contact-name"><?= htmlspecialchars($fullName) ?> <?php if (!empty($c['custody_schedule_ids'])): ?><span title="Partagé avec le co-parent">🔒</span><?php endif; ?></div>
                 <?php if ($c['phone']): ?>
-                    <div class="contact-line">📞 <a href="tel:<?= htmlspecialchars($c['phone']) ?>" data-on-click="event.stopPropagation()"><?= htmlspecialchars($c['phone']) ?></a></div>
+                    <div class="contact-line">📞 <a href="tel:<?= htmlspecialchars($c['phone']) ?>" data-on-click="" data-stop><?= htmlspecialchars($c['phone']) ?></a></div>
                 <?php endif; ?>
                 <?php if ($c['email']): ?>
-                    <div class="contact-line">✉️ <a href="mailto:<?= htmlspecialchars($c['email']) ?>" data-on-click="event.stopPropagation()"><?= htmlspecialchars($c['email']) ?></a></div>
+                    <div class="contact-line">✉️ <a href="mailto:<?= htmlspecialchars($c['email']) ?>" data-on-click="" data-stop><?= htmlspecialchars($c['email']) ?></a></div>
                 <?php endif; ?>
                 <?php if (!empty($c['name_day'])): ?>
                     <?php [$fm, $fd] = explode('-', $c['name_day']); ?>

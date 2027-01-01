@@ -55,7 +55,7 @@ $meId = AdminAuth::id();
             <td>
                 <form method="POST" action="<?= BASE_URL ?>/admin/accounts/<?= (int)$a['id'] ?>/role" style="display:flex;gap:.3rem">
                     <?= \App\Core\Csrf::field() ?>
-                    <select name="role" aria-label="Rôle de <?= $h($a['username']) ?>" data-on-change="this.form.submit()">
+                    <select name="role" aria-label="Rôle de <?= $h($a['username']) ?>" data-on-change="fb.submitForm(this)">
                         <?php foreach (AdminAuth::ROLES as $rk => $r): ?><option value="<?= $rk ?>"<?= $a['role'] === $rk ? ' selected' : '' ?>><?= $h($r['label']) ?></option><?php endforeach; ?>
                     </select>
                     <noscript><button class="btn btn-secondary btn-sm">OK</button></noscript>

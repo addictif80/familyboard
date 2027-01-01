@@ -20,7 +20,7 @@ $events = 'click|dblclick|change|input|submit|keydown|keyup|keypress|load|error|
 $inline = [];
 foreach (ActionsAllowed::sourceFiles($root) as $rel) {
     $src = (string)file_get_contents("$root/$rel");
-    if (preg_match_all('/(?<=[\s"\'<a-z0-9])on(' . $events . ')\s*=\s*["\']/i', $src, $mm, PREG_OFFSET_CAPTURE)) {
+    if (preg_match_all('/(?<=[\s"\'<a-z0-9])on(' . $events . ')\s*=\s*\\\\?["\']/i', $src, $mm, PREG_OFFSET_CAPTURE)) {
         foreach ($mm[0] as [$txt, $off]) $inline[] = $rel . ':' . (substr_count(substr($src, 0, $off), "\n") + 1) . ' ' . trim($txt);
     }
     if (preg_match('/href\s*=\s*["\']\s*javascript:/i', $src)) $inline[] = "$rel (href javascript:)";
@@ -49,6 +49,14 @@ foreach ($names as $n) {
     $ok = preg_match('/(?:function\s+' . $q . '\s*\(|window\.' . $q . '\s*=|(?:const|let|var)\s+' . $q . '\b|\b' . $q . '\s*=\s*(?:async\s*)?(?:function|\())/', $corpus) === 1;
     if (!$ok) $undef[] = $n;
 }
+// Un const/let/class de premier niveau n'est PAS une propriété de window : actions.js ne le retrouverait pas (contrairement à un gestionnaire en ligne). Il faut var, function ou window.X =.
+$lexical = [];
+foreach (array_unique(array_map(fn($n) => explode('.', $n)[0], $names)) as $r) {
+    $q = preg_quote($r, '/');
+    $isGlobal = preg_match('/(?:function\s+' . $q . '\s*\(|window\.' . $q . '\s*=|\bvar\s+' . $q . '\b)/', $corpus) === 1;
+    if (!$isGlobal && preg_match('/\b(?:const|let|class)\s+' . $q . '\b/', $corpus)) $lexical[] = $r;
+}
+check('aucune action ne repose sur un const/let/class de premier niveau (non visible de actions.js) : utiliser var ou window.X' . ($lexical ? ' — ' . implode(', ', $lexical) : ''), !$lexical);
 check('chaque action listée est définie dans public/js ou dans un gabarit' . ($undef ? ' — ' . implode(', ', array_slice($undef, 0, 10)) : ''), !$undef);
 
 // ── 4. analyse réelle par Node ──
@@ -59,9 +67,7 @@ if ($node === '') {
     $specs = [];
     foreach (ActionsAllowed::sourceFiles($root) as $rel) {
         $src = (string)file_get_contents("$root/$rel");
-        if (!preg_match_all('/data-on-[a-z]+=(?:"((?:[^"\\\\]|\\\\.)*)"|\'((?:[^\'\\\\]|\\\\.)*)\')/s', $src, $mm, PREG_SET_ORDER)) continue;
-        foreach ($mm as $m) {
-            $body = $m[1] !== '' ? $m[1] : ($m[2] ?? '');
+        foreach (ActionsAllowed::attributeBodies($src) as $body) {
             if (trim($body) === '') continue;
             if (!preg_match('/^\s*(?:return\s+)?[A-Za-z_$]/', ActionsAllowed::forParse($body))) continue;   // action entièrement construite à l'exécution (déclarée par fb-action)
             $specs[] = ['id' => $rel, 'spec' => ActionsAllowed::forParse($body), 'alt' => ActionsAllowed::forParse($body, false)];
@@ -81,8 +87,8 @@ if ($node === '') {
     check('chaque attribut data-on-* statique est analysable (' . count($specs) . ' vérifiés)' . ($unparsable ? ' — ' . implode(' | ', array_slice($unparsable, 0, 5)) : ''), is_array($failed) && !$unparsable);
 
     // Comportement de l'analyseur : code arbitraire refusé, appels simples acceptés.
-    $refuse = ["a(function(){})", "a(b)", "a().constructor('x')()", "a(this.constructor)", "a(this.__proto__)", "x=1", "a(document.cookie)", "a(window)", "a(() => 1)", "a(`x`)", "a(1,2", "a(this['constructor'])", "a(this.closest('x').constructor)", "a(JSON.stringify(this))", "a(document.querySelector('x'))", "a(eval('1'))", "a(this.click())"];
-    $accepte = ["a('x')", "a.b('x', 1, -2, true, null)", "a(this.value)", "a(event.key)", "a(this.closest('.x'))", "a(JSON.parse(this.dataset.x))", "a(document.getElementById('x'))", "a(); b(1)", "return a(this, 'x')", "a(!this.checked)"];
+    $refuse = ["a(function(){})", "a(b)", "a().constructor('x')()", "a(this.constructor)", "a(this.__proto__)", "x=1", "a(document.cookie)", "a(window)", "a(() => 1)", "a(`x`)", "a(1,2", "a(this['constructor'])", "a(this.closest('x').constructor)", "a(JSON.stringify(this))", "a(document.querySelector('x'))", "a(eval('1'))", "a(this.click())", "a({a:1})", "a({\"a\":function(){}})"];
+    $accepte = ["a('x')", "a.b('x', 1, -2, true, null)", "a(this.value)", "a(event.key)", "a(this.closest('.x'))", "a(JSON.parse(this.dataset.x))", "a(document.getElementById('x'))", "a(); b(1)", "return a(this, 'x')", "a(!this.checked)", "openEditPost({\"id\":1,\"content\":\"a (b) ; c\"})", "a([1,{\"x\":\"}\"}], 2)"];
     $batch = []; foreach (array_merge($refuse, $accepte) as $i => $sp) $batch[] = ['id' => $i, 'spec' => $sp];
     file_put_contents($tmp, json_encode($batch));
     $out = (string)shell_exec($node . ' ' . escapeshellarg("$root/tests/js/actions-parse.js") . ' < ' . escapeshellarg($tmp) . ' 2>&1');

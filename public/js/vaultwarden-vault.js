@@ -200,7 +200,7 @@ function bwRenderItems(query = '') {
                 ${it.username ? `<div style="font-size:.82rem;color:var(--text-muted)">${bwHighlight(it.username, query)}</div>` : ''}
             </div>
             <div style="display:flex;align-items:center;gap:.4rem">
-                <input type="password" readonly value="${escapeHtml(it.password)}" id="bw-pw-${idx}" style="width:160px;font-family:monospace" data-on-click="this.select()">
+                <input type="password" readonly value="${escapeHtml(it.password)}" id="bw-pw-${idx}" style="width:160px;font-family:monospace" data-on-click="fb.select(this)">
                 <button class="btn-icon-sm" title="Afficher/masquer" data-on-click="bwTogglePw(${idx})">👁️</button>
                 <button class="btn-icon-sm" title="Copier le mot de passe" data-on-click="bwCopy('${idx}')">📋</button>
             </div>

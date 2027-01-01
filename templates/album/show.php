@@ -37,7 +37,7 @@ use App\Core\Ui;
     <form method="POST" action="<?= BASE_URL ?>/albums/<?= (int)$album['id'] ?>/photos" enctype="multipart/form-data"><?= \App\Core\Csrf::field() ?>
         <label class="btn btn-secondary" for="album-photo-input">
             📷 Ajouter des photos
-            <input type="file" id="album-photo-input" name="image" accept="image/*" style="display:none" data-on-change="this.form.submit()">
+            <input type="file" id="album-photo-input" name="image" accept="image/*" style="display:none" data-on-change="fb.submitForm(this)">
         </label>
     </form>
 </div>

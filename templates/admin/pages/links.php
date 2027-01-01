@@ -61,7 +61,7 @@
                     <button type="submit" class="btn btn-secondary btn-sm" title="Réessayer de récupérer l'image du site">🔄 Réessayer l'image</button>
                 </form>
                 <?php endif; ?>
-                <form method="POST" action="<?= BASE_URL ?>/admin/links/<?= (int)$l['id'] ?>/delete" data-on-submit="return confirmSubmit(this,'Supprimer ce lien certifié pour toutes les familles ?')"><?= \App\Core\Csrf::field() ?>
+                <form method="POST" action="<?= BASE_URL ?>/admin/links/<?= (int)$l['id'] ?>/delete" data-on-submit="" data-confirm="Supprimer ce lien certifié pour toutes les familles ?"><?= \App\Core\Csrf::field() ?>
                     <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
                 </form>
             </div>

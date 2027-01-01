@@ -84,7 +84,7 @@
                             <button type="submit" class="btn btn-secondary btn-sm">Approuver</button>
                         </form>
                         <?php endif; ?>
-                        <form method="POST" action="<?= BASE_URL ?>/admin/testimonials/<?= $t['id'] ?>/delete" data-on-submit="return confirmSubmit(this, 'Supprimer ce témoignage ?')"><?= \App\Core\Csrf::field() ?>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/testimonials/<?= $t['id'] ?>/delete" data-on-submit="" data-confirm="Supprimer ce témoignage ?"><?= \App\Core\Csrf::field() ?>
                             <button type="submit" class="btn btn-danger btn-sm">🗑</button>
                         </form>
                     </td>

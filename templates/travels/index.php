@@ -14,7 +14,7 @@ $chips = array_map(fn($t) => ['label' => $t['title'], 'icon' => '✈️', 'href'
 
 if ($selected) {
     Ui::pageStart($selected['title'], '✈️', (string)$selected['destination'],
-        '<button class="btn btn-secondary" onclick=\'openEditTravelModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
+        '<button class="btn btn-secondary" data-on-click=\'openEditTravelModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
         . '<button class="btn btn-ghost u-danger" data-on-click="deleteTravel(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Voyages & réservations', '✈️', 'Dates, budget et réservations de chaque voyage');

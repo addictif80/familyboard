@@ -49,7 +49,7 @@ $statusLabel = [
              data-on-click="openRecordPreview('warranty', <?= (int)$w['id'] ?>)">
             <div class="wc-header">
                 <span class="wc-status-badge <?= $st['cls'] ?>"><?= $st['label'] ?></span>
-                <div class="wc-actions" data-on-click="event.stopPropagation()">
+                <div class="wc-actions" data-on-click="" data-stop>
                     <button class="btn-icon-sm" data-on-click="openEditWarrantyModal(<?= htmlspecialchars(json_encode($w)) ?>)" title="Modifier">✏️</button>
                     <button class="btn-icon-sm" data-on-click="deleteWarranty(<?= $w['id'] ?>)" title="Supprimer">🗑</button>
                 </div>
@@ -112,8 +112,8 @@ $statusLabel = [
 <?php Ui::wizardStep('Qu\'avez-vous acheté ?', 'Déposez la facture : les champs se remplissent tout seuls.', 'Achat'); ?>
 <!-- File upload + OCR -->
 <div class="wm-upload-zone" id="wm-drop-zone"
-                 data-on-dragover="this.classList.add('drag-over')" data-prevent
-                 data-on-dragleave="this.classList.remove('drag-over')"
+                 data-on-dragover="fb.addClass(this, 'drag-over')" data-prevent
+                 data-on-dragleave="fb.removeClass(this, 'drag-over')"
                  data-on-drop="handleWarrantyDrop(event)">
                 <input type="file" id="wm-file" accept="image/*,application/pdf" style="display:none" data-on-change="handleWarrantyFile(this.files[0])">
                 <div id="wm-upload-label" data-on-click="fb.click('wm-file')" class="u-pointer">

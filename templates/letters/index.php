@@ -38,7 +38,7 @@ use App\Core\DateHelper;
                 </div>
                 <div class="letter-item-author">par <?= htmlspecialchars($l['author_name']) ?></div>
             </div>
-            <div class="letter-item-actions" data-on-click="event.stopPropagation()">
+            <div class="letter-item-actions" data-on-click="" data-stop>
                 <button class="btn-chip" title="Voir" data-on-click="showLetterDetail(<?= $l['id'] ?>)">👁️</button>
                 <button class="btn-chip" title="Modifier" data-on-click="openLetterModal(<?= $l['id'] ?>)">✏️</button>
                 <button class="btn-chip" title="Imprimer" data-on-click="printLetter(<?= $l['id'] ?>)">🖨️</button>

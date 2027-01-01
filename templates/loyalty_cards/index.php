@@ -11,7 +11,7 @@ use App\Models\LoyaltyCard;
 $chips = array_map(fn($c) => ['label' => $c['store_name'], 'icon' => '💳', 'href' => BASE_URL . '/loyalty-cards?id=' . $c['id'], 'active' => $selected && (int)$selected['id'] === (int)$c['id']], $cards);
 if ($selected) {
     Ui::pageStart($selected['store_name'], '💳', 'À présenter en caisse',
-        '<button class="btn btn-secondary" onclick=\'openEditLoyaltyCardModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
+        '<button class="btn btn-secondary" data-on-click=\'openEditLoyaltyCardModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
         . '<button class="btn btn-ghost u-danger" data-on-click="deleteLoyaltyCard(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Cartes de fidélité', '💳', 'Toutes vos cartes, toujours dans la poche');

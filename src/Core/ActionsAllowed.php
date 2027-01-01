@@ -14,6 +14,16 @@ namespace App\Core;
  */
 final class ActionsAllowed
 {
+    /** @return string[] corps des attributs data-on-* d'une source : "…", '…' ou \'…\' (guillemets échappés d'une chaîne PHP). */
+    public static function attributeBodies(string $src): array
+    {
+        $out = [];
+        if (preg_match_all('/data-on-[a-z]+=(?:"((?:[^"\\\\]|\\\\.)*)"|\'((?:[^\'\\\\]|\\\\.)*)\'|\\\\\'(.*?)\\\\\')/s', $src, $mm, PREG_SET_ORDER)) {
+            foreach ($mm as $m) $out[] = ($m[1] ?? '') !== '' ? $m[1] : (($m[2] ?? '') !== '' ? $m[2] : ($m[3] ?? ''));
+        }
+        return $out;
+    }
+
     /** Corps d'attribut rendu analysable : morceaux dynamiques (PHP, ${…}, concaténations) remplacés par un littéral. */
     public static function forParse(string $body, bool $unescape = true): string
     {
@@ -80,10 +90,8 @@ final class ActionsAllowed
         foreach (self::sourceFiles($root) as $rel) {
             $src = (string)file_get_contents("$root/$rel");
             // 1. attributs data-on-* écrits dans la source
-            if (preg_match_all('/data-on-[a-z]+=(?:"((?:[^"\\\\]|\\\\.)*)"|\'((?:[^\'\\\\]|\\\\.)*)\')/s', $src, $mm, PREG_SET_ORDER)) {
-                foreach ($mm as $m) {
-                    foreach (self::callsIn($m[1] !== '' ? $m[1] : ($m[2] ?? '')) as $n) $names[$n] = true;
-                }
+            foreach (self::attributeBodies($src) as $body) {
+                foreach (self::callsIn($body) as $n) $names[$n] = true;
             }
             // 2. déclarations manuelles
             if (preg_match_all('/fb-action:\s*([A-Za-z_$][\w$. ]*)/', $src, $mm)) {

@@ -14,7 +14,7 @@ if ($selected) {
     $unit = htmlspecialchars($selected['unit']);
     $num = fn($v) => $v !== null ? number_format($v, 2, ',', ' ') . ' ' . $unit : '—';
     Ui::pageStart($selected['name'], $t['icon'], $t['label'] . ($selected['provider'] ? ' — ' . $selected['provider'] : ''),
-        '<button class="btn btn-secondary" onclick=\'openEditMeterModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
+        '<button class="btn btn-secondary" data-on-click=\'openEditMeterModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
         . '<button class="btn btn-ghost u-danger" data-on-click="deleteMeter(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Compteurs', '📊', 'Eau, électricité, gaz : relevés et consommation');

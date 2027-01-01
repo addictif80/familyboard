@@ -11,7 +11,7 @@ $chips = array_map(fn($p) => ['label' => $p['name'], 'icon' => '🐾', 'href' =>
 
 if ($selected) {
     Ui::pageStart($selected['name'], '🐾', trim(($selected['species'] ?: '') . ($selected['breed'] ? ' — ' . $selected['breed'] : '')),
-        '<button class="btn btn-secondary" onclick=\'openEditPetModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
+        '<button class="btn btn-secondary" data-on-click=\'openEditPetModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
         . '<button class="btn btn-ghost u-danger" data-on-click="deletePet(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Animaux', '🐾', 'Fiches, vétérinaire et carnet de soins');

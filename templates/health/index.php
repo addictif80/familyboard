@@ -81,7 +81,7 @@ Ui::tabs([
                         <td data-label="Type"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></td>
                         <td data-label="Titre"><?= htmlspecialchars($e['title']) ?> <?php if (!empty($e['custody_schedule_ids'])): ?><span title="Partagé avec le co-parent">🔒</span><?php endif; ?></td>
                         <td data-label="Rappel"><?= $fmtDate($e['reminder_date']) ?></td>
-                        <td class="col-actions" data-label="" data-on-click="event.stopPropagation()"><button class="btn-icon" title="Supprimer" aria-label="Supprimer l'entrée" data-on-click="deleteHealthEntry(<?= $e['id'] ?>)">🗑</button></td>
+                        <td class="col-actions" data-label="" data-on-click="" data-stop><button class="btn-icon" title="Supprimer" aria-label="Supprimer l'entrée" data-on-click="deleteHealthEntry(<?= $e['id'] ?>)">🗑</button></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -100,7 +100,7 @@ Ui::tabs([
                 <form method="GET" action="<?= BASE_URL ?>/health" class="u-mb-lg">
                     <div class="form-group u-maxw-sm">
                         <label for="growth-child-select">Enfant</label>
-                        <select id="growth-child-select" name="child_id" data-on-change="this.form.submit()">
+                        <select id="growth-child-select" name="child_id" data-on-change="fb.submitForm(this)">
                             <?php foreach ($children as $c): ?>
                                 <option value="<?= $c['id'] ?>" <?= (int)$selectedChildId === (int)$c['id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['name']) ?></option>
                             <?php endforeach; ?>

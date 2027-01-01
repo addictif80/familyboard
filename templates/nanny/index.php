@@ -26,15 +26,15 @@ Ui::stats([
 ?>
     <form method="GET" action="<?= BASE_URL ?>/nanny" class="card mod-filters">
         <div class="form-group"><label for="f-year">Année</label>
-            <select id="f-year" name="year" data-on-change="this.form.submit()">
+            <select id="f-year" name="year" data-on-change="fb.submitForm(this)">
                 <?php foreach ($years as $y): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endforeach; ?>
             </select></div>
         <div class="form-group"><label for="f-month">Mois</label>
-            <select id="f-month" name="month" data-on-change="this.form.submit()">
+            <select id="f-month" name="month" data-on-change="fb.submitForm(this)">
                 <?php foreach ($monthNames as $num => $label): ?><option value="<?= $num ?>" <?= $num === $month ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
             </select></div>
         <div class="form-group"><label for="f-child">Enfant</label>
-            <select id="f-child" name="child_id" data-on-change="this.form.submit()">
+            <select id="f-child" name="child_id" data-on-change="fb.submitForm(this)">
                 <option value="">— Tous les enfants —</option>
                 <?php foreach ($children as $c): ?><option value="<?= $c['id'] ?>" <?= $childId === (int)$c['id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['name']) ?></option><?php endforeach; ?>
             </select></div>
