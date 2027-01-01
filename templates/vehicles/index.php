@@ -20,14 +20,14 @@ if ($selected) {
     $sub = trim(trim($selected['brand'] . ' ' . $selected['model']) . ($selected['plate'] ? ' — ' . $selected['plate'] : ''), ' —');
     Ui::pageStart($selected['name'], '🚗', $sub,
         '<button class="btn btn-secondary" onclick=\'openEditVehicleModal(' . htmlspecialchars(json_encode($selected), ENT_QUOTES) . ')\'>✏️ Modifier</button>'
-        . '<button class="btn btn-ghost u-danger" onclick="deleteVehicle(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
+        . '<button class="btn btn-ghost u-danger" data-on-click="deleteVehicle(' . (int)$selected['id'] . ')">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Véhicules', '🚗', 'Assurance, contrôle technique et entretien');
 }
 if ($vehicles) Ui::chips($chips, 'openNewVehicleModal()', '+ Nouveau véhicule');
 
 if (!$selected) {
-    Ui::emptyState('🚗', 'Ajoutez votre premier véhicule', 'Suivez l\'assurance, le contrôle technique et l\'entretien, avec des échéances visibles.', '<button class="btn btn-primary" data-quick-add onclick="openNewVehicleModal()">+ Nouveau véhicule</button>');
+    Ui::emptyState('🚗', 'Ajoutez votre premier véhicule', 'Suivez l\'assurance, le contrôle technique et l\'entretien, avec des échéances visibles.', '<button class="btn btn-primary" data-quick-add data-on-click="openNewVehicleModal()">+ Nouveau véhicule</button>');
 } else {
     Ui::facts([
         ['label' => 'Kilométrage', 'value' => $selected['mileage'] !== null ? number_format((int)$selected['mileage'], 0, ',', ' ') . ' km' : ''],
@@ -36,7 +36,7 @@ if (!$selected) {
     ], (string)$selected['notes']);
 
     Ui::panelStart('🔧 Entretien', 'Vidanges, pneus, réparations : l\'historique complet du véhicule.',
-        '<button class="btn btn-primary" onclick="openModal(\'maint-modal\')">+ Ajouter un entretien</button>');
+        '<button class="btn btn-primary" data-on-click="openModal(\'maint-modal\')">+ Ajouter un entretien</button>');
     if (empty($maintenance)) {
         Ui::emptyState('🔧', 'Aucun entretien enregistré', 'Notez la dernière vidange ou le dernier passage au garage.', '', extraClass: 'empty-state-compact');
     } else { ?>
@@ -50,7 +50,7 @@ if (!$selected) {
                 <td data-label="Intervention"><?= htmlspecialchars($m['title']) ?><?= $m['notes'] ? ' — ' . htmlspecialchars($m['notes']) : '' ?></td>
                 <td data-label="Km"><?= $m['mileage'] !== null ? number_format((int)$m['mileage'], 0, ',', ' ') . ' km' : '—' ?></td>
                 <td data-label="Coût"><?= $m['cost_cents'] !== null ? number_format($m['cost_cents'] / 100, 2, ',', ' ') . ' €' : '—' ?></td>
-                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer l'entretien" onclick="deleteMaintenance(<?= $m['id'] ?>)">🗑</button></td>
+                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer l'entretien" data-on-click="deleteMaintenance(<?= $m['id'] ?>)">🗑</button></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
