@@ -47,10 +47,10 @@ ob_start();
 
     <div class="chat-input-bar">
         <input type="text" id="chat-input" placeholder="Votre message… (définitif, non modifiable)" maxlength="4000"
-               onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendCommLogMessage();}">
+               data-on-keydown="sendCommLogMessage()" data-key="Enter" data-no-shift data-prevent>
         <span class="voice-record-timer" id="chat-voice-timer"></span>
         <button type="button" class="voice-record-btn" id="chat-voice-btn" title="Message vocal">🎤</button>
-        <button onclick="sendCommLogMessage()" class="btn btn-primary">➤</button>
+        <button data-on-click="sendCommLogMessage()" class="btn btn-primary">➤</button>
     </div>
 </div>
 

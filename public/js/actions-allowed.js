@@ -137,6 +137,7 @@ window.FBActionsAllowed = [
     'saveFreeTierOverrides',
     'selectAddition',
     'selectThemeChoice',
+    'sendCommLogMessage',
     'sendMessage',
     'sendTestSmtpEmail',
     'setChartType',
