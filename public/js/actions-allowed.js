@@ -35,6 +35,7 @@ window.FBActionsAllowed = [
     'editPlan',
     'editStorageProduct',
     'filterSystemNotifyUsers',
+    'generateAnnualRecap',
     'guestRespond',
     'newPlan',
     'newStorageProduct',

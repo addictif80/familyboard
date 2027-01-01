@@ -21,7 +21,7 @@ use App\Core\Ui;
                 <?php endforeach; ?>
             </select>
         </div>
-        <button class="btn btn-primary" id="recap-generate-btn" onclick="generateAnnualRecap()">🎬 Générer le PowerPoint</button>
+        <button class="btn btn-primary" id="recap-generate-btn" data-on-click="generateAnnualRecap()">🎬 Générer le PowerPoint</button>
         <p id="recap-status" style="margin-top:1rem;font-size:.85rem;color:var(--text-muted)"></p>
     </div>
 <?php Ui::pageEnd(); ?>
