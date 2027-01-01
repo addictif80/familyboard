@@ -11,12 +11,12 @@ ob_start();
     <div class="note-editor-toolbar">
         <a href="<?= BASE_URL ?>/notes" class="btn btn-secondary btn-sm">← Notes</a>
         <div class="note-editor-toolbar-actions">
-            <button class="btn btn-secondary btn-sm" id="note-pin-btn" onclick="toggleNotePin()">
+            <button class="btn btn-secondary btn-sm" id="note-pin-btn" data-on-click="toggleNotePin()">
                 <?= $note['pinned'] ? '📌 Épinglée' : '📌 Épingler' ?>
             </button>
             <?php if ($isOwner): ?>
-                <button class="btn btn-secondary btn-sm" onclick="openModal('note-share-modal')">🤝 Partager</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteNote()">🗑 Supprimer</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="openModal('note-share-modal')">🤝 Partager</button>
+                <button class="btn btn-danger btn-sm" data-on-click="deleteNote()">🗑 Supprimer</button>
             <?php endif; ?>
         </div>
     </div>
@@ -55,8 +55,8 @@ ob_start();
                 <?php endif; ?>
             </div>
 <?php \App\Core\Ui::modalFooter(); ?>
-            <button class="btn btn-secondary" onclick="closeModal('note-share-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="saveNoteShare()">Enregistrer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('note-share-modal')">Annuler</button>
+            <button class="btn btn-primary" data-on-click="saveNoteShare()">Enregistrer</button>
 <?php \App\Core\Ui::modalEnd(); ?>
 <?php endif; ?>
 
