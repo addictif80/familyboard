@@ -237,6 +237,7 @@ window.FBActionsAllowed = [
     'reserveItem',
     'resetAccountForm',
     'resetDocFileZone',
+    'resetFileZone',
     'resolveDuplicateDoc',
     'resolveShareChange',
     'respondParticipant',
