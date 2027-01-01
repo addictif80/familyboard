@@ -53,7 +53,7 @@ class CalendarFeed
             'X-PUBLISHED-TTL:PT1H',
         ];
         foreach (self::buildItems($user) as $uid => $vevent) {
-            $lines[] = $vevent;
+            $lines[] = self::finalizeVevent($vevent);
         }
         $lines[] = 'END:VCALENDAR';
         return implode("\r\n", $lines) . "\r\n";
@@ -168,6 +168,39 @@ class CalendarFeed
         $dt = new \DateTime($datetime, new \DateTimeZone($tz));
         $dt->setTimezone(new \DateTimeZone('UTC'));
         return $dt->format('Ymd\THis\Z');
+    }
+
+    /**
+     * Met un VEVENT en conformité RFC 5545 au moment de l'écrire (flux ICS, envoi CalDAV) : DTSTAMP obligatoire, lignes repliées à
+     * 75 octets. Volontairement APRÈS buildItems() : NextcloudCalendarSync compare l'empreinte du VEVENT de buildItems() pour décider
+     * de ré-envoyer un événement ; un DTSTAMP (heure courante) dans cette empreinte ferait tout ré-envoyer à chaque passage.
+     */
+    public static function finalizeVevent(string $vevent, ?string $stampUtc = null): string
+    {
+        $lines = explode("\r\n", $vevent);
+        $hasStamp = false;
+        foreach ($lines as $l) if (str_starts_with($l, 'DTSTAMP')) { $hasStamp = true; break; }
+        if (!$hasStamp) {
+            $stamp = 'DTSTAMP:' . ($stampUtc ?? gmdate('Ymd\THis\Z'));
+            $i = array_search(true, array_map(fn($l) => str_starts_with($l, 'UID:'), $lines), true);
+            array_splice($lines, $i === false ? 1 : $i + 1, 0, [$stamp]);
+        }
+        return implode("\r\n", array_map([self::class, 'foldLine'], $lines));
+    }
+
+    /** Replie une ligne de contenu à 75 octets (suite : CRLF + espace), sans couper un caractère UTF-8. */
+    public static function foldLine(string $line): string
+    {
+        if (strlen($line) <= 75) return $line;
+        $out = ''; $limit = 75;
+        while (strlen($line) > $limit) {
+            $cut = $limit;
+            while ($cut > 0 && (ord($line[$cut]) & 0xC0) === 0x80) $cut--; // ne pas couper au milieu d'un caractère multi-octets
+            $out .= substr($line, 0, $cut) . "\r\n ";
+            $line = substr($line, $cut);
+            $limit = 74; // la ligne de continuation commence par une espace
+        }
+        return $out . $line;
     }
 
     private static function escape(string $text): string

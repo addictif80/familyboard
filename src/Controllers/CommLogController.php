@@ -28,6 +28,18 @@ class CommLogController extends BaseController
         require BASE_PATH . '/templates/comm_log/index.php';
     }
 
+    /** Vérification de la chaîne d'empreintes (lecture seule). Un co-parent restreint n'obtient que le verdict, pas le détail. */
+    public function integrity(array $params): void
+    {
+        $this->requireAuth();
+        $this->json(function () {
+            $user = Session::user();
+            $r = \App\Core\CommLogChain::verify((int)$user['family_id']);
+            if (($user['role'] ?? '') === 'coparent') $r['problems'] = count($r['problems']);
+            return $r;
+        });
+    }
+
     public function send(array $params): void
     {
         $this->requireAuth();
@@ -102,10 +114,10 @@ class CommLogController extends BaseController
     /**
      * Export judiciaire du journal parental : PDF horodaté, numéroté, en ordre chronologique
      * strict, avec les accusés de lecture — destiné à être produit devant un tiers (avocat,
-     * juge). Les messages sont immuables par conception (CommLogMessage::create() est la seule
-     * écriture possible sur cette table), ce qui rend cet export fidèle au contenu réellement
-     * échangé. Une empreinte SHA-256 du contenu exporté est ajoutée en pied de document pour
-     * permettre de vérifier après coup qu'aucune modification n'a été apportée au fichier.
+     * juge). Les messages ne sont ni modifiables ni supprimables depuis l'application, et chacun est scellé dans une chaîne
+     * d'empreintes (App\Core\CommLogChain) dont l'export affiche le résultat de vérification et l'empreinte de tête, avec les limites
+     * (suppression des derniers messages non détectable ; pas une preuve juridique en soi). Une empreinte SHA-256 du contenu exporté
+     * est ajoutée en pied : elle ne protège le fichier que si elle est conservée ailleurs.
      */
     public function exportJudicial(array $params): void
     {
@@ -146,6 +158,10 @@ class CommLogController extends BaseController
         if ($rows === '') $rows = '<p>Aucun message dans la période sélectionnée.</p>';
 
         $fingerprint = hash('sha256', $fingerprintSource);
+        $chain = \App\Core\CommLogChain::verify($familyId);
+        $chainLine = $chain['ok']
+            ? 'chaîne intacte (' . $chain['sealed'] . ' message(s) scellé(s)' . ($chain['backfilled'] ? ', dont ' . $chain['backfilled'] . ' scellé(s) après coup' : '') . ($chain['unsealed'] ? ', ' . $chain['unsealed'] . ' en attente de scellement' : '') . ').'
+            : 'ANOMALIE : ' . count($chain['problems']) . ' point(s) à examiner (message n° ' . implode(', ', array_slice(array_map(fn($p) => $p['id'], $chain['problems']), 0, 8)) . '). Ce n\'est pas forcément une fraude : la suppression légitime d\'un compte ou de la famille rompt aussi la chaîne.';
         $periodLabel = ($from || $to)
             ? 'Période : ' . ($from ? DateHelper::format($from, 'd/m/Y') : 'origine') . ' au ' . ($to ? DateHelper::format($to, 'd/m/Y') : 'aujourd\'hui')
             : 'Ensemble des échanges depuis la création du journal';
@@ -165,9 +181,14 @@ class CommLogController extends BaseController
             . '<h1>Export judiciaire — Journal parental</h1>'
             . '<p class="subtitle">Famille ' . $h($family['name'] ?? '') . ' — ' . $h($periodLabel) . '</p>'
             . '<p class="subtitle">Document généré le ' . $h(date('d/m/Y à H:i')) . ' par ' . $h($user['name']) . ' — ' . $n . ' message(s), en ordre chronologique.</p>'
-            . '<p class="subtitle">Ces messages sont horodatés à leur création et ne peuvent techniquement ni être modifiés ni supprimés une fois envoyés.</p>'
+            . '<p class="subtitle">Ces messages sont horodatés à leur création et ne sont ni modifiables ni supprimables depuis l\'application. Chacun est lié au précédent par une empreinte SHA-256 enregistrée à l\'envoi : une modification faite ensuite directement en base est détectable.</p>'
+            . '<p class="subtitle"><strong>Vérification de la chaîne à la génération de ce document : ' . $h($chainLine) . '</strong></p>'
             . $rows
-            . '<div class="fingerprint">Empreinte d\'intégrité (SHA-256 du contenu exporté ci-dessus, calculée à la génération) : ' . $fingerprint . '</div>'
+            . '<div class="fingerprint">Empreinte du contenu de ce document (SHA-256, calculée à la génération) : ' . $fingerprint . '<br>'
+            . 'Empreinte de tête de la chaîne du journal : ' . $h($chain['head'] ?? 'aucune') . ' (' . $chain['sealed'] . ' message(s) scellé(s)).<br>'
+            . '<strong>Limites :</strong> ces empreintes détectent une modification ou un retrait au milieu du journal, pas la suppression des derniers messages. '
+            . 'Conservez ou communiquez l\'empreinte de tête (par exemple à l\'autre parent ou à votre avocat) pour ancrer l\'état du journal à cette date. '
+            . 'Cette vérification technique ne constitue pas à elle seule une preuve : sa valeur est appréciée par le juge ; un constat de commissaire de justice reste la voie la plus sûre.</div>'
             . '</body></html>';
 
         $options = new Options();

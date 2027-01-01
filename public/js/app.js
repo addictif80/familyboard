@@ -205,7 +205,7 @@ const Dialog = (() => {
     return { toast, alert, confirm, undoableRemove };
 })();
 
-/** Helper for forms with confirmation: <form onsubmit="return confirmSubmit(this,'msg')"> */
+/** Helper for forms with confirmation: <form data-on-submit="return confirmSubmit(this,'msg')"> */
 function confirmSubmit(form, msg) {
     Dialog.confirm(msg).then(ok => { if (ok) form.submit(); });
     return false;
@@ -985,11 +985,34 @@ function renderCurrentOfficialAlert() {
 loadOfficialAlerts();
 
 // ---- Bandeau d'accompagnement PWA (installation + notifications) ----
+// Discret : jamais en même temps que la visite guidée automatique, pas avant la 3e page vue (le tout premier écran reste
+// dégagé), masquable (✕) et alors tu pour 14 jours. Mémoire locale à l'appareil uniquement.
+const PWA_BANNER_HIDE_DAYS = 14;
+const PWA_BANNER_MIN_PAGES = 3;
+function pwaBannerState() {
+    let pages = 0, hiddenUntil = 0;
+    try {
+        pages = (parseInt(localStorage.getItem('fb-pages-seen'), 10) || 0) + 1;
+        localStorage.setItem('fb-pages-seen', String(Math.min(pages, 1000)));
+        hiddenUntil = parseInt(localStorage.getItem('fb-pwa-banner-hidden-until'), 10) || 0;
+    } catch {}
+    return { pages, hiddenUntil };
+}
 async function checkPwaOnboardingBanner() {
     const banner = document.getElementById('pwa-onboarding-banner');
     const text = document.getElementById('pwa-onboarding-text');
     const link = document.getElementById('pwa-onboarding-link');
+    const close = document.getElementById('pwa-onboarding-close');
     if (!banner || !text || !link) return;
+
+    const st = pwaBannerState();
+    const quiet = window.__fbTourAuto === true || st.pages < PWA_BANNER_MIN_PAGES || Date.now() < st.hiddenUntil;
+    if (close) close.addEventListener('click', () => {
+        try { localStorage.setItem('fb-pwa-banner-hidden-until', String(Date.now() + PWA_BANNER_HIDE_DAYS * 864e5)); } catch {}
+        banner.style.display = 'none';
+        syncBannersHeight?.();
+    });
+    if (quiet) return;
 
     if (typeof isStandalonePWA !== 'function' || !isStandalonePWA()) {
         text.textContent = "📲 Installez FamilyBoard sur votre écran d'accueil pour une meilleure expérience et les notifications.";
@@ -1454,8 +1477,15 @@ async function subscribeToPush() {
             applicationServerKey: urlBase64ToUint8Array(publicKey),
         });
     }
-    await apiFetch(BASE_URL + '/api/push/subscribe', { method: 'POST', body: JSON.stringify(sub.toJSON()) });
+    await apiFetch(BASE_URL + '/api/push/subscribe', { method: 'POST', body: JSON.stringify(pushSubscriptionPayload(sub)) });
     return true;
+}
+
+// Abonnement + format de chiffrement Web Push supporté par ce navigateur : « aes128gcm » (RFC 8291, seul accepté par Safari /
+// iOS) de préférence, sinon l'ancien « aesgcm ». Le serveur s'en sert pour chiffrer chaque notification (src/Core/Push.php).
+function pushSubscriptionPayload(sub) {
+    const supported = (typeof PushManager !== 'undefined' && PushManager.supportedContentEncodings) || ['aes128gcm'];
+    return Object.assign(sub.toJSON(), { contentEncoding: supported.includes('aes128gcm') ? 'aes128gcm' : 'aesgcm' });
 }
 
 async function unsubscribeFromPush() {
@@ -1477,23 +1507,32 @@ async function initPushSubscription() {
         const reg = await navigator.serviceWorker.ready;
         const existing = await reg.pushManager.getSubscription();
         if (existing) {
-            await apiFetch(BASE_URL + '/api/push/subscribe', { method: 'POST', body: JSON.stringify(existing.toJSON()) });
+            await apiFetch(BASE_URL + '/api/push/subscribe', { method: 'POST', body: JSON.stringify(pushSubscriptionPayload(existing)) });
         } else {
             await subscribeToPush();
         }
     } catch { /* ignore — retried on next page load */ }
 }
 
-// La déconnexion (bouton, lien) doit vider le cache SW des pages/données dynamiques : sur
-// un appareil partagé (tablette familiale, co-parent), sans ça, les données de la personne
-// précédente resteraient consultables hors-ligne après qu'un autre membre se soit connecté.
+// Déconnexion : un POST avec jeton CSRF (formulaire #logout-form posé par templates/layout.php) — jamais un simple GET,
+// qu'un autre site pourrait déclencher. Les liens « Déconnexion » restent des <a href="/logout"> (repli sans JavaScript :
+// page de confirmation) ; ce gestionnaire les remplace par l'envoi du formulaire. Les versions précédentes du service worker
+// gardaient des pages et réponses d'API dans le cache « familyboard-data » : on le supprime ici aussi (le service worker
+// actuel ne les met plus en cache et supprime ce cache à son activation).
+function submitLogout() {
+    const form = document.getElementById('logout-form');
+    const purge = ('caches' in window)
+        ? caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('familyboard-data')).map(k => caches.delete(k))))
+        : Promise.resolve();
+    Promise.resolve(purge).catch(() => {}).then(() => {
+        if (form) form.submit(); else window.location.href = BASE_URL + '/logout';
+    });
+}
 document.addEventListener('click', e => {
     const link = e.target.closest('a[href]');
     if (!link || !/\/logout(\?|$)/.test(link.getAttribute('href') || '')) return;
     e.preventDefault();
-    (('caches' in window) ? caches.delete('familyboard-data') : Promise.resolve())
-        .catch(() => {})
-        .then(() => { window.location.href = link.href; });
+    submitLogout();
 });
 
 // Auto-dismiss alerts

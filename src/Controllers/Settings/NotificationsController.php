@@ -117,4 +117,37 @@ class NotificationsController extends SettingsBaseController
         header('Location: ' . BASE_URL . '/settings/notifications#push-notifications-section');
         exit;
     }
+
+    /** Enregistre le canal ntfy / Gotify de l'utilisateur (jeton chiffré ; laissé vide, le jeton existant est conservé). */
+    public function saveChannel(array $params): void
+    {
+        $this->requireAuth(true);
+        $uid = (int)Session::user()['id'];
+        try {
+            \App\Core\PushChannels::save($uid, (string)($_POST['kind'] ?? ''), (string)($_POST['server_url'] ?? ''), (string)($_POST['topic'] ?? ''), (string)($_POST['token'] ?? ''), true);
+            Session::flash('success', 'Canal enregistré. Utilisez « Envoyer un test » pour vérifier.');
+        } catch (\App\Core\ValidationException $e) {
+            Session::flash('error', $e->getMessage());
+        }
+        header('Location: ' . BASE_URL . '/settings/notifications#push-channel-section');
+        exit;
+    }
+
+    public function testChannel(array $params): void
+    {
+        $this->requireAuth(true);
+        $ok = \App\Core\PushChannels::enqueueTest((int)Session::user()['id']);
+        Session::flash($ok ? 'success' : 'error', $ok ? 'Test mis en file : il part dans la minute qui suit.' : 'Aucun canal configuré.');
+        header('Location: ' . BASE_URL . '/settings/notifications#push-channel-section');
+        exit;
+    }
+
+    public function deleteChannel(array $params): void
+    {
+        $this->requireAuth(true);
+        \App\Core\PushChannels::delete((int)Session::user()['id']);
+        Session::flash('success', 'Canal supprimé.');
+        header('Location: ' . BASE_URL . '/settings/notifications#push-channel-section');
+        exit;
+    }
 }

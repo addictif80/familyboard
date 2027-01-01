@@ -4,8 +4,10 @@ namespace App\Models;
 use App\Core\Database;
 
 /**
- * Journal de communication parental : messages volontairement immuables —
- * pas de méthode update()/delete() par conception.
+ * Journal de communication parental : messages immuables depuis l'application — pas de méthode update()/delete() par conception.
+ * Les seules autres écritures sont techniques ou légales (détachement d'un compte supprimé, purge à la demande d'un ancien membre,
+ * suppression de la famille, déplacement de stockage des fichiers audio). Chaque message est scellé dans une chaîne d'empreintes
+ * (App\Core\CommLogChain) qui permet de détecter une modification faite directement en base.
  */
 class CommLogMessage
 {
@@ -13,10 +15,34 @@ class CommLogMessage
         int $familyId, int $userId, string $content, ?int $custodyScheduleId = null,
         ?string $audioPath = null, ?string $audioOriginal = null, ?string $audioMime = null, ?int $audioDuration = null
     ): int {
-        return Database::insert(
-            'INSERT INTO comm_log_messages (family_id, user_id, content, custody_schedule_id, audio_path, audio_original, audio_mime, audio_duration) VALUES (?,?,?,?,?,?,?,?)',
-            [$familyId, $userId, $content, $custodyScheduleId, $audioPath, $audioOriginal, $audioMime, $audioDuration]
-        );
+        $audioSha = null;
+        if ($audioPath) {
+            $p = \App\Core\FileStore::resolveLocalPath($audioPath);
+            if ($p && is_file($p)) $audioSha = hash_file('sha256', $p);
+        }
+        $pdo = Database::getInstance();
+        $own = !$pdo->inTransaction();
+        if ($own) $pdo->beginTransaction();
+        try {
+            // Verrou de la famille : deux envois simultanés ne peuvent pas se lier au même message précédent.
+            Database::fetch('SELECT id FROM families WHERE id=? FOR UPDATE', [$familyId]);
+            $id = Database::insert(
+                'INSERT INTO comm_log_messages (family_id, user_id, content, custody_schedule_id, audio_path, audio_original, audio_mime, audio_duration, audio_sha256) VALUES (?,?,?,?,?,?,?,?,?)',
+                [$familyId, $userId, $content, $custodyScheduleId, $audioPath, $audioOriginal, $audioMime, $audioDuration, $audioSha]
+            );
+            try {
+                \App\Core\CommLogChain::sealPending($familyId, $id);
+            } catch (\Throwable $e) {
+                // Le scellement ne doit jamais empêcher d'envoyer un message : il sera rattrapé par la tâche planifiée, et la
+                // vérification signale un message sans empreinte tant qu'il ne l'est pas.
+                error_log('CommLogChain seal error: ' . $e->getMessage());
+            }
+            if ($own) $pdo->commit();
+            return $id;
+        } catch (\Throwable $e) {
+            if ($own && $pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
     }
 
     public static function findById(int $id): ?array

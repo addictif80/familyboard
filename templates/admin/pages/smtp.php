@@ -47,9 +47,9 @@
         <div class="card" style="padding:1.25rem;max-width:640px;margin-top:1rem">
             <h3 style="margin-top:0">Tester la configuration</h3>
             <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-bottom:.75rem">
-                <button type="button" class="btn btn-secondary" onclick="testSmtp()">🔌 Tester la connexion</button>
+                <button type="button" class="btn btn-secondary" data-on-click="testSmtp()">🔌 Tester la connexion</button>
                 <input type="email" id="smtp-test-email" placeholder="destinataire@exemple.com" style="flex:1;min-width:220px">
-                <button type="button" class="btn btn-secondary" onclick="sendTestSmtpEmail()">📨 Envoyer un email test</button>
+                <button type="button" class="btn btn-secondary" data-on-click="sendTestSmtpEmail()">📨 Envoyer un email test</button>
             </div>
             <div id="smtp-test-result"></div>
         </div>

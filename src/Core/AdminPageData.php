@@ -344,6 +344,7 @@ class AdminPageData
         return [
             'subBillingEnabled'   => FamilySubscription::billingEnabled(),
             'subTrialDays'        => (int)(AppSetting::get('sub_trial_days') ?? '14'),
+            'subTrialNoCard'      => !(bool)(int)(AppSetting::get('sub_trial_requires_card') ?? '1'),
             'subGraceDays'        => (int)(AppSetting::get('sub_grace_days') ?? '30'),
             'subRenewalGraceDays' => (int)(AppSetting::get('sub_renewal_grace_days') ?? '14'),
             'subAnnualDiscount'   => (int)(AppSetting::get('sub_annual_discount_pct') ?? '20'),
@@ -579,6 +580,17 @@ class AdminPageData
             'storageCapacityThresholdPct'  => StorageQuota::capacityAlertThresholdPct(),
             'storageExcludedModules'       => implode(', ', FileStore::excludedModules()),
         ];
+    }
+
+    private function packsAdmin(): array
+    {
+        $packs = \App\Models\Pack::getAll();
+        foreach ($packs as &$p) {
+            $p['module_list'] = \App\Models\Pack::modulesOf($p);
+            $p['subscribers'] = (int)(\App\Core\Database::fetch("SELECT COUNT(*) c FROM family_packs WHERE pack_id = ? AND status IN ('active','past_due')", [$p['id']])['c'] ?? 0);
+        }
+        unset($p);
+        return ['packsList' => $packs, 'packModules' => \App\Models\Family::MODULES];
     }
 
     private function storageProducts(): array

@@ -317,7 +317,7 @@ foreach ($sections as $items) foreach ($items as [$q, $a]) {
     </aside>
 </div>
 <script type="application/ld+json"><?= json_encode($faqLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () {
     var input = document.getElementById('faq-q'), empty = document.getElementById('faq-empty');
     var items = Array.prototype.slice.call(document.querySelectorAll('.faq-item'));

@@ -13,7 +13,8 @@ async function albumCreate() {
     const description = document.getElementById('album-create-description').value.trim();
     if (!title) { Dialog.toast('Le titre est obligatoire.', 'error'); return; }
 
-    const btn = document.getElementById('album-create-save-btn');
+    // Assistant de saisie : le bouton d'envoi n'a plus cet identifiant (repli sur un bouton détaché pour que le reste du code fonctionne inchangé).
+    const btn = document.getElementById('album-create-save-btn') || document.createElement('button');
     btn.disabled = true;
 
     const result = await apiFetch(BASE_URL + '/api/albums', {

@@ -17,8 +17,10 @@
 </div>
 
 <script type="application/json" id="admin-search-index"><?= json_encode(\App\Core\AdminPages::searchIndex(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
-<script>const BASE_URL = <?= json_encode(BASE_URL) ?>;</script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">const BASE_URL = <?= json_encode(BASE_URL) ?>;</script>
 <script src="<?= ASSETS_URL ?>/js/quill.min.js?v=<?= APP_VERSION ?>"></script>
+<script src="<?= ASSETS_URL ?>/js/actions-allowed.js?v=<?= APP_VERSION ?>"></script>
+<script src="<?= ASSETS_URL ?>/js/actions.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= ASSETS_URL ?>/js/admin.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= ASSETS_URL ?>/js/admin-shell.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= ASSETS_URL ?>/js/admin-charts.js?v=<?= APP_VERSION ?>"></script>

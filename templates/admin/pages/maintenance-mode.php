@@ -20,7 +20,7 @@ $on = $maintenanceState !== null;
             <div class="form-group"><label for="mm-until">Fin prévue (facultatif)</label>
                 <input type="datetime-local" id="mm-until" name="until"><small>Si renseignée, le site rouvre tout seul à cette heure et l'heure est affichée aux visiteurs.</small></div>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                <button type="submit" name="enable" value="1" class="btn <?= $on ? 'btn-secondary' : 'btn-danger' ?> btn-sm" <?= $on ? '' : 'onclick="return confirm(\'Fermer le site à tous les visiteurs ?\')"' ?>><?= $on ? 'Mettre à jour' : 'Activer' ?></button>
+                <button type="submit" name="enable" value="1" class="btn <?= $on ? 'btn-secondary' : 'btn-danger' ?> btn-sm" <?= $on ? '' : 'data-on-click="return confirm(\'Fermer le site à tous les visiteurs ?\')"' ?>><?= $on ? 'Mettre à jour' : 'Activer' ?></button>
                 <?php if ($on): ?><button type="submit" class="btn btn-primary btn-sm">Désactiver</button><?php endif; ?>
             </div>
         </form>

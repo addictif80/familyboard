@@ -3,21 +3,21 @@
             précise, toutes familles confondues. Le clic sur la notification (depuis la cloche du site ou le push du
             navigateur) ouvre une page dédiée affichant le titre, la date et le contenu détaillé.
         </p>
-        <form method="POST" action="<?= BASE_URL ?>/admin/notifications/send" class="card" style="padding:1.25rem;max-width:640px" id="system-notify-form" onsubmit="return prepareSystemNotifyForm()"><?= \App\Core\Csrf::field() ?>
+        <form method="POST" action="<?= BASE_URL ?>/admin/notifications/send" class="card" style="padding:1.25rem;max-width:640px" id="system-notify-form" data-on-submit="return prepareSystemNotifyForm()"><?= \App\Core\Csrf::field() ?>
             <div class="form-group">
                 <label>Destinataires</label>
                 <label class="radio-option">
-                    <input type="radio" name="recipients" value="all" checked onchange="toggleSystemNotifyRecipients()">
+                    <input type="radio" name="recipients" value="all" checked data-on-change="toggleSystemNotifyRecipients()">
                     <span>Tous les utilisateurs</span>
                 </label>
                 <label class="radio-option">
-                    <input type="radio" name="recipients" value="specific" onchange="toggleSystemNotifyRecipients()">
+                    <input type="radio" name="recipients" value="specific" data-on-change="toggleSystemNotifyRecipients()">
                     <span>Utilisateurs spécifiques</span>
                 </label>
             </div>
             <div class="form-group" id="system-notify-recipient-picker" style="display:none">
                 <label>Rechercher (nom, email ou famille)</label>
-                <input type="text" id="system-notify-user-search" placeholder="Tapez pour filtrer…" oninput="filterSystemNotifyUsers(this.value)">
+                <input type="text" id="system-notify-user-search" placeholder="Tapez pour filtrer…" data-on-input="filterSystemNotifyUsers(this.value)">
                 <div id="system-notify-user-list" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:.5rem;margin-top:.5rem">
                     <?php foreach ($users as $u): ?>
                     <label class="radio-option system-notify-user-row" data-search="<?= htmlspecialchars(mb_strtolower($u['name'] . ' ' . $u['email'] . ' ' . $u['family_name'])) ?>">
@@ -45,7 +45,7 @@
             </div>
             <button type="submit" class="btn btn-primary" id="system-notify-submit-btn">Envoyer à tous les utilisateurs</button>
         </form>
-        <script>
+        <script nonce="<?= \App\Core\Csp::nonce() ?>">
         (function () {
             var editor;
             document.addEventListener('DOMContentLoaded', function () {

@@ -7,17 +7,17 @@ use App\Core\Ui;
 ?>
 <div class="projects-container">
     <?php Ui::pageHead('Projets familiaux', '📋', 'Travaux, voyages, grands achats : tâches, budget et matériaux au même endroit',
-    '<button class="btn btn-secondary" id="view-list-btn" onclick="setProjectView(\'list\')">≡ Liste</button>'
-    . '<button class="btn btn-secondary" id="view-cal-btn" onclick="setProjectView(\'calendar\')">📅 Calendrier</button>'
-    . '<button class="btn btn-primary" data-quick-add onclick="openProjectModal()">+ Nouveau projet</button>'); ?>
+    '<button class="btn btn-secondary" id="view-list-btn" data-on-click="setProjectView(\'list\')">≡ Liste</button>'
+    . '<button class="btn btn-secondary" id="view-cal-btn" data-on-click="setProjectView(\'calendar\')">📅 Calendrier</button>'
+    . '<button class="btn btn-primary" data-quick-add data-on-click="openProjectModal()">+ Nouveau projet</button>'); ?>
 
     <div id="proj-calendar-view" style="display:none;margin-bottom:1.5rem">
         <div class="cal-wrapper">
             <div class="cal-nav">
-                <button onclick="projPrevMonth()" class="btn btn-secondary btn-sm">‹</button>
+                <button data-on-click="projPrevMonth()" class="btn btn-secondary btn-sm">‹</button>
                 <h3 id="proj-cal-title"></h3>
-                <button onclick="projNextMonth()" class="btn btn-secondary btn-sm">›</button>
-                <button onclick="projGoToday()" class="btn btn-secondary btn-sm" style="margin-left:.5rem">Aujourd'hui</button>
+                <button data-on-click="projNextMonth()" class="btn btn-secondary btn-sm">›</button>
+                <button data-on-click="projGoToday()" class="btn btn-secondary btn-sm" style="margin-left:.5rem">Aujourd'hui</button>
             </div>
             <div class="cal-grid" id="proj-cal-grid"></div>
         </div>
@@ -62,7 +62,7 @@ use App\Core\Ui;
     <?php if (empty($projects)): ?>
         <div class="empty-state-card">
             <p>Aucun projet pour l'instant.</p>
-            <button class="btn btn-primary" onclick="openProjectModal()">Créer le premier projet</button>
+            <button class="btn btn-primary" data-on-click="openProjectModal()">Créer le premier projet</button>
         </div>
     <?php endif; ?>
     </div><!-- end #proj-list-view -->
@@ -96,7 +96,7 @@ use App\Core\Ui;
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 
 // ---- Project mini-calendar ----
 let _projDate = new Date();
@@ -168,7 +168,7 @@ function renderProjCalendar() {
             <div class="cal-events">`;
         dayEvts.slice(0,3).forEach(e => {
             html += `<div class="cal-event" style="background:${e.color||'#4A90D9'}"
-                onclick="window.location='${BASE_URL}/projects/${e.extendedProps.project_id}'"
+                data-on-click="" data-href="${BASE_URL}/projects/${e.extendedProps.project_id}"
                 title="${escapeHtml(e.title)}">📋 ${escapeHtml(e.title)}</div>`;
         });
         if (dayEvts.length > 3) html += `<div class="cal-more">+${dayEvts.length-3}</div>`;

@@ -38,23 +38,23 @@ if ($_tourModule && !\App\Models\User::hasSeenTour($currentUser, $_tourKey)) {
     <div class="modal modal-sm">
         <div class="modal-header">
             <h3 id="tour-modal-title"></h3>
-            <button onclick="Tour.close()">✕</button>
+            <button data-on-click="Tour.close()">✕</button>
         </div>
         <div class="modal-body">
             <p class="tour-tagline" id="tour-modal-tagline"></p>
             <ul class="tour-points" id="tour-modal-points"></ul>
             <?php if ($_tourModule): ?>
-            <button type="button" class="btn-text" id="tour-modal-global-link" onclick="Tour.open('global')" style="display:none">Voir aussi la visite générale de FamilyBoard →</button>
+            <button type="button" class="btn-text" id="tour-modal-global-link" data-on-click="Tour.open('global')" style="display:none">Voir aussi la visite générale de FamilyBoard →</button>
             <?php endif; ?>
             <a class="btn-text" id="tour-modal-help-link" href="#" style="display:none">📖 Lire le guide complet →</a>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-primary" onclick="Tour.close()">Compris, merci !</button>
+            <button class="btn btn-primary" data-on-click="Tour.close()">Compris, merci !</button>
         </div>
     </div>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 var Tour = (function () {
     var guides = <?= json_encode(array_filter([
         'global' => $_tourGlobal,
@@ -62,6 +62,8 @@ var Tour = (function () {
     ])) ?>;
     var helpLinks = <?= json_encode($_tourHelp, JSON_UNESCAPED_SLASHES | JSON_FORCE_OBJECT) ?>;
     var autoKey = <?= json_encode($_tourAutoKey) ?>;
+    // Lu par le bandeau d'installation (app.js) : jamais deux messages d'accueil en même temps.
+    window.__fbTourAuto = !!autoKey;
 
     function render(key) {
         var g = guides[key];

@@ -128,6 +128,19 @@ class CustodyController extends BaseController
         });
     }
 
+    /** Valeurs de custody_schedules.recurrence_type (voir database/add_custody_weekends.sql et add_custody_weekday_extra.sql). */
+    private const RECURRENCE_TYPES = [
+        'none', 'every_other_day', 'every_other_week', 'every_2weeks', 'every_month',
+        'weekends_every_2', 'weekends_monthly', 'weekends_every_2_plus_weekday',
+    ];
+
+    /** Type de récurrence demandé, ou null s'il n'est pas dans la liste blanche (évite une erreur SQL « Data truncated »). */
+    private function validRecurrenceType($value): ?string
+    {
+        $value = $value ?? 'none';
+        return is_string($value) && in_array($value, self::RECURRENCE_TYPES, true) ? $value : null;
+    }
+
     public function createSchedule(array $params): void
     {
         $this->requireAuth();
@@ -135,6 +148,8 @@ class CustodyController extends BaseController
             $user = Session::user();
             $data = $this->jsonInput();
             $familyId = (int)$user['family_id'];
+            $recType = $this->validRecurrenceType($data['recurrence_type'] ?? null);
+            if ($recType === null) { http_response_code(422); return ['success' => false, 'error' => 'Type de récurrence invalide.']; }
 
             // L'enfant est identifié via le registre familial central (voir App\Models\
             // FamilyChild) : soit une fiche déjà existante, soit un nouveau nom (enregistré
@@ -152,7 +167,7 @@ class CustodyController extends BaseController
             $childName = FamilyChild::getById($familyChildId)['name'];
 
             $recurrence = [
-                'type'             => $data['recurrence_type'] ?? 'none',
+                'type'             => $recType,
                 'start'            => $data['recurrence_start'] ?? null,
                 'handover_weekday' => $data['handover_weekday'] ?? null,
                 'extra_weekday'    => $data['extra_weekday'] ?? null,
@@ -178,8 +193,10 @@ class CustodyController extends BaseController
             $schedule = Custody::getScheduleById($id);
             if (!$schedule || $schedule['family_id'] !== $user['family_id']) return ['success' => false];
             $data = $this->jsonInput();
+            $recType = $this->validRecurrenceType($data['recurrence_type'] ?? null);
+            if ($recType === null) { http_response_code(422); return ['success' => false, 'error' => 'Type de récurrence invalide.']; }
             $recurrence = [
-                'type'             => $data['recurrence_type'] ?? 'none',
+                'type'             => $recType,
                 'start'            => $data['recurrence_start'] ?? null,
                 'handover_weekday' => $data['handover_weekday'] ?? null,
                 'extra_weekday'    => $data['extra_weekday'] ?? null,
@@ -433,8 +450,7 @@ class CustodyController extends BaseController
 
             $token = \App\Models\Invitation::create($user['family_id'], $user['id'], $email, 'coparent', $scheduleIds);
 
-            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-            $inviteUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . BASE_URL . '/invite/' . $token;
+            $inviteUrl = \App\Core\Url::absolute('/invite/' . $token);
             $family = \App\Models\Family::findById($user['family_id']);
             $childList = implode(', ', $childNames);
 

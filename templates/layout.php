@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= htmlspecialchars($pageTitle ?? APP_NAME) ?></title>
     <!-- Apply saved theme before first paint to avoid a flash of the wrong theme -->
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     (function () {
         try {
             // Thème du compte (Paramètres › Apparence) : s'il est explicite, il suit l'utilisateur d'un appareil à l'autre ;
@@ -72,10 +72,12 @@
         <?php endforeach; ?>
     <?php endif; ?>
     <?= \App\Core\SeasonTheme::headTags() ?>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+    <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/fonts.css?v=<?= APP_VERSION ?>">
 </head>
 <body<?= \App\Core\Session::isLoggedIn() ? ' data-auth="1"' : '' ?>>
+<?php if (\App\Core\Session::isLoggedIn()): ?>
+<form id="logout-form" method="POST" action="<?= BASE_URL ?>/logout" hidden><?= \App\Core\Csrf::field() ?></form>
+<?php endif; ?>
 
 <?php
 // Splash animé dans l'app (Lot PWA, Phase A artefact "Splash" figé) : reprend exactement le
@@ -92,7 +94,7 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
     <div class="fb-splash-mark"><?= $__fbSplashSvg ?></div>
     <div class="fb-splash-word">FamilyBoard</div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () {
     try {
         var el = document.getElementById('fb-splash');
@@ -159,6 +161,7 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
 <div class="impersonation-banner" id="pwa-onboarding-banner" style="background:#2E6E4A;display:none">
     <span id="pwa-onboarding-text"></span>
     <a href="<?= BASE_URL ?>/settings/apparence#pwa-install-section" id="pwa-onboarding-link" class="btn btn-sm">Voir comment faire</a>
+    <button type="button" id="pwa-onboarding-close" class="btn btn-sm" aria-label="Masquer ce message" title="Masquer ce message" style="padding:.15rem .5rem">✕</button>
 </div>
 <?php endif; ?>
 </div>
@@ -170,7 +173,7 @@ $__fbSplashSvg = file_get_contents(BASE_PATH . '/public/icons/icon.svg');
      n'a pas besoin d'être annoncée mot pour mot à chaque requête. -->
 <div class="fb-loadbar" id="fb-loadbar" role="status" aria-live="polite"><span class="fb-loadbar-fill" id="fb-loadbar-fill"></span><span class="sr-only" id="fb-loadbar-sr"></span></div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Fixe --banners-h dès le parsing du HTML (avant même le chargement d'app.js en bas de page) :
 // sans ça, la sidebar/topbar (position fixed/sticky) démarrent brièvement à top:0, sous les
 // bandeaux, le temps que le script principal se charge — un flash bref sur PC, mais qui peut
@@ -182,7 +185,7 @@ document.documentElement.style.setProperty('--banners-h', document.getElementByI
     // Requis par le menu "⋯" partagé plus bas (topbar-menu-popover / tour_widget.php /
     // tour_modal.php), qui s'affiche aussi pour ce rôle — sans ça $currentUser/$currentPath
     // restent indéfinis pour ce rôle et User::hasSeenTour(array $user, ...) plante (TypeError),
-    // coupant le rendu avant les <script> de bas de page (app.js, coparent.js).
+    // coupant le rendu avant les <script nonce="<?= \App\Core\Csp::nonce() ?>"> de bas de page (app.js, coparent.js).
     $currentUser = \App\Core\Session::user();
     $currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     $unreadAnnouncements = \App\Models\Announcement::unreadCountForUser($currentUser['id']);
@@ -200,7 +203,7 @@ document.documentElement.style.setProperty('--banners-h', document.getElementByI
             <a href="<?= BASE_URL ?>/aide" class="btn btn-secondary btn-sm">🧭 Guide</a>
             <a href="<?= BASE_URL ?>/faq" class="btn btn-secondary btn-sm">❓ FAQ</a>
             <a href="<?= BASE_URL ?>/support" class="btn btn-secondary btn-sm">🎫 Support</a>
-            <button class="btn btn-secondary btn-sm" onclick="openReportIssueModal()" title="Signaler un problème">🐞 Signaler un problème</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="openReportIssueModal()" title="Signaler un problème">🐞 Signaler un problème</button>
             <a href="<?= BASE_URL ?>/logout" class="btn btn-secondary btn-sm">Déconnexion</a>
         </div>
     </header>
@@ -228,7 +231,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
 <?php require BASE_PATH . '/templates/partials/abhd_spotlight_modal.php'; ?>
 <?php require BASE_PATH . '/templates/partials/admin_modal_blocking.php'; ?>
 <div class="app-wrapper">
-    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" data-on-click="toggleSidebar()"></div>
     <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
@@ -236,7 +239,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
                 <span class="logo-icon"><?= \App\Core\SeasonTheme::logo('🏠') ?></span>
                 <span class="logo-text"><?= htmlspecialchars($family['name'] ?? APP_NAME) ?></span>
             </div>
-            <button class="sidebar-toggle" onclick="toggleSidebar()">✕</button>
+            <button class="sidebar-toggle" data-on-click="toggleSidebar()">✕</button>
         </div>
 
         <!-- Compte (identité + Paramètres/Abonnement/Déconnexion...) : juste sous le logo, pas en
@@ -244,7 +247,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
              longue, et un bouton en bas du flux normal exigeait de tout faire défiler pour l'atteindre. -->
         <div class="sidebar-account">
             <div class="user-menu" id="user-menu">
-                <button type="button" class="user-menu-trigger" id="user-menu-trigger" onclick="toggleUserMenu()">
+                <button type="button" class="user-menu-trigger" id="user-menu-trigger" data-on-click="toggleUserMenu()">
                     <div class="user-avatar" style="background:<?= htmlspecialchars($currentUser['color']) ?>">
                         <?php if ($currentUser['avatar']): ?>
                             <img src="<?= BASE_URL . htmlspecialchars($currentUser['avatar']) ?>" alt="">
@@ -268,7 +271,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
                         <span class="user-menu-item-icon">💳</span> Abonnement
                     </a>
                     <?php endif; ?>
-                    <button type="button" id="pwa-install-btn" onclick="installPWA()" class="user-menu-item" style="display:none">
+                    <button type="button" id="pwa-install-btn" data-on-click="installPWA()" class="user-menu-item" style="display:none">
                         <span class="user-menu-item-icon">📲</span> Installer l'app
                     </button>
                     <a href="<?= BASE_URL ?>/migration" class="user-menu-item">
@@ -331,12 +334,12 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
             <span class="bottom-nav-label"><?= htmlspecialchars($_barItem['label']) ?></span>
         </a>
         <?php endforeach; ?>
-        <button type="button" class="bottom-nav-item bottom-nav-more" onclick="toggleSidebar()">
+        <button type="button" class="bottom-nav-item bottom-nav-more" data-on-click="toggleSidebar()">
             <span class="bottom-nav-icon">☰</span>
             <span class="bottom-nav-label">Plus</span>
         </button>
         <?php if ($_navEnabled('ai_assistant') && $_ollamaConfigured && !in_array('ai_assistant', $_lockedModules, true)): ?>
-        <button type="button" class="bottom-nav-item" onclick="toggleAiAssistantPanel(true)">
+        <button type="button" class="bottom-nav-item" data-on-click="toggleAiAssistantPanel(true)">
             <span class="bottom-nav-icon">🎤</span>
             <span class="bottom-nav-label">Assistant</span>
         </button>
@@ -354,18 +357,18 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
             </div>
             <div class="topbar-actions">
                 <?php if (!empty($_quickActions)): ?>
-                <button type="button" class="btn btn-primary btn-sm topbar-create" id="quick-add-trigger" onclick="toggleQuickAdd()"
+                <button type="button" class="btn btn-primary btn-sm topbar-create" id="quick-add-trigger" data-on-click="toggleQuickAdd()"
                         aria-haspopup="menu" aria-expanded="false" aria-controls="quick-add-popover" title="Créer (touche n)">
                     <span aria-hidden="true">＋</span><span class="topbar-create-label"> Créer</span>
                 </button>
                 <?php endif; ?>
-                <button class="nav-search-trigger" onclick="openNavSearch()" title="Recherche rapide (Ctrl/Cmd+K)">
+                <button class="nav-search-trigger" data-on-click="openNavSearch()" title="Recherche rapide (Ctrl/Cmd+K)">
                     <span>🔎 Rechercher…</span>
                     <span class="nav-search-kbd">Ctrl K</span>
                 </button>
-                <button class="btn-icon nav-search-trigger-mobile" onclick="openNavSearch()" title="Rechercher">🔎</button>
+                <button class="btn-icon nav-search-trigger-mobile" data-on-click="openNavSearch()" title="Rechercher">🔎</button>
 
-                <button type="button" class="btn-icon topbar-menu-trigger" id="topbar-menu-trigger" onclick="toggleTopbarMenu()" title="Plus d'options">
+                <button type="button" class="btn-icon topbar-menu-trigger" id="topbar-menu-trigger" data-on-click="toggleTopbarMenu()" title="Plus d'options">
                     ⋯
                     <?php if ($unreadAnnouncements > 0): ?>
                         <span class="badge-dot"><?= $unreadAnnouncements ?></span>
@@ -380,7 +383,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
                 </a>
                 <?php endif; ?>
 
-                <button class="btn-icon" id="notif-bell" onclick="toggleNotifications()" title="Notifications" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false">
+                <button class="btn-icon" id="notif-bell" data-on-click="toggleNotifications()" title="Notifications" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false">
                     🔔
                     <?php if ($unreadCount > 0): ?>
                         <span class="badge-dot" id="notif-badge"><?= $unreadCount ?></span>
@@ -393,11 +396,11 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
         <div class="notifications-panel" id="notifications-panel" role="dialog" aria-label="Notifications" style="display:none">
             <div class="notif-header">
                 <span>Notifications</span>
-                <button onclick="markAllRead()" class="btn-text">Tout lire</button>
+                <button data-on-click="markAllRead()" class="btn-text">Tout lire</button>
             </div>
             <div class="notif-tabs" role="tablist">
-                <button type="button" role="tab" class="notif-tab" data-filter="unread" aria-selected="true" onclick="setNotifFilter('unread')">Non lues <span class="notif-tab-count" id="notif-tab-count"></span></button>
-                <button type="button" role="tab" class="notif-tab" data-filter="all" aria-selected="false" onclick="setNotifFilter('all')">Toutes</button>
+                <button type="button" role="tab" class="notif-tab" data-filter="unread" aria-selected="true" data-on-click="setNotifFilter('unread')">Non lues <span class="notif-tab-count" id="notif-tab-count"></span></button>
+                <button type="button" role="tab" class="notif-tab" data-filter="all" aria-selected="false" data-on-click="setNotifFilter('all')">Toutes</button>
             </div>
             <div id="notif-list"></div>
             <div class="notif-footer">
@@ -413,7 +416,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
             <div class="modal">
                 <div class="modal-header">
                     <h3 id="notif-preview-title"></h3>
-                    <button onclick="closeModal('notif-preview-modal')">✕</button>
+                    <button data-on-click="closeModal('notif-preview-modal')">✕</button>
                 </div>
                 <div class="modal-body">
                     <p id="notif-preview-time" style="color:var(--text-muted);font-size:.8rem;margin-top:0"></p>
@@ -421,7 +424,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
                 </div>
                 <div class="modal-footer">
                     <a href="#" id="notif-preview-link" class="btn btn-primary">Ouvrir la page complète</a>
-                    <button class="btn btn-secondary" onclick="closeModal('notif-preview-modal')">Fermer</button>
+                    <button class="btn btn-secondary" data-on-click="closeModal('notif-preview-modal')">Fermer</button>
                 </div>
             </div>
         </div>
@@ -433,15 +436,15 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
                 <span>🤖 Assistant</span>
                 <div style="display:flex;gap:.5rem;align-items:center">
                     <a href="<?= BASE_URL ?>/ai-assistant" class="btn-text" title="Historique complet">Historique</a>
-                    <button onclick="toggleAiAssistantPanel()" class="btn-text" title="Fermer">✕</button>
+                    <button data-on-click="toggleAiAssistantPanel()" class="btn-text" title="Fermer">✕</button>
                 </div>
             </div>
             <div class="chat-container">
                 <div class="chat-messages" id="chat-messages"></div>
                 <div class="chat-input-bar">
-                    <input type="text" id="chat-input" placeholder="Écrire à l'assistant…" onkeydown="if(event.key==='Enter')sendAssistantMessage()">
-                    <button type="button" class="voice-record-btn" id="chat-mic-btn" onclick="toggleVoiceInput()" title="Dicter votre message" style="display:none">🎤</button>
-                    <button class="btn btn-primary" id="chat-send-btn" onclick="sendAssistantMessage()">Envoyer</button>
+                    <input type="text" id="chat-input" placeholder="Écrire à l'assistant…" data-on-keydown="sendAssistantMessage()" data-key="Enter">
+                    <button type="button" class="voice-record-btn" id="chat-mic-btn" data-on-click="toggleVoiceInput()" title="Dicter votre message" style="display:none">🎤</button>
+                    <button class="btn btn-primary" id="chat-send-btn" data-on-click="sendAssistantMessage()">Envoyer</button>
                 </div>
             </div>
         </div>
@@ -491,6 +494,7 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
 </div>
 <?php endif; ?>
 
+<?php if (\App\Core\Session::isLoggedIn()): // pages publiques (connexion, inscription…) : ni menu ni visite guidée, et ces fragments lisent $currentUser / $currentPath / $unreadAnnouncements posés plus haut pour les comptes connectés ?>
 <!-- Menu "⋯" de la topbar (Annonces, thème, signaler un problème, comment ça marche) — hors du
      DOM de .topbar, qui a overflow:hidden + backdrop-filter (containing block pour
      position:fixed) : dedans, ce menu serait tronqué/mal empilé quel que soit son z-index. -->
@@ -501,23 +505,24 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
             <span class="topbar-menu-item-badge"><?= $unreadAnnouncements ?></span>
         <?php endif; ?>
     </a>
-    <button type="button" class="topbar-menu-item" onclick="toggleTheme()">
+    <button type="button" class="topbar-menu-item" data-on-click="toggleTheme()">
         <span class="topbar-menu-item-icon theme-icon-sun">☀️</span><span class="topbar-menu-item-icon theme-icon-moon">🌙</span> Changer de thème
     </button>
     <?php require BASE_PATH . '/templates/partials/tour_widget.php'; ?>
-    <button type="button" class="topbar-menu-item" onclick="openReportIssueModal()">
+    <button type="button" class="topbar-menu-item" data-on-click="openReportIssueModal()">
         <span class="topbar-menu-item-icon">🐞</span> Signaler un problème
     </button>
 </div>
 
 <?php require BASE_PATH . '/templates/partials/tour_modal.php'; ?>
+<?php endif; ?>
 
 <!-- Signaler un problème (disponible sur toutes les pages, y compris l'accès co-parent restreint) -->
 <div class="modal-overlay" id="report-issue-modal" style="display:none">
     <div class="modal">
         <div class="modal-header">
             <h3>🐞 Signaler un problème</h3>
-            <button onclick="closeModal('report-issue-modal')">✕</button>
+            <button data-on-click="closeModal('report-issue-modal')">✕</button>
         </div>
         <div class="modal-body">
             <p style="color:var(--text-muted);font-size:.85rem">
@@ -528,13 +533,13 @@ $_lockedModules = \App\Models\FamilySubscription::lockedModulesForFamily((int)$c
             </div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('report-issue-modal')">Annuler</button>
-            <button class="btn btn-primary" id="report-issue-submit-btn" onclick="submitReportIssue()">Envoyer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('report-issue-modal')">Annuler</button>
+            <button class="btn btn-primary" id="report-issue-submit-btn" data-on-click="submitReportIssue()">Envoyer</button>
         </div>
     </div>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 window.NOTIF_TYPES = <?= json_encode(\App\Core\NotificationTypes::TYPES, JSON_UNESCAPED_UNICODE) ?>;
 const BASE_URL = <?= json_encode(BASE_URL) ?>;
 const APP_TIMEZONE = <?= json_encode(defined('APP_TIMEZONE') ? APP_TIMEZONE : 'Europe/Paris') ?>;
@@ -542,9 +547,11 @@ const APP_VERSION = <?= json_encode((string)APP_VERSION) ?>;
 const LOCATION_TRACKING_ENABLED = <?= json_encode(\App\Core\Session::isLoggedIn() && !empty(\App\Core\Session::user()['location_tracking_enabled'])) ?>;
 const CURRENT_USER_NAME = <?= json_encode(\App\Core\Session::isLoggedIn() ? (\App\Core\Session::user()['name'] ?? '') : '') ?>;
 </script>
+<script src="<?= ASSETS_URL ?>/js/actions-allowed.js?v=<?= APP_VERSION ?>"></script>
+<script src="<?= ASSETS_URL ?>/js/actions.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= ASSETS_URL ?>/js/app.js?v=<?= APP_VERSION ?>"></script>
 <?php if (isset($_nav)): ?><script src="<?= ASSETS_URL ?>/js/quick-actions.js?v=<?= APP_VERSION ?>"></script><?php endif; ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 if ('serviceWorker' in navigator) {
     // Register as early as possible so .ready resolves before initPushSubscription runs
     navigator.serviceWorker.register('<?= BASE_URL ?>/sw.js?v=<?= APP_VERSION ?>')

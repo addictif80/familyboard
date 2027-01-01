@@ -45,9 +45,29 @@ class AdminAlerts
             $add(self::CRITICAL, 'Le cron ne tourne plus', "Aucun passage depuis $since — rappels, synchronisations et tâches planifiées sont à l'arrêt.", 'plateforme/sante');
         }
 
+        $stripeFailed = StripeEventLog::failedSummary();
+        if ($stripeFailed['count'] > 0) {
+            $add(self::CRITICAL, $stripeFailed['count'] . ' événement(s) Stripe non traité(s) sur 7 jours', 'Le plus ancien reçu le ' . $stripeFailed['oldest'] . ' (UTC). Stripe les relivre ; si cela dure, un abonnement peut être faux : voir le journal d\'erreurs (« Stripe webhook handling error »).', 'plateforme/sante');
+        }
+
         $migrations = PlatformHealth::migrationStatus();
         if (!empty($migrations['pending'])) {
-            $add(self::CRITICAL, count($migrations['pending']) . ' migration(s) SQL en échec', implode(', ', $migrations['pending']), 'plateforme/sante');
+            $detail = [];
+            foreach (array_slice($migrations['pending'], 0, 3) as $f) {
+                $fail = $migrations['failed'][$f] ?? null;
+                $detail[] = $f . ($fail ? ' (' . $fail['attempts'] . ' essai(s) : ' . mb_substr($fail['error'], 0, 140) . ')' : ' (jamais appliquée)');
+            }
+            $more = count($migrations['pending']) > 3 ? ' … et ' . (count($migrations['pending']) - 3) . ' autre(s)' : '';
+            $add(self::CRITICAL, count($migrations['pending']) . ' migration(s) SQL non appliquée(s)', implode(' ; ', $detail) . $more . '. Voir tools/migrate.php --status.', 'plateforme/sante');
+        }
+
+        // Une sauvegarde absente ou en échec ne se voit qu'au jour où l'on en a besoin : alerte dès qu'un contrôle échoue.
+        foreach (BackupStatus::evaluate(BackupStatus::read()) as $b) {
+            if ($b['status'] === BackupStatus::FAIL) $add(self::CRITICAL, 'Sauvegarde : ' . $b['label'], $b['detail'], 'plateforme/sante');
+        }
+
+        if (!Url::isPinned()) {
+            $add(self::WARNING, 'APP_URL n\'est pas définie', 'Les liens des e-mails (réinitialisation de mot de passe, invitations) reprennent l\'hôte envoyé par le visiteur : un attaquant peut falsifier cet en-tête pour détourner un lien. Définir APP_URL dans config.local.php.', 'plateforme/verification');
         }
 
         if (MaintenanceMode::state() !== null) {

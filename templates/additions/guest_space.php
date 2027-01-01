@@ -23,8 +23,8 @@ if (empty($participations)) {
             </div>
             <div class="mod-panel-actions">
             <?php if ($p['status'] === 'pending'): ?>
-                <button class="btn btn-primary btn-sm" onclick="guestRespond(<?= (int)$p['id'] ?>, 'accept')">Accepter</button>
-                <button class="btn btn-secondary btn-sm" onclick="guestRespond(<?= (int)$p['id'] ?>, 'decline')">Refuser</button>
+                <button class="btn btn-primary btn-sm" data-on-click="guestRespond(<?= (int)$p['id'] ?>, 'accept')">Accepter</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="guestRespond(<?= (int)$p['id'] ?>, 'decline')">Refuser</button>
             <?php else: ?>
                 <span class="badge <?= $p['status'] === 'accepted' ? 'badge-ok' : '' ?>"><?= $statusLbl[$p['status']] ?? $p['status'] ?></span>
             <?php endif; ?>
@@ -49,7 +49,7 @@ echo '<p class="u-muted-xs u-center">Votre nom et votre e-mail sont conservés p
 Ui::publicEnd('Espace invité FamilyBoard');
 ?>
 
-<script>var GUEST_TOKEN = <?= json_encode($guestToken) ?>;</script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">var GUEST_TOKEN = <?= json_encode($guestToken) ?>;</script>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../layout.php';

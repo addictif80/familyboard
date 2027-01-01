@@ -22,7 +22,7 @@ $blocked = fn (string $path) => array_filter($deny, fn ($re) => preg_match('~' .
 foreach ([
     'config/config.php', 'config/config.local.php', 'database/schema.sql', 'database/add_user_nav.sql', 'src/Core/Database.php',
     'templates/layout.php', 'storage/app_key.bin', 'tools/reset-admin-credentials.php', 'tests/UiTest.php', 'docs/abmailserver-scan-contract.md',
-    'vendor/autoload.php', 'vendor/maxmind-db/reader/composer.json', 'app/build.gradle.kts', 'design/maquette.png', 'scripts/build.sh',
+    'vendor/autoload.php', 'vendor/maxmind-db/reader/composer.json', 'app/build.gradle.kts', 'archive/android/app/build.gradle.kts', 'archive/android/gradlew', 'design/maquette.png', 'scripts/build.sh',
     'cron.php', 'composer.json', 'composer.lock', 'composer.phar', 'gradlew', 'gradlew.bat', 'build.gradle.kts', 'settings.gradle.kts',
     'README.md', '.git/config', '.gitignore', '.user.ini', '.htaccess', '.github/workflows/x.yml', 'database', 'config/',
     'public/notes.sql', 'dump.sql', 'backup.bak', 'debug.log', '.env',

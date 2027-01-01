@@ -85,7 +85,7 @@ async function addPlaceHere() {
                     <strong>${escapeHtml(r.place.name)}</strong>
                     <small>Rayon : ${r.place.radius_m} m</small>
                 </div>
-                <button class="btn btn-ghost btn-sm u-danger" onclick="deletePlace(${r.place.id})">Retirer</button>
+                <button class="btn btn-ghost btn-sm u-danger" data-on-click="deletePlace(${r.place.id})">Retirer</button>
             `;
             list.appendChild(div);
             Dialog.toast('Lieu ajouté !');

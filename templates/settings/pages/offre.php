@@ -21,13 +21,46 @@
     </div>
 </div>
 
+<?php if (!empty($packsOffer) || !empty($packsOwned)):
+    $isAdminUser = ((\App\Core\Session::user()['role'] ?? '') === 'admin');
+    $ownedIds = array_map(fn($r) => (int)$r['pack_id'], $packsOwned);
+    $modLabel = fn($m) => (\App\Models\Family::MODULES[$m]['icon'] ?? '') . ' ' . (\App\Models\Family::MODULES[$m]['label'] ?? $m);
+?>
+<!-- Packs thématiques -->
+<div class="card settings-section" id="packs">
+    <h3>🧩 Packs thématiques</h3>
+    <p class="set-note">Pas besoin de tout Premium ? Ajoutez seulement les modules dont vous avez besoin. Un pack ne donne que ses modules ; il se résilie à tout moment.</p>
+    <?php if (!empty($_GET['pack_success'])): ?><p class="alert alert-success">Merci ! Le pack s'active dès la confirmation du paiement (quelques secondes).</p><?php endif; ?>
+    <?php foreach ($packsOwned as $o): ?>
+        <div class="pack-row done">
+            <div><strong>✅ <?= htmlspecialchars($o['pack_name']) ?></strong>
+                <?= $o['status'] === 'past_due' ? ' <span class="u-muted">— paiement en attente, accès maintenu le temps de régulariser</span>' : '' ?><br>
+                <span style="font-size:.85rem"><?= htmlspecialchars(implode(', ', array_map($modLabel, \App\Models\Pack::modulesOf($o)))) ?></span></div>
+            <?php if ($isAdminUser): ?>
+            <form method="POST" action="<?= BASE_URL ?>/api/packs/portal"><?= \App\Core\Csrf::field() ?><button class="btn btn-secondary btn-sm" type="submit">Gérer / résilier</button></form>
+            <?php endif; ?>
+        </div>
+    <?php endforeach; ?>
+    <?php foreach ($packsOffer as $pk): if (in_array((int)$pk['id'], $ownedIds, true)) continue; ?>
+        <div class="pack-row">
+            <div><strong><?= htmlspecialchars($pk['name']) ?></strong> — <?= number_format($pk['price_monthly_cents'] / 100, 2, ',', ' ') ?> €/mois<br>
+                <?php if (!empty($pk['description'])): ?><span style="font-size:.85rem"><?= htmlspecialchars($pk['description']) ?></span><br><?php endif; ?>
+                <span class="u-muted" style="font-size:.8rem"><?= htmlspecialchars(implode(', ', array_map($modLabel, \App\Models\Pack::modulesOf($pk)))) ?></span></div>
+            <?php if ($isAdminUser): ?>
+            <form method="POST" action="<?= BASE_URL ?>/api/packs/<?= (int)$pk['id'] ?>/checkout"><?= \App\Core\Csrf::field() ?><button class="btn btn-primary btn-sm" type="submit">Choisir</button></form>
+            <?php else: ?><span class="u-muted" style="font-size:.8rem">Demandez à l'administrateur</span><?php endif; ?>
+        </div>
+    <?php endforeach; ?>
+</div>
+<?php endif; ?>
+
 <?php if (!empty($subSubscription['stripe_customer_id'])): ?>
 <!-- Factures (lues en direct chez Stripe) -->
 <div class="card settings-section" id="invoices">
     <h3>🧾 Factures</h3>
     <div id="invoices-list" class="set-note">Chargement…</div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (async function () {
     const box = document.getElementById('invoices-list');
     try {
@@ -163,9 +196,9 @@
         </p>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
             <input type="text" id="referral-link" readonly value="" style="flex:1;min-width:220px">
-            <button type="button" class="btn btn-secondary" onclick="copyReferralLink()">🔗 Copier le lien</button>
+            <button type="button" class="btn btn-secondary" data-on-click="copyReferralLink()">🔗 Copier le lien</button>
         </div>
-        <script>
+        <script nonce="<?= \App\Core\Csp::nonce() ?>">
         document.getElementById('referral-link').value = window.location.origin + <?= json_encode(BASE_URL) ?> + '/register?ref=' + <?= json_encode($referralCode) ?>;
         function copyReferralLink() {
             const input = document.getElementById('referral-link');

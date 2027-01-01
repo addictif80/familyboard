@@ -33,11 +33,28 @@ class StorageBackfill
     private array $log = [];
     private array $excludedModules;
     private bool $apply;
+    /** Journal JSON Lines des déplacements du groupe B (une ligne par fichier) : permet scripts/rollback_uploads_migration.php. */
+    private ?string $manifestPath = null;
+    /** Interruption volontaire après N fichiers déplacés (premier lot de contrôle) ; null = pas de limite. */
+    private ?int $limit;
 
-    public function __construct(bool $apply)
+    public function __construct(bool $apply, ?int $limit = null)
     {
         $this->apply = $apply;
+        $this->limit = $limit;
         $this->excludedModules = FileStore::excludedModules();
+    }
+
+    public function manifestPath(): ?string { return $this->manifestPath; }
+
+    private function manifestAppend(array $entry): void
+    {
+        if ($this->manifestPath === null) {
+            $dir = BASE_PATH . '/storage/backfill-manifests';
+            if (!is_dir($dir)) @mkdir($dir, 0750, true);
+            $this->manifestPath = $dir . '/uploads-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.jsonl';
+        }
+        file_put_contents($this->manifestPath, json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
     }
 
     /** @return array{apply: bool, log: string[], stats: array, per_module: array, over_quota: array} */
@@ -61,6 +78,7 @@ class StorageBackfill
             'stats'      => $this->stats,
             'per_module' => $this->perModuleSorted(),
             'over_quota' => $this->familiesOverQuota(),
+            'manifest'   => $this->manifestPath,
         ];
     }
 
@@ -112,12 +130,18 @@ class StorageBackfill
     private function migrateGroupB(string $table, int $rowId, string $col, string $module, string $value, int $familyId, ?int $userId): void
     {
         if ($value === '' || str_starts_with($value, FileStore::ROUTE_PREFIX)) return; // déjà migré
+        // Une routine qui DÉPLACE des fichiers ne suit que des chemins de la forme /public/uploads/<nom> : une valeur altérée en base
+        // (« /../config/config.local.php ») ne doit jamais désigner un autre fichier.
+        if (!preg_match('#^/public/uploads/[A-Za-z0-9._-]+$#', $value) || str_contains($value, '..')) {
+            $this->stats['skipped_missing_file']++; $this->log[] = "  ! chemin inattendu, ignoré : $value ($table#$rowId)"; return;
+        }
 
         $abs = BASE_PATH . $value;
         if (!is_file($abs)) { $this->stats['skipped_missing_file']++; $this->log[] = "  ! fichier manquant sur disque, ignoré : $value ($table#$rowId)"; return; }
         if (StoredFile::findByPath($value)) { $this->stats['skipped_existing']++; return; }
 
         $size = (int)filesize($abs);
+        if ($this->apply && $this->limit !== null && $this->stats['moved'] >= $this->limit) { $this->stats['deferred'] = ($this->stats['deferred'] ?? 0) + 1; return; }
         $this->recordStat($module, $familyId, $size);
 
         if (!$this->apply) { $this->log[] = "  -> déplacerait $value vers storage/images/$module/$familyId/ ($table#$rowId)"; return; }
@@ -127,13 +151,28 @@ class StorageBackfill
         if (!is_dir($dir)) mkdir($dir, 0755, true);
         $filename = bin2hex(random_bytes(16)) . '.' . $ext;
         $dest = $dir . '/' . $filename;
+        $relPath = '/storage/images/' . $module . '/' . $familyId . '/' . $filename;
         if (!@rename($abs, $dest)) { $this->log[] = "  ! échec du déplacement de $value"; return; }
 
-        $relPath = '/storage/images/' . $module . '/' . $familyId . '/' . $filename;
-        $mime = @mime_content_type($dest) ?: null;
-        $id = StoredFile::create($familyId, $userId, $module, $relPath, basename($value), $mime, $size);
-        $route = FileStore::ROUTE_PREFIX . $id;
-        Database::execute("UPDATE `$table` SET `$col` = ? WHERE id = ?", [$route, $rowId]);
+        // Déplacement + enregistrement + mise à jour de la référence : si une étape échoue, tout est défait (le fichier retourne à sa
+        // place d'origine, la ligne stored_files est retirée) plutôt que de laisser une image introuvable.
+        $storedId = null;
+        try {
+            $mime = @mime_content_type($dest) ?: null;
+            $storedId = StoredFile::create($familyId, $userId, $module, $relPath, basename($value), $mime, $size);
+            $route = FileStore::ROUTE_PREFIX . $storedId;
+            // La condition sur l'ancienne valeur évite d'écraser une référence modifiée entre la lecture et maintenant.
+            $changed = Database::execute("UPDATE `$table` SET `$col` = ? WHERE id = ? AND `$col` = ?", [$route, $rowId, $value]);
+            if ($changed !== 1) throw new \RuntimeException('référence modifiée entre-temps ou ligne absente');
+        } catch (\Throwable $e) {
+            if ($storedId) { try { StoredFile::deleteById($storedId); } catch (\Throwable) {} }
+            if (!@rename($dest, $abs)) $this->log[] = "  !! ÉCHEC DU RETOUR ARRIÈRE : $relPath doit être remis à $value à la main";
+            $this->stats['failed'] = ($this->stats['failed'] ?? 0) + 1;
+            $this->log[] = "  ! annulé pour $table#$rowId ($value) : " . $e->getMessage();
+            return;
+        }
+        $this->manifestAppend(['table' => $table, 'row' => $rowId, 'col' => $col, 'old' => $value, 'new' => $route,
+            'stored_file_id' => $storedId, 'module' => $module, 'family_id' => $familyId, 'path' => $relPath, 'at' => gmdate('c')]);
         $this->stats['moved']++;
         $this->log[] = "  -> déplacé et migré : $table#$rowId ($value -> $route)";
     }

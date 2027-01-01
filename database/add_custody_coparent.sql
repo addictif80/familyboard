@@ -19,7 +19,9 @@ CREATE TABLE IF NOT EXISTS custody_vacation_periods (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 ALTER TABLE users
-  MODIFY COLUMN role ENUM('admin','member','coparent') NOT NULL DEFAULT 'member';
+  -- 'ado' est ajouté par z_add_ado_role.sql, qui s'applique AVANT ce fichier sur une installation neuve (ordre
+  -- alphabétique) : la liste doit donc déjà l'inclure, sinon ce MODIFY le supprime (voir z_repair_enum_values.sql).
+  MODIFY COLUMN role ENUM('admin','member','coparent','ado') NOT NULL DEFAULT 'member';
 
 -- Table de liaison indépendante des familles : un utilisateur (qu'il ait ou
 -- non sa propre famille FamilyBoard) peut se voir accorder l'accès à un ou

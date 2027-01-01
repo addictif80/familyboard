@@ -11,12 +11,12 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
         <h2 class="u-mt-0">🚀 Configurons votre espace</h2>
         <p class="u-muted">Quelques étapes pour démarrer du bon pied — tout est modifiable plus tard depuis les modules eux-mêmes, et vous pouvez passer à tout moment.</p>
         <div id="onboarding-steps-nav" class="mod-tabs">
-            <button type="button" class="settings-tab-btn active" data-step="children" onclick="goToStep('children')">🧒 Enfants</button>
-            <button type="button" class="settings-tab-btn" data-step="members" onclick="goToStep('members')">✉️ Membres</button>
-            <button type="button" class="settings-tab-btn" data-step="school" onclick="goToStep('school')">🎓 Scolarité<?= $schoolEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
-            <button type="button" class="settings-tab-btn" data-step="employment" onclick="goToStep('employment')">💼 Activité pro<?= $employmentEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
-            <button type="button" class="settings-tab-btn" data-step="budget" onclick="goToStep('budget')">💰 Budget<?= $budgetEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
-            <button type="button" class="settings-tab-btn" data-step="done" onclick="goToStep('done')">✅ Terminé</button>
+            <button type="button" class="settings-tab-btn active" data-step="children" data-on-click="goToStep('children')">🧒 Enfants</button>
+            <button type="button" class="settings-tab-btn" data-step="members" data-on-click="goToStep('members')">✉️ Membres</button>
+            <button type="button" class="settings-tab-btn" data-step="school" data-on-click="goToStep('school')"<?= $schoolOn ? '' : ' hidden' ?>>🎓 Scolarité<?= $schoolEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
+            <button type="button" class="settings-tab-btn" data-step="employment" data-on-click="goToStep('employment')"<?= $employmentOn ? '' : ' hidden' ?>>💼 Activité pro<?= $employmentEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
+            <button type="button" class="settings-tab-btn" data-step="budget" data-on-click="goToStep('budget')"<?= $budgetOn ? '' : ' hidden' ?>>💰 Budget<?= $budgetEntitled ? '' : ' <span class="badge">Premium</span>' ?></button>
+            <button type="button" class="settings-tab-btn" data-step="done" data-on-click="goToStep('done')">✅ Terminé</button>
         </div>
     </div>
 
@@ -48,10 +48,10 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
                 <input type="color" id="ob-child-color" value="#4A90D9">
             </div>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="addOnboardingChild()">+ Ajouter cet enfant</button>
+        <button class="btn btn-secondary btn-sm" data-on-click="addOnboardingChild()">+ Ajouter cet enfant</button>
         <div class="onboarding-step-footer">
-            <button class="btn btn-link btn-sm" onclick="finishOnboarding()">Terminer plus tard</button>
-            <button class="btn btn-primary btn-sm" onclick="goToStep('members')">Suivant →</button>
+            <button class="btn btn-link btn-sm" data-on-click="finishOnboarding()">Terminer plus tard</button>
+            <button class="btn btn-primary btn-sm" data-on-click="goToStep('members')">Suivant →</button>
         </div>
     </div>
 
@@ -66,16 +66,16 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
                 <input type="email" id="ob-invite-email" placeholder="prenom@exemple.fr">
             </div>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="sendOnboardingInvite()">+ Envoyer l'invitation</button>
+        <button class="btn btn-secondary btn-sm" data-on-click="sendOnboardingInvite()">+ Envoyer l'invitation</button>
         <div class="onboarding-step-footer">
-            <button class="btn btn-link btn-sm" onclick="finishOnboarding()">Terminer plus tard</button>
-            <button class="btn btn-secondary btn-sm" onclick="goToStep('children')">← Précédent</button>
-            <button class="btn btn-primary btn-sm" onclick="goToStep('school')">Suivant →</button>
+            <button class="btn btn-link btn-sm" data-on-click="finishOnboarding()">Terminer plus tard</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="goToStep('children')">← Précédent</button>
+            <button class="btn btn-primary btn-sm" data-on-click="goToStep('school')">Suivant →</button>
         </div>
     </div>
 
     <!-- Étape : Scolarité -->
-    <div class="onboarding-step-panel card settings-section" data-step="school" style="display:none">
+    <div class="onboarding-step-panel card settings-section" data-step="school" style="display:none"<?= $schoolOn ? '' : ' data-skip="1"' ?>>
         <h3>🎓 Scolarité<?= $schoolEntitled ? '' : ' <span class="badge">Module Premium</span>' ?></h3>
         <p class="u-muted-sm">Amorcez la fiche scolaire d'un enfant — vous pourrez compléter emploi du temps, notes et absences plus tard depuis le module.</p>
         <?php if (empty($familyChildren)): ?>
@@ -99,18 +99,18 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
                 <input type="text" id="ob-school-class" placeholder="CM2, 6ème…">
             </div>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="addOnboardingSchool()">+ Ajouter la fiche scolaire</button>
+        <button class="btn btn-secondary btn-sm" data-on-click="addOnboardingSchool()">+ Ajouter la fiche scolaire</button>
         <div id="onboarding-school-list" class="u-mt-lg"></div>
         <?php endif; ?>
         <div class="onboarding-step-footer">
-            <button class="btn btn-link btn-sm" onclick="finishOnboarding()">Terminer plus tard</button>
-            <button class="btn btn-secondary btn-sm" onclick="goToStep('members')">← Précédent</button>
-            <button class="btn btn-primary btn-sm" onclick="goToStep('employment')">Suivant →</button>
+            <button class="btn btn-link btn-sm" data-on-click="finishOnboarding()">Terminer plus tard</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="goToStep('members')">← Précédent</button>
+            <button class="btn btn-primary btn-sm" data-on-click="goToStep('employment')">Suivant →</button>
         </div>
     </div>
 
     <!-- Étape : Activité pro -->
-    <div class="onboarding-step-panel card settings-section" data-step="employment" style="display:none">
+    <div class="onboarding-step-panel card settings-section" data-step="employment" style="display:none"<?= $employmentOn ? '' : ' data-skip="1"' ?>>
         <h3>💼 Activité pro<?= $employmentEntitled ? '' : ' <span class="badge">Module Premium</span>' ?></h3>
         <p class="u-muted-sm">Amorcez le suivi salarié d'un membre — congés, planning et estimation de paie se complètent ensuite depuis le module.</p>
         <div class="form-row">
@@ -126,7 +126,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
                 <label>SIREN de l'employeur (optionnel)</label>
                 <div class="u-row-gap">
                     <input type="text" id="ob-emp-siren" placeholder="9 chiffres" maxlength="9">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="lookupOnboardingSiren()">Rechercher</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-on-click="lookupOnboardingSiren()">Rechercher</button>
                 </div>
                 <small id="ob-siren-result"></small>
             </div>
@@ -144,7 +144,7 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
         <div class="form-row">
             <div class="form-group">
                 <label>Rémunération</label>
-                <select id="ob-emp-pay-mode" onchange="toggleOnboardingPayMode()">
+                <select id="ob-emp-pay-mode" data-on-change="toggleOnboardingPayMode()">
                     <option value="hourly">Taux horaire</option>
                     <option value="monthly">Salaire mensuel brut</option>
                 </select>
@@ -158,17 +158,17 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
                 <input type="text" id="ob-emp-monthly-gross" placeholder="1800">
             </div>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="addOnboardingEmployment()">+ Créer le profil</button>
+        <button class="btn btn-secondary btn-sm" data-on-click="addOnboardingEmployment()">+ Créer le profil</button>
         <div id="onboarding-employment-list" class="u-mt-lg"></div>
         <div class="onboarding-step-footer">
-            <button class="btn btn-link btn-sm" onclick="finishOnboarding()">Terminer plus tard</button>
-            <button class="btn btn-secondary btn-sm" onclick="goToStep('school')">← Précédent</button>
-            <button class="btn btn-primary btn-sm" onclick="goToStep('budget')">Suivant →</button>
+            <button class="btn btn-link btn-sm" data-on-click="finishOnboarding()">Terminer plus tard</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="goToStep('school')">← Précédent</button>
+            <button class="btn btn-primary btn-sm" data-on-click="goToStep('budget')">Suivant →</button>
         </div>
     </div>
 
     <!-- Étape : Budget -->
-    <div class="onboarding-step-panel card settings-section" data-step="budget" style="display:none">
+    <div class="onboarding-step-panel card settings-section" data-step="budget" style="display:none"<?= $budgetOn ? '' : ' data-skip="1"' ?>>
         <h3>💰 Budget<?= $budgetEntitled ? '' : ' <span class="badge">Module Premium</span>' ?></h3>
         <p class="u-muted-sm">Ajoutez vos revenus et charges récurrents (salaire, loyer, abonnements…) — le solde et les catégories se peaufinent ensuite depuis le module.</p>
         <div class="form-row">
@@ -192,12 +192,12 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
                 <input type="number" id="ob-budget-day" min="1" max="28" value="1">
             </div>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="addOnboardingBudget()">+ Ajouter</button>
+        <button class="btn btn-secondary btn-sm" data-on-click="addOnboardingBudget()">+ Ajouter</button>
         <div id="onboarding-budget-list" class="u-mt-lg"></div>
         <div class="onboarding-step-footer">
-            <button class="btn btn-link btn-sm" onclick="finishOnboarding()">Terminer plus tard</button>
-            <button class="btn btn-secondary btn-sm" onclick="goToStep('employment')">← Précédent</button>
-            <button class="btn btn-primary btn-sm" onclick="goToStep('done')">Suivant →</button>
+            <button class="btn btn-link btn-sm" data-on-click="finishOnboarding()">Terminer plus tard</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="goToStep('employment')">← Précédent</button>
+            <button class="btn btn-primary btn-sm" data-on-click="goToStep('done')">Suivant →</button>
         </div>
     </div>
 
@@ -206,8 +206,8 @@ $proMembers = array_values(array_filter($members, fn($m) => $m['role'] !== 'copa
         <h3>✅ Tout est prêt !</h3>
         <p class="u-muted">Votre espace familial est configuré. Vous pouvez continuer à tout ajuster à tout moment depuis les modules et les réglages.</p>
         <div class="onboarding-step-footer">
-            <button class="btn btn-secondary btn-sm" onclick="goToStep('budget')">← Précédent</button>
-            <button class="btn btn-primary" onclick="finishOnboarding()">Aller au tableau de bord →</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="goToStep('budget')">← Précédent</button>
+            <button class="btn btn-primary" data-on-click="finishOnboarding()">Aller au tableau de bord →</button>
         </div>
     </div>
 

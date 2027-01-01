@@ -96,9 +96,9 @@
         <div class="invite-section set-mt">
             <strong>Code d'invitation :</strong>
             <code class="invite-code"><?= htmlspecialchars($family['invite_code']) ?></code>
-            <button onclick="copyCode('<?= htmlspecialchars($family['invite_code']) ?>')" class="btn btn-secondary btn-sm">📋 Copier</button>
+            <button data-on-click="copyCode('<?= htmlspecialchars($family['invite_code']) ?>')" class="btn btn-secondary btn-sm">📋 Copier</button>
             <form method="POST" action="<?= BASE_URL ?>/settings/family/code" style="display:inline"><?= \App\Core\Csrf::field() ?>
-                <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirmSubmit(this.closest('form'),&quot;Régénérer le code ? L\'ancien ne fonctionnera plus.&quot;)">🔄 Régénérer</button>
+                <button type="submit" class="btn btn-secondary btn-sm" data-on-click="return confirmSubmit(this.closest('form'),&quot;Régénérer le code ? L\'ancien ne fonctionnera plus.&quot;)">🔄 Régénérer</button>
             </form>
         </div>
     </div>
@@ -117,7 +117,7 @@
         <?php else: ?>
             <p class="set-muted">Non configuré — l'alerte différée est inactive, les minuteurs sonnent normalement.</p>
         <?php endif; ?>
-        <button type="button" class="btn btn-primary btn-sm" onclick="setHomeLocation()">📍 Utiliser ma position actuelle</button>
+        <button type="button" class="btn btn-primary btn-sm" data-on-click="setHomeLocation()">📍 Utiliser ma position actuelle</button>
         <?php if (!empty($family['home_lat'])): ?>
         <form method="POST" action="<?= BASE_URL ?>/settings/home-location/clear" style="display:inline"><?= \App\Core\Csrf::field() ?>
             <button type="submit" class="btn btn-secondary btn-sm">Effacer</button>
@@ -142,8 +142,8 @@
                     <?php if ($c['birth_date']): ?><small>né(e) le <?= (new DateTime($c['birth_date']))->format('d/m/Y') ?></small><?php endif; ?>
                 </div>
                 <div>
-                    <button class="btn-icon" title="Modifier" onclick='openEditFamilyChildForm(<?= json_encode($c) ?>)'>✏️</button>
-                    <button class="btn-icon" title="Supprimer" onclick="deleteFamilyChild(<?= $c['id'] ?>)">🗑</button>
+                    <button class="btn-icon" title="Modifier" data-on-click='openEditFamilyChildForm(<?= json_encode($c) ?>)'>✏️</button>
+                    <button class="btn-icon" title="Supprimer" data-on-click="deleteFamilyChild(<?= $c['id'] ?>)">🗑</button>
                 </div>
             </div>
             <?php endforeach; ?>
@@ -168,7 +168,7 @@
             </div>
         </div>
         <div style="display:flex;gap:.5rem">
-            <button class="btn btn-secondary btn-sm" id="family-child-form-cancel" style="display:none" onclick="resetFamilyChildForm()">Annuler</button>
-            <button class="btn btn-primary btn-sm" onclick="saveFamilyChild()">Ajouter</button>
+            <button class="btn btn-secondary btn-sm" id="family-child-form-cancel" style="display:none" data-on-click="resetFamilyChildForm()">Annuler</button>
+            <button class="btn btn-primary btn-sm" data-on-click="saveFamilyChild()">Ajouter</button>
         </div>
     </div>

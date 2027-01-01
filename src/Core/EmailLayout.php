@@ -109,14 +109,6 @@ HTML;
 
     private static function baseUrl(): string
     {
-        $envUrl = getenv('APP_URL');
-        if ($envUrl) return rtrim($envUrl, '/') . (defined('BASE_URL') ? BASE_URL : '');
-        if (!empty($_SERVER['HTTP_HOST'])) {
-            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                || strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' ? 'https' : 'http';
-            return $scheme . '://' . $_SERVER['HTTP_HOST'] . (defined('BASE_URL') ? BASE_URL : '');
-        }
-        // Contexte CLI (cron) sans APP_URL configuré : dernier repli, cohérent avec cron.php.
-        return 'https://board.abhd.fr' . (defined('BASE_URL') ? BASE_URL : '');
+        return Url::base();
     }
 }

@@ -9,7 +9,7 @@ use App\Core\Ui;
     <div class="tasks-sidebar">
         <div class="tasks-sidebar-header">
             <h3>Listes</h3>
-            <button class="btn-icon" onclick="openNewListModal()" title="Nouvelle liste">+</button>
+            <button class="btn-icon" data-on-click="openNewListModal()" title="Nouvelle liste">+</button>
         </div>
         <ul class="lists-menu">
             <?php foreach ($lists as $list): ?>
@@ -25,7 +25,7 @@ use App\Core\Ui;
                         <?php endif; ?>
                     </a>
                     <?php if ($list['user_id'] === $user['id'] || $user['role'] === 'admin'): ?>
-                        <form method="POST" action="<?= BASE_URL ?>/tasks/list/<?= $list['id'] ?>/delete" onsubmit="return confirmSubmit(this,'Supprimer cette liste ?')"><?= \App\Core\Csrf::field() ?>
+                        <form method="POST" action="<?= BASE_URL ?>/tasks/list/<?= $list['id'] ?>/delete" data-on-submit="return confirmSubmit(this,'Supprimer cette liste ?')"><?= \App\Core\Csrf::field() ?>
                             <button type="submit" class="btn-icon-sm">🗑</button>
                         </form>
                     <?php endif; ?>
@@ -44,8 +44,8 @@ use App\Core\Ui;
                 </div>
                 <div class="u-row-wrap">
                     <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/tasks/list/<?= $selectedListId ?>/pdf">📄 PDF</a>
-                    <button class="btn btn-secondary btn-sm" onclick="openShareModal(<?= $selectedListId ?>)">🔗 Partager</button>
-                    <button class="btn btn-primary btn-sm" data-quick-add onclick="openNewTaskModal()">+ Ajouter</button>
+                    <button class="btn btn-secondary btn-sm" data-on-click="openShareModal(<?= $selectedListId ?>)">🔗 Partager</button>
+                    <button class="btn btn-primary btn-sm" data-quick-add data-on-click="openNewTaskModal()">+ Ajouter</button>
                 </div>
             </div>
 
@@ -55,9 +55,9 @@ use App\Core\Ui;
                     <span>🔗 Réinitialisée à chaque nouvelle occasion liée à
                         <strong><?= htmlspecialchars($selectedList['linked_event_title']) ?></strong>
                         (<?= date('d/m/Y', strtotime($selectedList['linked_event_start'])) ?>)</span>
-                    <button type="button" class="btn-text" onclick="unlinkListEvent()">Délier</button>
+                    <button type="button" class="btn-text" data-on-click="unlinkListEvent()">Délier</button>
                 <?php else: ?>
-                    <button type="button" class="btn-text" onclick="openLinkEventModal()">🔗 Lier à un événement (réinitialisation auto à chaque nouvelle occasion)</button>
+                    <button type="button" class="btn-text" data-on-click="openLinkEventModal()">🔗 Lier à un événement (réinitialisation auto à chaque nouvelle occasion)</button>
                 <?php endif; ?>
             </div>
             <?php endif; ?>
@@ -65,10 +65,10 @@ use App\Core\Ui;
             <ul class="task-list" id="task-list">
                 <?php foreach ($tasks as $task): ?>
                     <li class="task-item <?= $task['is_completed'] ? 'completed' : '' ?>" data-task-id="<?= $task['id'] ?>">
-                        <button class="task-check" onclick="toggleTask(<?= $task['id'] ?>)">
+                        <button class="task-check" data-on-click="toggleTask(<?= $task['id'] ?>)">
                             <?= $task['is_completed'] ? '✅' : '⬜' ?>
                         </button>
-                        <div class="task-body" onclick="openEditTaskModal(<?= htmlspecialchars(json_encode($task)) ?>)">
+                        <div class="task-body" data-on-click="openEditTaskModal(<?= htmlspecialchars(json_encode($task)) ?>)">
                             <span class="task-title"><?= htmlspecialchars($task['title']) ?></span>
                             <div class="task-meta">
                                 <?php if ($task['assigned_name']): ?>
@@ -82,17 +82,17 @@ use App\Core\Ui;
                                 <span class="tag tag-<?= $task['priority'] ?>"><?= $task['priority'] === 'high' ? '🔴' : ($task['priority'] === 'medium' ? '🟡' : '🟢') ?></span>
                             </div>
                         </div>
-                        <button class="btn-icon-sm" onclick="deleteTask(<?= $task['id'] ?>)">🗑</button>
+                        <button class="btn-icon-sm" data-on-click="deleteTask(<?= $task['id'] ?>)">🗑</button>
                     </li>
                 <?php endforeach; ?>
                 <?php if (empty($tasks)): ?>
                     <?php \App\Core\Ui::emptyState('✅', 'Aucune tâche', 'Ajoutez une tâche ou une course pour commencer.',
-                        '<button class="btn btn-primary" onclick="openNewTaskModal()">+ Ajouter une tâche</button>', tag: 'li'); ?>
+                        '<button class="btn btn-primary" data-on-click="openNewTaskModal()">+ Ajouter une tâche</button>', tag: 'li'); ?>
                 <?php endif; ?>
             </ul>
         <?php else: ?>
             <?php \App\Core\Ui::emptyState('📋', 'Aucune liste', 'Créez une liste pour commencer.',
-                '<button class="btn btn-primary" onclick="openNewListModal()">+ Nouvelle liste</button>'); ?>
+                '<button class="btn btn-primary" data-on-click="openNewListModal()">+ Nouvelle liste</button>'); ?>
         <?php endif; ?>
     </div>
 </div>
@@ -102,7 +102,7 @@ use App\Core\Ui;
     <div class="modal modal-sm">
         <div class="modal-header">
             <h3>Nouvelle liste</h3>
-            <button onclick="closeModal('new-list-modal')">✕</button>
+            <button data-on-click="closeModal('new-list-modal')">✕</button>
         </div>
         <form method="POST" action="<?= BASE_URL ?>/tasks/list"><?= \App\Core\Csrf::field() ?>
             <div class="modal-body">
@@ -125,7 +125,7 @@ use App\Core\Ui;
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeModal('new-list-modal')">Annuler</button>
+                <button type="button" class="btn btn-secondary" data-on-click="closeModal('new-list-modal')">Annuler</button>
                 <button type="submit" class="btn btn-primary">Créer</button>
             </div>
         </form>
@@ -149,8 +149,8 @@ use App\Core\Ui;
                 </select>
             </div>
 <?php \App\Core\Ui::modalFooter(); ?>
-            <button type="button" class="btn btn-secondary" onclick="closeModal('link-event-modal')">Annuler</button>
-            <button type="button" class="btn btn-primary" onclick="linkListEvent()">Lier</button>
+            <button type="button" class="btn btn-secondary" data-on-click="closeModal('link-event-modal')">Annuler</button>
+            <button type="button" class="btn btn-primary" data-on-click="linkListEvent()">Lier</button>
 <?php \App\Core\Ui::modalEnd(); ?>
 
 <!-- Task Modal -->
@@ -203,12 +203,12 @@ use App\Core\Ui;
                 <a href="#" target="_blank" class="btn btn-secondary btn-sm" id="share-open-link">Ouvrir</a>
             </div>
             <div class="u-row-center">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="regenerateShareLink()">🔄 Régénérer</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="revokeShareLink()">Révoquer</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="regenerateShareLink()">🔄 Régénérer</button>
+                <button type="button" class="btn btn-danger btn-sm" data-on-click="revokeShareLink()">Révoquer</button>
             </div>
 <?php \App\Core\Ui::modalEnd(); ?>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const LIST_ID = <?= json_encode($selectedListId) ?>;
 </script>
 <?php

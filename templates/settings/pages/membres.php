@@ -29,18 +29,18 @@
                     <?php if ($member['id'] !== $user['id'] && $user['role'] === 'admin'): ?>
                         <div class="member-item-actions">
                         <?php if ($member['role'] === 'member'): ?>
-                            <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/promote" onsubmit="return confirmSubmit(this,'Promouvoir <?= htmlspecialchars(addslashes($member['name'])) ?> administrateur ?')"><?= \App\Core\Csrf::field() ?>
+                            <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/promote" data-on-submit="return confirmSubmit(this,'Promouvoir <?= htmlspecialchars(addslashes($member['name'])) ?> administrateur ?')"><?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="btn btn-secondary btn-sm">👑 Promouvoir admin</button>
                             </form>
-                            <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/set-ado" onsubmit="return confirmSubmit(this,'Activer l\'accès « ado » pour <?= htmlspecialchars(addslashes($member['name'])) ?> ? Le budget, le coffre-fort et les dossiers de litige ne seront plus accessibles pour ce compte.')"><?= \App\Core\Csrf::field() ?>
+                            <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/set-ado" data-on-submit="return confirmSubmit(this,'Activer l\'accès « ado » pour <?= htmlspecialchars(addslashes($member['name'])) ?> ? Le budget, le coffre-fort et les dossiers de litige ne seront plus accessibles pour ce compte.')"><?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="btn btn-secondary btn-sm">🧒 Passer en ado</button>
                             </form>
                         <?php elseif ($member['role'] === 'ado'): ?>
-                            <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/unset-ado" onsubmit="return confirmSubmit(this,'Rétablir l\'accès complet pour <?= htmlspecialchars(addslashes($member['name'])) ?> ?')"><?= \App\Core\Csrf::field() ?>
+                            <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/unset-ado" data-on-submit="return confirmSubmit(this,'Rétablir l\'accès complet pour <?= htmlspecialchars(addslashes($member['name'])) ?> ?')"><?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="btn btn-secondary btn-sm">Rétablir l'accès complet</button>
                             </form>
                         <?php elseif ($member['role'] === 'admin' && !$founderProtected): ?>
-                            <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/demote" onsubmit="return confirmSubmit(this,'Rétrograder <?= htmlspecialchars(addslashes($member['name'])) ?> au rôle de membre ?')"><?= \App\Core\Csrf::field() ?>
+                            <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/demote" data-on-submit="return confirmSubmit(this,'Rétrograder <?= htmlspecialchars(addslashes($member['name'])) ?> au rôle de membre ?')"><?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="btn btn-secondary btn-sm">Rétrograder</button>
                             </form>
                         <?php endif; ?>
@@ -48,7 +48,7 @@
                             <?php $removeConfirm = $member['role'] === 'coparent'
                                 ? "Retirer l'accès de {$member['name']} à la garde partagée ? Son compte sera supprimé : il ne pourra plus consulter le planning, le journal parental ni les documents liés à la garde partagée."
                                 : "Retirer {$member['name']} de la famille ?"; ?>
-                            <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/remove" onsubmit="return confirmSubmit(this,'<?= htmlspecialchars(addslashes($removeConfirm), ENT_QUOTES) ?>')"><?= \App\Core\Csrf::field() ?>
+                            <form method="POST" action="<?= BASE_URL ?>/settings/member/<?= $member['id'] ?>/remove" data-on-submit="return confirmSubmit(this,'<?= htmlspecialchars(addslashes($removeConfirm), ENT_QUOTES) ?>')"><?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="btn btn-danger btn-sm"><?= $member['role'] === 'coparent' ? '🔒 Retirer l\'accès' : 'Retirer' ?></button>
                             </form>
                         <?php endif; ?>
@@ -66,7 +66,7 @@
         <p class="set-intro">
             Envoyez une notification (push + dans l'application) aux membres de votre famille.
         </p>
-        <form id="family-notify-form" onsubmit="sendFamilyNotification(event)">
+        <form id="family-notify-form" data-on-submit="sendFamilyNotification(event)">
             <div class="form-group">
                 <label>Titre</label>
                 <input type="text" id="notify-title" maxlength="150" required>
@@ -99,7 +99,7 @@
                     <label>Adresse email de la personne à inviter</label>
                     <input type="email" id="invite-email" placeholder="prenom@exemple.fr">
                 </div>
-                <button class="btn btn-primary set-nowrap" onclick="sendInvitation()">
+                <button class="btn btn-primary set-nowrap" data-on-click="sendInvitation()">
                     Envoyer l'invitation
                 </button>
             </div>

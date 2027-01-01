@@ -7,8 +7,8 @@
                 d'OPcache — à faire manuellement si le serveur en a besoin.
             </p>
             <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
-                <button class="btn btn-secondary btn-sm" onclick="checkPlatformUpdate()">Vérifier les mises à jour</button>
-                <button class="btn btn-primary btn-sm" id="platform-update-btn" onclick="applyPlatformUpdate()" style="display:none">⬇️ Mettre à jour</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="checkPlatformUpdate()">Vérifier les mises à jour</button>
+                <button class="btn btn-primary btn-sm" id="platform-update-btn" data-on-click="applyPlatformUpdate()" style="display:none">⬇️ Mettre à jour</button>
             </div>
             <div id="platform-update-result" style="margin-top:.75rem"></div>
         </div>

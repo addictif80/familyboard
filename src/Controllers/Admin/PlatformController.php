@@ -258,8 +258,7 @@ class PlatformController extends AdminBaseController
                 \App\Models\AuthToken::deleteForUser((int)$u['id']);
 
                 $token = \App\Models\PasswordReset::create((int)$u['id']);
-                $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-                $resetUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . BASE_URL . '/reset-password/' . $token;
+                $resetUrl = \App\Core\Url::absolute('/reset-password/' . $token);
 
                 $rendered = EmailContent::render('password_reset', ['user_name' => $u['name']]);
                 $html = EmailLayout::render($rendered['subject'], $rendered['message_html'], [

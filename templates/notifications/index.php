@@ -10,8 +10,8 @@ ob_start();
         </div>
         <div class="notif-page-actions">
             <a class="btn btn-secondary btn-sm" href="<?= BASE_URL ?>/settings/notifications">⚙️ Préférences</a>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="notifPage.markAll()">Tout marquer comme lu</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="notifPage.clearRead()">Effacer les lues</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-on-click="notifPage.markAll()">Tout marquer comme lu</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-on-click="notifPage.clearRead()">Effacer les lues</button>
         </div>
     </div>
 
@@ -33,7 +33,7 @@ ob_start();
     </div>
 
     <div id="notif-page-list" class="notif-page-list" aria-live="polite"></div>
-    <div class="notif-page-more"><button type="button" class="btn btn-secondary" id="notif-page-more" style="display:none" onclick="notifPage.more()">Charger plus</button></div>
+    <div class="notif-page-more"><button type="button" class="btn btn-secondary" id="notif-page-more" style="display:none" data-on-click="notifPage.more()">Charger plus</button></div>
 </div>
 <?php
 $content = ob_get_clean();

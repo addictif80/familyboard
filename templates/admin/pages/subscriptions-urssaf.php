@@ -23,7 +23,7 @@
             <p style="margin-top:0">
                 Dernier envoi : <?= $urssafReportLastSent ? htmlspecialchars($urssafReportLastSent) : 'jamais' ?>
             </p>
-            <form method="POST" action="<?= BASE_URL ?>/admin/subscriptions/urssaf/send-now" onsubmit="return confirmSubmit(this, 'Générer et envoyer maintenant le rapport du mois précédent ?')"><?= \App\Core\Csrf::field() ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/subscriptions/urssaf/send-now" data-on-submit="" data-confirm="Générer et envoyer maintenant le rapport du mois précédent ?"><?= \App\Core\Csrf::field() ?>
                 <button type="submit" class="btn btn-secondary btn-sm">📧 Envoyer maintenant (mois précédent)</button>
             </form>
         </div>

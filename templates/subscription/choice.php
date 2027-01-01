@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Faites votre choix — FamilyBoard</title>
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     (function () {
         try {
             var stored = localStorage.getItem('fb-theme');
@@ -15,8 +15,7 @@
     </script>
     <link rel="icon" href="<?= BASE_URL ?>/public/icons/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/app.css?v=<?= APP_VERSION ?>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/fonts.css?v=<?= APP_VERSION ?>">
     <style>
         body { background: var(--bg); }
         .choice-wrap { max-width: 900px; margin: 0 auto; padding: 2.5rem 1rem; }
@@ -89,7 +88,7 @@
                     <li><span class="ok">✓</span> Membres toujours illimités</li>
                     <li><span class="ko">✕</span> Données premium supprimées après <?= $graceDays ?> jours sans abonnement</li>
                 </ul>
-                <button type="button" class="btn btn-secondary" style="width:100%" onclick="document.getElementById('view-choice').hidden=true;document.getElementById('view-confirm').hidden=false;window.scrollTo(0,0)">
+                <button type="button" class="btn btn-secondary" style="width:100%" data-on-click="fb.swap('view-choice', 'view-confirm')">
                     Je préfère l'offre gratuite limitée
                 </button>
             </div>
@@ -125,7 +124,7 @@
             </p>
 
             <div style="display:flex;flex-direction:column;gap:.6rem">
-                <button type="button" class="btn btn-primary" onclick="document.getElementById('view-confirm').hidden=true;document.getElementById('view-choice').hidden=false;window.scrollTo(0,0)">
+                <button type="button" class="btn btn-primary" data-on-click="fb.swap('view-confirm', 'view-choice')">
                     Annuler, je reste Premium
                 </button>
                 <form method="POST" action="<?= BASE_URL ?>/abonnement/confirm-free">
@@ -137,5 +136,7 @@
     </div>
 
 </div>
+<script src="<?= ASSETS_URL ?>/js/actions-allowed.js?v=<?= APP_VERSION ?>"></script>
+<script src="<?= ASSETS_URL ?>/js/actions.js?v=<?= APP_VERSION ?>"></script>
 </body>
 </html>

@@ -11,16 +11,16 @@ $today = date('Y-m-d');
 ?>
 <?php ob_start(); ?>
         <div class="u-row-wrap">
-            <select id="deal-filter-category" onchange="filterDeals()">
+            <select id="deal-filter-category" data-on-change="filterDeals()">
                 <option value="">— Toutes les catégories —</option>
                 <?php foreach (Deal::CATEGORIES as $slug => $c): ?>
                     <option value="<?= $slug ?>"><?= $c['icon'] ?> <?= htmlspecialchars($c['label']) ?></option>
                 <?php endforeach; ?>
             </select>
             <label style="display:flex;align-items:center;gap:.3rem;font-weight:normal">
-                <input type="checkbox" id="deal-filter-hide-expired" checked onchange="filterDeals()"> Masquer les expirés
+                <input type="checkbox" id="deal-filter-hide-expired" checked data-on-change="filterDeals()"> Masquer les expirés
             </label>
-            <button class="btn btn-primary btn-sm" onclick="openNewDealModal()">+ Nouveau bon plan</button>
+            <button class="btn btn-primary btn-sm" data-on-click="openNewDealModal()">+ Nouveau bon plan</button>
         </div>
     
 <?php $__ph = ob_get_clean(); Ui::pageStart('Bons plans', '🏷️', '', $__ph); ?>
@@ -37,8 +37,8 @@ $today = date('Y-m-d');
                     <?php if ($isExpired): ?><span class="badge u-danger">Expiré</span><?php endif; ?>
                 </div>
                 <div style="display:flex;gap:.3rem;flex-shrink:0">
-                    <button class="btn-icon" title="Modifier" onclick='openEditDealModal(<?= json_encode($d) ?>)'>✏️</button>
-                    <button class="btn-icon" title="Supprimer" onclick="deleteDeal(<?= $d['id'] ?>)">🗑</button>
+                    <button class="btn-icon" title="Modifier" data-on-click='openEditDealModal(<?= json_encode($d) ?>)'>✏️</button>
+                    <button class="btn-icon" title="Supprimer" data-on-click="deleteDeal(<?= $d['id'] ?>)">🗑</button>
                 </div>
             </div>
             <h3 style="margin:.5rem 0 .25rem"><?= htmlspecialchars($d['title']) ?></h3>

@@ -1,47 +1,55 @@
 // FamilyBoard Service Worker
-// Cache name includes the version injected via ?v= at registration time.
-// When APP_VERSION changes (on each deploy), a new cache is created and the
-// old one is deleted — so the PWA always serves fresh assets after an update.
+//
+// Stratégie de cache (voir docs/SAUVEGARDE.md pour les sauvegardes, rien à voir) :
+//   - FICHIERS STATIQUES (/public/ : CSS, JS, icônes, polices) : cache-first, vidés à chaque nouvelle version.
+//   - PAGES ET RÉPONSES D'API : JAMAIS mises en cache. Elles contiennent des données familiales, financières ou médicales
+//     liées à un compte ; un cache du navigateur n'a pas de notion de session, donc il les resservait hors ligne à
+//     n'importe qui utilisant le même appareil après une expiration de session, une déconnexion à distance ou un
+//     changement d'utilisateur (constaté : /documents et le JSON des documents relus hors ligne, sans session).
+//   - HORS LIGNE : écran « hors ligne » précaché pour les pages, réponse JSON 503 explicite pour l'API. Aucune donnée
+//     personnelle n'est jamais écrite dans le cache.
+// Si un mode hors ligne limité devient nécessaire (ex. agenda du jour), il devra être décidé module par module, avec des
+// données non sensibles et un cache propre à l'utilisateur, vidé dès qu'une réponse 401 ou une redirection vers /login
+// est observée (voir tests/ServiceWorkerTest.php qui verrouille ce comportement).
 
 const VERSION = new URL(location.href).searchParams.get('v') || 'dev';
-const CACHE     = `familyboard-${VERSION}`;
-// Cache des données dynamiques (pages HTML + réponses /api/ GET), tenue séparée du cache
-// d'assets statiques : ces réponses n'ont pas de rapport avec APP_VERSION (qui ne bouge
-// qu'au déploiement d'un fichier CSS/JS), donc elles survivent aux mises à jour de l'app
-// plutôt que d'être vidées à chaque déploiement.
-const DATA_CACHE = 'familyboard-data';
+const CACHE   = `familyboard-${VERSION}`;
+// Préfixe de l'application (BASE_URL) déduit de la portée d'enregistrement : '' à la racine, '/familyboard' en sous-dossier.
+const BASE    = new URL(self.registration.scope).pathname.replace(/\/$/, '');
 
 self.addEventListener('install', e => {
     // skipWaiting unconditionally — cache pre-population is best-effort only
     self.skipWaiting();
     e.waitUntil(
         caches.open(CACHE).then(c => c.addAll([
-            new URL(`/public/css/app.css?v=${VERSION}`, location).href,
-            new URL(`/public/js/app.js?v=${VERSION}`,  location).href,
-            new URL('/public/offline.html', location).href,
+            new URL(`${BASE}/public/css/app.css?v=${VERSION}`, location).href,
+            new URL(`${BASE}/public/css/fonts.css?v=${VERSION}`, location).href,
+            new URL(`${BASE}/public/fonts/inter-latin-var.woff2`, location).href,
+            new URL(`${BASE}/public/js/actions-allowed.js?v=${VERSION}`, location).href,
+            new URL(`${BASE}/public/js/actions.js?v=${VERSION}`, location).href,
+            new URL(`${BASE}/public/js/app.js?v=${VERSION}`,  location).href,
+            new URL(`${BASE}/public/offline.html`, location).href,
         ])).catch(() => { /* ignore cache errors, SW must activate regardless */ })
     );
 });
 
 self.addEventListener('activate', e => {
-    // Delete every *static-asset* cache that doesn't match the current version. DATA_CACHE
-    // is intentionally never wiped here — see comment above.
+    // Supprime TOUS les caches autres que celui de cette version — y compris « familyboard-data », où les versions
+    // précédentes de ce service worker gardaient des pages et des réponses d'API : la purge a lieu une fois chez chaque
+    // utilisateur dès l'activation de cette version.
     e.waitUntil(
         caches.keys()
-            .then(keys => Promise.all(
-                keys.filter(k => k !== CACHE && k !== DATA_CACHE).map(k => caches.delete(k))
-            ))
+            .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
             .then(() => self.clients.claim())
     );
 });
 
-// Réponse JSON synthétique : sert de dernier recours quand le réseau est indisponible et
-// qu'aucune réponse n'est en cache. On ne renvoie JAMAIS `undefined` depuis respondWith :
+// Réponse JSON synthétique quand le réseau est indisponible. On ne renvoie JAMAIS `undefined` depuis respondWith :
 // le navigateur traduirait cela en erreur réseau opaque (« Load failed » sur Safari).
 function jsonResponse(body, status) {
     return new Response(JSON.stringify(body), {
         status: status || 200,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
     });
 }
 
@@ -51,13 +59,17 @@ self.addEventListener('fetch', e => {
     // Jamais les requêtes non-GET (les POST ne marchent pas hors-ligne, pas de file d'attente).
     if (e.request.method !== 'GET') return;
 
-    // On n'intercepte que les ressources de l'application : le cross-origin (polices Google,
-    // Nominatim, tuiles OpenStreetMap, iframes…) doit rester un fetch réseau direct, sans mise
-    // en cache ni repli — sinon un échec réseau y produirait aussi une erreur opaque.
+    // On n'intercepte que les ressources de l'application : le cross-origin (polices Google, Nominatim, tuiles
+    // OpenStreetMap, iframes…) reste un fetch réseau direct, sans mise en cache ni repli.
     if (url.origin !== location.origin) return;
 
-    // Assets statiques (/public/) : cache-first, puis réseau, puis 504 réel (jamais undefined).
-    if (url.pathname.startsWith('/public/')) {
+    const path = url.pathname.startsWith(BASE) ? url.pathname.slice(BASE.length) : url.pathname;
+
+    // Téléversements d'utilisateurs (anciens chemins publics : avatars, photos) : jamais en cache.
+    if (path.startsWith('/public/uploads/')) return;
+
+    // Fichiers statiques de l'application : cache-first, puis réseau, puis 504 réel (jamais undefined).
+    if (path.startsWith('/public/')) {
         e.respondWith(
             caches.match(e.request)
                 .then(cached => {
@@ -75,51 +87,29 @@ self.addEventListener('fetch', e => {
         return;
     }
 
-    // Données dynamiques (/api/ GET, ex. événements du calendrier) : réseau en priorité, la
-    // réponse est mise en cache au passage pour rester lisible hors-ligne (figée à la dernière
-    // valeur connue). Si le réseau échoue ET qu'aucune valeur n'est en cache, on renvoie une
-    // vraie réponse 503 JSON : le client affiche un message clair au lieu d'une erreur opaque.
-    if (url.pathname.startsWith('/api/')) {
+    // API : réseau seul. Hors ligne, une vraie réponse 503 JSON : le client affiche un message clair.
+    if (path.startsWith('/api/')) {
         e.respondWith(
-            fetch(e.request).then(resp => {
-                if (resp && resp.ok) {
-                    const clone = resp.clone();
-                    caches.open(DATA_CACHE).then(c => c.put(e.request, clone)).catch(() => {});
-                }
-                return resp;
-            }).catch(async () => {
-                const cached = await caches.match(e.request);
-                if (cached) return cached;
-                return jsonResponse(
-                    { error: 'offline', message: 'Hors ligne — données indisponibles.' },
-                    503
-                );
-            })
+            fetch(e.request).catch(() => jsonResponse(
+                { error: 'offline', message: 'Hors ligne — données indisponibles.' },
+                503
+            ))
         );
         return;
     }
 
-    // Pages HTML : réseau en priorité, mise en cache de la réponse au passage. Hors-ligne, on
-    // sert la page déjà visitée, sinon l'écran « hors-ligne » précaché, sinon une page minimale
-    // — pour ne jamais montrer l'erreur « pas de connexion » générique ni une erreur opaque.
+    // Pages : réseau seul. Hors ligne, l'écran « hors ligne » précaché (jamais une page déjà visitée : elle contiendrait
+    // les données d'un compte), sinon une page minimale.
     const accept = e.request.headers.get('accept') || '';
     if (e.request.mode === 'navigate' || accept.includes('text/html')) {
         e.respondWith(
-            fetch(e.request).then(resp => {
-                if (resp && resp.ok) {
-                    const clone = resp.clone();
-                    caches.open(DATA_CACHE).then(c => c.put(e.request, clone)).catch(() => {});
-                }
-                return resp;
-            }).catch(async () => {
-                const cached = await caches.match(e.request);
-                if (cached) return cached;
-                const offline = await caches.match('/public/offline.html');
+            fetch(e.request).catch(async () => {
+                const offline = await caches.match(`${BASE}/public/offline.html`);
                 if (offline) return offline;
                 return new Response(
                     '<!doctype html><meta charset="utf-8"><title>Hors ligne</title>' +
                     '<h1>Vous êtes hors ligne</h1><p>Reconnectez-vous à Internet puis réessayez.</p>',
-                    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+                    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
                 );
             })
         );
@@ -134,9 +124,9 @@ self.addEventListener('push', e => {
     const title = data.title || 'FamilyBoard';
     const options = {
         body: data.body || '',
-        icon: '/public/icons/icon-192.png',
-        badge: '/public/icons/icon-192.png',
-        data: { url: data.url || '/' },
+        icon: `${BASE}/public/icons/icon-192.png`,
+        badge: `${BASE}/public/icons/icon-192.png`,
+        data: { url: data.url || `${BASE}/` },
     };
     // Badge natif sur l'icône de l'app (Badging API) — seul endroit qui tourne encore quand
     // l'app n'est pas ouverte, donc le seul moyen fiable de le tenir à jour en arrière-plan.
@@ -164,17 +154,19 @@ self.addEventListener('pushsubscriptionchange', e => {
 
     e.waitUntil(
         self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })
-            .then(newSub => fetch('/api/push/subscribe', {
+            .then(newSub => fetch(`${BASE}/api/push/subscribe`, {
                 method: 'POST',
                 // X-Requested-With est ce qui fait passer cette requête pour de l'AJAX côté
                 // serveur (voir BaseController::isAjax()) et donc dispense du jeton CSRF — sans
                 // lui, le serveur répond success:false et rien n'est corrigé silencieusement.
                 headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin',
-                body: JSON.stringify(newSub.toJSON()),
+                body: JSON.stringify(Object.assign(newSub.toJSON(), {
+                    contentEncoding: ((typeof PushManager !== 'undefined' && PushManager.supportedContentEncodings) || ['aes128gcm']).includes('aes128gcm') ? 'aes128gcm' : 'aesgcm',
+                })),
             }).then(() => {
                 if (e.oldSubscription) {
-                    return fetch('/api/push/unsubscribe', {
+                    return fetch(`${BASE}/api/push/unsubscribe`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                         credentials: 'same-origin',
@@ -188,7 +180,7 @@ self.addEventListener('pushsubscriptionchange', e => {
 
 self.addEventListener('notificationclick', e => {
     e.notification.close();
-    const url = e.notification.data && e.notification.data.url ? e.notification.data.url : '/';
+    const url = e.notification.data && e.notification.data.url ? e.notification.data.url : `${BASE}/`;
     e.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
             for (const client of clientList) {

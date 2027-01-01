@@ -35,12 +35,12 @@
             </div>
             <p style="color:var(--text-muted);font-size:.8rem">
                 Adresse de réception des scans à communiquer à abmailserver :
-                <code><?= htmlspecialchars((isset($_SERVER['HTTP_HOST']) ? 'https://' . $_SERVER['HTTP_HOST'] : '') . BASE_URL) ?>/api/mail-scan/ingest</code>
+                <code><?= htmlspecialchars(\App\Core\Url::absolute('/api/mail-scan/ingest')) ?></code>
             </p>
             <div style="display:flex;gap:.5rem;align-items:center">
                 <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
                 <?php if (!empty($abmailTokenSet)): ?>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testAbmail()">🔌 Tester la connexion</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testAbmail()">🔌 Tester la connexion</button>
                 <?php endif; ?>
             </div>
             <div id="abmail-test-result" style="margin-top:.75rem"></div>

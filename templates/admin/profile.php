@@ -68,7 +68,7 @@ $h = fn($v) => htmlspecialchars((string)$v);
                 <button type="submit" class="btn btn-secondary btn-sm">Régénérer les codes de secours</button>
             </form>
             <?php if (!$twoFactorRequired): ?>
-            <form method="POST" action="<?= BASE_URL ?>/admin/profile/2fa/disable" style="display:flex;gap:.5rem;align-items:flex-end" onsubmit="return confirm('Désactiver la double authentification de ce compte ?')">
+            <form method="POST" action="<?= BASE_URL ?>/admin/profile/2fa/disable" style="display:flex;gap:.5rem;align-items:flex-end" data-on-submit="" data-confirm="Désactiver la double authentification de ce compte ?">
                 <?= \App\Core\Csrf::field() ?>
                 <div class="form-group" style="margin:0"><label>Mot de passe</label><input type="password" name="current_password" required autocomplete="current-password"></div>
                 <button type="submit" class="btn btn-danger btn-sm">Désactiver</button>

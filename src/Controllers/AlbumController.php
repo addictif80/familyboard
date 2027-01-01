@@ -243,6 +243,28 @@ class AlbumController extends BaseController
         require BASE_PATH . '/templates/album/public.php';
     }
 
+    /** Photo d'un album partagé par lien public. Les photos sont stockées derrière /files/{id} (session obligatoire) : un visiteur
+     *  sans compte les lisait comme la page de connexion. Cette route vérifie le jeton (non révoqué), que la photo appartient bien
+     *  à l'album du lien, puis diffuse l'image — rien d'autre que les photos de CET album n'est accessible par ce jeton. */
+    public function publicPhoto(array $params): void
+    {
+        $link = AlbumShareLink::findValidByToken((string)($params['token'] ?? ''));
+        $photo = $link ? AlbumPhoto::getById((int)($params['photoId'] ?? 0)) : null;
+        $path = ($photo && (int)$photo['album_id'] === (int)$link['album_id']) ? \App\Core\FileStore::resolveLocalPath($photo['image_path']) : null;
+        $mime = $path ? (@mime_content_type($path) ?: '') : '';
+        if (!$path || !str_starts_with($mime, 'image/') || $mime === 'image/svg+xml') {
+            http_response_code(404);
+            echo 'Introuvable.';
+            return;
+        }
+        header('Content-Type: ' . $mime);
+        header('Content-Length: ' . filesize($path));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=3600');
+        readfile($path);
+        exit;
+    }
+
     public function publicUpload(array $params): void
     {
         $token = $params['token'] ?? '';
@@ -265,7 +287,7 @@ class AlbumController extends BaseController
 
             $uploaderName = trim($_POST['uploader_name'] ?? '') ?: null;
             $photoId = AlbumPhoto::create($album['id'], null, $imagePath, '', $uploaderName, (int)$link['id']);
-            return ['success' => true, 'id' => $photoId, 'image_path' => $imagePath, 'uploader_name' => $uploaderName ?? 'Invité'];
+            return ['success' => true, 'id' => $photoId, 'image_path' => $imagePath, 'public_url' => BASE_URL . '/album/' . $token . '/photo/' . $photoId, 'uploader_name' => $uploaderName ?? 'Invité'];
         });
     }
 
@@ -281,7 +303,6 @@ class AlbumController extends BaseController
 
     private function originUrl(): string
     {
-        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        return $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        return \App\Core\Url::origin();
     }
 }

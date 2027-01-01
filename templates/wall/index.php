@@ -7,10 +7,10 @@ ob_start();
 <div class="wall-container">
     <div class="wall-toolbar">
         <div class="wall-tabs">
-            <button class="wall-tab active" id="wall-tab-feed" onclick="switchWallTab('feed')">📰 Fil d'actualité</button>
-            <button class="wall-tab" id="wall-tab-photos" onclick="switchWallTab('photos')">📷 Photos</button>
+            <button class="wall-tab active" id="wall-tab-feed" data-on-click="switchWallTab('feed')">📰 Fil d'actualité</button>
+            <button class="wall-tab" id="wall-tab-photos" data-on-click="switchWallTab('photos')">📷 Photos</button>
         </div>
-        <button class="btn btn-secondary" onclick="openModal('members-modal')">
+        <button class="btn btn-secondary" data-on-click="openModal('members-modal')">
             👥 Membres
             <?php if (!empty($pendingFollowRequests)): ?><span class="badge"><?= count($pendingFollowRequests) ?></span><?php endif; ?>
         </button>
@@ -64,14 +64,14 @@ ob_start();
                 </div>
                 <div class="post-image-preview" id="image-preview" style="display:none">
                     <img id="preview-img" src="" alt="">
-                    <button type="button" onclick="clearImage()">✕</button>
+                    <button type="button" data-on-click="clearImage()">✕</button>
                 </div>
                 <div class="post-actions">
                     <label class="btn btn-secondary" for="post-image">
                         📷 Photo
-                        <input type="file" id="post-image" name="image" accept="image/*" style="display:none" onchange="previewImage(this)">
+                        <input type="file" id="post-image" name="image" accept="image/*" style="display:none" data-on-change="previewImage(this)">
                     </label>
-                    <button type="button" class="btn btn-secondary" onclick="openAlbumPicker()">🖼️ Depuis un album</button>
+                    <button type="button" class="btn btn-secondary" data-on-click="openAlbumPicker()">🖼️ Depuis un album</button>
                     <select name="post_type" id="post-type-select" class="post-type-select" title="Publier en tant que">
                         <option value="personal">🙋 Amis (mes abonnés)</option>
                         <option value="family">🏠 Ma famille<?= $user['role'] === 'admin' ? '' : ' (soumis à validation)' ?></option>
@@ -92,13 +92,13 @@ ob_start();
                     <div class="empty-state-icon">📸</div>
                     <h4>Aucune publication</h4>
                     <p>Soyez le premier à publier quelque chose ! Abonnez-vous à d'autres membres (bouton « Membres ») pour voir leurs publications personnelles.</p>
-                    <button class="btn btn-primary" onclick="document.getElementById('post-form')?.scrollIntoView({behavior:'smooth'})">+ Publier</button>
+                    <button class="btn btn-primary" data-on-click="fb.scrollInto('post-form')">+ Publier</button>
                 </div>
             <?php endif; ?>
         </div>
 
         <div class="load-more-container" id="load-more-container">
-            <button class="btn btn-secondary" onclick="loadMorePosts()" id="load-more-btn">Charger plus</button>
+            <button class="btn btn-secondary" data-on-click="loadMorePosts()" id="load-more-btn">Charger plus</button>
         </div>
     </div>
 
@@ -119,7 +119,7 @@ ob_start();
                 <div class="album-photo-grid">
                     <?php foreach ($wa['photos'] as $photo): ?>
                         <div class="album-photo">
-                            <img src="<?= BASE_URL . htmlspecialchars($photo['image_path']) ?>" alt="" loading="lazy" onclick="openLightbox(this.src)">
+                            <img src="<?= BASE_URL . htmlspecialchars($photo['image_path']) ?>" alt="" loading="lazy" data-on-click="openLightbox(this.src)">
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -133,7 +133,7 @@ ob_start();
     <div class="modal">
         <div class="modal-header">
             <h3>🖼️ Choisir une photo</h3>
-            <button onclick="closeModal('wall-album-picker-modal')">✕</button>
+            <button data-on-click="closeModal('wall-album-picker-modal')">✕</button>
         </div>
         <div class="modal-body">
             <div class="album-photo-grid" id="wall-album-picker-grid">
@@ -148,15 +148,15 @@ ob_start();
     <div class="modal">
         <div class="modal-header">
             <h3>✏️ Modifier la publication</h3>
-            <button onclick="closeModal('edit-post-modal')">✕</button>
+            <button data-on-click="closeModal('edit-post-modal')">✕</button>
         </div>
         <div class="modal-body" style="padding-bottom:.5rem">
             <input type="hidden" id="edit-post-id">
             <div id="edit-quill-editor"></div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('edit-post-modal')">Annuler</button>
-            <button class="btn btn-primary" id="edit-save-btn" onclick="saveEditPost()">Enregistrer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('edit-post-modal')">Annuler</button>
+            <button class="btn btn-primary" id="edit-save-btn" data-on-click="saveEditPost()">Enregistrer</button>
         </div>
     </div>
 </div>
@@ -166,7 +166,7 @@ ob_start();
     <div class="modal" style="max-width:520px">
         <div class="modal-header">
             <h3>👥 Membres de la famille</h3>
-            <button onclick="closeModal('members-modal')">✕</button>
+            <button data-on-click="closeModal('members-modal')">✕</button>
         </div>
         <div class="modal-body">
             <?php if (!empty($pendingFollowRequests)): ?>
@@ -178,8 +178,8 @@ ob_start();
                     <?= htmlspecialchars($req['name']) ?>
                     <?php if ((int)$req['family_id'] !== (int)$user['family_id']): ?><small class="u-muted">(<?= htmlspecialchars($req['family_name']) ?>)</small><?php endif; ?>
                 </span>
-                <button class="btn btn-primary btn-sm" onclick="acceptFollow(<?= (int)$req['follower_id'] ?>)">Accepter</button>
-                <button class="btn btn-secondary btn-sm" onclick="removeFollower(<?= (int)$req['follower_id'] ?>)">Refuser</button>
+                <button class="btn btn-primary btn-sm" data-on-click="acceptFollow(<?= (int)$req['follower_id'] ?>)">Accepter</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="removeFollower(<?= (int)$req['follower_id'] ?>)">Refuser</button>
             </div>
             <?php endforeach; ?>
             <hr class="divider">
@@ -194,11 +194,11 @@ ob_start();
                     <?php if ($m['follows_me']): ?><small class="u-muted">vous suit</small><?php endif; ?>
                 </span>
                 <?php if ($m['follow_status'] === 'accepted'): ?>
-                    <button class="btn btn-secondary btn-sm" onclick="unfollow(<?= (int)$m['id'] ?>)">Abonné(e) ✓</button>
+                    <button class="btn btn-secondary btn-sm" data-on-click="unfollow(<?= (int)$m['id'] ?>)">Abonné(e) ✓</button>
                 <?php elseif ($m['follow_status'] === 'pending'): ?>
                     <button class="btn btn-secondary btn-sm" disabled>Demande envoyée</button>
                 <?php else: ?>
-                    <button class="btn btn-primary btn-sm" onclick="requestFollow(<?= (int)$m['id'] ?>)">S'abonner</button>
+                    <button class="btn btn-primary btn-sm" data-on-click="requestFollow(<?= (int)$m['id'] ?>)">S'abonner</button>
                 <?php endif; ?>
             </div>
             <?php endforeach; ?>
@@ -217,11 +217,11 @@ ob_start();
                         <?php if ($m['follows_me']): ?><small class="u-muted">vous suit</small><?php endif; ?>
                     </span>
                     <?php if ($m['follow_status'] === 'accepted'): ?>
-                        <button class="btn btn-secondary btn-sm" onclick="unfollow(<?= (int)$m['id'] ?>)">Abonné(e) ✓</button>
+                        <button class="btn btn-secondary btn-sm" data-on-click="unfollow(<?= (int)$m['id'] ?>)">Abonné(e) ✓</button>
                     <?php elseif ($m['follow_status'] === 'pending'): ?>
                         <button class="btn btn-secondary btn-sm" disabled>Demande envoyée</button>
                     <?php else: ?>
-                        <button class="btn btn-primary btn-sm" onclick="requestFollow(<?= (int)$m['id'] ?>)">S'abonner</button>
+                        <button class="btn btn-primary btn-sm" data-on-click="requestFollow(<?= (int)$m['id'] ?>)">S'abonner</button>
                     <?php endif; ?>
                 </div>
                 <?php endforeach; ?>

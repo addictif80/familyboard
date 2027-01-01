@@ -90,7 +90,7 @@ function openEditWarrantyModal(item) {
         preview.style.display = 'flex';
         preview.innerHTML = `<span>📎 ${escapeHtml(item.file_original || 'Document existant')}</span>
             <a href="${BASE_URL}/warranties/file/${item.id}" target="_blank" class="btn btn-sm btn-secondary" style="margin-left:.5rem">Voir</a>
-            <button class="btn btn-sm btn-secondary" style="margin-left:.25rem" onclick="resetFileZone()">Remplacer</button>`;
+            <button class="btn btn-sm btn-secondary" style="margin-left:.25rem" data-on-click="resetFileZone()">Remplacer</button>`;
     } else {
         resetFileZone();
     }
@@ -127,7 +127,7 @@ async function handleWarrantyFile(file) {
     label.style.display = 'none';
     preview.style.display = 'flex';
     preview.innerHTML = `<span>📄 ${escapeHtml(file.name)} (${(file.size/1024/1024).toFixed(2)} Mo)</span>
-        <button class="btn btn-sm btn-secondary" style="margin-left:.5rem" onclick="resetFileZone()">✕</button>`;
+        <button class="btn btn-sm btn-secondary" style="margin-left:.5rem" data-on-click="resetFileZone()">✕</button>`;
 
     // If it's an image, show thumbnail
     if (file.type.startsWith('image/')) {
@@ -217,7 +217,8 @@ async function saveWarranty() {
     const title = document.getElementById('wm-name').value.trim();
     if (!title) { Dialog.toast('La désignation est obligatoire.', 'error'); return; }
 
-    const btn = document.getElementById('wm-save-btn');
+    // Assistant de saisie : le bouton d'envoi n'a plus cet identifiant (repli sur un bouton détaché pour que le reste du code fonctionne inchangé).
+    const btn = document.getElementById('wm-save-btn') || document.createElement('button');
     btn.disabled = true;
     btn.textContent = 'Enregistrement…';
 

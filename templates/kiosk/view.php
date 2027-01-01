@@ -11,7 +11,7 @@ $kioskToken = $params['token'] ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title><?= htmlspecialchars($family['name'] ?? 'FamilyBoard') ?> — Écran mural</title>
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     (function () {
         // Un kiosque est un écran partagé fixe, pas "un" utilisateur : sa programmation sombre
         // (réglée dans les paramètres famille) prime toujours sur les préférences du navigateur.
@@ -29,8 +29,7 @@ $kioskToken = $params['token'] ?? '';
     })();
     </script>
     <link rel="icon" href="<?= BASE_URL ?>/public/icons/icon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&display=swap">
+    <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/fonts.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/app.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/kiosk.css?v=<?= APP_VERSION ?>">
     <?= \App\Core\SeasonTheme::headTags() ?>
@@ -57,21 +56,23 @@ $kioskToken = $params['token'] ?? '';
             <h1>👶 Mode baby-sitter actif</h1>
             <p>Les informations familiales sont masquées sur cet écran pendant la garde.</p>
             <div id="kiosk-qr"></div>
-            <button type="button" class="btn btn-primary btn-lg" onclick="showFamilyInfo()">Afficher les infos de la famille</button>
+            <button type="button" class="btn btn-primary btn-lg" data-on-click="showFamilyInfo()">Afficher les infos de la famille</button>
         </div>
     </div>
 
     <div id="kiosk-iframe-overlay" class="kiosk-iframe-overlay" style="display:none">
-        <button type="button" class="kiosk-iframe-close" onclick="closeFamilyInfo()">✕ Fermer</button>
+        <button type="button" class="kiosk-iframe-close" data-on-click="closeFamilyInfo()">✕ Fermer</button>
         <iframe id="kiosk-iframe" src="about:blank"></iframe>
     </div>
 
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
         const KIOSK_TOKEN = <?= json_encode($kioskToken) ?>;
         const BASE_URL = <?= json_encode(BASE_URL) ?>;
         const KIOSK_REFRESH_SECONDS = 20;
     </script>
     <script src="<?= ASSETS_URL ?>/js/vendor/qrcode.js?v=<?= APP_VERSION ?>"></script>
+    <script src="<?= ASSETS_URL ?>/js/actions-allowed.js?v=<?= APP_VERSION ?>"></script>
+    <script src="<?= ASSETS_URL ?>/js/actions.js?v=<?= APP_VERSION ?>"></script>
     <script src="<?= ASSETS_URL ?>/js/kiosk.js?v=<?= APP_VERSION ?>"></script>
 <?php endif; ?>
 

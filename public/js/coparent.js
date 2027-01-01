@@ -52,15 +52,15 @@ async function cpLoadAdditions() {
         const amount = a.is_cagnotte ? '' : (' — votre part : ' + a.share_value + (a.split_mode === 'percentage' ? ' %' : ' €'));
         let actions;
         if (a.status === 'pending') {
-            actions = '<button class="btn btn-primary btn-sm" onclick="cpRespondAddition(' + a.id + `, 'accept')">Accepter</button>` +
-              '<button class="btn btn-secondary btn-sm" onclick="cpRespondAddition(' + a.id + `, 'decline')">Refuser</button>`;
+            actions = '<button class="btn btn-primary btn-sm" data-on-click="cpRespondAddition(' + a.id + `, 'accept')">Accepter</button>` +
+              '<button class="btn btn-secondary btn-sm" data-on-click="cpRespondAddition(' + a.id + `, 'decline')">Refuser</button>`;
         } else if (a.status === 'accepted' && !a.is_cagnotte) {
             // Déclaratif, comme côté famille (additions.js) : pas de vérification, juste une
             // case partagée pour suivre qui a réglé sa part.
             actions = a.paid_at
                 ? '<span class="badge" style="background:var(--success)">✅ Payé</span> ' +
-                  '<button class="btn btn-secondary btn-sm" onclick="cpTogglePaid(' + a.id + ', false)">↺ Annuler</button>'
-                : '<button class="btn btn-primary btn-sm" onclick="cpTogglePaid(' + a.id + ', true)">Marquer ma part payée</button>';
+                  '<button class="btn btn-secondary btn-sm" data-on-click="cpTogglePaid(' + a.id + ', false)">↺ Annuler</button>'
+                : '<button class="btn btn-primary btn-sm" data-on-click="cpTogglePaid(' + a.id + ', true)">Marquer ma part payée</button>';
         } else {
             actions = '<span class="badge">' + statusLabel + '</span>';
         }
@@ -134,7 +134,8 @@ async function cpSubmitLink() {
     const scheduleSelect = document.getElementById('cp-link-schedule');
     const scheduleId = scheduleSelect ? parseInt(scheduleSelect.value) : cpCurrentScheduleId;
 
-    const btn = document.getElementById('cp-link-modal-submit');
+    // Assistant de saisie : le bouton d'envoi n'a plus cet identifiant (repli sur un bouton détaché pour que le reste du code fonctionne inchangé).
+    const btn = document.getElementById('cp-link-modal-submit') || document.createElement('button');
     const originalLabel = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Vérification du lien…';
@@ -173,7 +174,7 @@ async function cpLoadAlbums() {
         return;
     }
     grid.innerHTML = albums.map(a => `
-        <div class="album-card" onclick="cpOpenAlbum(${a.id})">
+        <div class="album-card" data-on-click="cpOpenAlbum(${a.id})">
             <div class="album-cover" ${a.cover_path ? `style="background-image:url('${BASE_URL}${escapeHtml(a.cover_path)}')"` : ''}>
                 ${a.cover_path ? '' : '<span class="album-cover-placeholder">🖼️</span>'}
             </div>
@@ -314,7 +315,7 @@ function cpRenderProposalGrid() {
         const assigned = cpProposalDays[dateStr];
         const bg = assigned === 1 ? p1Color : (assigned === 2 ? p2Color : 'var(--card-bg)');
         const color = assigned ? '#fff' : 'var(--text)';
-        html += `<div class="cp-proposal-day" style="background:${bg};color:${color}" onclick="cpToggleProposalDay('${dateStr}')">${d}</div>`;
+        html += `<div class="cp-proposal-day" style="background:${bg};color:${color}" data-on-click="cpToggleProposalDay('${dateStr}')">${d}</div>`;
     }
     document.getElementById('cp-proposal-grid').innerHTML = html;
 }
@@ -544,7 +545,7 @@ async function cpLoadEvents() {
         return;
     }
     list.innerHTML = cpEventsCache.map(e => `
-        <div class="cp-event-item" onclick="cpShowEventDetails(${e.id})" role="button" tabindex="0">
+        <div class="cp-event-item" data-on-click="cpShowEventDetails(${e.id})" role="button" tabindex="0">
             <strong>${escapeHtml(e.title)}</strong>
             <div style="color:var(--text-muted);font-size:.8rem">${cpFormatEventDateTime(e.start_datetime)}</div>
         </div>

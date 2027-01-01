@@ -24,7 +24,7 @@ $adminAlertCount = \App\Core\AdminAlerts::actionableCount();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($adminShell['title']) ?> — Administration FamilyBoard</title>
     <meta name="robots" content="noindex, nofollow">
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     (function () {
         try {
             var stored = localStorage.getItem('fb-theme');
@@ -39,8 +39,7 @@ $adminAlertCount = \App\Core\AdminAlerts::actionableCount();
     <link rel="icon" href="<?= BASE_URL ?>/public/icons/icon-192.png" type="image/png">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/app.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/quill.snow.css?v=<?= APP_VERSION ?>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/fonts.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/admin.css?v=<?= APP_VERSION ?>">
 </head>
 <body class="admin-body">
@@ -99,9 +98,10 @@ $adminAlertCount = \App\Core\AdminAlerts::actionableCount();
                 <div class="admin-menu-pop">
                     <a href="<?= BASE_URL ?>/admin/profile"><?= AdminUi::icon('user', 16) ?> Mon profil</a>
                     <a href="<?= BASE_URL ?>/"><?= AdminUi::icon('external', 16) ?> Voir le site</a>
-                    <button type="button" onclick="toggleTheme()"><?= AdminUi::icon('moon', 16) ?> Thème clair / sombre</button>
+                    <button type="button" data-on-click="toggleTheme()"><?= AdminUi::icon('moon', 16) ?> Thème clair / sombre</button>
                     <button type="button" id="admin-density-btn"><?= AdminUi::icon('menu', 16) ?> Affichage compact</button>
-                    <a href="<?= BASE_URL ?>/admin/logout" class="danger"><?= AdminUi::icon('log-out', 16) ?> Déconnexion</a>
+                    <form method="post" action="<?= BASE_URL ?>/admin/logout" style="margin:0"><?= \App\Core\Csrf::field() ?>
+                        <button type="submit" class="danger"><?= AdminUi::icon('log-out', 16) ?> Déconnexion</button></form>
                 </div>
             </details>
         </header>

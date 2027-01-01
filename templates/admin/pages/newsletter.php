@@ -12,7 +12,7 @@
 
         <div class="card" style="padding:1.25rem;max-width:720px;margin-bottom:1.5rem">
             <h3 style="margin-top:0"><?= $newsletterEditingDraft ? 'Modifier le brouillon' : 'Nouvelle campagne' ?></h3>
-            <form method="POST" action="<?= BASE_URL ?>/admin/newsletter/draft" id="newsletter-form" onsubmit="return prepareNewsletterForm()"><?= \App\Core\Csrf::field() ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/newsletter/draft" id="newsletter-form" data-on-submit="return prepareNewsletterForm()"><?= \App\Core\Csrf::field() ?>
                 <?php if ($newsletterEditingDraft): ?>
                     <input type="hidden" name="campaign_id" value="<?= $newsletterEditingDraft['id'] ?>">
                 <?php endif; ?>
@@ -44,10 +44,10 @@
                     <td style="display:flex;gap:.3rem;flex-wrap:wrap">
                         <?php if ($c['status'] === 'draft'): ?>
                             <a href="<?= \App\Core\AdminPages::legacyUrl('newsletter') ?>?edit=<?= $c['id'] ?>" class="btn btn-secondary btn-sm">✏️</a>
-                            <form method="POST" action="<?= BASE_URL ?>/admin/newsletter/<?= $c['id'] ?>/send" onsubmit="return confirm('Envoyer cette campagne à <?= $newsletterStats['subscribed'] ?> abonné(s) ? Cette action est irréversible.')"><?= \App\Core\Csrf::field() ?>
+                            <form method="POST" action="<?= BASE_URL ?>/admin/newsletter/<?= $c['id'] ?>/send" data-on-submit="return confirm('Envoyer cette campagne à <?= $newsletterStats['subscribed'] ?> abonné(s) ? Cette action est irréversible.')"><?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="btn btn-primary btn-sm">📤 Envoyer</button>
                             </form>
-                            <form method="POST" action="<?= BASE_URL ?>/admin/newsletter/<?= $c['id'] ?>/delete" onsubmit="return confirm('Supprimer ce brouillon ?')"><?= \App\Core\Csrf::field() ?>
+                            <form method="POST" action="<?= BASE_URL ?>/admin/newsletter/<?= $c['id'] ?>/delete" data-on-submit="" data-confirm="Supprimer ce brouillon ?"><?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="btn btn-danger btn-sm">🗑</button>
                             </form>
                         <?php endif; ?>
@@ -72,7 +72,7 @@
                     <td><?= $s['status'] === 'subscribed' ? '✅ Abonné' : '❌ Désinscrit' ?></td>
                     <td><?= \App\Core\DateHelper::fromUtc($s['subscribed_at'], 'd/m/Y') ?></td>
                     <td>
-                        <form method="POST" action="<?= BASE_URL ?>/admin/newsletter/subscribers/<?= $s['id'] ?>/delete" onsubmit="return confirm('Supprimer définitivement cet abonné ?')"><?= \App\Core\Csrf::field() ?>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/newsletter/subscribers/<?= $s['id'] ?>/delete" data-on-submit="" data-confirm="Supprimer définitivement cet abonné ?"><?= \App\Core\Csrf::field() ?>
                             <button type="submit" class="btn btn-danger btn-sm">🗑</button>
                         </form>
                     </td>
@@ -84,7 +84,7 @@
             </tbody>
         </table>
 
-        <script>
+        <script nonce="<?= \App\Core\Csp::nonce() ?>">
         (function () {
             var editor;
             document.addEventListener('DOMContentLoaded', function () {

@@ -63,14 +63,14 @@
             </p>
             <?php if (!empty($storageSettings['ldap_host'])): ?>
             <div style="margin-bottom:1rem">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testStorageConnection('ldap')">🔌 Tester la connexion LDAP</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testStorageConnection('ldap')">🔌 Tester la connexion LDAP</button>
                 <div id="storage-ldap-test-result" style="margin-top:.5rem"></div>
             </div>
             <div style="margin-bottom:1rem;padding:.75rem;border:1px solid var(--border);border-radius:6px">
                 <label style="display:block;margin-bottom:.4rem">Tester un compte (recherche un uid existant, sans son mot de passe)</label>
                 <div style="display:flex;gap:.5rem">
                     <input type="text" id="storage-ldap-account-username" placeholder="ex. camille" style="flex:1">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="testStorageLdapAccount()">🔎 Tester</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-on-click="testStorageLdapAccount()">🔎 Tester</button>
                 </div>
                 <div id="storage-ldap-account-test-result" style="margin-top:.5rem"></div>
             </div>
@@ -103,7 +103,7 @@
             </div>
             <?php if (!empty($storageSettings['synology_url'])): ?>
             <div style="margin-bottom:1rem">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testStorageConnection('synology')">🔌 Tester la connexion Synology</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testStorageConnection('synology')">🔌 Tester la connexion Synology</button>
                 <div id="storage-synology-test-result" style="margin-top:.5rem"></div>
             </div>
             <?php endif; ?>
@@ -145,9 +145,9 @@
             </div>
             <?php if (!empty($storageSettings['nextcloud_url'])): ?>
             <div style="margin-bottom:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testStorageConnection('nextcloud')">🔌 Tester la connexion Nextcloud (OCS)</button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testStorageConnection('nextcloud-caldav')">🔌 Tester l'accès calendrier (CalDAV)</button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="testStorageConnection('nextcloud-carddav')">🔌 Tester l'accès contacts (CardDAV)</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testStorageConnection('nextcloud')">🔌 Tester la connexion Nextcloud (OCS)</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testStorageConnection('nextcloud-caldav')">🔌 Tester l'accès calendrier (CalDAV)</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="testStorageConnection('nextcloud-carddav')">🔌 Tester l'accès contacts (CardDAV)</button>
             </div>
             <div id="storage-nextcloud-test-result" style="margin-bottom:.5rem"></div>
             <div id="storage-nextcloud-caldav-test-result" style="margin-bottom:.5rem"></div>

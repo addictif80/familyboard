@@ -12,9 +12,9 @@ use App\Core\DateHelper;
 
     <!-- Toolbar -->
     <?php Ui::pageHead('Courriers', '✉️', 'Rédigez vos lettres types et gardez-en un historique',
-    '<button class="btn btn-secondary" onclick="openModal(\'letter-templates-modal\')">📋 Modèles (' . count($templates) . ')</button>'
-    . '<button class="btn btn-primary" data-quick-add onclick="openLetterModal()">+ Nouveau courrier</button>'); ?>
-    <div class="mod-search"><input type="search" id="letters-search" placeholder="🔍 Rechercher un courrier…" aria-label="Rechercher un courrier" oninput="filterLetters()"></div>
+    '<button class="btn btn-secondary" data-on-click="openModal(\'letter-templates-modal\')">📋 Modèles (' . count($templates) . ')</button>'
+    . '<button class="btn btn-primary" data-quick-add data-on-click="openLetterModal()">+ Nouveau courrier</button>'); ?>
+    <div class="mod-search"><input type="search" id="letters-search" placeholder="🔍 Rechercher un courrier…" aria-label="Rechercher un courrier" data-on-input="filterLetters()"></div>
 
     <?php if (empty($family['sender_address']) || empty($family['sender_postal_city'])): ?>
     <div class="alert alert-info u-mb-md">
@@ -29,7 +29,7 @@ use App\Core\DateHelper;
             <p class="letters-empty">Aucun courrier généré pour l'instant.</p>
         <?php endif; ?>
         <?php foreach ($letters as $l): ?>
-        <div class="letter-item u-pointer" data-letter-id="<?= $l['id'] ?>" data-search="<?= htmlspecialchars(mb_strtolower($l['recipient_display_name'] . ' ' . $l['subject'])) ?>" onclick="showLetterDetail(<?= $l['id'] ?>)">
+        <div class="letter-item u-pointer" data-letter-id="<?= $l['id'] ?>" data-search="<?= htmlspecialchars(mb_strtolower($l['recipient_display_name'] . ' ' . $l['subject'])) ?>" data-on-click="showLetterDetail(<?= $l['id'] ?>)">
             <div class="letter-item-main">
                 <div class="letter-item-date"><?= DateHelper::format($l['letter_date'], 'd/m/Y') ?></div>
                 <div class="letter-item-info">
@@ -38,11 +38,11 @@ use App\Core\DateHelper;
                 </div>
                 <div class="letter-item-author">par <?= htmlspecialchars($l['author_name']) ?></div>
             </div>
-            <div class="letter-item-actions" onclick="event.stopPropagation()">
-                <button class="btn-chip" title="Voir" onclick="showLetterDetail(<?= $l['id'] ?>)">👁️</button>
-                <button class="btn-chip" title="Modifier" onclick="openLetterModal(<?= $l['id'] ?>)">✏️</button>
-                <button class="btn-chip" title="Imprimer" onclick="printLetter(<?= $l['id'] ?>)">🖨️</button>
-                <button class="btn-chip" title="Supprimer" onclick="deleteLetter(<?= $l['id'] ?>)">🗑️</button>
+            <div class="letter-item-actions" data-on-click="" data-stop>
+                <button class="btn-chip" title="Voir" data-on-click="showLetterDetail(<?= $l['id'] ?>)">👁️</button>
+                <button class="btn-chip" title="Modifier" data-on-click="openLetterModal(<?= $l['id'] ?>)">✏️</button>
+                <button class="btn-chip" title="Imprimer" data-on-click="printLetter(<?= $l['id'] ?>)">🖨️</button>
+                <button class="btn-chip" title="Supprimer" data-on-click="deleteLetter(<?= $l['id'] ?>)">🗑️</button>
             </div>
         </div>
         <?php endforeach; ?>
@@ -62,21 +62,21 @@ use App\Core\DateHelper;
                             <option value="<?= $t['id'] ?>"><?= htmlspecialchars($t['name']) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="loadLetterTemplate()">Charger</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-on-click="loadLetterTemplate()">Charger</button>
                     </div>
                 </div>
 <div class="form-group flex-2">
                     <label>Sauvegarder comme modèle</label>
                     <div class="u-row-gap">
                         <input type="text" id="lm-template-name" placeholder="Nom du modèle…" data-recap="Sauvegarder comme modèle" class="u-flex-1">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="saveLetterTemplate()">Sauver</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-on-click="saveLetterTemplate()">Sauver</button>
                     </div>
                 </div>
 <?php Ui::wizardStep('Qui écrit ?', 'L\'expéditeur du courrier.', 'Expéditeur'); ?>
 <hr style="margin:1rem 0;border-color:var(--border)">
 <div class="form-group">
                     <label for="lm-civility">Civilité</label>
-                    <select id="lm-civility" onchange="toggleLetterRecipientType()" data-recap="Civilité" required>
+                    <select id="lm-civility" data-on-change="toggleLetterRecipientType()" data-recap="Civilité" required>
                         <option value="">--</option>
                         <option value="Madame">Madame</option>
                         <option value="Monsieur">Monsieur</option>
@@ -125,16 +125,16 @@ use App\Core\DateHelper;
 <div class="form-group">
                 <div class="letter-variables-header">
                     <label class="u-m-0">Variables dynamiques</label>
-                    <button type="button" class="btn-chip" onclick="addLetterVariableRow()">+ Ajouter une variable</button>
+                    <button type="button" class="btn-chip" data-on-click="addLetterVariableRow()">+ Ajouter une variable</button>
                 </div>
                 <p class="letter-variables-help">
                     Cliquez sur une variable pour l'insérer dans le corps. Les variables fixes sont
                     remplies automatiquement depuis les champs destinataire ci-dessus.
                 </p>
                 <div class="letter-builtin-vars">
-                    <button type="button" class="btn-chip" onclick="insertLetterVar('civilite')"><code>{{civilite}}</code></button>
-                    <button type="button" class="btn-chip" onclick="insertLetterVar('nom_dest')"><code>{{nom_dest}}</code></button>
-                    <button type="button" class="btn-chip" onclick="insertLetterVar('prenom_dest')"><code>{{prenom_dest}}</code></button>
+                    <button type="button" class="btn-chip" data-on-click="insertLetterVar('civilite')"><code>{{civilite}}</code></button>
+                    <button type="button" class="btn-chip" data-on-click="insertLetterVar('nom_dest')"><code>{{nom_dest}}</code></button>
+                    <button type="button" class="btn-chip" data-on-click="insertLetterVar('prenom_dest')"><code>{{prenom_dest}}</code></button>
                 </div>
                 <div id="lm-variables-container"></div>
             </div>
@@ -150,7 +150,7 @@ use App\Core\DateHelper;
     <div class="modal modal-lg">
         <div class="modal-header">
             <h3>Détail du courrier</h3>
-            <button onclick="closeModal('letter-detail-modal')">✕</button>
+            <button data-on-click="closeModal('letter-detail-modal')">✕</button>
         </div>
         <div class="modal-body" id="letter-detail-content"></div>
     </div>
@@ -161,7 +161,7 @@ use App\Core\DateHelper;
     <div class="modal">
         <div class="modal-header">
             <h3>Modèles de courrier</h3>
-            <button onclick="closeModal('letter-templates-modal')">✕</button>
+            <button data-on-click="closeModal('letter-templates-modal')">✕</button>
         </div>
         <div class="modal-body">
             <?php if (empty($templates)): ?>
@@ -173,7 +173,7 @@ use App\Core\DateHelper;
                     <strong><?= htmlspecialchars($t['name']) ?></strong>
                     <small>par <?= htmlspecialchars($t['author_name']) ?></small>
                 </div>
-                <button class="btn btn-danger btn-sm" onclick="deleteLetterTemplate(<?= $t['id'] ?>)">Supprimer</button>
+                <button class="btn btn-danger btn-sm" data-on-click="deleteLetterTemplate(<?= $t['id'] ?>)">Supprimer</button>
             </div>
             <?php endforeach; ?>
             <?php endif; ?>
@@ -184,7 +184,7 @@ use App\Core\DateHelper;
 <!-- Hidden print area -->
 <div id="letter-print-area" style="display:none"></div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const LETTERS_DATA = <?= json_encode($letters) ?>;
 const LETTER_TEMPLATES_DATA = <?= json_encode($templates) ?>;
 const LETTER_SENDER = <?= json_encode([

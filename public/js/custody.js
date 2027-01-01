@@ -22,9 +22,9 @@ function renderCustodyCalendar() {
     let html = `
     <div class="cal-wrapper">
         <div class="cal-nav">
-            <button onclick="custodyPrevMonth()" class="btn btn-secondary btn-sm">‹</button>
+            <button data-on-click="custodyPrevMonth()" class="btn btn-secondary btn-sm">‹</button>
             <h3>${typeof fmtMonthYear === 'function' ? fmtMonthYear(year, month) : month + ' ' + year}</h3>
-            <button onclick="custodyNextMonth()" class="btn btn-secondary btn-sm">›</button>
+            <button data-on-click="custodyNextMonth()" class="btn btn-secondary btn-sm">›</button>
         </div>
         <div class="cal-grid">
             ${dayNames.map(d => `<div class="cal-dayname">${d}</div>`).join('')}
@@ -51,7 +51,7 @@ function renderCustodyCalendar() {
 
         html += `<div class="cal-day ${isCurrentMonth ? '' : 'cal-other-month'} ${isToday ? 'cal-today' : ''}"
                       style="${bgColor ? 'background:' + bgColor : ''}"
-                      onclick="handleCustodyDayClick('${dateStr}')">
+                      data-on-click="handleCustodyDayClick('${dateStr}')">
             <span class="cal-day-num">${d.getDate()}</span>
             ${dotsHtml}
             <div class="cal-events">`;
@@ -60,7 +60,7 @@ function renderCustodyCalendar() {
             const isRecurring = e.extendedProps?.is_recurring;
             html += `<div class="cal-event ${isRecurring ? 'cal-event-recurring' : ''}"
                           style="background:${e.color};${isRecurring ? 'border-left:3px solid rgba(255,255,255,.7)' : ''}"
-                          onclick="event.stopPropagation();${isRecurring ? 'openCustodyEventModal(\'' + dateStr + '\')' : 'openEditCustodyEvent(\'' + e.id + '\')'}"
+                          data-stop data-on-click="${isRecurring ? 'openCustodyEventModal(\'' + dateStr + '\')' : 'openEditCustodyEvent(\'' + e.id + '\')'}"
                           title="${escapeHtml(e.title)}${isRecurring ? ' (récurrent)' : ''}">
                 ${escapeHtml(e.title)}${isRecurring ? ' 🔄' : ''}
             </div>`;
@@ -106,7 +106,7 @@ function renderCustodyMobileAgenda(dateStr) {
 
     let inner = `<div class="cal-agenda-header">
         <span class="cal-agenda-title">${label.charAt(0).toUpperCase() + label.slice(1)}</span>
-        <button class="btn btn-primary btn-sm" onclick="openCustodyEventModal('${dateStr}')">+ Ajouter</button>
+        <button class="btn btn-primary btn-sm" data-on-click="openCustodyEventModal('${dateStr}')">+ Ajouter</button>
     </div>`;
 
     if (dayEvents.length === 0) {
@@ -117,7 +117,7 @@ function renderCustodyMobileAgenda(dateStr) {
             const onClick = isRecurring
                 ? `openCustodyEventModal('${dateStr}')`
                 : `openEditCustodyEvent('${e.id}')`;
-            inner += `<div class="cal-agenda-event" onclick="${onClick}" style="cursor:pointer">
+            inner += `<div class="cal-agenda-event" data-on-click="${onClick}" style="cursor:pointer">
                 <span class="cal-agenda-dot" style="background:${e.color || '#4A90D9'}"></span>
                 <div class="cal-agenda-info">
                     <div class="cal-agenda-name">${escapeHtml(e.title)}${isRecurring ? ' 🔄' : ''}</div>
@@ -506,7 +506,7 @@ function renderProposalCalendar(startStr, endStr) {
                     initial = day.initial;
                 }
 
-                html += `<div class="${cls}" style="${bgStyle}" data-date="${dateStr}" onclick="proposalToggleDay('${dateStr}')">
+                html += `<div class="${cls}" style="${bgStyle}" data-date="${dateStr}" data-on-click="proposalToggleDay('${dateStr}')">
                     <span class="pd-num">${d.getDate()}</span>
                     <span class="pd-initial">${initial}</span>
                 </div>`;
@@ -847,8 +847,8 @@ async function loadVacationPeriods(scheduleId) {
                 <div style="font-size:.78rem;color:var(--text-muted)">${v.start_date} → ${v.end_date} · ${distLabels[v.distribution_type] || v.distribution_type}</div>
             </div>
             <div>
-                <button class="btn-chip" onclick="editVacationPeriod(${v.id})">✏️</button>
-                <button class="btn-chip" onclick="deleteVacationPeriod(${v.id}, ${scheduleId})">✕</button>
+                <button class="btn-chip" data-on-click="editVacationPeriod(${v.id})">✏️</button>
+                <button class="btn-chip" data-on-click="deleteVacationPeriod(${v.id}, ${scheduleId})">✕</button>
             </div>
         </div>
     `).join('');
@@ -968,7 +968,7 @@ async function loadManageAccessList(scheduleId) {
                 <strong>${escapeHtml(a.name)}</strong>
                 <div style="font-size:.8rem;color:var(--text-muted)">${escapeHtml(a.email)}</div>
             </div>
-            <button class="btn btn-secondary btn-sm" onclick="revokeCoparentAccess(${scheduleId}, ${a.id})">Révoquer</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="revokeCoparentAccess(${scheduleId}, ${a.id})">Révoquer</button>
         </div>
     `).join('');
 }

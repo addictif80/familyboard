@@ -7,7 +7,7 @@ async function confirmLogoutAllDevices() {
         Dialog.toast(r.error || 'Erreur.', 'error');
         return;
     }
-    window.location.href = BASE_URL + '/logout';
+    submitLogout();
 }
 
 // ---- Double authentification (2FA) ----
@@ -189,8 +189,8 @@ async function createSitterLink() {
             <div style="margin-bottom:.5rem">Lien créé pour « ${escapeHtml(r.link.label)} » :</div>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                 <input type="text" readonly value="${escapeHtml(r.link.url)}"
-                       style="flex:1;min-width:200px" onclick="this.select()">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="copyCode('${r.link.url.replace(/'/g, "\\'")}')">📋 Copier</button>
+                       style="flex:1;min-width:200px" data-on-click="fb.select(this)">
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="copyCode(this.dataset.url)" data-url="${escapeHtml(r.link.url)}">📋 Copier</button>
             </div>
         </div>`;
     labelInput.value = '';
@@ -206,7 +206,7 @@ async function createSitterLink() {
             <strong>${escapeHtml(r.link.label)}</strong>
             <small>✅ Actif · expire le ${new Date(r.link.expires_at.replace(' ', 'T') + 'Z').toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: APP_TIMEZONE })}</small>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="revokeSitterLink(${r.link.id})">Révoquer</button>
+        <button class="btn btn-danger btn-sm" data-on-click="revokeSitterLink(${r.link.id})">Révoquer</button>
     `;
     list.prepend(div);
 }
@@ -237,8 +237,8 @@ async function createKioskLink() {
             <div style="margin-bottom:.5rem">Accès créé pour « ${escapeHtml(r.link.label)} » — ouvrez ce lien sur la tablette :</div>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                 <input type="text" readonly value="${escapeHtml(r.link.url)}"
-                       style="flex:1;min-width:200px" onclick="this.select()">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="copyCode('${r.link.url.replace(/'/g, "\\'")}')">📋 Copier</button>
+                       style="flex:1;min-width:200px" data-on-click="fb.select(this)">
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="copyCode(this.dataset.url)" data-url="${escapeHtml(r.link.url)}">📋 Copier</button>
                 <a href="${escapeHtml(r.link.url)}" target="_blank" class="btn btn-secondary btn-sm">Ouvrir</a>
             </div>
         </div>`;
@@ -255,8 +255,8 @@ async function createKioskLink() {
             <strong>${escapeHtml(r.link.label)}</strong>
             <small>✅ Actif · créé le ${new Date(r.link.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('fr-FR', { timeZone: APP_TIMEZONE })}</small>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="showKioskLinkModal('${r.link.token}', '${r.link.short_code}', '${escapeHtml(r.link.label).replace(/'/g, "\\'")}')">🔗 Voir le lien</button>
-        <button class="btn btn-danger btn-sm" onclick="revokeKioskLink(${r.link.id})">Révoquer</button>
+        <button class="btn btn-secondary btn-sm" data-on-click="showKioskLinkModal(this.dataset.token, this.dataset.code, this.dataset.label)" data-token="${escapeHtml(r.link.token)}" data-code="${escapeHtml(r.link.short_code)}" data-label="${escapeHtml(r.link.label)}">🔗 Voir le lien</button>
+        <button class="btn btn-danger btn-sm" data-on-click="revokeKioskLink(${r.link.id})">Révoquer</button>
     `;
     list.prepend(div);
 }
@@ -556,6 +556,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // ---- Thème du compte : mémorisé côté serveur pour suivre l'utilisateur d'un appareil à l'autre ----
+/** Marque le bouton de thème choisi (état visuel + aria-pressed) puis enregistre le thème du compte. */
+function selectThemeChoice(btn, theme) {
+    btn.parentNode.querySelectorAll('.theme-choice').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
+    setAccountTheme(theme);
+}
+
 async function setAccountTheme(theme) {
     try {
         localStorage.setItem('fb-theme', theme === 'auto' ? '' : theme);

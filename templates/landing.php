@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= APP_NAME ?> — Toute votre famille, un seul endroit vivant</title>
     <meta name="description" content="Calendrier partagé, tâches, documents, garde alternée, budget, santé… FamilyBoard organise le quotidien de toute la famille, en toute simplicité.">
-    <script>
+    <script nonce="<?= \App\Core\Csp::nonce() ?>">
     (function () {
         try {
             var stored = localStorage.getItem('fb-theme');
@@ -21,8 +21,7 @@
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/app.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/landing.css?v=<?= APP_VERSION ?>">
     <?= \App\Core\SeasonTheme::headTags() ?>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+    <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/fonts.css?v=<?= APP_VERSION ?>">
 </head>
 <body>
 <div class="landing">
@@ -32,14 +31,17 @@
             <span class="logo-icon"><?= \App\Core\SeasonTheme::logo('🏠') ?></span>
             <span><?= APP_NAME ?></span>
         </div>
-        <div class="landing-nav-actions">
+        <button type="button" class="landing-burger" id="landing-burger" aria-expanded="false" aria-controls="landing-menu" aria-label="Ouvrir le menu">
+            <span aria-hidden="true">☰</span>
+        </button>
+        <div class="landing-nav-actions" id="landing-menu">
             <a href="#garde-partagee" class="landing-nav-link">Garde partagée</a>
             <a href="#features-detail" class="landing-nav-link">Fonctionnalités</a>
             <?php if (!empty($pricingPlans)): ?><a href="#tarifs" class="landing-nav-link">Tarifs</a><?php endif; ?>
             <a href="<?= BASE_URL ?>/faq" class="landing-nav-link">FAQ</a>
             <a href="<?= BASE_URL ?>/login" class="landing-nav-link">Connexion</a>
-            <button class="theme-toggle-landing" onclick="toggleTheme()" title="Changer de thème" aria-label="Changer de thème">🌓</button>
-            <a href="<?= BASE_URL ?>/register" class="btn btn-primary">Essayer gratuitement</a>
+            <button class="theme-toggle-landing" data-on-click="toggleTheme()" title="Changer de thème" aria-label="Changer de thème">🌓</button>
+            <a href="<?= BASE_URL ?>/register" class="btn btn-primary landing-nav-cta">Essayer<span class="landing-nav-cta-more"> gratuitement</span></a>
         </div>
     </nav>
 
@@ -114,7 +116,7 @@
                 </ul>
                 <div class="cp-actions">
                     <a href="<?= BASE_URL ?>/register" class="btn btn-primary cp-cta"><?= (!empty($pricingPlans) && $trialDays > 0) ? 'Essayer la garde partagée — ' . (int)$trialDays . ' jours offerts' : 'Organiser notre garde' ?></a>
-                    <a href="#features-detail" class="cp-link" onclick="var r=document.getElementById('mc-garde'); if (r) r.checked = true;">Voir les modules de garde →</a>
+                    <a href="#features-detail" class="cp-link" data-on-click="fb.checked('mc-garde', true)">Voir les modules de garde →</a>
                 </div>
                 <p class="cp-note"><?= (!empty($pricingPlans) && $trialDays > 0) ? 'Commencez sans carte bancaire ; l\'essai de ' . (int)$trialDays . ' jours s\'applique à votre premier abonnement.' : 'Créez votre famille en quelques minutes.' ?> L'autre parent est invité par un simple code.</p>
             </div>
@@ -221,7 +223,7 @@
                 ['🔎', 'Recherche et création express', 'Ctrl+K retrouve une page, une action ou un contenu (tâche, contact, document…). Le bouton ＋ Créer et les raccourcis clavier évitent de passer par les menus.'],
                 ['✅', '« À faire aujourd\'hui »', 'Tâches en retard, événements, prises de médicaments, anniversaires, échéances, stock qui périme : une seule carte, tous modules confondus.'],
                 ['🔔', 'Des notifications qui servent', 'Centre de notifications (non lues, toutes), push même application fermée, rappels automatiques et préférences réglables par catégorie.'],
-                ['⭐', 'Un menu qui s\'adapte', 'Huit sections par usage, vos favoris et vos modules récents en tête, sections repliables, barre mobile reprenant vos favoris.'],
+                ['⭐', 'Un menu qui s\'adapte', 'Six univers (Famille, Coparentalité, Maison, Enfants, Finances, Documents), vos favoris et vos modules récents en tête, univers repliables, barre mobile reprenant vos favoris.'],
                 ['📬', 'Messagerie et scan de courrier', 'Une boîte e-mail partagée par la famille et une adresse de scan : un PDF ou une photo transférés sont lus (OCR) et rangés dans Documents.'],
                 ['👥', 'Des accès sur mesure', 'Administrateur, membre, ado (modules sensibles masqués), co-parent cloisonné — et des liens sans compte pour la baby-sitter ou la tablette murale.'],
                 ['☁️', 'Cloud intégré', 'Selon votre offre : espace Nextcloud pour vos fichiers, agenda et contacts synchronisés avec votre téléphone (CalDAV / CardDAV).'],
@@ -410,8 +412,27 @@
         <p><a href="<?= BASE_URL ?>/faq">FAQ</a> · <a href="<?= BASE_URL ?>/confidentialite">Confidentialité</a> · <a href="<?= BASE_URL ?>/cgu">CGU</a></p>
     </footer>
 </div>
+<script src="<?= ASSETS_URL ?>/js/actions-allowed.js?v=<?= APP_VERSION ?>"></script>
+<script src="<?= ASSETS_URL ?>/js/actions.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= ASSETS_URL ?>/js/app.js?v=<?= APP_VERSION ?>"></script>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
+// Menu de la page d'accueil sur petit écran : ouvre/ferme le panneau, se referme au choix d'un lien, à Échap ou hors du menu.
+(function () {
+    var nav = document.querySelector('.landing-nav'), btn = document.getElementById('landing-burger');
+    if (!nav || !btn) return;
+    function set(open) {
+        nav.classList.toggle('menu-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+        btn.firstElementChild.textContent = open ? '✕' : '☰';
+    }
+    btn.addEventListener('click', function () { set(!nav.classList.contains('menu-open')); });
+    nav.addEventListener('click', function (e) { if (e.target.closest('.landing-nav-actions a')) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    document.addEventListener('click', function (e) { if (!nav.contains(e.target)) set(false); });
+})();
+</script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () {
     var els = document.querySelectorAll('.reveal');
     if (!('IntersectionObserver' in window) || !els.length) {

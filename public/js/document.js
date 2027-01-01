@@ -125,7 +125,7 @@ function openEditDocModal(item) {
         preview.style.display = 'flex';
         preview.innerHTML = `<span>📎 ${escapeHtml(item.file_original || 'Document existant')}</span>
             <a href="${BASE_URL}/documents/file/${item.id}" target="_blank" class="btn btn-sm btn-secondary" style="margin-left:.5rem">Voir</a>
-            <button class="btn btn-sm btn-secondary" style="margin-left:.25rem" onclick="resetDocFileZone()">Remplacer</button>`;
+            <button class="btn btn-sm btn-secondary" style="margin-left:.25rem" data-on-click="resetDocFileZone()">Remplacer</button>`;
     } else {
         resetDocFileZone();
     }
@@ -166,7 +166,7 @@ async function handleDocFile(file) {
     label.style.display = 'none';
     preview.style.display = 'flex';
     preview.innerHTML = `<span>📄 ${escapeHtml(file.name)} (${(file.size/1024/1024).toFixed(2)} Mo)</span>
-        <button class="btn btn-sm btn-secondary" style="margin-left:.5rem" onclick="resetDocFileZone()">✕</button>`;
+        <button class="btn btn-sm btn-secondary" style="margin-left:.5rem" data-on-click="resetDocFileZone()">✕</button>`;
 
     if (file.type.startsWith('image/')) {
         const thumb = document.createElement('img');
@@ -229,7 +229,7 @@ async function runDocOcr(file) {
         banner.style.borderLeft = '3px solid ' + c.color;
         banner.innerHTML = `${c.icon} Type détecté : <strong>${escapeHtml(c.label)}</strong>
             <button class="btn btn-sm btn-secondary" style="margin-left:.75rem"
-                    onclick="applyDetectedType('${c.type}')">Appliquer</button>`;
+                    data-on-click="applyDetectedType('${c.type}')">Appliquer</button>`;
     }
 
     // Auto-fill fields from OCR text
@@ -293,7 +293,8 @@ async function saveDoc(duplicateChoice) {
     const title = document.getElementById('doc-title').value.trim();
     if (!title) { Dialog.toast('L\'intitulé est obligatoire.', 'error'); return; }
 
-    const btn = document.getElementById('doc-save-btn');
+    // Assistant de saisie : le bouton d'envoi n'a plus cet identifiant (repli sur un bouton détaché pour que le reste du code fonctionne inchangé).
+    const btn = document.getElementById('doc-save-btn') || document.createElement('button');
     btn.disabled = true;
     btn.textContent = 'Enregistrement…';
 
@@ -439,11 +440,11 @@ function docAiSummaryHtml(item) {
                 <strong>🧠 Synthèse IA</strong>
                 <div style="margin-top:.4rem">${escapeHtml(item.ai_summary)}</div>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:.4rem" onclick="summarizeDocument(${item.id}, this)">🔄 Régénérer la synthèse</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:.4rem" data-on-click="summarizeDocument(${item.id}, this)">🔄 Régénérer la synthèse</button>
         `;
     }
     if (!item.ocr_text) return '';
-    return `<button type="button" class="btn btn-secondary btn-sm" onclick="summarizeDocument(${item.id}, this)">🧠 Synthèse du document</button>`;
+    return `<button type="button" class="btn btn-secondary btn-sm" data-on-click="summarizeDocument(${item.id}, this)">🧠 Synthèse du document</button>`;
 }
 
 async function summarizeDocument(id, btn) {

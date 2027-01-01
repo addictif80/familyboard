@@ -13,8 +13,7 @@ $todayStr = date('Y-m-d');
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title><?= htmlspecialchars($family['name'] ?? 'FamilyBoard') ?> — Écran mural</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&display=swap">
+    <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/fonts.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/app.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="<?= ASSETS_URL ?>/css/family-wall.css?v=<?= APP_VERSION ?>">
     <?= \App\Core\SeasonTheme::headTags() ?>
@@ -64,8 +63,8 @@ $todayStr = date('Y-m-d');
              <?php endif; ?>>
             <span class="fw-timer-label"><?= htmlspecialchars($t['label']) ?></span>
             <span class="fw-timer-value"><?= $t['run_id'] ? '--:--' : (int)$t['duration_minutes'] . ' min' ?></span>
-            <button type="button" class="fw-timer-btn fw-timer-start" onclick="wallStartTimer(<?= (int)$t['id'] ?>)" <?= $t['run_id'] ? 'style="display:none"' : '' ?>>▶</button>
-            <button type="button" class="fw-timer-btn fw-timer-stop" onclick="wallStopTimer(<?= (int)$t['id'] ?>)" <?= $t['run_id'] ? '' : 'style="display:none"' ?>>⏹</button>
+            <button type="button" class="fw-timer-btn fw-timer-start" data-on-click="wallStartTimer(<?= (int)$t['id'] ?>)" <?= $t['run_id'] ? 'style="display:none"' : '' ?>>▶</button>
+            <button type="button" class="fw-timer-btn fw-timer-stop" data-on-click="wallStopTimer(<?= (int)$t['id'] ?>)" <?= $t['run_id'] ? '' : 'style="display:none"' ?>>⏹</button>
         </div>
         <?php endforeach; ?>
     </div>
@@ -156,7 +155,7 @@ $todayStr = date('Y-m-d');
                     <div class="fw-all-done">✓ Tout est fait !</div>
                     <?php else: ?>
                     <?php foreach ($list['pending'] as $task): ?>
-                    <div class="fw-task" id="fwt-<?= $task['id'] ?>" onclick="wallToggle(<?= $task['id'] ?>, this)">
+                    <div class="fw-task" id="fwt-<?= $task['id'] ?>" data-on-click="wallToggle(<?= $task['id'] ?>, this)">
                         <div class="fw-task-cb"></div>
                         <span class="fw-task-lbl"><?= htmlspecialchars($task['title']) ?></span>
                         <?php if ($task['due_date'] && $task['due_date'] < $todayStr): ?>
@@ -186,7 +185,7 @@ $todayStr = date('Y-m-d');
                     <div class="fw-all-done">✓ Liste vide</div>
                     <?php else: ?>
                     <?php foreach ($list['pending'] as $task): ?>
-                    <div class="fw-task" id="fwt-<?= $task['id'] ?>" onclick="wallToggle(<?= $task['id'] ?>, this)">
+                    <div class="fw-task" id="fwt-<?= $task['id'] ?>" data-on-click="wallToggle(<?= $task['id'] ?>, this)">
                         <div class="fw-task-cb"></div>
                         <span class="fw-task-lbl"><?= htmlspecialchars($task['title']) ?></span>
                     </div>
@@ -277,11 +276,13 @@ $todayStr = date('Y-m-d');
 
 </div><!-- .fw-wrap -->
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const BASE_URL     = <?= json_encode(BASE_URL) ?>;
 const APP_TIMEZONE = <?= json_encode(APP_TIMEZONE) ?>;
 const WALL_WEATHER_CITY = <?= json_encode($weatherCity ?? '') ?>;
 </script>
+<script src="<?= ASSETS_URL ?>/js/actions-allowed.js?v=<?= APP_VERSION ?>"></script>
+<script src="<?= ASSETS_URL ?>/js/actions.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= ASSETS_URL ?>/js/app.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= ASSETS_URL ?>/js/family-wall.js?v=<?= APP_VERSION ?>"></script>
 </body>

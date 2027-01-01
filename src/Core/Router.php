@@ -18,6 +18,7 @@ class Router
     public function dispatch(): void
     {
         $method = $_SERVER['REQUEST_METHOD'];
+        CrossSiteGuard::enforce();   // écritures venant d'un autre site refusées (CSRF), avant toute route
         $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
         // Remove base URL prefix
@@ -32,7 +33,7 @@ class Router
 
         // Exact match
         if (isset($routes[$uri])) {
-            $this->call($routes[$uri], []);
+            $this->call($routes[$uri], [], $uri);
             return;
         }
 
@@ -42,7 +43,7 @@ class Router
             $regex = '@^' . $regex . '$@';
             if (preg_match($regex, $uri, $matches)) {
                 $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
-                $this->call($handler, $params);
+                $this->call($handler, $params, $pattern);
                 return;
             }
         }
@@ -51,10 +52,12 @@ class Router
         require BASE_PATH . '/templates/404.php';
     }
 
-    private function call(callable|array $handler, array $params): void
+    private function call(callable|array $handler, array $params, string $pattern = ''): void
     {
         if (is_array($handler)) {
             [$class, $method] = $handler;
+            // Garde de module sur TOUTE route d'un module (API comprise) : voir ModuleGate / ModuleRoutes.
+            ModuleGate::enforce($class, $pattern);
             $instance = new $class();
             $instance->$method($params);
         } else {

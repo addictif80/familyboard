@@ -130,3 +130,28 @@ document.addEventListener('visibilitychange', () => {
         commLogPolling = setInterval(pollCommLog, 5000);
     }
 });
+
+// Vérification de la chaîne d'empreintes (lecture seule) : le verdict est affiché à côté du bouton, avec l'empreinte de tête à conserver.
+(function () {
+    const btn = document.getElementById('cl-verify');
+    const out = document.getElementById('cl-verify-result');
+    if (!btn || !out) return;
+    btn.addEventListener('click', async () => {
+        btn.disabled = true; out.textContent = 'Vérification…'; out.style.color = '';
+        try {
+            const r = await apiFetch(`${BASE_URL}/api/comm-log/integrity`);
+            const nProblems = Array.isArray(r.problems) ? r.problems.length : (r.problems || 0);
+            if (r.ok) {
+                out.textContent = `✅ Chaîne intacte (${r.sealed} message(s) scellé(s))` + (r.head ? ` · empreinte de tête : ${r.head.slice(0, 12)}…` : '');
+                out.title = r.head || '';
+            } else {
+                const ids = Array.isArray(r.problems) ? ' (message n° ' + r.problems.slice(0, 5).map(p => p.id).join(', ') + ')' : '';
+                out.textContent = `⚠️ ${nProblems} anomalie(s) détectée(s)${ids}. Une suppression légitime de compte rompt aussi la chaîne.`;
+                out.style.color = 'var(--danger, #c0392b)';
+            }
+        } catch (e) {
+            out.textContent = 'Vérification impossible pour le moment.';
+        }
+        btn.disabled = false;
+    });
+})();

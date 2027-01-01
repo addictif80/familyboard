@@ -123,47 +123,8 @@ class BaseController
     {
         $user = Session::user();
         if (!$user) return;
-        try {
-            $family   = \App\Models\Family::findById($user['family_id']);
-            $disabled = \App\Models\Family::getDisabledModules($family ?? []);
-        } catch (\Throwable) {
-            return; // column may not exist yet during migration
-        }
-        if (in_array($slug, $disabled, true)) {
-            if ($this->isAjax()) {
-                http_response_code(403);
-                echo json_encode(['error' => 'Module désactivé.']);
-                exit;
-            }
-            Session::flash('error', 'Ce module est désactivé par votre administrateur familial.');
-            header('Location: ' . BASE_URL . '/');
-            exit;
-        }
-        if ($user['role'] === 'ado' && in_array($slug, \App\Models\Family::ADO_RESTRICTED_MODULES, true)) {
-            if ($this->isAjax()) {
-                http_response_code(403);
-                echo json_encode(['error' => 'Module non accessible avec ce type de compte.']);
-                exit;
-            }
-            Session::flash('error', 'Ce module n\'est pas accessible avec ce type de compte.');
-            header('Location: ' . BASE_URL . '/');
-            exit;
-        }
-
-        try {
-            $entitled = \App\Models\FamilySubscription::isEntitled((int)$user['family_id'], $slug);
-        } catch (\Throwable) {
-            return; // table pas encore migrée
-        }
-        if ($entitled) return;
-
-        if ($this->isAjax()) {
-            http_response_code(402);
-            echo json_encode(['error' => 'Ce module fait partie de l\'offre Premium.', 'upsell' => true]);
-            exit;
-        }
-        header('Location: ' . BASE_URL . '/abonnement?upsell=' . urlencode($slug));
-        exit;
+        $reason = \App\Core\ModuleAccess::check($slug, $user);
+        if ($reason !== null) \App\Core\ModuleAccess::deny($reason, $slug, $this->isAjax());
     }
 
     /**
@@ -210,10 +171,27 @@ class BaseController
             $result = $fn();
             ob_end_clean(); // discard any spurious warnings/notices
             echo json_encode($result);
+        } catch (\App\Core\ValidationException $e) {
+            ob_end_clean();
+            http_response_code(422);
+            echo json_encode(['success' => false, 'error' => $e->getMessage(), 'fields' => $e->fields]);
         } catch (\Throwable $e) {
             ob_end_clean();
             http_response_code(500);
-            echo json_encode(['error' => $e->getMessage()]);
+            // Les exceptions VOULUES par l'application (RuntimeException, InvalidArgumentException : message écrit pour
+            // l'utilisateur) restent affichées. Tout le reste (PDOException — qui hérite pourtant de RuntimeException —,
+            // TypeError, erreurs de bibliothèque…) contient du SQL, des chemins ou des noms de classes : on ne le renvoie
+            // jamais au navigateur, seulement une référence à communiquer au support, le détail va au journal d'erreurs.
+            $deliberate = ($e instanceof \RuntimeException || $e instanceof \InvalidArgumentException) && !($e instanceof \PDOException);
+            if ($deliberate) {
+                echo json_encode(['error' => $e->getMessage()]);
+                return;
+            }
+            $ref = bin2hex(random_bytes(4));
+            error_log(sprintf('[json:%s] %s: %s in %s:%d', $ref, get_class($e), $e->getMessage(), $e->getFile(), $e->getLine()));
+            $out = ['error' => 'Une erreur est survenue. Réessayez ; si le problème persiste, indiquez la référence ' . $ref . ' au support.', 'ref' => $ref];
+            if (defined('APP_DEBUG') && APP_DEBUG) $out['debug'] = $e->getMessage();
+            echo json_encode($out);
         }
     }
 

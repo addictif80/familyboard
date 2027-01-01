@@ -27,8 +27,8 @@ use App\Core\Ui;
             </div>
         </div>
         <div class="project-actions">
-            <button class="btn btn-secondary" onclick="openEditProjectModal(<?= htmlspecialchars(json_encode($project)) ?>)">✏️ Modifier</button>
-            <button class="btn btn-danger" onclick="deleteProject(<?= $project['id'] ?>)">🗑 Supprimer</button>
+            <button class="btn btn-secondary" data-on-click="openEditProjectModal(<?= htmlspecialchars(json_encode($project)) ?>)">✏️ Modifier</button>
+            <button class="btn btn-danger" data-on-click="deleteProject(<?= $project['id'] ?>)">🗑 Supprimer</button>
         </div>
     </div>
 
@@ -47,10 +47,10 @@ use App\Core\Ui;
         <div class="card-header">
             <h3>📅 Calendrier du projet</h3>
             <div class="proj-cal-nav">
-                <button onclick="projCalPrev()" class="btn btn-secondary btn-sm">‹</button>
+                <button data-on-click="projCalPrev()" class="btn btn-secondary btn-sm">‹</button>
                 <span id="proj-cal-label" class="proj-cal-label"></span>
-                <button onclick="projCalNext()" class="btn btn-secondary btn-sm">›</button>
-                <button onclick="projCalToday()" class="btn btn-secondary btn-sm">Aujourd'hui</button>
+                <button data-on-click="projCalNext()" class="btn btn-secondary btn-sm">›</button>
+                <button data-on-click="projCalToday()" class="btn btn-secondary btn-sm">Aujourd'hui</button>
             </div>
         </div>
         <div id="proj-calendar" style="padding:.5rem 0"></div>
@@ -61,7 +61,7 @@ use App\Core\Ui;
         <div class="card">
             <div class="card-header">
                 <h3>Tâches</h3>
-                <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Tâche</button>
+                <button class="btn btn-primary btn-sm" data-on-click="openTaskModal()">+ Tâche</button>
             </div>
             <?php
             $todo = array_filter($tasks, fn($t) => $t['status'] === 'todo');
@@ -74,13 +74,13 @@ use App\Core\Ui;
                     <h4 class="kanban-title kanban-<?= $status ?>"><?= $label ?></h4>
                     <?php foreach ($group as $task): ?>
                         <div class="project-task-item" data-id="<?= $task['id'] ?>">
-                            <div class="task-body" onclick="openEditProjectTask(<?= htmlspecialchars(json_encode($task)) ?>)">
+                            <div class="task-body" data-on-click="openEditProjectTask(<?= htmlspecialchars(json_encode($task)) ?>)">
                                 <span><?= htmlspecialchars($task['title']) ?></span>
                                 <?php if ($task['assigned_name']): ?>
                                     <span class="tag" style="background:<?= htmlspecialchars($task['assigned_color']) ?>20;color:<?= htmlspecialchars($task['assigned_color']) ?>"><?= \App\Core\Avatar::html($task['assigned_avatar'] ?? null, $task['assigned_color'], $task['assigned_name'], 'user-avatar-xs') ?><?= htmlspecialchars($task['assigned_name']) ?></span>
                                 <?php endif; ?>
                             </div>
-                            <button class="btn-icon-sm" onclick="deleteProjectTask(<?= $task['id'] ?>)">🗑</button>
+                            <button class="btn-icon-sm" data-on-click="deleteProjectTask(<?= $task['id'] ?>)">🗑</button>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -95,7 +95,7 @@ use App\Core\Ui;
         <div class="card">
             <div class="card-header">
                 <h3>Dépenses du projet</h3>
-                <button class="btn btn-secondary btn-sm" onclick="openExpenseModal()">+ Dépense</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="openExpenseModal()">+ Dépense</button>
             </div>
             <div class="expenses-list" id="expenses-list">
                 <?php foreach ($expenses as $exp): ?>
@@ -105,7 +105,7 @@ use App\Core\Ui;
                             <small><?= date('d/m/Y', strtotime($exp['date'])) ?> · <?= htmlspecialchars($exp['user_name']) ?></small>
                         </div>
                         <span class="tx-amount amount-expense">-<?= number_format($exp['amount'], 2, ',', ' ') ?> €</span>
-                        <button class="btn-icon-sm" onclick="deleteExpense(<?= $exp['id'] ?>)">🗑</button>
+                        <button class="btn-icon-sm" data-on-click="deleteExpense(<?= $exp['id'] ?>)">🗑</button>
                     </div>
                 <?php endforeach; ?>
                 <?php if (empty($expenses)): ?>
@@ -127,7 +127,7 @@ use App\Core\Ui;
                 <?php if (!empty($materials)): ?>
                     <span class="u-muted-xs"><?= $matPurchased ?>/<?= count($materials) ?> acheté<?= count($materials) > 1 ? 's' : '' ?><?php if ($matTotal > 0): ?> · <strong><?= number_format($matTotal, 2, ',', ' ') ?> €</strong> estimé<?php endif; ?></span>
                 <?php endif; ?>
-                <button class="btn btn-secondary btn-sm" onclick="openMaterialModal()">+ Matériau</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="openMaterialModal()">+ Matériau</button>
             </div>
         </div>
 
@@ -138,7 +138,7 @@ use App\Core\Ui;
             <?php foreach ($materials as $mat): ?>
             <div class="material-item <?= $mat['is_purchased'] ? 'mat-purchased' : '' ?>" data-id="<?= $mat['id'] ?>">
                 <label class="mat-check" title="Marquer comme acheté">
-                    <input type="checkbox" onchange="toggleMaterial(<?= $mat['id'] ?>, this)" <?= $mat['is_purchased'] ? 'checked' : '' ?>>
+                    <input type="checkbox" data-on-change="toggleMaterial(<?= $mat['id'] ?>, this)" <?= $mat['is_purchased'] ? 'checked' : '' ?>>
                 </label>
                 <div class="mat-info">
                     <span class="mat-name">
@@ -161,8 +161,8 @@ use App\Core\Ui;
                     <span class="mat-total"></span>
                 <?php endif; ?>
                 <div class="mat-actions">
-                    <button class="btn-icon-sm" onclick="openEditMaterialModal(<?= htmlspecialchars(json_encode($mat)) ?>)" title="Modifier">✏️</button>
-                    <button class="btn-icon-sm" onclick="deleteMaterial(<?= $mat['id'] ?>)" title="Supprimer">🗑</button>
+                    <button class="btn-icon-sm" data-on-click="openEditMaterialModal(<?= htmlspecialchars(json_encode($mat)) ?>)" title="Modifier">✏️</button>
+                    <button class="btn-icon-sm" data-on-click="deleteMaterial(<?= $mat['id'] ?>)" title="Supprimer">🗑</button>
                 </div>
             </div>
             <?php endforeach; ?>
@@ -308,7 +308,7 @@ use App\Core\Ui;
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const PROJECT_ID = <?= json_encode($project['id']) ?>;
 </script>
 <?php

@@ -70,7 +70,7 @@ class MailController extends BaseController
            . '<form id="f" method="POST" action="' . htmlspecialchars($target, ENT_QUOTES) . '">'
            . '<input type="hidden" name="t" value="' . htmlspecialchars($token, ENT_QUOTES) . '">'
            . '<noscript><p>Ouverture de la messagerie…</p><button type="submit">Continuer</button></noscript></form>'
-           . '<script>document.getElementById("f").submit();</script></body></html>';
+           . '<script nonce="' . \App\Core\Csp::nonce() . '">document.getElementById("f").submit();</script></body></html>';
     }
 
     public function unread(array $params): void

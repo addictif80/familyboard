@@ -15,7 +15,7 @@ if ($_modalHighlight):
     <div class="modal" style="max-width:420px;text-align:center">
         <div class="modal-header" style="border-bottom:none">
             <span></span>
-            <button onclick="closeModal('abhd-spotlight-modal')">✕</button>
+            <button data-on-click="closeModal('abhd-spotlight-modal')">✕</button>
         </div>
         <div class="modal-body">
             <a href="<?= BASE_URL ?>/highlights/<?= (int)$_modalHighlight['id'] ?>/go" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
@@ -31,7 +31,7 @@ if ($_modalHighlight):
         </div>
     </div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Différé à DOMContentLoaded : openModal() est définie dans app.js, chargé en fin de
 // page — un appel immédiat ici (avant app.js) échouerait silencieusement.
 document.addEventListener('DOMContentLoaded', function () { openModal('abhd-spotlight-modal'); });

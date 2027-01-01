@@ -182,6 +182,17 @@ CronJobs::run('coparent_digest', function () use ($appUrl) {
     sendCoparentWeeklyDigests($appUrl);
 });
 
+// Journal parental : scelle les messages sans empreinte (antérieurs à la chaîne, ou dont le scellement à l'envoi a échoué).
+CronJobs::run('comm_log_seal', function () {
+    $n = 0;
+    foreach (\App\Core\Database::fetchAll('SELECT DISTINCT family_id FROM comm_log_messages WHERE chain_hash IS NULL') as $r) {
+        try { $n += \App\Core\CommLogChain::sealFamily((int)$r['family_id']); }
+        catch (\Throwable $e) { error_log('comm_log_seal family #' . $r['family_id'] . ': ' . $e->getMessage()); }
+    }
+    echo "  → Journal parental : $n message(s) scellé(s)" . PHP_EOL;
+    return "$n message(s) scellé(s)";
+});
+
 // Purges RGPD (minimisation / durée de conservation) — voir LocationCheckin::purgeExpired()
 // et SupportTicket::purgeClosedOlderThan() pour le raisonnement.
 CronJobs::run('gdpr_purge', function () {
@@ -249,6 +260,20 @@ CronJobs::run('nextcloud_inbox', function () {
 // Nouveaux mails dans la boîte des familles (voir App\Core\MailNotifier) — sans effet tant que
 // l'intégration abmailserver n'est pas activée.
 CronJobs::run('mail_notify', fn() => \App\Core\MailNotifier::run());
+
+// Notifications ntfy / Gotify : envoi des messages en file (3 tentatives), purge hebdomadaire du journal.
+CronJobs::run('push_channels', function () {
+    $sent = \App\Core\PushChannels::processDue();
+    $purged = (int)date('i') === 11 ? \App\Core\PushChannels::purgeOld() : 0;
+    return $sent . ' message(s) traité(s)' . ($purged ? ', ' . $purged . ' ancien(s) purgé(s)' : '');
+});
+
+// Webhooks sortants : envoi des livraisons en file (signées), nouvelles tentatives espacées, purge du journal.
+CronJobs::run('webhooks', function () {
+    $sent = \App\Core\Webhooks::processDue();
+    $purged = (int)date('i') === 7 ? \App\Core\Webhooks::purgeOld() : 0;   // purge une fois par heure
+    return $sent . ' livraison(s) traitée(s)' . ($purged ? ', ' . $purged . ' ancienne(s) purgée(s)' : '');
+});
 
 echo '[' . date('Y-m-d H:i:s') . '] Cron complete.' . PHP_EOL;
 
@@ -1123,7 +1148,7 @@ function processSubscriptionLapses(string $appUrl): void
         // 4) Délai de rétention dépassé : suppression définitive, avec instantané préalable.
         if ($now >= $graceEnd) {
             try {
-                $modules = PremiumDataPurge::premiumModulesWithData();
+                $modules = PremiumDataPurge::premiumModulesWithData($familyId);
                 $exportHtml = $modules ? PremiumDataPurge::exportHtml($familyId, $modules, $familyName) : null;
                 $purgedModules = PremiumDataPurge::purge($familyId);
                 Database::execute(

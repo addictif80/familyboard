@@ -43,8 +43,8 @@ function addLetterVariableRow(name = '', value = '') {
     row.innerHTML = `
         <input type="text" class="lv-name" placeholder="Nom (ex : date-rdv)" value="${escapeHtml(name)}">
         <input type="text" class="lv-value" placeholder="Valeur" value="${escapeHtml(value)}">
-        <button type="button" class="btn-chip" onclick="insertLetterVarFromRow(this)" title="Insérer">↓</button>
-        <button type="button" class="btn-chip" onclick="this.closest('.letter-variable-row').remove()" title="Supprimer">✕</button>
+        <button type="button" class="btn-chip" data-on-click="insertLetterVarFromRow(this)" title="Insérer">↓</button>
+        <button type="button" class="btn-chip" data-on-click="fb.remove(this.closest('.letter-variable-row'))" title="Supprimer">✕</button>
     `;
     container.appendChild(row);
 }
@@ -264,7 +264,7 @@ function showLetterDetail(id) {
             <div class="lp-footer">${escapeHtml(LETTER_SENDER.user_name)}</div>
         </div>
         <div style="text-align:center;margin-top:1rem">
-            <button class="btn btn-primary" onclick="printLetter(${l.id})">🖨️ Imprimer</button>
+            <button class="btn btn-primary" data-on-click="printLetter(${l.id})">🖨️ Imprimer</button>
         </div>
     `;
     openModal('letter-detail-modal');

@@ -11,14 +11,14 @@ use App\Core\Ui;
             <h2 class="u-m-0">🎫 Tickets de support</h2>
             <p style="color:var(--text-muted);font-size:.85rem;margin:.25rem 0 0">Contactez l'administrateur pour toute question ou problème.</p>
         </div>
-        <button class="btn btn-primary" onclick="openModal('new-ticket-modal')">+ Nouveau ticket</button>
+        <button class="btn btn-primary" data-on-click="openModal('new-ticket-modal')">+ Nouveau ticket</button>
     </div>
 
     <?php if (empty($tickets)): ?>
         <div class="empty-state-full">
             <div style="font-size:3rem">🎫</div>
             <p>Aucun ticket de support pour le moment.</p>
-            <button class="btn btn-primary" onclick="openModal('new-ticket-modal')">Ouvrir un ticket</button>
+            <button class="btn btn-primary" data-on-click="openModal('new-ticket-modal')">Ouvrir un ticket</button>
         </div>
     <?php else: ?>
     <div class="card">
@@ -47,7 +47,7 @@ use App\Core\Ui;
 
 <!-- Nouveau ticket (assistant) -->
 <form id="new-ticket-form" method="POST" action="<?= BASE_URL ?>/support"><?= \App\Core\Csrf::field() ?></form>
-<?php Ui::wizardStart('new-ticket-modal', 'Nouveau ticket de support', "document.getElementById('new-ticket-form').requestSubmit()", ['icon' => '🎫', 'submitLabel' => 'Envoyer']); ?>
+<?php Ui::wizardStart('new-ticket-modal', 'Nouveau ticket de support', "fb.submitById(\'new-ticket-form\')", ['icon' => '🎫', 'submitLabel' => 'Envoyer']); ?>
 <?php Ui::wizardStep('Quel est le sujet ?', 'Résumez votre problème ou votre question en une phrase.', 'Sujet'); ?>
     <div class="form-group"><label for="ticket-subject">Sujet</label><input type="text" id="ticket-subject" form="new-ticket-form" name="subject" data-recap="Sujet" required placeholder="Décrivez brièvement votre problème…"></div>
 <?php Ui::wizardStep('Dites-nous tout', 'Plus vous donnez de détails, plus vite nous pourrons vous aider.', 'Message'); ?>

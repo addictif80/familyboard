@@ -17,10 +17,10 @@ Ui::note('Vous ne voyez que ce qui concerne la garde de l\'enfant, <strong>jamai
         <li class="mod-feature"><span class="mod-feature-icon" aria-hidden="true">🏠</span><div><strong>Votre propre espace FamilyBoard</strong><p>Vous pouvez aussi créer votre propre famille complète (calendrier, tâches, budget…) depuis <a href="<?= BASE_URL ?>/coparent">votre tableau de bord</a> — vous garderez cet accès « Garde partagée » en plus, pas à sa place.</p></div></li>
     </ul>
     <?php Ui::note('Un doute sur ce que vous voyez ou ne voyez pas ? Le <a href="' . BASE_URL . '/aide">guide</a> et la <a href="' . BASE_URL . '/faq">FAQ</a> restent accessibles à tout moment depuis le bandeau du haut.', '💡'); ?>
-    <div class="u-row-end"><button class="btn btn-primary btn-lg" onclick="dismissCoparentWelcome()">Accéder à mon espace →</button></div>
+    <div class="u-row-end"><button class="btn btn-primary btn-lg" data-on-click="dismissCoparentWelcome()">Accéder à mon espace →</button></div>
 <?php Ui::pageEnd(); ?>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 async function dismissCoparentWelcome() {
     await apiFetch(`${<?= json_encode(BASE_URL) ?>}/api/coparent/welcome/dismiss`, { method: 'POST' });
     window.location.href = `${<?= json_encode(BASE_URL) ?>}/coparent`;

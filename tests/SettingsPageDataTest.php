@@ -81,7 +81,7 @@ $visible = function (string $role): array {
 };
 $expect = [
     'coparent' => ['profil', 'securite', 'notifications', 'apparence', 'donnees'],
-    'admin'    => ['profil', 'securite', 'notifications', 'apparence', 'donnees', 'famille', 'membres', 'modules', 'partage', 'offre', 'stockage'],
+    'admin'    => ['profil', 'securite', 'notifications', 'apparence', 'donnees', 'famille', 'membres', 'modules', 'partage', 'integrations', 'offre', 'stockage'],
     'member'   => ['profil', 'securite', 'notifications', 'apparence', 'donnees', 'membres', 'partage', 'stockage'],
     'ado'      => ['profil', 'securite', 'notifications', 'apparence', 'donnees', 'membres', 'partage', 'stockage'],
 ];

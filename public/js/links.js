@@ -25,7 +25,8 @@ async function submitLink() {
         return;
     }
 
-    const btn = document.getElementById('link-modal-submit');
+    // Assistant de saisie : le bouton d'envoi n'a plus cet identifiant (repli sur un bouton détaché pour que le reste du code fonctionne inchangé).
+    const btn = document.getElementById('link-modal-submit') || document.createElement('button');
     const originalLabel = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Vérification du lien…';

@@ -163,6 +163,12 @@ function bwHighlight(text, query) {
     return escapeHtml(text.slice(0, idx)) + '<mark>' + escapeHtml(text.slice(idx, idx + query.length)) + '</mark>' + escapeHtml(text.slice(idx + query.length));
 }
 
+/** Échap dans le champ de recherche : vide le champ et réaffiche tout. */
+function bwClearFilter(input) {
+    input.value = '';
+    bwFilterItems();
+}
+
 function bwFilterItems() {
     bwRenderItems(document.getElementById('bw-search').value);
 }
@@ -194,13 +200,13 @@ function bwRenderItems(query = '') {
                 ${it.username ? `<div style="font-size:.82rem;color:var(--text-muted)">${bwHighlight(it.username, query)}</div>` : ''}
             </div>
             <div style="display:flex;align-items:center;gap:.4rem">
-                <input type="password" readonly value="${escapeHtml(it.password)}" id="bw-pw-${idx}" style="width:160px;font-family:monospace" onclick="this.select()">
-                <button class="btn-icon-sm" title="Afficher/masquer" onclick="bwTogglePw(${idx})">👁️</button>
-                <button class="btn-icon-sm" title="Copier le mot de passe" onclick="bwCopy('${idx}')">📋</button>
+                <input type="password" readonly value="${escapeHtml(it.password)}" id="bw-pw-${idx}" style="width:160px;font-family:monospace" data-on-click="fb.select(this)">
+                <button class="btn-icon-sm" title="Afficher/masquer" data-on-click="bwTogglePw(${idx})">👁️</button>
+                <button class="btn-icon-sm" title="Copier le mot de passe" data-on-click="bwCopy('${idx}')">📋</button>
             </div>
             <div>
-                <button class="btn-icon-sm" title="Modifier" onclick="bwOpenEditModal(${idx})">✏️</button>
-                <button class="btn-icon-sm" title="Supprimer" onclick="bwDeleteItem(${idx})">🗑</button>
+                <button class="btn-icon-sm" title="Modifier" data-on-click="bwOpenEditModal(${idx})">✏️</button>
+                <button class="btn-icon-sm" title="Supprimer" data-on-click="bwDeleteItem(${idx})">🗑</button>
             </div>
         </div>
     `).join('');

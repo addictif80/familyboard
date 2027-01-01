@@ -25,7 +25,7 @@ $check = function (bool $ok, string $msg) use (&$fail) { if (!$ok) { echo "✗ $
 $check(N::cleanFavorites(['calendar', 'tasks', 'calendar', '', 'inconnu', 'ai_assistant', ' notes ']) === ['calendar', 'tasks', 'notes'], 'favoris : doublons, inconnus et entrée sans page (assistant IA) écartés, ordre conservé');
 $all = array_column(array_filter(\App\Core\ModuleRegistry::ITEMS, fn ($i) => isset($i['route'])), 'slug');
 $check(count(N::cleanFavorites($all)) === N::MAX_FAVORITES, 'favoris : plafonnés à ' . N::MAX_FAVORITES);
-$check(N::cleanCollapsed(['argent', 'favoris', 'recents', 'nimporte', 'quotidien', 'argent']) === ['quotidien', 'argent', 'favoris', 'recents'], 'sections repliées : clés inconnues et doublons écartés, ordre du menu');
+$check(N::cleanCollapsed(['finances', 'favoris', 'recents', 'nimporte', 'famille', 'finances']) === ['famille', 'finances', 'favoris', 'recents'], 'sections repliées : clés inconnues et doublons écartés, ordre du menu');
 $check(N::fromRow(['nav_favorites' => null, 'nav_collapsed' => null]) === ['favorites' => [], 'collapsed' => null, 'shortcuts' => true], 'rien d\'enregistré : pas de favoris, repli inconnu (null)');
 $check(N::fromRow(['nav_favorites' => 'tasks,xx', 'nav_collapsed' => ''])['collapsed'] === [], 'repli enregistré vide : aucune section repliée (≠ rien enregistré)');
 
@@ -39,8 +39,8 @@ try {
     $check(N::load($uid)['favorites'] === ['notes', 'calendar'], 'favoris relus dans l\'ordre enregistré');
     N::saveFavorites($uid, []);
     $check(N::load($uid)['favorites'] === [], 'favoris vidés');
-    N::saveCollapsed($uid, ['argent', 'zzz']);
-    $check(N::load($uid)['collapsed'] === ['argent'], 'sections repliées enregistrées et relues');
+    N::saveCollapsed($uid, ['finances', 'zzz']);
+    $check(N::load($uid)['collapsed'] === ['finances'], 'sections repliées enregistrées et relues');
     N::saveCollapsed($uid, []);
     $check(N::load($uid)['collapsed'] === [], 'tout déplié : enregistré comme liste vide, pas comme « rien enregistré »');
 

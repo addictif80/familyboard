@@ -1,6 +1,6 @@
 // Page /notifications : historique complet, filtres (lues / non lues, type), « charger plus ».
 // Le rendu des lignes et les actions (ouvrir, lue/non lue, supprimer) sont partagés avec le panneau de la cloche (app.js).
-const notifPage = (() => {
+var notifPage = (() => {
     const state = { filter: 'all', type: '', before: null, loading: false };
     const list = () => document.getElementById('notif-page-list');
     const moreBtn = () => document.getElementById('notif-page-more');

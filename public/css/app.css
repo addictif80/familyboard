@@ -436,41 +436,35 @@ textarea, input, select, button { font-family: inherit; font-size: inherit; }
 .nav-section-label.collapsed .nav-section-chevron { transform: rotate(-90deg); }
 .nav-item.nav-section-collapsed { display: none; }
 
-/* Sidebar category accentuation — 8 sections par usage + blocs Favoris / Récents (voir App\Core\ModuleRegistry) */
+/* Sidebar category accentuation — 6 univers + blocs Favoris / Récents (voir App\Core\ModuleRegistry) */
 /* Favoris / Récents : l'étiquette a sa couleur, mais les entrées gardent l'accent neutre (une page active dans ces
    blocs ne doit pas virer au jaune : l'étoile dorée n'y serait plus lisible). */
 .nav-menu li[data-section="favoris"],
 .nav-menu li[data-section="recents"] { --section-color: var(--accent); }
 .nav-section-label[data-section-toggle="favoris"] { --section-color: var(--cat-favoris); }
 .nav-section-label[data-section-toggle="recents"] { --section-color: var(--cat-recents); }
-.nav-menu li[data-section="quotidien"],
-.nav-section-label[data-section-toggle="quotidien"] { --section-color: var(--cat-quotidien); }
-.nav-menu li[data-section="echanges"],
-.nav-section-label[data-section-toggle="echanges"] { --section-color: var(--cat-juridique); }
-.nav-menu li[data-section="souvenirs"],
-.nav-section-label[data-section-toggle="souvenirs"] { --section-color: var(--cat-souvenirs); }
-.nav-menu li[data-section="argent"],
-.nav-section-label[data-section-toggle="argent"] { --section-color: var(--cat-finances); }
-.nav-menu li[data-section="sante-securite"],
-.nav-section-label[data-section-toggle="sante-securite"] { --section-color: var(--cat-sante); }
-.nav-menu li[data-section="maison-enfants"],
-.nav-section-label[data-section-toggle="maison-enfants"] { --section-color: var(--cat-biens); }
-.nav-menu li[data-section="garde-partagee"],
-.nav-section-label[data-section-toggle="garde-partagee"] { --section-color: var(--cat-garde); }
-.nav-menu li[data-section="demarches"],
-.nav-section-label[data-section-toggle="demarches"] { --section-color: var(--cat-demarches); }
+.nav-menu li[data-section="famille"],
+.nav-section-label[data-section-toggle="famille"] { --section-color: var(--cat-quotidien); }
+.nav-menu li[data-section="coparentalite"],
+.nav-section-label[data-section-toggle="coparentalite"] { --section-color: var(--cat-garde); }
+.nav-menu li[data-section="maison"],
+.nav-section-label[data-section-toggle="maison"] { --section-color: var(--cat-biens); }
+.nav-menu li[data-section="enfants"],
+.nav-section-label[data-section-toggle="enfants"] { --section-color: var(--cat-souvenirs); }
+.nav-menu li[data-section="finances"],
+.nav-section-label[data-section-toggle="finances"] { --section-color: var(--cat-finances); }
+.nav-menu li[data-section="documents"],
+.nav-section-label[data-section-toggle="documents"] { --section-color: var(--cat-demarches); }
 
 /* Accentuer aussi les labels des sections avec un petit indicateur */
 .nav-section-label[data-section-toggle="favoris"]::before,
 .nav-section-label[data-section-toggle="recents"]::before,
-.nav-section-label[data-section-toggle="quotidien"]::before,
-.nav-section-label[data-section-toggle="echanges"]::before,
-.nav-section-label[data-section-toggle="souvenirs"]::before,
-.nav-section-label[data-section-toggle="argent"]::before,
-.nav-section-label[data-section-toggle="sante-securite"]::before,
-.nav-section-label[data-section-toggle="maison-enfants"]::before,
-.nav-section-label[data-section-toggle="garde-partagee"]::before,
-.nav-section-label[data-section-toggle="demarches"]::before {
+.nav-section-label[data-section-toggle="famille"]::before,
+.nav-section-label[data-section-toggle="coparentalite"]::before,
+.nav-section-label[data-section-toggle="maison"]::before,
+.nav-section-label[data-section-toggle="enfants"]::before,
+.nav-section-label[data-section-toggle="finances"]::before,
+.nav-section-label[data-section-toggle="documents"]::before {
   content: '';
   width: .55rem;
   height: .55rem;
@@ -3721,3 +3715,23 @@ kbd {
 .mod-bullets { padding-left: 1.1rem; margin: .5rem 0 0; display: flex; flex-direction: column; gap: .25rem; }
 .u-break { word-break: break-all; }
 #onboarding-steps-nav.mod-tabs .settings-tab-btn { border-radius: var(--radius-xs) var(--radius-xs) 0 0; }
+
+/* Budget : échéances à venir */
+.upcoming-list { list-style: none; margin: 0 0 .5rem; padding: 0; }
+.upcoming-item { display: grid; grid-template-columns: 8.5rem 1fr auto; gap: .75rem; align-items: baseline; padding: .5rem 0; border-bottom: 1px solid var(--border, #e5e7eb); }
+.upcoming-item:last-child { border-bottom: 0; }
+.upcoming-date { display: flex; flex-direction: column; font-weight: 600; }
+.upcoming-title { overflow-wrap: anywhere; }
+@media (max-width: 520px) { .upcoming-item { grid-template-columns: 1fr auto; } .upcoming-date { grid-column: 1 / -1; flex-direction: row; gap: .5rem; align-items: baseline; } }
+
+/* Tableaux de réglages : défilement horizontal sur mobile plutôt qu'un débordement de la page */
+.table-scroll, .email-log-table { overflow-x: auto; max-width: 100%; }
+
+/* Étapes de développement (module Bébé) */
+.milestone-row,.pack-row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.55rem .75rem;margin-bottom:.4rem;border:1px solid var(--border,#e2e6ea);border-radius:10px;background:var(--surface,#fff)}
+.milestone-row.done,.pack-row.done{background:var(--surface-2,#f4faf5)}
+.milestone-add{display:flex;gap:.4rem;align-items:center;flex-shrink:0}
+@media (max-width:600px){.milestone-row,.pack-row{flex-direction:column;align-items:stretch}.milestone-add{justify-content:space-between}}
+
+/* Survol des cases de choix de modules (remplace des gestionnaires onmouseover/onmouseout en ligne). */
+.module-pick:hover { background: var(--bg); }

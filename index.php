@@ -103,28 +103,12 @@ use App\Controllers\FileController;
 
 Session::start();
 
-// En-têtes de sécurité de base, appliqués à toutes les réponses. La CSP autorise le JS/CSS
-// inline ('unsafe-inline') car l'app en dépend massivement (onclick= dans les templates,
-// <script> inline) — une réécriture complète vers des gestionnaires d'évènements externes
-// sortirait du cadre de ce durcissement ; la CSP garde malgré tout de la valeur en bloquant le
-// chargement de script/style/frame depuis un domaine non listé (utile si une XSS venait à
-// injecter une balise <script src="https://evil.example/...">).
+// En-têtes de sécurité de base, appliqués à toutes les réponses. La politique (App\Core\Csp) exige un nonce pour tout <script> en ligne ;
+// les gestionnaires en ligne (onclick=…) restent permis par script-src-attr, reliquat documenté dans docs/CSP.md.
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; "
-    . "script-src 'self' 'unsafe-inline'; "
-    . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-    . "font-src 'self' https://fonts.gstatic.com; "
-    . "img-src 'self' data: blob:; "
-    . "media-src 'self' blob:; "
-    . "connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://nominatim.openstreetmap.org; "
-    . "frame-src 'self' https://www.openstreetmap.org; "
-    . "worker-src 'self'; "
-    . "object-src 'none'; "
-    . "base-uri 'self'; "
-    . "form-action 'self'; "
-    . "frame-ancestors 'self';");
+header('Content-Security-Policy: ' . \App\Core\Csp::policy());
 
 // Global exception handler — ensures a clean HTTP response even on fatal
 // errors, and automatically opens a support ticket in the affected user's
@@ -238,7 +222,8 @@ $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
-$router->get('/logout', [AuthController::class, 'logout']);
+$router->get('/logout', [AuthController::class, 'logout']);   // page de confirmation seulement
+$router->post('/logout', [AuthController::class, 'logout']);  // la déconnexion réelle : POST + jeton CSRF
 $router->get('/login/2fa', [AuthController::class, 'showTwoFactor']);
 $router->post('/login/2fa', [AuthController::class, 'verifyTwoFactor']);
 $router->post('/login/2fa/resend', [AuthController::class, 'resendTwoFactorEmail']);
@@ -277,6 +262,7 @@ $router->get('/api/calendar/events', [CalendarController::class, 'apiEvents']);
 $router->post('/api/calendar/events', [CalendarController::class, 'create']);
 $router->post('/api/calendar/events/:id', [CalendarController::class, 'update']);
 $router->post('/api/calendar/events/:id/delete', [CalendarController::class, 'delete']);
+$router->post('/api/calendar/import-ics', [CalendarController::class, 'importIcs']);
 $router->post('/api/calendar/caldav', [CalendarController::class, 'addCalDAV']);
 $router->post('/api/calendar/caldav/:id/sync', [CalendarController::class, 'syncCalDAV']);
 $router->post('/api/calendar/caldav/:id/delete', [CalendarController::class, 'deleteCalDAV']);
@@ -357,6 +343,8 @@ $router->get('/api/mail/unread', [MailController::class, 'unread']);
 $router->get('/api/mail/recent', [MailController::class, 'recent']);
 $router->post('/api/mail/scan/:id/adopt', [MailController::class, 'adopt']);
 $router->post('/api/mail/scan/:id/dismiss', [MailController::class, 'dismiss']);
+$router->post('/api/packs/:id/checkout', [\App\Controllers\PackController::class, 'checkout']);
+$router->post('/api/packs/portal', [\App\Controllers\PackController::class, 'portal']);
 $router->post('/api/storage/checkout', [MemberStorageController::class, 'checkout']);
 $router->post('/api/storage/request', [MemberStorageController::class, 'requestStorage']);
 $router->post('/api/storage/requests/:id/approve', [MemberStorageController::class, 'approveAndPay']);
@@ -545,6 +533,7 @@ $router->post('/api/albums/:id/public-link', [AlbumController::class, 'publicLin
 $router->post('/api/albums/:id/public-link/update', [AlbumController::class, 'publicLinkUpdate']);
 $router->post('/api/albums/:id/public-link/revoke', [AlbumController::class, 'publicLinkRevoke']);
 $router->get('/album/:token', [AlbumController::class, 'publicView']);
+$router->get('/album/:token/photo/:photoId', [AlbumController::class, 'publicPhoto']);
 $router->post('/album/:token/photos', [AlbumController::class, 'publicUpload']);
 
 // Tasks
@@ -676,6 +665,7 @@ $router->post('/api/projects/material/:id/delete', [ProjectController::class, 'd
 $router->get('/admin/login', [AdminController::class, 'showLogin']);
 $router->post('/admin/login', [AdminController::class, 'login']);
 $router->get('/admin/logout', [AdminController::class, 'logout']);
+$router->post('/admin/logout', [AdminController::class, 'logout']);
 $router->get('/admin', [AdminController::class, 'index']);
 $router->get('/admin/search', [AdminController::class, 'search']);
 $router->post('/admin/users/:id/block', [\App\Controllers\Admin\ClientsController::class, 'blockUser']);
@@ -780,6 +770,8 @@ $router->get('/admin/families/:id/charges', [\App\Controllers\Admin\BillingContr
 $router->post('/admin/families/:id/refund', [\App\Controllers\Admin\BillingController::class, 'refundCharge']);
 $router->post('/admin/storage/settings', [\App\Controllers\Admin\PlatformController::class, 'updateStorageSettings']);
 $router->post('/admin/storage/infra', [\App\Controllers\Admin\IntegrationsController::class, 'updateStorageInfraSettings']);
+$router->post('/admin/packs', [\App\Controllers\Admin\BillingController::class, 'savePack']);
+$router->post('/admin/packs/:id/deactivate', [\App\Controllers\Admin\BillingController::class, 'deactivatePack']);
 $router->post('/admin/storage/products', [\App\Controllers\Admin\BillingController::class, 'saveStorageProduct']);
 $router->post('/admin/storage/products/:id/deactivate', [\App\Controllers\Admin\BillingController::class, 'deactivateStorageProduct']);
 $router->post('/admin/storage/backfill', [\App\Controllers\Admin\PlatformController::class, 'runStorageBackfill']);
@@ -886,6 +878,8 @@ $router->post('/api/children', [FamilyChildController::class, 'create']);
 $router->post('/api/children/:id', [FamilyChildController::class, 'update']);
 $router->post('/api/children/:id/delete', [FamilyChildController::class, 'delete']);
 $router->get('/onboarding', [OnboardingController::class, 'index']);
+$router->get('/onboarding/modules', [OnboardingController::class, 'modules']);
+$router->post('/onboarding/modules', [OnboardingController::class, 'saveModules']);
 $router->post('/onboarding/complete', [OnboardingController::class, 'complete']);
 $router->post('/settings/member/:id/remove', [\App\Controllers\Settings\MembersController::class, 'removeMember']);
 $router->post('/settings/member/:id/promote', [\App\Controllers\Settings\MembersController::class, 'promoteMember']);
@@ -916,6 +910,11 @@ $router->get('/api/vaultwarden/sync', [VaultwardenProxyController::class, 'sync'
 $router->post('/api/vaultwarden/ciphers', [VaultwardenProxyController::class, 'createCipher']);
 $router->post('/api/vaultwarden/ciphers/:id/update', [VaultwardenProxyController::class, 'updateCipher']);
 $router->post('/api/vaultwarden/ciphers/:id/delete', [VaultwardenProxyController::class, 'deleteCipher']);
+$router->post('/settings/webhooks', [\App\Controllers\Settings\WebhooksController::class, 'create']);
+$router->post('/settings/webhooks/:id/toggle', [\App\Controllers\Settings\WebhooksController::class, 'toggle']);
+$router->post('/settings/webhooks/:id/secret', [\App\Controllers\Settings\WebhooksController::class, 'regenerate']);
+$router->post('/settings/webhooks/:id/test', [\App\Controllers\Settings\WebhooksController::class, 'test']);
+$router->post('/settings/webhooks/:id/delete', [\App\Controllers\Settings\WebhooksController::class, 'delete']);
 $router->post('/settings/timers', [\App\Controllers\Settings\SharingController::class, 'createTimer']);
 $router->post('/settings/timers/:id/delete', [\App\Controllers\Settings\SharingController::class, 'deleteTimer']);
 $router->post('/settings/home-location', [\App\Controllers\Settings\FamilyController::class, 'updateHomeLocation']);
@@ -926,6 +925,9 @@ $router->post('/settings/password', [\App\Controllers\Settings\SecurityControlle
 $router->post('/settings/devices/:id/revoke', [\App\Controllers\Settings\SecurityController::class, 'revokeDevice']);
 $router->post('/settings/devices/revoke-others', [\App\Controllers\Settings\SecurityController::class, 'revokeOtherDevices']);
 $router->post('/settings/security/alerts', [\App\Controllers\Settings\SecurityController::class, 'updateAlerts']);
+$router->post('/settings/notifications/channel', [\App\Controllers\Settings\NotificationsController::class, 'saveChannel']);
+$router->post('/settings/notifications/channel/test', [\App\Controllers\Settings\NotificationsController::class, 'testChannel']);
+$router->post('/settings/notifications/channel/delete', [\App\Controllers\Settings\NotificationsController::class, 'deleteChannel']);
 $router->post('/settings/notifications', [\App\Controllers\Settings\NotificationsController::class, 'savePreferences']);
 $router->post('/settings/push-devices/:id/delete', [\App\Controllers\Settings\NotificationsController::class, 'removePushDevice']);
 $router->post('/api/nav/favorites', [\App\Controllers\NavController::class, 'saveFavorites']);
@@ -993,6 +995,9 @@ $router->post('/api/baby/:baby_id/sleeps', [BabyController::class, 'createSleep'
 $router->post('/api/baby/:baby_id/sleeps/:id', [BabyController::class, 'updateSleep']);
 $router->post('/api/baby/:baby_id/sleeps/:id/end', [BabyController::class, 'endSleep']);
 $router->post('/api/baby/:baby_id/sleeps/:id/delete', [BabyController::class, 'deleteSleep']);
+$router->get('/api/baby/:baby_id/milestones', [BabyController::class, 'apiMilestones']);
+$router->post('/api/baby/:baby_id/milestones', [BabyController::class, 'createMilestone']);
+$router->post('/api/baby/:baby_id/milestones/:id/delete', [BabyController::class, 'deleteMilestone']);
 $router->get('/api/baby/:baby_id/consultations', [BabyController::class, 'apiConsultations']);
 $router->post('/api/baby/:baby_id/consultations', [BabyController::class, 'createConsultation']);
 $router->post('/api/baby/:baby_id/consultations/:id', [BabyController::class, 'updateConsultation']);
@@ -1025,6 +1030,7 @@ $router->get('/emergency/public/:token', [EmergencyController::class, 'publicVie
 $router->get('/comm-log', [CommLogController::class, 'index']);
 $router->post('/api/comm-log/send', [CommLogController::class, 'send']);
 $router->get('/api/comm-log/poll', [CommLogController::class, 'poll']);
+$router->get('/api/comm-log/integrity', [CommLogController::class, 'integrity']);
 $router->get('/api/comm-log/:id/audio', [CommLogController::class, 'serveAudio']);
 $router->get('/comm-log/export', [CommLogController::class, 'exportJudicial']);
 $router->get('/announcements', [AnnouncementController::class, 'index']);

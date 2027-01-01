@@ -1,0 +1,62 @@
+# Intégration continue : à chaque push et chaque pull request, applique les 180 migrations sur une base MariaDB vide puis lance tous les
+# tests PHP (tools/run-tests.sh), la syntaxe PHP/JS et shellcheck sur les scripts. Aucun secret n'est nécessaire.
+# Les tests de navigateur (tests/e2e/*.js) exigent une instance complète (Nextcloud, LDAP…) et se lancent à la main.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-pass
+          MARIADB_DATABASE: familyboard_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, gd, gmp, intl, mbstring, openssl, pdo_mysql, zip, ldap
+          coverage: none
+
+      - name: Dépendances Composer
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Outils système (client MariaDB pour l'essai de restauration, gpg, openssl)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mariadb-client gnupg openssl shellcheck
+
+      - name: Tests
+        env:
+          FB_TEST_DB_OK: '1'
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_NAME: familyboard_test
+          DB_USER: root
+          DB_PASS: ci-root-pass
+        run: tools/run-tests.sh
+
+      - name: Shellcheck des scripts
+        run: shellcheck scripts/*.sh tools/*.sh

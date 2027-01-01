@@ -53,12 +53,17 @@ if (is_file($flag)) {
         $check($s !== null && $s['message'] === 'Retour à 14 h' && $s['by'] === 'tester', 'maintenance : état non relu');
         $_SESSION = [];
         $path = fn(string $p) => $_SERVER['REQUEST_URI'] = $p;
-        foreach (['/admin/login', '/admin/pilotage/tableau-de-bord', '/public/css/app.css', '/stripe/webhook', '/sw.js'] as $open) {
-            $path($open); $check(MaintenanceMode::blocksCurrentRequest() === false, "maintenance : $open devrait rester ouvert");
+        // « / » pour un visiteur non connecté est la page d'accueil publique : elle reste visible volontairement (voir
+        // MaintenanceMode::blocksCurrentRequest()) ; pour un utilisateur connecté, « / » est son tableau de bord : bloqué.
+        foreach (['/', '/admin/login', '/admin/pilotage/tableau-de-bord', '/public/css/app.css', '/stripe/webhook', '/sw.js'] as $open) {
+            $path($open); $check(MaintenanceMode::blocksCurrentRequest() === false, "maintenance : $open devrait rester ouvert (visiteur)");
         }
-        foreach (['/', '/login', '/calendar', '/api/events', '/administration'] as $closed) {
+        foreach (['/login', '/calendar', '/api/events', '/administration'] as $closed) {
             $path($closed); $check(MaintenanceMode::blocksCurrentRequest() === true, "maintenance : $closed devrait être bloqué");
         }
+        $_SESSION = ['user_id' => 1];
+        $path('/'); $check(MaintenanceMode::blocksCurrentRequest() === true, 'maintenance : « / » (tableau de bord) devrait être bloqué pour un utilisateur connecté');
+        $_SESSION = [];
         MaintenanceMode::disable();
         $path('/login'); $check(MaintenanceMode::blocksCurrentRequest() === false, 'maintenance : encore bloqué après désactivation');
         // Fin prévue dépassée : levée automatique.

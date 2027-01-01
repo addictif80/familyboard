@@ -7,7 +7,7 @@
 
         <div class="card" style="padding:1.25rem;max-width:760px;margin-bottom:1.5rem">
             <h3 style="margin-top:0"><?= $editingAdminModal ? 'Modifier la modale' : 'Nouvelle modale' ?></h3>
-            <form method="POST" action="<?= BASE_URL ?>/admin/modals<?= $editingAdminModal ? '/' . $editingAdminModal['id'] : '' ?>" id="admin-modal-form" onsubmit="return prepareAdminModalForm()"><?= \App\Core\Csrf::field() ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/modals<?= $editingAdminModal ? '/' . $editingAdminModal['id'] : '' ?>" id="admin-modal-form" data-on-submit="return prepareAdminModalForm()"><?= \App\Core\Csrf::field() ?>
                 <div class="form-row">
                     <div class="form-group flex-2">
                         <label>Titre</label>
@@ -58,7 +58,7 @@
 
                 <div class="form-group">
                     <label>
-                        <input type="checkbox" name="is_blocking" value="1" id="admin-modal-is-blocking" onchange="toggleAdminModalLogoutOption()" <?= !empty($editingAdminModal['is_blocking']) ? 'checked' : '' ?>>
+                        <input type="checkbox" name="is_blocking" value="1" id="admin-modal-is-blocking" data-on-change="toggleAdminModalLogoutOption()" <?= !empty($editingAdminModal['is_blocking']) ? 'checked' : '' ?>>
                         Modale bloquante <span style="color:var(--text-muted);font-size:.8rem">(pas de bouton de fermeture, réaffichée sur toute page tant que les conditions tiennent)</span>
                     </label>
                     <label id="admin-modal-logout-option" style="margin-top:.3rem;<?= empty($editingAdminModal['is_blocking']) ? 'display:none' : '' ?>">
@@ -100,11 +100,11 @@
                                 <option value="is_not" <?= $c['operator'] === 'is_not' ? 'selected' : '' ?>>n'est pas</option>
                             </select>
                             <input type="text" name="condition_value[]" placeholder="valeur (voir aide)" value="<?= htmlspecialchars($c['value'] ?? '') ?>">
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentNode.remove()">✕</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-on-click="fb.remove(this.parentNode)">✕</button>
                         </div>
                         <?php endforeach; ?>
                     </div>
-                    <button type="button" class="btn btn-secondary btn-sm" style="margin-top:.5rem" onclick="addAdminModalConditionRow()">+ Ajouter une condition</button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="margin-top:.5rem" data-on-click="addAdminModalConditionRow()">+ Ajouter une condition</button>
                     <small style="color:var(--text-muted);display:block;margin-top:.4rem">
                         Rôle : <code>admin</code>, <code>member</code>, <code>coparent</code> ou <code>ado</code> (note : un co-parent ne voit jamais ces modales, affichées uniquement dans l'application principale). Abonnement : <code>none</code>, <code>trialing</code>, <code>active</code>, <code>past_due</code> ou <code>canceled</code>.
                         Nextcloud connecté : laisser la valeur vide. Module activé : le slug du module (ex. <code>budget</code>). Réglage applicatif : <code>cle=valeur_attendue</code>.
@@ -143,7 +143,7 @@
                         <form method="POST" action="<?= BASE_URL ?>/admin/modals/<?= $m['id'] ?>/toggle"><?= \App\Core\Csrf::field() ?>
                             <button type="submit" class="btn btn-secondary btn-sm"><?= $m['is_active'] ? 'Désactiver' : 'Activer' ?></button>
                         </form>
-                        <form method="POST" action="<?= BASE_URL ?>/admin/modals/<?= $m['id'] ?>/delete" onsubmit="return confirm('Supprimer cette modale ?')"><?= \App\Core\Csrf::field() ?>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/modals/<?= $m['id'] ?>/delete" data-on-submit="" data-confirm="Supprimer cette modale ?"><?= \App\Core\Csrf::field() ?>
                             <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
                         </form>
                     </td>
@@ -155,7 +155,7 @@
             </tbody>
         </table>
 
-        <script>
+        <script nonce="<?= \App\Core\Csp::nonce() ?>">
         (function () {
             var editor;
             document.addEventListener('DOMContentLoaded', function () {
@@ -184,7 +184,7 @@
                     '<select name="condition_type[]">' + typeHtml + '</select>' +
                     '<select name="condition_operator[]" style="width:120px"><option value="is">est</option><option value="is_not">n\'est pas</option></select>' +
                     '<input type="text" name="condition_value[]" placeholder="valeur (voir aide)">' +
-                    '<button type="button" class="btn btn-secondary btn-sm" onclick="this.parentNode.remove()">✕</button>';
+                    '<button type="button" class="btn btn-secondary btn-sm" data-on-click="fb.remove(this.parentNode)">✕</button>';
                 wrap.appendChild(row);
             };
 

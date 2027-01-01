@@ -14,7 +14,7 @@ $actions = '<a class="btn btn-secondary" href="' . BASE_URL . '/nanny/report/' .
          . '<a class="btn btn-secondary" href="' . BASE_URL . '/nanny/report/' . $year . '/pdf' . $pdfQuery . '" target="_blank">📄 Rapport annuel</a>';
 if (!$isCoparent) {
     $actions = '<a class="btn btn-ghost" href="' . BASE_URL . '/settings/famille#family-children-list">👶 Enfants</a>' . $actions
-             . '<button class="btn btn-primary" data-quick-add onclick="openNewEntryModal()">+ Nouvelle entrée</button>';
+             . '<button class="btn btn-primary" data-quick-add data-on-click="openNewEntryModal()">+ Nouvelle entrée</button>';
 }
 Ui::pageStart('Suivi nounou', '🕒', 'Heures de garde par mois, par enfant', $actions);
 
@@ -26,15 +26,15 @@ Ui::stats([
 ?>
     <form method="GET" action="<?= BASE_URL ?>/nanny" class="card mod-filters">
         <div class="form-group"><label for="f-year">Année</label>
-            <select id="f-year" name="year" onchange="this.form.submit()">
+            <select id="f-year" name="year" data-on-change="fb.submitForm(this)">
                 <?php foreach ($years as $y): ?><option value="<?= $y ?>" <?= $y === $year ? 'selected' : '' ?>><?= $y ?></option><?php endforeach; ?>
             </select></div>
         <div class="form-group"><label for="f-month">Mois</label>
-            <select id="f-month" name="month" onchange="this.form.submit()">
+            <select id="f-month" name="month" data-on-change="fb.submitForm(this)">
                 <?php foreach ($monthNames as $num => $label): ?><option value="<?= $num ?>" <?= $num === $month ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
             </select></div>
         <div class="form-group"><label for="f-child">Enfant</label>
-            <select id="f-child" name="child_id" onchange="this.form.submit()">
+            <select id="f-child" name="child_id" data-on-change="fb.submitForm(this)">
                 <option value="">— Tous les enfants —</option>
                 <?php foreach ($children as $c): ?><option value="<?= $c['id'] ?>" <?= $childId === (int)$c['id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['name']) ?></option><?php endforeach; ?>
             </select></div>
@@ -50,7 +50,7 @@ Ui::stats([
     <?php Ui::panelEnd(); ?>
 
     <?php if (empty($entries)): ?>
-        <?php Ui::emptyState('🕒', 'Aucune entrée sur cette période', 'Notez les heures de garde pour préparer facilement le rapport du mois.', $isCoparent ? '' : '<button class="btn btn-primary" onclick="openNewEntryModal()">+ Nouvelle entrée</button>'); ?>
+        <?php Ui::emptyState('🕒', 'Aucune entrée sur cette période', 'Notez les heures de garde pour préparer facilement le rapport du mois.', $isCoparent ? '' : '<button class="btn btn-primary" data-on-click="openNewEntryModal()">+ Nouvelle entrée</button>'); ?>
     <?php else: ?>
     <div class="mod-table-wrap">
         <table class="admin-table mod-table">
@@ -65,8 +65,8 @@ Ui::stats([
                     <td data-label="Notes"><?= htmlspecialchars($e['notes']) ?></td>
                     <?php if (!$isCoparent): ?>
                     <td class="col-actions" data-label="">
-                        <button class="btn-icon" title="Modifier" aria-label="Modifier l'entrée" onclick='openEditEntryModal(<?= htmlspecialchars(json_encode($e), ENT_QUOTES) ?>)'>✏️</button>
-                        <button class="btn-icon" title="Supprimer" aria-label="Supprimer l'entrée" onclick="deleteEntry(<?= $e['id'] ?>)">🗑</button>
+                        <button class="btn-icon" title="Modifier" aria-label="Modifier l'entrée" data-on-click='openEditEntryModal(<?= htmlspecialchars(json_encode($e), ENT_QUOTES) ?>)'>✏️</button>
+                        <button class="btn-icon" title="Supprimer" aria-label="Supprimer l'entrée" data-on-click="deleteEntry(<?= $e['id'] ?>)">🗑</button>
                     </td>
                     <?php endif; ?>
                 </tr>
@@ -86,7 +86,7 @@ Ui::stats([
     <div class="form-group"><label for="entry-hours">Heures</label><input type="number" id="entry-hours" data-recap="Heures" min="0.25" max="24" step="0.25" inputmode="decimal" placeholder="7.5" required></div>
 <?php Ui::wizardStep('Pour qui, avec qui ?', 'L\'enfant gardé et le nom de la nounou.', 'Enfant et nounou'); ?>
     <div class="form-group"><label for="entry-child">Enfant</label>
-        <select id="entry-child" data-recap="Enfant" onchange="toggleNewChildInput('entry')">
+        <select id="entry-child" data-recap="Enfant" data-on-change="toggleNewChildInput('entry')">
             <option value="">— Non précisé —</option>
             <?php foreach ($children as $c): ?><option value="<?= $c['id'] ?>"><?= htmlspecialchars($c['name']) ?></option><?php endforeach; ?>
             <option value="__new__">+ Nouvel enfant…</option>

@@ -33,7 +33,7 @@ ob_start();
         <?php require BASE_PATH . '/templates/settings/pages/' . $settingsPage['template'] . '.php'; ?>
     </div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Évite le double envoi des formulaires de paramètres.
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.settings-container form').forEach(form => {

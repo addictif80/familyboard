@@ -38,6 +38,10 @@ H],
         ['id' => 'consultations', 'title' => '🩺 Consultations', 'html' => <<<'H'
 <p>L'onglet <strong>Consultations</strong> liste les consultations médicales de bébé : <span class="hg-ui">+ Ajouter</span> avec <strong>Date et heure</strong>, <strong>Praticien</strong> et <strong>Détails</strong>. Chaque consultation peut être modifiée ou supprimée.</p>
 H],
+        ['id' => 'etapes', 'title' => '🌱 Étapes de développement', 'html' => <<<'H'
+<p>L'onglet <strong>Étapes</strong> sert à noter les premières fois : sourire, se retourner, premiers pas, premiers mots… Pour chaque étape, choisissez la date puis <span class="hg-ui">Noter</span> : FamilyBoard affiche l'âge de bébé ce jour-là. <span class="hg-ui">Retirer</span> supprime la mention.</p>
+<p>Les âges indiqués à côté de chaque étape sont des <strong>repères indicatifs</strong> : chaque enfant a son rythme, et FamilyBoard n'affiche jamais d'alerte ni de « retard ». Ce n'est pas un outil de diagnostic ; pour une question, parlez-en à votre médecin ou à la PMI. Vous pouvez aussi ajouter vos <strong>étapes personnelles</strong> (premier bain à la mer…).</p>
+H],
         ['id' => 'liste', 'title' => '🎁 Liste de naissance', 'html' => <<<'H'
 <ol>
 <li>Dans l'onglet <strong>Liste de naissance</strong>, ajoutez des articles : <strong>Lien du produit</strong> (le titre est récupéré automatiquement si vous le laissez vide), <strong>Titre</strong>, <strong>Prix (€)</strong>, <strong>Notes</strong> (taille, couleur…) et une <strong>Photo manuelle</strong> si vous n'avez pas de lien. Il faut au moins un titre ou un lien. <span class="hg-ui">+ Ajouter à la liste</span>.</li>

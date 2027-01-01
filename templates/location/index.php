@@ -26,8 +26,8 @@ Ui::panelStart('Partager ma position', 'Votre position est visible par toute la 
         </div>
     </div>
     <div class="mod-form-actions">
-        <button class="btn btn-primary" data-quick-add onclick="shareMyLocation()">📍 Partager ma position maintenant</button>
-        <button class="btn btn-secondary" onclick="clearMyLocation()">Arrêter mon partage</button>
+        <button class="btn btn-primary" data-quick-add data-on-click="shareMyLocation()">📍 Partager ma position maintenant</button>
+        <button class="btn btn-secondary" data-on-click="clearMyLocation()">Arrêter mon partage</button>
     </div>
     <p id="loc-share-status" class="status-line" role="status"></p>
 <?php Ui::panelEnd(); ?>
@@ -41,7 +41,7 @@ Ui::panelStart('Partager ma position', 'Votre position est visible par toute la 
 <?php Ui::panelStart('Lieux favoris', 'Enregistrez un lieu (maison, école, travail…) à l\'endroit où vous vous trouvez. Un partage effectué à proximité sera automatiquement associé à ce lieu.'); ?>
     <div class="mod-inline-fields u-mb-lg">
         <input type="text" id="loc-place-name" class="u-flex-1" placeholder="Nom du lieu (ex : Maison)" aria-label="Nom du lieu">
-        <button class="btn btn-secondary" onclick="addPlaceHere()">+ Ajouter ce lieu (position actuelle)</button>
+        <button class="btn btn-secondary" data-on-click="addPlaceHere()">+ Ajouter ce lieu (position actuelle)</button>
     </div>
     <div id="loc-places-list">
         <?php if (empty($places)): ?>
@@ -53,7 +53,7 @@ Ui::panelStart('Partager ma position', 'Votre position est visible par toute la 
                     <strong><?= htmlspecialchars($p['name']) ?></strong>
                     <small>Rayon : <?= (int)$p['radius_m'] ?> m</small>
                 </div>
-                <button class="btn btn-ghost btn-sm u-danger" onclick="deletePlace(<?= $p['id'] ?>)">Retirer</button>
+                <button class="btn btn-ghost btn-sm u-danger" data-on-click="deletePlace(<?= $p['id'] ?>)">Retirer</button>
             </div>
             <?php endforeach; ?>
         <?php endif; ?>

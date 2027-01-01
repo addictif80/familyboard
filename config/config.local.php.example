@@ -16,3 +16,9 @@
 // mais ne survit pas à une suppression de storage/). Générer par exemple avec :
 //   php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
 // define('APP_ENCRYPTION_KEY', 'votre-clé-générée');
+
+// Adresse publique de l'application (schéma + domaine, sans chemin). FORTEMENT RECOMMANDÉE : tous les liens absolus
+// (e-mails de réinitialisation de mot de passe, invitations, flux ICS, partages, retours Stripe) sont construits avec elle.
+// Sans elle, ils reprennent l'en-tête Host envoyé par le visiteur, qui peut être falsifié pour faire pointer un lien de
+// réinitialisation vers un autre site. Peut aussi être donnée par la variable d'environnement APP_URL.
+// define('APP_URL', 'https://board.example');

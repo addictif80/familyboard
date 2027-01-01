@@ -25,7 +25,7 @@ if (!$list) {
                     <?php if ($reserved): ?>
                         <span class="u-danger">🎁 Réservé par <?= htmlspecialchars($item['reserved_by_name']) ?></span>
                     <?php else: ?>
-                        <button class="btn btn-primary btn-sm" onclick="reserveItem(<?= $item['id'] ?>)">Je le prends</button>
+                        <button class="btn btn-primary btn-sm" data-on-click="reserveItem(<?= $item['id'] ?>)">Je le prends</button>
                     <?php endif; ?>
                 </div>
             </div>
@@ -49,7 +49,7 @@ if (!$list) {
 @media (prefers-reduced-motion: reduce) { .birth-item { animation:none; } }
 </style>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const LIST_TOKEN = <?= json_encode($params['token'] ?? '') ?>;
 const STORAGE_KEY = 'fb-birth-list-reservations';
 
@@ -73,7 +73,7 @@ function renderMyReservations() {
         const card = document.querySelector(`[data-item-id="${itemId}"] .item-status`);
         if (card && card.querySelector('button')) {
             card.innerHTML = '<span style="color:var(--success)">✅ Réservé par vous</span> '
-                + `<button class="btn btn-secondary btn-sm" onclick="unreserveItem(${itemId})">Annuler</button>`;
+                + `<button class="btn btn-secondary btn-sm" data-on-click="unreserveItem(${itemId})">Annuler</button>`;
         }
     });
 }

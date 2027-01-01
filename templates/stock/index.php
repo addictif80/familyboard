@@ -19,7 +19,7 @@ $expiringSoon = array_filter($items, fn($i) => in_array($i['status'], ['critical
 ?>
 <?php
 Ui::pageStart('Stock frigo/congélo', '🧊', 'Ce que vous avez en réserve, et ce qui va périmer',
-    '<button class="btn btn-primary" data-quick-add onclick="openStockModal()">+ Ajouter un article</button>');
+    '<button class="btn btn-primary" data-quick-add data-on-click="openStockModal()">+ Ajouter un article</button>');
 if (!empty($expiringSoon)) {
     Ui::note('<strong>' . count($expiringSoon) . ' article(s)</strong> périmé(s) ou à consommer rapidement : '
         . implode(', ', array_map(fn($i) => htmlspecialchars($i['name']), $expiringSoon)), '⚠️', 'warn');
@@ -34,7 +34,7 @@ Ui::chips($chips);
     </form>
 
     <?php if (empty($items)): ?>
-        <?php Ui::emptyState('🧊', 'Aucun article dans le stock', 'Ajoutez ce que vous avez au frigo ou au congélateur : on vous prévient avant que ça périme.', '<button class="btn btn-primary" onclick="openStockModal()">+ Ajouter un article</button>'); ?>
+        <?php Ui::emptyState('🧊', 'Aucun article dans le stock', 'Ajoutez ce que vous avez au frigo ou au congélateur : on vous prévient avant que ça périme.', '<button class="btn btn-primary" data-on-click="openStockModal()">+ Ajouter un article</button>'); ?>
     <?php else: ?>
     <div class="mod-table-wrap">
     <table class="admin-table mod-table">
@@ -48,9 +48,9 @@ Ui::chips($chips);
                 <td data-label="Catégorie"><?= htmlspecialchars($it['category'] ?? '—') ?></td>
                 <td data-label="Quantité">
                     <span class="mod-stepper">
-                        <button class="btn-icon-sm" onclick="adjustStockQuantity(<?= $it['id'] ?>, -1)" title="Retirer 1" aria-label="Retirer 1">−</button>
+                        <button class="btn-icon-sm" data-on-click="adjustStockQuantity(<?= $it['id'] ?>, -1)" title="Retirer 1" aria-label="Retirer 1">−</button>
                         <span class="stock-qty-value"><?= $it['quantity'] ?><?= $it['unit'] ? ' ' . htmlspecialchars($it['unit']) : '' ?></span>
-                        <button class="btn-icon-sm" onclick="adjustStockQuantity(<?= $it['id'] ?>, 1)" title="Ajouter 1" aria-label="Ajouter 1">+</button>
+                        <button class="btn-icon-sm" data-on-click="adjustStockQuantity(<?= $it['id'] ?>, 1)" title="Ajouter 1" aria-label="Ajouter 1">+</button>
                     </span>
                 </td>
                 <td data-label="Péremption">
@@ -59,8 +59,8 @@ Ui::chips($chips);
                     <?php else: ?>—<?php endif; ?>
                 </td>
                 <td class="col-actions" data-label="">
-                    <button class="btn-icon" title="Modifier" aria-label="Modifier" data-item='<?= htmlspecialchars(json_encode($it), ENT_QUOTES) ?>' onclick="openEditStockModal(JSON.parse(this.dataset.item))">✏️</button>
-                    <button class="btn-icon" title="Supprimer" aria-label="Supprimer" onclick="deleteStockItem(<?= $it['id'] ?>)">🗑</button>
+                    <button class="btn-icon" title="Modifier" aria-label="Modifier" data-item='<?= htmlspecialchars(json_encode($it), ENT_QUOTES) ?>' data-on-click="openEditStockModal(JSON.parse(this.dataset.item))">✏️</button>
+                    <button class="btn-icon" title="Supprimer" aria-label="Supprimer" data-on-click="deleteStockItem(<?= $it['id'] ?>)">🗑</button>
                 </td>
             </tr>
         <?php endforeach; ?>

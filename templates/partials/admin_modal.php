@@ -16,7 +16,7 @@ if ($_adminModal):
     <div class="modal" style="max-width:460px;border-top:4px solid <?= htmlspecialchars($_accent) ?>">
         <div class="modal-header">
             <span><?= $_adminModal['icon'] ? htmlspecialchars($_adminModal['icon']) . ' ' : '' ?><?= htmlspecialchars($_adminModal['title']) ?></span>
-            <button onclick="closeModal('admin-conditional-modal')">✕</button>
+            <button data-on-click="closeModal('admin-conditional-modal')">✕</button>
         </div>
         <div class="modal-body">
             <div><?= $_adminModal['content'] ?></div>
@@ -28,7 +28,7 @@ if ($_adminModal):
         </div>
     </div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 document.addEventListener('DOMContentLoaded', function () { openModal('admin-conditional-modal'); });
 </script>
 <?php unset($_adminModal, $_accent); ?>

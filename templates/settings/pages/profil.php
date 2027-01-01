@@ -20,7 +20,7 @@
                 </div>
                 <label class="btn btn-secondary btn-sm" for="avatar-upload">
                     Changer l'avatar
-                    <input type="file" id="avatar-upload" name="avatar" accept="image/*" style="display:none" onchange="previewAvatar(this)">
+                    <input type="file" id="avatar-upload" name="avatar" accept="image/*" style="display:none" data-on-change="previewAvatar(this)">
                 </label>
             </div>
             <div class="form-row">

@@ -42,6 +42,21 @@ class SettingsPageData
         return ($this->user['role'] ?? '') === 'admin';
     }
 
+    private function webhooks(): array
+    {
+        $endpoints = Webhooks::listForFamily($this->fid());
+        foreach ($endpoints as &$e) {
+            $e['deliveries'] = Webhooks::recentDeliveries((int)$e['id'], 8);
+            $e['event_keys'] = Webhooks::splitEvents((string)$e['events']);
+        }
+        unset($e);
+        // Le secret n'est montré qu'une fois, juste après sa création ou sa régénération (flash).
+        $once = Session::getFlash('webhook_secret');
+        $secretOnce = null;
+        if ($once !== null && str_contains($once, ':')) { [$sid, $sec] = explode(':', $once, 2); $secretOnce = ['id' => (int)$sid, 'secret' => $sec]; }
+        return ['webhookEndpoints' => $endpoints, 'webhookSecretOnce' => $secretOnce, 'webhookPremium' => \App\Models\FamilySubscription::isPremium($this->fid())];
+    }
+
     private function family(): array
     {
         return ['family' => Family::findById($this->fid())];
@@ -112,6 +127,10 @@ class SettingsPageData
             'subHasUsedTrial'     => \App\Models\FamilySubscription::hasUsedTrial($fid),
             'subStripeConfigured' => StripeGateway::isConfigured(),
             'subMemberCount'      => count($members),
+            // Packs thématiques : proposés seulement si la facturation est active, la famille n'est pas Premium (déjà tout inclus) et le pack est vendable.
+            'packsOffer' => (\App\Models\FamilySubscription::billingEnabled() && StripeGateway::isConfigured() && !\App\Models\FamilySubscription::isPremium($fid))
+                ? array_values(array_filter(\App\Models\Pack::getAll(true), fn($p) => \App\Models\Pack::isSellable($p))) : [],
+            'packsOwned' => array_values(array_filter(\App\Models\FamilyPack::getForFamily($fid), fn($r) => $r['status'] !== 'canceled')),
             // Usage du plan : membres et stockage utilisés face aux plafonds, pour que l'admin sache où il en est.
             'subUsage' => [
                 'members'      => count($members),
@@ -192,6 +211,12 @@ class SettingsPageData
             'quietStart'   => $row['s'] ? substr($row['s'], 0, 5) : '',
             'quietEnd'     => $row['e'] ? substr($row['e'], 0, 5) : '',
         ];
+    }
+
+    private function pushChannel(): array
+    {
+        $uid = (int)$this->user['id'];
+        return ['pushChannel' => PushChannels::get($uid), 'pushChannelRecent' => PushChannels::recent($uid, 5)];
     }
 
     private function pushDevices(): array

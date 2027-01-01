@@ -26,8 +26,8 @@ $fmtDate = fn($d) => $d ? (new DateTime($d))->format('d/m/Y') : '—';
 
 $actions = '';
 if (!empty($subjects)) {
-    $actions = '<button type="button" class="btn btn-secondary" onclick="openHealthShareModal()">🔗 Partager avec un médecin</button>'
-             . '<button type="button" class="btn btn-primary" data-quick-add onclick="openModal(\'health-entry-modal\')">+ Nouvelle entrée</button>';
+    $actions = '<button type="button" class="btn btn-secondary" data-on-click="openHealthShareModal()">🔗 Partager avec un médecin</button>'
+             . '<button type="button" class="btn btn-primary" data-quick-add data-on-click="openModal(\'health-entry-modal\')">+ Nouvelle entrée</button>';
 }
 Ui::pageStart('Santé', '🏥', 'Carnet de santé, croissance et médecins de toute la famille', $actions);
 
@@ -58,7 +58,7 @@ Ui::tabs([
                     <?php foreach ($links as $l): ?>
                     <div class="mod-inline-item">
                         <span>🔗 <strong><?= htmlspecialchars($s['name'] ?? '?') ?></strong> — expire le <?= (new DateTime($l['expires_at']))->format('d/m/Y à H:i') ?></span>
-                        <button class="btn-icon u-ml-auto" title="Révoquer" aria-label="Révoquer ce lien" onclick="revokeHealthShareLink(<?= (int)$l['id'] ?>)">✕</button>
+                        <button class="btn-icon u-ml-auto" title="Révoquer" aria-label="Révoquer ce lien" data-on-click="revokeHealthShareLink(<?= (int)$l['id'] ?>)">✕</button>
                     </div>
                     <?php endforeach; ?>
                 <?php endforeach; ?>
@@ -67,7 +67,7 @@ Ui::tabs([
             <?php endif; ?>
 
             <?php if (empty($entries)): ?>
-                <?php Ui::emptyState('📋', 'Le carnet est vide', 'Vaccins, allergies, consultations, examens… notez-les ici pour les retrouver et les partager au bon moment.', '<button type="button" class="btn btn-primary" onclick="openModal(\'health-entry-modal\')">+ Ajouter la première entrée</button>'); ?>
+                <?php Ui::emptyState('📋', 'Le carnet est vide', 'Vaccins, allergies, consultations, examens… notez-les ici pour les retrouver et les partager au bon moment.', '<button type="button" class="btn btn-primary" data-on-click="openModal(\'health-entry-modal\')">+ Ajouter la première entrée</button>'); ?>
             <?php else: ?>
             <div class="mod-table-wrap">
             <table class="admin-table mod-table">
@@ -75,13 +75,13 @@ Ui::tabs([
                 <tbody>
                 <?php foreach ($entries as $e): ?>
                     <?php $s = $subjectLabel($e['subject_type'], $e['subject_id']); $t = Health::ENTRY_TYPES[$e['entry_type']]; ?>
-                    <tr class="is-clickable" onclick="openRecordPreview('health_entry', <?= $e['id'] ?>)">
+                    <tr class="is-clickable" data-on-click="openRecordPreview('health_entry', <?= $e['id'] ?>)">
                         <td data-label="Date"><?= $fmtDate($e['entry_date']) ?></td>
                         <td data-label="Concerne"><?= htmlspecialchars($s['name'] ?? '—') ?></td>
                         <td data-label="Type"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></td>
                         <td data-label="Titre"><?= htmlspecialchars($e['title']) ?> <?php if (!empty($e['custody_schedule_ids'])): ?><span title="Partagé avec le co-parent">🔒</span><?php endif; ?></td>
                         <td data-label="Rappel"><?= $fmtDate($e['reminder_date']) ?></td>
-                        <td class="col-actions" data-label="" onclick="event.stopPropagation()"><button class="btn-icon" title="Supprimer" aria-label="Supprimer l'entrée" onclick="deleteHealthEntry(<?= $e['id'] ?>)">🗑</button></td>
+                        <td class="col-actions" data-label="" data-on-click="" data-stop><button class="btn-icon" title="Supprimer" aria-label="Supprimer l'entrée" data-on-click="deleteHealthEntry(<?= $e['id'] ?>)">🗑</button></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -100,7 +100,7 @@ Ui::tabs([
                 <form method="GET" action="<?= BASE_URL ?>/health" class="u-mb-lg">
                     <div class="form-group u-maxw-sm">
                         <label for="growth-child-select">Enfant</label>
-                        <select id="growth-child-select" name="child_id" onchange="this.form.submit()">
+                        <select id="growth-child-select" name="child_id" data-on-change="fb.submitForm(this)">
                             <?php foreach ($children as $c): ?>
                                 <option value="<?= $c['id'] ?>" <?= (int)$selectedChildId === (int)$c['id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['name']) ?></option>
                             <?php endforeach; ?>
@@ -113,7 +113,7 @@ Ui::tabs([
                     <div class="form-group"><label for="growth-height">Taille (cm)</label><input type="text" id="growth-height" inputmode="decimal" placeholder="102"></div>
                     <div class="form-group"><label for="growth-weight">Poids (kg)</label><input type="text" id="growth-weight" inputmode="decimal" placeholder="16.5"></div>
                 </div>
-                <div class="mod-form-actions"><button class="btn btn-primary" onclick="addGrowthEntry()">+ Ajouter la mesure</button></div>
+                <div class="mod-form-actions"><button class="btn btn-primary" data-on-click="addGrowthEntry()">+ Ajouter la mesure</button></div>
             <?php Ui::panelEnd(); ?>
 
             <?php if (empty($growth)): ?>
@@ -128,7 +128,7 @@ Ui::tabs([
                         <td data-label="Date"><?= (new DateTime($g['measured_at']))->format('d/m/Y') ?></td>
                         <td data-label="Taille"><?= $g['height_cm'] !== null ? number_format((float)$g['height_cm'], 1, ',', ' ') . ' cm' : '—' ?></td>
                         <td data-label="Poids"><?= $g['weight_kg'] !== null ? number_format((float)$g['weight_kg'], 2, ',', ' ') . ' kg' : '—' ?></td>
-                        <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer la mesure" onclick="deleteGrowthEntry(<?= $g['id'] ?>)">🗑</button></td>
+                        <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer la mesure" data-on-click="deleteGrowthEntry(<?= $g['id'] ?>)">🗑</button></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -143,9 +143,9 @@ Ui::tabs([
         <?php if (empty($subjects)): ?>
             <?php Ui::emptyState('🩺', 'Aucun profil à suivre', 'Ajoutez d\'abord un enfant ou un membre pour enregistrer ses médecins.', '<a class="btn btn-primary" href="' . BASE_URL . '/settings/famille">Gérer la famille</a>'); ?>
         <?php elseif (empty($doctors)): ?>
-            <?php Ui::emptyState('🩺', 'Aucun médecin enregistré', 'Gardez sous la main les coordonnées, les rendez-vous et les renouvellements d\'ordonnance.', '<button type="button" class="btn btn-primary" onclick="openNewDoctorModal()">+ Nouveau médecin</button>'); ?>
+            <?php Ui::emptyState('🩺', 'Aucun médecin enregistré', 'Gardez sous la main les coordonnées, les rendez-vous et les renouvellements d\'ordonnance.', '<button type="button" class="btn btn-primary" data-on-click="openNewDoctorModal()">+ Nouveau médecin</button>'); ?>
         <?php else: ?>
-            <div class="u-row-end"><button class="btn btn-primary" onclick="openNewDoctorModal()">+ Nouveau médecin</button></div>
+            <div class="u-row-end"><button class="btn btn-primary" data-on-click="openNewDoctorModal()">+ Nouveau médecin</button></div>
             <div class="mod-grid">
             <?php foreach ($doctors as $doc): ?>
                 <?php $s = $subjectLabel($doc['subject_type'], $doc['subject_id']); ?>
@@ -156,8 +156,8 @@ Ui::tabs([
                             <?php if ($doc['specialty']): ?><div class="mod-card-sub"><?= htmlspecialchars($doc['specialty']) ?></div><?php endif; ?>
                         </div>
                         <div class="mod-card-actions">
-                            <button class="btn-icon" title="Modifier" aria-label="Modifier ce médecin" onclick='openEditDoctorModal(<?= json_encode($doc) ?>)'>✏️</button>
-                            <button class="btn-icon" title="Supprimer" aria-label="Supprimer ce médecin" onclick="deleteDoctor(<?= $doc['id'] ?>)">🗑</button>
+                            <button class="btn-icon" title="Modifier" aria-label="Modifier ce médecin" data-on-click='openEditDoctorModal(<?= json_encode($doc) ?>)'>✏️</button>
+                            <button class="btn-icon" title="Supprimer" aria-label="Supprimer ce médecin" data-on-click="deleteDoctor(<?= $doc['id'] ?>)">🗑</button>
                         </div>
                     </div>
                     <ul class="mod-card-meta">
@@ -180,7 +180,7 @@ $custodyBlock = function (string $prefix, string $hint) use ($custodySchedules) 
     ?>
     <div class="form-group span-all">
         <label class="mod-check">
-            <input type="checkbox" id="<?= $prefix ?>-custody-toggle" onchange="document.getElementById('<?= $prefix ?>-custody-select-wrap').style.display = this.checked ? '' : 'none'">
+            <input type="checkbox" id="<?= $prefix ?>-custody-toggle" data-on-change="fb.displayIf('<?= $prefix ?>-custody-select-wrap', this.checked, '', 'none')">
             <span>Partager avec le co-parent (garde alternée)</span>
         </label>
         <div class="mod-sub-options" id="<?= $prefix ?>-custody-select-wrap" style="display:none">
@@ -202,7 +202,7 @@ $custodyBlock = function (string $prefix, string $hint) use ($custodySchedules) 
 <?php Ui::wizardStep('Qui est concerné ?', 'Choisissez la personne et le type d\'information à noter.', 'Personne et type'); ?>
         <div class="form-group">
             <label for="entry-subject">Concerne</label>
-            <select id="entry-subject" data-recap="Concerne" onchange="updateVaccineScheduleVisibility()">
+            <select id="entry-subject" data-recap="Concerne" data-on-change="updateVaccineScheduleVisibility()">
                 <?php foreach ($subjects as $s): ?>
                     <option value="<?= $s['type'] ?>:<?= $s['id'] ?>"><?= htmlspecialchars($s['name']) ?></option>
                 <?php endforeach; ?>
@@ -210,7 +210,7 @@ $custodyBlock = function (string $prefix, string $hint) use ($custodySchedules) 
         </div>
         <div class="form-group">
             <label for="entry-type">Type d'entrée</label>
-            <select id="entry-type" data-recap="Type" onchange="updateVaccineScheduleVisibility()">
+            <select id="entry-type" data-recap="Type" data-on-change="updateVaccineScheduleVisibility()">
                 <?php foreach (Health::ENTRY_TYPES as $slug => $t): ?>
                     <option value="<?= $slug ?>"><?= $t['icon'] ?> <?= htmlspecialchars($t['label']) ?></option>
                 <?php endforeach; ?>
@@ -219,7 +219,7 @@ $custodyBlock = function (string $prefix, string $hint) use ($custodySchedules) 
 <?php Ui::wizardStep('De quoi s\'agit-il ?', 'Un titre court, et si besoin quelques détails.', 'Titre et détails'); ?>
         <div class="form-group" id="vaccine-schedule-wrap" style="display:none">
             <label for="vaccine-schedule-select">💉 Calendrier vaccinal (France) — suggestion</label>
-            <select id="vaccine-schedule-select" onchange="applyVaccineSuggestion()">
+            <select id="vaccine-schedule-select" data-on-change="applyVaccineSuggestion()">
                 <option value="">— Choisir un âge pour pré-remplir le titre, la date et le rappel —</option>
             </select>
             <small class="form-hint">Calculé à partir de la date de naissance. Vérifiez toujours avec votre médecin : ce calendrier peut évoluer.</small>
@@ -316,14 +316,14 @@ $custodyBlock = function (string $prefix, string $hint) use ($custodySchedules) 
         <label for="health-share-url">Lien généré</label>
         <div class="u-row">
             <input type="text" id="health-share-url" class="u-flex-1" readonly>
-            <button class="btn btn-secondary btn-sm" onclick="copyHealthShareLink()">Copier</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="copyHealthShareLink()">Copier</button>
         </div>
     </div>
 <?php Ui::modalFooter(); ?>
-    <button class="btn btn-secondary" onclick="closeModal('health-share-modal')">Fermer</button>
-    <button class="btn btn-primary" id="health-share-generate-btn" onclick="createHealthShareLink()">Générer le lien</button>
+    <button class="btn btn-secondary" data-on-click="closeModal('health-share-modal')">Fermer</button>
+    <button class="btn btn-primary" id="health-share-generate-btn" data-on-click="createHealthShareLink()">Générer le lien</button>
 <?php Ui::modalEnd(); ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 // Date de naissance des sujets "enfant" (null pour les membres adultes) — alimente la
 // suggestion du calendrier vaccinal (voir updateVaccineScheduleVisibility() dans health.js).
 const HEALTH_SUBJECT_BIRTHDATES = <?= json_encode(array_column(array_filter($subjects, fn($s) => $s['type'] === 'child'), 'birth_date', 'id')) ?>;

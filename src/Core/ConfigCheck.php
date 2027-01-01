@@ -35,8 +35,14 @@ class ConfigCheck
         }
         $app = APP_DEBUG;
         $add('Serveur', 'Mode debug', $app ? self::FAIL : self::OK, $app ? 'APP_DEBUG est actif : les messages d\'erreur détaillés (requêtes SQL, chemins) sont renvoyés au navigateur.' : 'Désactivé', $app ? 'Retirer APP_DEBUG=1 de l\'environnement.' : null);
-        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') || str_starts_with((string)getenv('APP_URL'), 'https://');
+        $pinned = Url::configured();
+        $https = Url::isHttps() || ($pinned !== null && str_starts_with($pinned, 'https://'));
         $add('Serveur', 'HTTPS', $https ? self::OK : self::WARN, $https ? 'Connexion sécurisée détectée.' : 'Cette requête n\'est pas en HTTPS (et APP_URL n\'indique pas https).', $https ? null : 'Servir l\'application en HTTPS uniquement.');
+        // Sans APP_URL, les liens des e-mails (réinitialisation de mot de passe, invitations) reprennent l'hôte choisi par le visiteur.
+        $add('Serveur', 'APP_URL (adresse publique)', $pinned !== null ? self::OK : self::WARN,
+            $pinned !== null ? 'Adresse publique fixée : ' . $pinned . ' (utilisée pour tous les liens des e-mails et des partages).'
+                : 'Non définie : les liens des e-mails sont construits avec l\'en-tête Host envoyé par le visiteur, qui peut être falsifié pour détourner un lien de réinitialisation de mot de passe.',
+            $pinned !== null ? null : 'Définir APP_URL (ex. https://board.example) dans config.local.php ou l\'environnement.');
         foreach (['storage' => BASE_PATH . '/storage', 'uploads' => BASE_PATH . '/public/uploads'] as $name => $dir) {
             if (!is_dir($dir)) { $add('Serveur', "Dossier $name", self::WARN, 'Dossier absent : ' . basename($dir), null); continue; }
             $add('Serveur', "Dossier $name", is_writable($dir) ? self::OK : self::FAIL, is_writable($dir) ? 'Accessible en écriture' : 'Non accessible en écriture : les envois de fichiers échoueront.', is_writable($dir) ? null : "Donner les droits d'écriture à l'utilisateur du serveur web sur $name/.");
@@ -73,6 +79,12 @@ class ConfigCheck
         // ── Sécurité ──
         $key = defined('APP_ENCRYPTION_KEY') && APP_ENCRYPTION_KEY !== '';
         $add('Sécurité', 'Clé de chiffrement (APP_KEY)', $key ? self::OK : self::WARN, $key ? 'Définie dans l\'environnement.' : 'Non définie : une clé est générée dans storage/app_key.bin. Si ce dossier est supprimé, les secrets 2FA et mots de passe d\'intégrations déjà chiffrés deviennent illisibles.', $key ? null : 'Définir APP_KEY (config.local.php ou variable d\'environnement) et sauvegarder la clé.');
+        // Secrets enregistrés dans /admin (jetons, mots de passe, clés d'API) : chiffrés au repos par AppSetting.
+        try { $plain = \App\Models\AppSetting::plaintextSecrets(); } catch (\Throwable) { $plain = []; }
+        $add('Sécurité', 'Secrets chiffrés au repos', $plain ? self::WARN : self::OK,
+            $plain ? count($plain) . ' secret(s) encore en clair dans la base : ' . implode(', ', $plain) . '. Une sauvegarde ou un export de la base les exposerait.'
+                   : 'Tous les secrets enregistrés (jetons, mots de passe, clés d\'API) sont chiffrés dans la base.',
+            $plain ? 'Lancer php tools/encrypt-secrets.php --run (ils sont aussi chiffrés à leur prochaine lecture).' : null);
         $accounts = Database::fetchAll('SELECT role, totp_enabled, must_change_password, active FROM admin_accounts WHERE active = 1');
         $supers = count(array_filter($accounts, fn($a) => $a['role'] === 'super'));
         $add('Sécurité', 'Super-administrateurs', $supers >= 2 ? self::OK : self::WARN, $supers . ' compte(s) super actif(s)' . ($supers < 2 ? ' : un seul point d\'accès si ce compte est verrouillé ou perdu.' : ''), $supers < 2 ? 'Créer un second compte super (ou garder l\'outil tools/reset-admin-credentials.php sous la main).' : null, 'securite/comptes-admin');
@@ -107,9 +119,13 @@ class ConfigCheck
         $cron = PlatformHealth::cronStatus();
         $add('Plateforme', 'Cron', $cron['stale'] ? self::FAIL : self::OK, $cron['last_run'] ? 'Dernier passage il y a ' . $cron['minutes_ago'] . ' min' : 'Jamais exécuté', $cron['stale'] ? 'Vérifier la crontab : * * * * * php cron.php' : null, 'plateforme/taches-planifiees');
         $mig = PlatformHealth::migrationStatus();
-        $add('Plateforme', 'Migrations SQL', empty($mig['pending']) ? self::OK : self::FAIL, empty($mig['pending']) ? $mig['applied'] . ' / ' . $mig['total'] . ' appliquées' : count($mig['pending']) . ' en échec : ' . implode(', ', $mig['pending']), empty($mig['pending']) ? null : 'Voir le error_log du serveur et corriger le fichier concerné.', 'plateforme/sante');
+        $add('Plateforme', 'Migrations SQL', empty($mig['pending']) ? self::OK : self::FAIL, empty($mig['pending']) ? $mig['applied'] . ' / ' . $mig['total'] . ' appliquées' : count($mig['pending']) . ' non appliquée(s) : ' . implode(', ', array_map(fn ($f) => $f . (isset($mig['failed'][$f]) ? ' — ' . mb_substr($mig['failed'][$f]['error'], 0, 120) : ''), array_slice($mig['pending'], 0, 3))), empty($mig['pending']) ? null : 'Corriger le script concerné puis lancer php tools/migrate.php --run.', 'plateforme/sante');
         $failing = count(IntegrationChecks::failing());
         $add('Plateforme', 'Intégrations', $failing ? self::FAIL : self::OK, $failing ? "$failing intégration(s) en échec au dernier test." : 'Aucun échec connu.', $failing ? 'Ouvrir le centre de connectivité.' : null, 'integrations/apercu');
+        // ── Sauvegardes (scripts/backup.sh, état dans storage/backup_status.json) ──
+        foreach (BackupStatus::evaluate(BackupStatus::read()) as $b) {
+            $add('Sauvegardes', $b['label'], $b['status'] === BackupStatus::OK ? self::OK : ($b['status'] === BackupStatus::WARN ? self::WARN : self::FAIL), $b['detail'], $b['fix']);
+        }
         $maint = MaintenanceMode::state();
         $add('Plateforme', 'Mode maintenance', $maint ? self::WARN : self::OK, $maint ? 'ACTIF depuis ' . $maint['since'] . ' UTC : les visiteurs voient la page de maintenance.' : 'Inactif', $maint ? 'Le désactiver une fois l\'opération terminée.' : null, 'plateforme/mode-maintenance');
 

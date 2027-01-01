@@ -140,6 +140,13 @@ class AdminController extends Admin\AdminBaseController
 
     public function logout(array $params): void
     {
+        // Déconnexion = POST avec jeton CSRF (un lien ou une image d'un autre site ne doit pas déconnecter l'administrateur) ; en GET
+        // (ancien favori) ou avec un jeton périmé : page de confirmation.
+        if (\App\Core\AdminAuth::check() && (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !\App\Core\Csrf::verify())) {
+            $adminShell = ['title' => 'Déconnexion', 'desc' => '', 'active' => null, 'crumbs' => [['Administration', null], ['Déconnexion', null]]];
+            require BASE_PATH . '/templates/admin/logout_confirm.php';
+            return;
+        }
         if (\App\Core\AdminAuth::check()) {
             \App\Core\AdminAudit::record('logout', 'Déconnexion', 'admin_account', (string)\App\Core\AdminAuth::id());
         }

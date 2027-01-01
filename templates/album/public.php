@@ -28,7 +28,7 @@ if (!$album) {
     <div class="album-photo-grid" id="ap-photo-grid">
         <?php foreach ($photos as $photo): ?>
             <div class="album-photo">
-                <img src="<?= BASE_URL . htmlspecialchars($photo['image_path']) ?>" alt="" loading="lazy" onclick="apViewPhoto(this.src)">
+                <img src="<?= BASE_URL ?>/album/<?= htmlspecialchars($publicToken) ?>/photo/<?= (int)$photo['id'] ?>" alt="" loading="lazy" data-on-click="apViewPhoto(this.src)">
                 <div class="album-photo-meta">● <?= htmlspecialchars($photo['user_name'] ?? $photo['uploader_name'] ?? 'Invité') ?></div>
             </div>
         <?php endforeach; ?>
@@ -36,7 +36,7 @@ if (!$album) {
             <?php Ui::emptyState('📷', 'Aucune photo pour l\'instant', $link['allow_upload'] ? 'Soyez le premier à en ajouter une !' : '', '', extraClass: 'empty-state-wide'); ?>
         <?php endif; ?>
     </div>
-    <div class="modal-overlay" id="ap-lightbox" style="display:none" onclick="closeModal('ap-lightbox')">
+    <div class="modal-overlay" id="ap-lightbox" style="display:none" data-on-click="closeModal('ap-lightbox')">
         <img id="ap-lightbox-img" src="" alt="" class="ap-lightbox-img">
     </div>
     <?php Ui::publicEnd('Album partagé avec FamilyBoard');
@@ -60,7 +60,7 @@ if (!$album) {
 .ap-lightbox-img { max-width:92vw; max-height:92vh; border-radius:8px; }
 </style>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const AP_TOKEN = <?= json_encode($publicToken) ?>;
 </script>
 <?php

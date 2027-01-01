@@ -5,7 +5,7 @@ return [
     'sections' => [
         ['id' => 'creer', 'title' => 'Créer et écrire une note', 'html' => <<<'H'
 <ol>
-<li>Ouvrez <strong>Notes</strong> (rubrique Au quotidien) et cliquez sur <span class="hg-ui">+ Nouvelle note</span> (ou utilisez le bouton <strong>＋ Créer</strong> en haut de l'écran).</li>
+<li>Ouvrez <strong>Notes</strong> (univers Famille) et cliquez sur <span class="hg-ui">+ Nouvelle note</span> (ou utilisez le bouton <strong>＋ Créer</strong> en haut de l'écran).</li>
 <li>Saisissez un <strong>Titre</strong>, puis le texte dans l'éditeur : mise en forme, listes…</li>
 </ol>
 <p>Il n'y a pas de bouton « Enregistrer » : la note est <strong>enregistrée automatiquement</strong> quelques instants après votre dernière frappe. Le mot <em>Enregistré</em> s'affiche sous l'éditeur pour confirmer.</p>

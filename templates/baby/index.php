@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'Bébé 👶';
-$extraJs = ['wizard.js'];
+// Ajoute à la liste du contrôleur (baby.js) au lieu de la remplacer : sans cela BabyApp n'était pas défini et tout le module Bébé était inerte.
+$extraJs = array_merge((array)($extraJs ?? []), ['wizard.js']);
 ob_start();
 
 use App\Core\Ui;
@@ -11,13 +12,13 @@ use App\Core\Ui;
     <!-- Header: baby selector + add -->
     <div class="baby-header">
         <div class="baby-selector-wrap">
-            <select id="baby-select" class="baby-select" onchange="BabyApp.selectBaby(this.value)">
+            <select id="baby-select" class="baby-select" data-on-change="BabyApp.selectBaby(this.value)">
                 <option value="">— Choisir un bébé —</option>
                 <?php foreach ($babies as $b): ?>
                 <option value="<?= $b['id'] ?>"><?= htmlspecialchars($b['name']) ?></option>
                 <?php endforeach; ?>
             </select>
-            <button class="btn btn-primary btn-sm" onclick="BabyApp.openAddBaby()">+ Nouveau bébé</button>
+            <button class="btn btn-primary btn-sm" data-on-click="BabyApp.openAddBaby()">+ Nouveau bébé</button>
         </div>
     </div>
 
@@ -25,7 +26,7 @@ use App\Core\Ui;
     <div id="baby-empty" class="baby-empty" <?= !empty($babies) ? 'style="display:none"' : '' ?>>
         <div class="empty-icon">👶</div>
         <p>Ajoutez votre premier bébé pour commencer le suivi.</p>
-        <button class="btn btn-primary" onclick="BabyApp.openAddBaby()">Ajouter un bébé</button>
+        <button class="btn btn-primary" data-on-click="BabyApp.openAddBaby()">Ajouter un bébé</button>
     </div>
     <div id="baby-select-hint" class="baby-empty" style="display:none">
         <p>Sélectionnez un bébé dans la liste ci-dessus.</p>
@@ -36,37 +37,38 @@ use App\Core\Ui;
 
         <!-- Baby info bar -->
         <div class="baby-info-bar">
-            <div class="baby-avatar-wrap" onclick="BabyApp.uploadAvatar()">
+            <div class="baby-avatar-wrap" data-on-click="BabyApp.uploadAvatar()">
                 <img id="baby-avatar-img" src="" alt="" class="baby-avatar" style="display:none">
                 <span id="baby-avatar-placeholder" class="baby-avatar-placeholder">👶</span>
                 <span class="baby-avatar-edit">✏️</span>
-                <input type="file" id="avatar-file-input" accept="image/*" style="display:none" onchange="BabyApp.doUploadAvatar(this)">
+                <input type="file" id="avatar-file-input" accept="image/*" style="display:none" data-on-change="BabyApp.doUploadAvatar(this)">
             </div>
             <div class="baby-info-details">
                 <h2 id="baby-name-display" class="baby-name"></h2>
                 <p id="baby-birth-summary" class="baby-birth-summary text-muted"></p>
             </div>
             <div class="baby-info-actions">
-                <button class="btn btn-secondary btn-sm" onclick="BabyApp.openEditBaby()">Modifier</button>
-                <button class="btn btn-danger btn-sm" onclick="BabyApp.deleteBaby()">Supprimer</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="BabyApp.openEditBaby()">Modifier</button>
+                <button class="btn btn-danger btn-sm" data-on-click="BabyApp.deleteBaby()">Supprimer</button>
             </div>
         </div>
 
         <!-- Tabs -->
         <div class="baby-tabs">
-            <button class="baby-tab active" data-tab="tracking" onclick="BabyApp.switchTab('tracking', this)">📊 Suivi quotidien</button>
-            <button class="baby-tab" data-tab="pregnancy" onclick="BabyApp.switchTab('pregnancy', this)">🤰 Grossesse</button>
-            <button class="baby-tab" data-tab="birth" onclick="BabyApp.switchTab('birth', this)">🎉 Naissance</button>
-            <button class="baby-tab" data-tab="consultations" onclick="BabyApp.switchTab('consultations', this)">🩺 Consultations</button>
-            <button class="baby-tab" data-tab="birth-list" onclick="BabyApp.switchTab('birth-list', this)">🎁 Liste de naissance</button>
+            <button class="baby-tab active" data-tab="tracking" data-on-click="BabyApp.switchTab('tracking', this)">📊 Suivi quotidien</button>
+            <button class="baby-tab" data-tab="pregnancy" data-on-click="BabyApp.switchTab('pregnancy', this)">🤰 Grossesse</button>
+            <button class="baby-tab" data-tab="birth" data-on-click="BabyApp.switchTab('birth', this)">🎉 Naissance</button>
+            <button class="baby-tab" data-tab="consultations" data-on-click="BabyApp.switchTab('consultations', this)">🩺 Consultations</button>
+            <button class="baby-tab" data-tab="milestones" data-on-click="BabyApp.switchTab('milestones', this)">🌱 Étapes</button>
+            <button class="baby-tab" data-tab="birth-list" data-on-click="BabyApp.switchTab('birth-list', this)">🎁 Liste de naissance</button>
         </div>
 
         <!-- TAB: Tracking -->
         <div id="tab-tracking" class="baby-tab-content">
             <div class="tracking-controls">
-                <button class="btn btn-secondary btn-sm" onclick="BabyApp.prevDay()">‹ Jour préc.</button>
-                <input type="date" id="tracking-date" class="date-picker" onchange="BabyApp.loadTracking()">
-                <button class="btn btn-secondary btn-sm" onclick="BabyApp.nextDay()">Jour suiv. ›</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="BabyApp.prevDay()">‹ Jour préc.</button>
+                <input type="date" id="tracking-date" class="date-picker" data-on-change="BabyApp.loadTracking()">
+                <button class="btn btn-secondary btn-sm" data-on-click="BabyApp.nextDay()">Jour suiv. ›</button>
             </div>
 
             <!-- Daily stats -->
@@ -74,12 +76,12 @@ use App\Core\Ui;
 
             <!-- Quick add buttons -->
             <div class="quick-add-bar">
-                <button class="quick-btn feeding" onclick="BabyApp.quickAdd('feeding')">🍼 Repas</button>
-                <button class="quick-btn stool"   onclick="BabyApp.quickAdd('stool')">💩 Selles</button>
-                <button class="quick-btn urine"   onclick="BabyApp.quickAdd('urine')">💧 Pipi</button>
-                <button class="quick-btn diaper"  onclick="BabyApp.quickAdd('diaper')">🧷 Couche</button>
-                <button class="quick-btn bath"    onclick="BabyApp.quickAdd('bath')">🛁 Lavage</button>
-                <button class="quick-btn sleep"   onclick="BabyApp.quickAddSleep()" id="sleep-btn">😴 Sommeil</button>
+                <button class="quick-btn feeding" data-on-click="BabyApp.quickAdd('feeding')">🍼 Repas</button>
+                <button class="quick-btn stool"   data-on-click="BabyApp.quickAdd('stool')">💩 Selles</button>
+                <button class="quick-btn urine"   data-on-click="BabyApp.quickAdd('urine')">💧 Pipi</button>
+                <button class="quick-btn diaper"  data-on-click="BabyApp.quickAdd('diaper')">🧷 Couche</button>
+                <button class="quick-btn bath"    data-on-click="BabyApp.quickAdd('bath')">🛁 Lavage</button>
+                <button class="quick-btn sleep"   data-on-click="BabyApp.quickAddSleep()" id="sleep-btn">😴 Sommeil</button>
             </div>
 
             <!-- Timeline -->
@@ -90,7 +92,7 @@ use App\Core\Ui;
         <div id="tab-pregnancy" class="baby-tab-content" style="display:none">
             <div class="section-header">
                 <h3>Grossesse</h3>
-                <button class="btn btn-primary btn-sm" onclick="BabyApp.openPregnancyForm()">✏️ Modifier</button>
+                <button class="btn btn-primary btn-sm" data-on-click="BabyApp.openPregnancyForm()">✏️ Modifier</button>
             </div>
 
             <div id="pregnancy-info" class="pregnancy-info-card">
@@ -99,7 +101,7 @@ use App\Core\Ui;
 
             <div class="section-header" style="margin-top:1.5rem">
                 <h3>Consultations prénatales</h3>
-                <button class="btn btn-primary btn-sm" onclick="BabyApp.openPregnancyConsultation()">+ Ajouter</button>
+                <button class="btn btn-primary btn-sm" data-on-click="BabyApp.openPregnancyConsultation()">+ Ajouter</button>
             </div>
             <div id="pregnancy-consultations-list" class="consultations-list"></div>
         </div>
@@ -108,7 +110,7 @@ use App\Core\Ui;
         <div id="tab-birth" class="baby-tab-content" style="display:none">
             <div class="section-header">
                 <h3>Informations de naissance</h3>
-                <button class="btn btn-primary btn-sm" onclick="BabyApp.openBirthForm()">✏️ Modifier</button>
+                <button class="btn btn-primary btn-sm" data-on-click="BabyApp.openBirthForm()">✏️ Modifier</button>
             </div>
             <div id="birth-info" class="birth-info-card">
                 <p class="text-muted">Aucune information de naissance enregistrée.</p>
@@ -119,16 +121,34 @@ use App\Core\Ui;
         <div id="tab-consultations" class="baby-tab-content" style="display:none">
             <div class="section-header">
                 <h3>Consultations médicales</h3>
-                <button class="btn btn-primary btn-sm" onclick="BabyApp.openConsultationForm()">+ Ajouter</button>
+                <button class="btn btn-primary btn-sm" data-on-click="BabyApp.openConsultationForm()">+ Ajouter</button>
             </div>
             <div id="consultations-list" class="consultations-list"></div>
+        </div>
+
+        <!-- TAB: Étapes de développement -->
+        <div id="tab-milestones" class="baby-tab-content" style="display:none">
+            <div class="section-header"><h3>🌱 Étapes de développement</h3></div>
+            <p class="text-muted" style="font-size:.85rem;margin-top:-.5rem">
+                Notez les premières fois de votre enfant. Les âges indiqués sont des <strong>repères indicatifs</strong> : chaque enfant a son rythme, et ce suivi
+                n'est pas un outil de diagnostic. Pour toute question, parlez-en à votre médecin ou à la PMI.
+            </p>
+            <div id="milestones-list"></div>
+            <div class="card settings-section" id="milestone-custom-form">
+                <h4 style="margin-top:0">Ajouter une étape personnelle</h4>
+                <div class="form-row">
+                    <div class="form-group flex-2"><label for="ms-custom-label">Étape</label><input type="text" id="ms-custom-label" maxlength="150" placeholder="Premier bain à la mer"></div>
+                    <div class="form-group"><label for="ms-custom-date">Date</label><input type="date" id="ms-custom-date"></div>
+                </div>
+                <button class="btn btn-primary btn-sm" data-on-click="BabyApp.addCustomMilestone()">Ajouter</button>
+            </div>
         </div>
 
         <!-- TAB: Birth list -->
         <div id="tab-birth-list" class="baby-tab-content" style="display:none">
             <div class="section-header">
                 <h3>🎁 Liste de naissance</h3>
-                <button class="btn btn-secondary btn-sm" onclick="BabyApp.copyBirthListLink()">🔗 Copier le lien à partager</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="BabyApp.copyBirthListLink()">🔗 Copier le lien à partager</button>
             </div>
             <p class="text-muted" style="font-size:.85rem;margin-top:-.5rem">
                 Partagez ce lien à vos proches : ils pourront réserver un cadeau pour éviter les
@@ -160,7 +180,7 @@ use App\Core\Ui;
                         <input type="file" id="birth-list-image" accept="image/*">
                     </div>
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="BabyApp.addBirthListItem()">+ Ajouter à la liste</button>
+                <button class="btn btn-primary btn-sm" data-on-click="BabyApp.addBirthListItem()">+ Ajouter à la liste</button>
                 <div id="birth-list-items" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem;margin-top:1rem"></div>
             </div>
         </div>
@@ -171,8 +191,8 @@ use App\Core\Ui;
 <!-- ── Modals ────────────────────────────────────────────────── -->
 
 <!-- Add / Edit Baby -->
-<form id="form-baby" onsubmit="BabyApp.saveBaby(event)"></form>
-<?php Ui::wizardStart('modal-baby', 'Nouveau bébé', 'document.getElementById(\'form-baby\').requestSubmit()', ['icon' => '🍼']); ?>
+<form id="form-baby" data-on-submit="BabyApp.saveBaby(event)"></form>
+<?php Ui::wizardStart('modal-baby', 'Nouveau bébé', 'fb.submitById(\'form-baby\')', ['icon' => '🍼']); ?>
 <?php Ui::wizardStep('Comment s\'appelle le bébé ?', 'Son prénom suffit pour commencer.', 'Prénom'); ?>
 <div class="form-group">
                     <label for="baby-form-name">Prénom *</label>
@@ -180,8 +200,8 @@ use App\Core\Ui;
                 </div>
 <?php Ui::wizardEnd(); ?>
 <!-- Birth form -->
-<form id="form-birth" onsubmit="BabyApp.saveBirth(event)"></form>
-<?php Ui::wizardStart('modal-birth', 'Informations de naissance', 'document.getElementById(\'form-birth\').requestSubmit()', ['icon' => '👶']); ?>
+<form id="form-birth" data-on-submit="BabyApp.saveBirth(event)"></form>
+<?php Ui::wizardStart('modal-birth', 'Informations de naissance', 'fb.submitById(\'form-birth\')', ['icon' => '👶']); ?>
 <?php Ui::wizardStep('Quand est-il né ?', 'La date et l\'heure de la naissance.', 'Naissance'); ?>
 <div class="form-group">
                         <label for="birth-date">Date de naissance</label>
@@ -209,12 +229,12 @@ use App\Core\Ui;
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
 <!-- Pregnancy form -->
-<form id="form-pregnancy" onsubmit="BabyApp.savePregnancy(event)"></form>
-<?php Ui::wizardStart('modal-pregnancy', 'Informations de grossesse', 'document.getElementById(\'form-pregnancy\').requestSubmit()', ['icon' => '🤰']); ?>
+<form id="form-pregnancy" data-on-submit="BabyApp.savePregnancy(event)"></form>
+<?php Ui::wizardStart('modal-pregnancy', 'Informations de grossesse', 'fb.submitById(\'form-pregnancy\')', ['icon' => '🤰']); ?>
 <?php Ui::wizardStep('Quelles sont les dates clés ?', 'Date des dernières règles et date prévue d\'accouchement.', 'Dates'); ?>
 <div class="form-group">
                     <label for="preg-lmp">Date des dernières règles (DDR)</label>
-                    <input form="form-pregnancy" type="date" id="preg-lmp" class="form-control" onchange="BabyApp.calcDueDate()" data-recap="Date des dernières règles (DDR)">
+                    <input form="form-pregnancy" type="date" id="preg-lmp" class="form-control" data-on-change="BabyApp.calcDueDate()" data-recap="Date des dernières règles (DDR)">
                 </div>
 <div class="form-group">
                     <label for="preg-due">Date prévisionnelle d'accouchement (DPA)</label>
@@ -230,7 +250,7 @@ use App\Core\Ui;
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
 <!-- Pregnancy consultation form -->
-<form id="form-preg-consult" onsubmit="BabyApp.savePregnancyConsultation(event)" enctype="multipart/form-data"></form>
+<form id="form-preg-consult" data-on-submit="BabyApp.savePregnancyConsultation(event)" enctype="multipart/form-data"></form>
 <?php Ui::wizardStart('modal-preg-consult', 'Consultation prénatale', 'BabyApp.savePregnancyConsultation()', ['icon' => '🩺']); ?>
 <?php Ui::wizardStep('Quelle consultation ?', 'La date, l\'heure et le praticien.', 'Consultation'); ?>
 <div class="form-group">
@@ -249,19 +269,19 @@ use App\Core\Ui;
 <div class="form-group">
                     <label>Images (échographies)</label>
                     <div id="pc-images-preview" class="images-preview"></div>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="BabyApp.addImageField()">+ Ajouter une image</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-on-click="BabyApp.addImageField()">+ Ajouter une image</button>
                     <div id="pc-image-inputs"></div>
                 </div>
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
 <!-- Baby event form -->
-<form id="form-event" onsubmit="BabyApp.saveEvent(event)"></form>
-<?php Ui::wizardStart('modal-event', 'Ajouter un événement', 'document.getElementById(\'form-event\').requestSubmit()', ['icon' => '🍼']); ?>
+<form id="form-event" data-on-submit="BabyApp.saveEvent(event)"></form>
+<?php Ui::wizardStart('modal-event', 'Ajouter un événement', 'fb.submitById(\'form-event\')', ['icon' => '🍼']); ?>
 <?php Ui::wizardStep('Que s\'est-il passé ?', 'Le type d\'événement et le moment.', 'Événement'); ?>
 <div class="form-group">
                     <label for="event-type">Type *</label>
-                    <select form="form-event" id="event-type" class="form-control" onchange="BabyApp.toggleQuantity()" data-recap="Type" required>
+                    <select form="form-event" id="event-type" class="form-control" data-on-change="BabyApp.toggleQuantity()" data-recap="Type" required>
                         <option value="feeding">🍼 Repas</option>
                         <option value="stool">💩 Selles</option>
                         <option value="urine">💧 Pipi</option>
@@ -286,8 +306,8 @@ use App\Core\Ui;
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
 <!-- Sleep form -->
-<form id="form-sleep" onsubmit="BabyApp.saveSleep(event)"></form>
-<?php Ui::wizardStart('modal-sleep', 'Sommeil', 'document.getElementById(\'form-sleep\').requestSubmit()', ['icon' => '😴']); ?>
+<form id="form-sleep" data-on-submit="BabyApp.saveSleep(event)"></form>
+<?php Ui::wizardStart('modal-sleep', 'Sommeil', 'fb.submitById(\'form-sleep\')', ['icon' => '😴']); ?>
 <?php Ui::wizardStep('Quelle période de sommeil ?', 'Début et fin.', 'Sommeil'); ?>
 <div class="form-group">
                         <label for="sleep-start">Début *</label>
@@ -306,8 +326,8 @@ use App\Core\Ui;
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
 <!-- Post-birth consultation form -->
-<form id="form-consult" onsubmit="BabyApp.saveConsultation(event)"></form>
-<?php Ui::wizardStart('modal-consult', 'Consultation médicale', 'document.getElementById(\'form-consult\').requestSubmit()', ['icon' => '🩺']); ?>
+<form id="form-consult" data-on-submit="BabyApp.saveConsultation(event)"></form>
+<?php Ui::wizardStart('modal-consult', 'Consultation médicale', 'fb.submitById(\'form-consult\')', ['icon' => '🩺']); ?>
 <?php Ui::wizardStep('Quelle consultation ?', 'La date, l\'heure et le praticien.', 'Consultation'); ?>
 <div class="form-group">
                         <label for="consult-at">Date et heure *</label>
@@ -326,7 +346,7 @@ use App\Core\Ui;
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
 <!-- Image lightbox -->
-<div id="modal-lightbox" class="modal-overlay" style="display:none" onclick="BabyApp.closeModal('modal-lightbox')">
+<div id="modal-lightbox" class="modal-overlay" style="display:none" data-on-click="BabyApp.closeModal('modal-lightbox')">
     <div class="lightbox-wrap">
         <img id="lightbox-img" src="" alt="" class="lightbox-img">
     </div>

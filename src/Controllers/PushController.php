@@ -26,7 +26,7 @@ class PushController extends BaseController
             if (!$endpoint || !$p256dh || !$auth) {
                 return ['success' => false, 'error' => 'Abonnement invalide.'];
             }
-            PushSubscription::save($user['id'], $endpoint, $p256dh, $auth, $_SERVER['HTTP_USER_AGENT'] ?? null);
+            PushSubscription::save($user['id'], $endpoint, $p256dh, $auth, $_SERVER['HTTP_USER_AGENT'] ?? null, is_string($data['contentEncoding'] ?? null) ? $data['contentEncoding'] : null);
             return ['success' => true];
         });
     }

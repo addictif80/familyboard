@@ -137,7 +137,7 @@ function renderKioskTaskLists(lists) {
             <div class="kiosk-list-name">${kioskEscape(list.name)}</div>
             ${list.pending.length
                 ? list.pending.map(t => `
-                    <div class="kiosk-task-item" onclick="kioskToggleTask(${t.id})">
+                    <div class="kiosk-task-item" data-on-click="kioskToggleTask(${t.id})">
                         <span class="kiosk-task-check"></span>
                         <span>${kioskEscape(t.title)}</span>
                     </div>
@@ -146,8 +146,8 @@ function renderKioskTaskLists(lists) {
             }
             <div class="kiosk-add-row">
                 <input type="text" data-list-id="${list.id}" placeholder="Ajouter…"
-                       onkeydown="if(event.key==='Enter') kioskAddTask(${list.id}, this)">
-                <button type="button" onclick="kioskAddTask(${list.id}, this.previousElementSibling)">+</button>
+                       data-on-keydown="kioskAddTask(${list.id}, this)" data-key="Enter">
+                <button type="button" data-on-click="kioskAddTask(${list.id}, this.previousElementSibling)">+</button>
             </div>
         </div>
     `).join('');
@@ -213,8 +213,8 @@ function renderKioskTimers(timers) {
              ${t.run_id ? `data-run-id="${t.run_id}" data-ends-at="${kioskEscape(t.ends_at)}" data-held="${t.held_for_return ? '1' : '0'}"` : ''}>
             <span class="kiosk-timer-label">${kioskEscape(t.label)}</span>
             <span class="kiosk-timer-value">${t.run_id ? '--:--' : t.duration_minutes + ' min'}</span>
-            <button type="button" class="kiosk-timer-btn kiosk-timer-start" onclick="kioskStartTimer(${t.id})" ${t.run_id ? 'style="display:none"' : ''}>▶</button>
-            <button type="button" class="kiosk-timer-btn kiosk-timer-stop" onclick="kioskStopTimer(${t.id})" ${t.run_id ? '' : 'style="display:none"'}>⏹</button>
+            <button type="button" class="kiosk-timer-btn kiosk-timer-start" data-on-click="kioskStartTimer(${t.id})" ${t.run_id ? 'style="display:none"' : ''}>▶</button>
+            <button type="button" class="kiosk-timer-btn kiosk-timer-stop" data-on-click="kioskStopTimer(${t.id})" ${t.run_id ? '' : 'style="display:none"'}>⏹</button>
         </div>
     `).join('') + `</div>`;
 }

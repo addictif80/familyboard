@@ -272,6 +272,11 @@ class CalendarController extends BaseController
         $this->json(function () {
             $user = Session::user();
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'title' => ['Le titre', 'required'],
+                'start_datetime' => ['La date de début', 'required', 'datetime'],
+                'end_datetime' => ['La date de fin', 'required', 'datetime'],
+            ]);
             $data['family_id'] = $user['family_id'];
             $data['user_id'] = $user['id'];
             $data['color'] = $this->safeColor($data['color'] ?? null);
@@ -280,6 +285,7 @@ class CalendarController extends BaseController
             if (!$data['employment_profile_id']) $data['employment_leave_type'] = null;
             $id = Event::create($data);
             $event = Event::getById($id);
+            \App\Core\Webhooks::emitCalendarEvent('event.created', $event);
             foreach ($data['custody_schedule_ids'] as $scheduleId) {
                 CustodyActivityLog::record($scheduleId, $user['id'], 'event_created', $data['title'] ?? null);
             }
@@ -316,11 +322,17 @@ class CalendarController extends BaseController
                 return ['success' => false, 'error' => 'Non autorisé'];
             }
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'title' => ['Le titre', 'required'],
+                'start_datetime' => ['La date de début', 'required', 'datetime'],
+                'end_datetime' => ['La date de fin', 'required', 'datetime'],
+            ]);
             $data['color'] = $this->safeColor($data['color'] ?? null);
             $data['custody_schedule_ids'] = $this->validateFamilyScheduleIds($data['custody_schedule_ids'] ?? [], $user['family_id']);
             $data['employment_profile_id'] = $this->validateFamilyEmploymentProfileId($data['employment_profile_id'] ?? null, (int)$user['family_id']);
             if (!$data['employment_profile_id']) $data['employment_leave_type'] = null;
             Event::update($id, $data);
+            \App\Core\Webhooks::emitCalendarEvent('event.updated', Event::getById($id));
             foreach ($data['custody_schedule_ids'] as $scheduleId) {
                 CustodyActivityLog::record($scheduleId, $user['id'], 'event_updated', $data['title'] ?? $event['title']);
             }
@@ -360,6 +372,7 @@ class CalendarController extends BaseController
                 error_log('EventShare propagateDelete error: ' . $e->getMessage());
             }
             Event::delete($id);
+            \App\Core\Webhooks::emitCalendarEvent('event.deleted', $event);
             Notification::notifyFamily($user['family_id'], $user['id'], 'calendar', 'Événement supprimé',
                 $user['name'] . ' a supprimé : ' . $event['title'] . ' — ' . $this->eventDateLabel($event), BASE_URL . '/calendar');
             // Pas d'entity_type/entity_id ici : l'événement vient d'être supprimé, un clic sur
@@ -438,6 +451,10 @@ class CalendarController extends BaseController
         $this->json(function () {
             $user = Session::user();
             $data = $this->jsonInput();
+            \App\Core\Validate::fields($data, [
+                'name' => ['Le nom', 'required'],
+                'url' => ['L\'adresse du calendrier', 'required', 'url:http,https,webcal,webcals'],
+            ]);
             $id = CalDAVSource::create($user['family_id'], $user['id'], $data);
             // Initial sync
             $source = CalDAVSource::getById($id);
@@ -494,6 +511,32 @@ class CalendarController extends BaseController
             Event::deleteBySource($id);
             CalDAVSource::delete($id);
             return ['success' => true];
+        });
+    }
+
+    /**
+     * POST /api/calendar/import-ics (multipart : file, dry_run=1 pour l'aperçu, color) — import unique d'un fichier .ics (voir App\Core\IcsImport).
+     * L'aperçu n'écrit rien ; l'import réel n'a lieu qu'après confirmation de l'utilisateur (second envoi, dry_run=0).
+     */
+    public function importIcs(array $params): void
+    {
+        $this->requireAuth();
+        $this->json(function () {
+            $user = Session::user();
+            $f = $_FILES['file'] ?? null;
+            if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                return ['success' => false, 'error' => 'Choisissez un fichier .ics.'];
+            }
+            if ((int)$f['size'] > \App\Core\IcsImport::MAX_BYTES) return ['success' => false, 'error' => 'Fichier trop volumineux (2 Mo au plus).'];
+            $parsed = \App\Core\IcsImport::parse((string)file_get_contents($f['tmp_name']), defined('APP_TIMEZONE') ? APP_TIMEZONE : null);
+            if ($parsed['error'] !== null) return ['success' => false, 'error' => $parsed['error']];
+            $fid = (int)$user['family_id'];
+            $dup = \App\Core\IcsImport::countDuplicates($fid, $parsed['events']);
+            $summary = ['events' => count($parsed['events']), 'duplicates' => $dup, 'to_create' => count($parsed['events']) - $dup, 'stats' => $parsed['stats']];
+            if (!empty($_POST['dry_run'])) return ['success' => true, 'dry_run' => true] + $summary;
+            $color = $this->safeColor($_POST['color'] ?? null);
+            $r = \App\Core\IcsImport::import($fid, (int)$user['id'], $parsed['events'], $color);
+            return ['success' => true, 'dry_run' => false, 'created' => $r['created'], 'duplicates' => $r['duplicates']] + $summary;
         });
     }
 }

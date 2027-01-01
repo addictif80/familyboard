@@ -19,15 +19,15 @@ $chips = array_map(fn($pf) => ['label' => $pf['user_name'] . ($pf['employer_name
 if ($selected) {
     $sub = implode(' · ', array_filter([$selected['employer_name'], $contractLabels[$selected['contract_type']] ?? $selected['contract_type']]));
     Ui::pageStart($selected['user_name'], '💼', $sub,
-        '<button class="btn btn-secondary" onclick="openEditProfileModal()">✏️ Modifier</button>'
-        . '<button class="btn btn-ghost u-danger" onclick="deleteProfile()">🗑 Supprimer</button>');
+        '<button class="btn btn-secondary" data-on-click="openEditProfileModal()">✏️ Modifier</button>'
+        . '<button class="btn btn-ghost u-danger" data-on-click="deleteProfile()">🗑 Supprimer</button>');
 } else {
     Ui::pageStart('Suivi salarié', '💼', 'Planning, congés, RTT, arrêts et estimation de paie');
 }
 if ($profiles) Ui::chips($chips, 'openNewProfileModal()', '+ Nouveau profil');
 
 if (!$selected) {
-    Ui::emptyState('💼', 'Ajoutez un premier profil salarié', 'Suivez planning, congés, RTT, arrêts de travail et estimation de paie.', '<button class="btn btn-primary" data-quick-add onclick="openNewProfileModal()">+ Nouveau profil</button>');
+    Ui::emptyState('💼', 'Ajoutez un premier profil salarié', 'Suivez planning, congés, RTT, arrêts de travail et estimation de paie.', '<button class="btn btn-primary" data-quick-add data-on-click="openNewProfileModal()">+ Nouveau profil</button>');
 } else {
     Ui::note('Ce module fournit une <strong>estimation personnelle</strong> (congés, heures, paie), pas un bulletin de paie officiel ni un document légal. Vérifiez toujours avec votre vrai bulletin de paie.', '⚠️', 'warn');
     Ui::stats([
@@ -53,7 +53,7 @@ if (!$selected) {
                         <?php foreach ($dayNames as $dow => $label): ?>
                             <?php $slot = $scheduleByDay[$dow] ?? null; ?>
                             <div class="card" style="padding:.6rem;min-width:150px">
-                                <label style="font-weight:600"><input type="checkbox" class="sched-day-enabled" data-day="<?= $dow ?>" <?= $slot ? 'checked' : '' ?> onchange="toggleSchedDay(<?= $dow ?>)"> <?= $label ?></label>
+                                <label style="font-weight:600"><input type="checkbox" class="sched-day-enabled" data-day="<?= $dow ?>" <?= $slot ? 'checked' : '' ?> data-on-change="toggleSchedDay(<?= $dow ?>)"> <?= $label ?></label>
                                 <div id="sched-day-<?= $dow ?>-fields" style="margin-top:.4rem;<?= $slot ? '' : 'display:none' ?>">
                                     <input type="time" class="sched-start" data-day="<?= $dow ?>" value="<?= $slot['start_time'] ?? '09:00' ?>" style="margin-bottom:.3rem">
                                     <input type="time" class="sched-end" data-day="<?= $dow ?>" value="<?= $slot['end_time'] ?? '17:00' ?>" style="margin-bottom:.3rem">
@@ -62,7 +62,7 @@ if (!$selected) {
                             </div>
                         <?php endforeach; ?>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm u-mt-lg" onclick="saveSchedule()">Enregistrer le planning</button>
+                    <button type="button" class="btn btn-primary btn-sm u-mt-lg" data-on-click="saveSchedule()">Enregistrer le planning</button>
                 </div>
 
                 <div class="card settings-section">
@@ -77,11 +77,11 @@ if (!$selected) {
                             <strong><?= DateHelper::format($ex['exception_date'], 'd/m/Y') ?></strong> — <?= htmlspecialchars((string)$ex['hours_worked']) ?> h
                             <?php if ($ex['note']): ?><br><small><?= htmlspecialchars($ex['note']) ?></small><?php endif; ?>
                         </div>
-                        <button class="btn btn-danger btn-sm" onclick="deleteException(<?= $ex['id'] ?>)">✕</button>
+                        <button class="btn btn-danger btn-sm" data-on-click="deleteException(<?= $ex['id'] ?>)">✕</button>
                     </div>
                     <?php endforeach; ?>
                     <?php endif; ?>
-                    <button type="button" class="btn btn-primary u-mt-md" onclick="openModal('exception-modal')">+ Ajouter un correctif</button>
+                    <button type="button" class="btn btn-primary u-mt-md" data-on-click="openModal('exception-modal')">+ Ajouter un correctif</button>
                 </div>
             </div>
 
@@ -109,10 +109,10 @@ if (!$selected) {
                     <?php foreach (\App\Models\EmploymentProfile::getLeaveAdjustments((int)$selected['id'], 'paid_leave') as $adj): ?>
                     <div class="member-item">
                         <div class="member-info"><?= DateHelper::format($adj['adjustment_date'], 'd/m/Y') ?> — <?= $adj['days'] >= 0 ? '+' : '' ?><?= $adj['days'] ?> j<?= $adj['note'] ? ' — ' . htmlspecialchars($adj['note']) : '' ?></div>
-                        <button class="btn btn-danger btn-sm" onclick="deleteLeaveAdjustment(<?= $adj['id'] ?>)">✕</button>
+                        <button class="btn btn-danger btn-sm" data-on-click="deleteLeaveAdjustment(<?= $adj['id'] ?>)">✕</button>
                     </div>
                     <?php endforeach; ?>
-                    <button type="button" class="btn btn-secondary btn-sm u-mt-md" onclick="openModal('cp-adj-modal')">+ Ajouter un ajustement</button>
+                    <button type="button" class="btn btn-secondary btn-sm u-mt-md" data-on-click="openModal('cp-adj-modal')">+ Ajouter un ajustement</button>
                 </div>
 
                 <div class="card settings-section">
@@ -135,10 +135,10 @@ if (!$selected) {
                     <?php foreach (\App\Models\EmploymentProfile::getLeaveAdjustments((int)$selected['id'], 'rtt') as $adj): ?>
                     <div class="member-item">
                         <div class="member-info"><?= DateHelper::format($adj['adjustment_date'], 'd/m/Y') ?> — <?= $adj['days'] >= 0 ? '+' : '' ?><?= $adj['days'] ?> j<?= $adj['note'] ? ' — ' . htmlspecialchars($adj['note']) : '' ?></div>
-                        <button class="btn btn-danger btn-sm" onclick="deleteLeaveAdjustment(<?= $adj['id'] ?>)">✕</button>
+                        <button class="btn btn-danger btn-sm" data-on-click="deleteLeaveAdjustment(<?= $adj['id'] ?>)">✕</button>
                     </div>
                     <?php endforeach; ?>
-                    <button type="button" class="btn btn-secondary btn-sm u-mt-md" onclick="openModal('rtt-adj-modal')">+ Ajouter un ajustement</button>
+                    <button type="button" class="btn btn-secondary btn-sm u-mt-md" data-on-click="openModal('rtt-adj-modal')">+ Ajouter un ajustement</button>
                 </div>
             </div>
 
@@ -172,11 +172,11 @@ if (!$selected) {
                                 <?php if ($sl['employer_complement_cents'] !== null): ?> · Complément employeur : <?= $euros($sl['employer_complement_cents']) ?><?php endif; ?>
                             </small>
                         </div>
-                        <button class="btn btn-danger btn-sm" onclick="deleteSickLeave(<?= $sl['id'] ?>)">✕</button>
+                        <button class="btn btn-danger btn-sm" data-on-click="deleteSickLeave(<?= $sl['id'] ?>)">✕</button>
                     </div>
                     <?php endforeach; ?>
                     <?php endif; ?>
-                    <button type="button" class="btn btn-primary u-mt-md" onclick="openModal('sick-modal')">+ Ajouter un arrêt de travail</button>
+                    <button type="button" class="btn btn-primary u-mt-md" data-on-click="openModal('sick-modal')">+ Ajouter un arrêt de travail</button>
                     <p style="color:var(--text-muted);font-size:.8rem;margin-top:.5rem">Pour joindre l'arrêt de travail lui-même, uploadez-le dans le module <a href="<?= BASE_URL ?>/documents">Documents</a> puis liez-le depuis l'onglet « Documents » ci-contre.</p>
                 </div>
             </div>
@@ -188,16 +188,16 @@ if (!$selected) {
                     <div class="form-row">
                         <div class="form-group">
                             <label>Mois</label>
-                            <select id="pay-month" onchange="reloadPayPeriod()">
+                            <select id="pay-month" data-on-change="reloadPayPeriod()">
                                 <?php foreach ($monthNames as $n => $label): ?><option value="<?= $n ?>" <?= $n === $periodMonth ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
                             </select>
                         </div>
                         <div class="form-group">
                             <label>Année</label>
-                            <input type="number" id="pay-year" value="<?= $periodYear ?>" onchange="reloadPayPeriod()" style="max-width:100px">
+                            <input type="number" id="pay-year" value="<?= $periodYear ?>" data-on-change="reloadPayPeriod()" style="max-width:100px">
                         </div>
                         <div class="form-group" style="align-self:flex-end">
-                            <button type="button" class="btn btn-primary btn-sm" onclick="computePayslip()">⚙️ Calculer</button>
+                            <button type="button" class="btn btn-primary btn-sm" data-on-click="computePayslip()">⚙️ Calculer</button>
                         </div>
                     </div>
 
@@ -205,10 +205,10 @@ if (!$selected) {
                     <?php foreach (($primes ?? []) as $pr): ?>
                     <div class="member-item">
                         <div class="member-info"><?= htmlspecialchars($pr['label']) ?> — <?= $euros($pr['amount_cents']) ?></div>
-                        <button class="btn btn-danger btn-sm" onclick="deletePrime(<?= $pr['id'] ?>)">✕</button>
+                        <button class="btn btn-danger btn-sm" data-on-click="deletePrime(<?= $pr['id'] ?>)">✕</button>
                     </div>
                     <?php endforeach; ?>
-                    <button type="button" class="btn btn-secondary btn-sm u-mt-sm" onclick="openModal('prime-modal')">+ Ajouter une prime</button>
+                    <button type="button" class="btn btn-secondary btn-sm u-mt-sm" data-on-click="openModal('prime-modal')">+ Ajouter une prime</button>
 
                     <hr style="margin:1.25rem 0;border-color:var(--border)">
 
@@ -259,7 +259,7 @@ if (!$selected) {
                             </label>
                         <?php endforeach; ?>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm u-mt-md" onclick="saveLinkedDocuments()">Enregistrer</button>
+                    <button type="button" class="btn btn-primary btn-sm u-mt-md" data-on-click="saveLinkedDocuments()">Enregistrer</button>
                 </div>
             </div>
 <?php } Ui::pageEnd(); ?>
@@ -284,7 +284,7 @@ if (!$selected) {
                     <input type="text" id="profile-siren" maxlength="9" placeholder="9 chiffres" data-recap="SIREN">
                 </div>
 <div class="form-group" style="align-self:flex-end">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="lookupSiren()">🔍 Rechercher</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-on-click="lookupSiren()">🔍 Rechercher</button>
                 </div>
 <div id="siren-lookup-result" style="margin-bottom:.5rem"></div>
 <div class="form-group flex-2"><label>Nom de l'entreprise</label><input type="text" id="profile-employer-name" data-recap="Nom de l&#x27;entreprise"></div>
@@ -309,7 +309,7 @@ if (!$selected) {
 <h4>Rémunération</h4>
 <div class="form-group">
                     <label for="profile-pay-mode">Mode de rémunération</label>
-                    <select id="profile-pay-mode" onchange="toggleMonthlyGrossField()" data-recap="Mode de rémunération">
+                    <select id="profile-pay-mode" data-on-change="toggleMonthlyGrossField()" data-recap="Mode de rémunération">
                         <option value="hourly">Taux horaire</option>
                         <option value="monthly">Salaire mensuel fixe</option>
                     </select>
@@ -337,7 +337,7 @@ if (!$selected) {
 <?php Ui::wizardStep('On vérifie ?', 'Relisez avant d\'enregistrer.', 'Récapitulatif'); ?>
 <?php Ui::wizardRecap(); ?>
 <?php Ui::wizardEnd(); ?>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const PROFILE_ID = <?= json_encode($selected['id'] ?? null) ?>;
 const SELECTED_PROFILE = <?= json_encode($selected) ?>;
 </script>

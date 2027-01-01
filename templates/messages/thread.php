@@ -27,13 +27,13 @@ ob_start();
 
         <div class="chat-input-bar">
             <input type="text" id="dm-input" placeholder="Votre message…" maxlength="2000"
-                   onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendDirectMessage();}">
-            <button onclick="sendDirectMessage()" class="btn btn-primary">➤</button>
+                   data-on-keydown="sendDirectMessage()" data-key="Enter" data-no-shift data-prevent>
+            <button data-on-click="sendDirectMessage()" class="btn btn-primary">➤</button>
         </div>
     </div>
 </div>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const DM_OTHER_ID = <?= json_encode((int)$other['id']) ?>;
 const DM_LAST_ID = <?= json_encode(!empty($messages) ? (int)end($messages)['id'] : 0) ?>;
 const CURRENT_USER_ID = <?= json_encode((int)$user['id']) ?>;

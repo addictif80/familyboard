@@ -7,6 +7,9 @@
  * Usage :
  *   php scripts/backfill_stored_files.php            # simulation (rien n'est modifié)
  *   php scripts/backfill_stored_files.php --apply     # applique réellement
+ *   php scripts/backfill_stored_files.php --apply --limit=20   # applique sur les 20 premiers fichiers seulement (lot de contrôle)
+ *
+ * Procédure complète et retour arrière : docs/MIGRATION_UPLOADS.md (manifeste lu par scripts/rollback_uploads_migration.php).
  */
 
 require __DIR__ . '/../config/config.php';
@@ -21,7 +24,9 @@ spl_autoload_register(function (string $class) {
 });
 
 $apply = in_array('--apply', $argv, true);
-$result = (new \App\Core\StorageBackfill($apply))->run();
+$limit = null;
+foreach ($argv as $a) if (preg_match('/^--limit=(\d+)$/', $a, $m)) $limit = (int)$m[1];
+$result = (new \App\Core\StorageBackfill($apply, $limit))->run();
 
 foreach ($result['log'] as $line) {
     echo $line . "\n";
@@ -32,6 +37,9 @@ echo "Fichiers enregistrés : {$result['stats']['registered']}\n";
 echo "Déjà enregistrés (ignorés) : {$result['stats']['skipped_existing']}\n";
 echo "Fichiers manquants sur disque (ignorés) : {$result['stats']['skipped_missing_file']}\n";
 echo "Fichiers déplacés hors webroot : {$result['stats']['moved']}\n";
+echo "Échecs annulés (fichier remis en place) : " . ($result['stats']['failed'] ?? 0) . "\n";
+echo "Reportés (limite atteinte) : " . ($result['stats']['deferred'] ?? 0) . "\n";
+if (!empty($result['manifest'])) echo "Manifeste de retour arrière : {$result['manifest']}\n";
 echo "Volume total : " . round($result['stats']['bytes'] / 1024 / 1024, 1) . " Mo\n";
 
 echo "\nPar module :\n";

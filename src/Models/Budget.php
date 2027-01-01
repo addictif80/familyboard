@@ -239,6 +239,53 @@ class Budget
     }
 
     // Recurring items
+    /**
+     * Prochaine échéance d'un élément récurrent à partir de $today (aujourd'hui inclus), ou null s'il n'y en a plus :
+     * élément inactif, ou date de fin dépassée avant l'échéance. Mensuel : le jour du mois (1–28) du mois courant, sinon du suivant ;
+     * annuel : ce jour du mois de renouvellement (janvier à défaut), cette année ou la suivante. Même règle que le rappel du cron.
+     */
+    public static function nextDueDate(array $item, \DateTimeImmutable $today): ?\DateTimeImmutable
+    {
+        if (empty($item['is_active'])) return null;
+        $day = max(1, min((int)($item['day_of_month'] ?? 1), 28));
+        $y = (int)$today->format('Y');
+        if (($item['frequency'] ?? 'monthly') === 'yearly') {
+            $m = (int)($item['renewal_month'] ?? 0) ?: 1;
+            $due = new \DateTimeImmutable(sprintf('%04d-%02d-%02d', $y, $m, $day));
+            if ($due < $today->setTime(0, 0)) $due = $due->modify('+1 year');
+        } else {
+            $due = new \DateTimeImmutable(sprintf('%04d-%02d-%02d', $y, (int)$today->format('n'), $day));
+            if ($due < $today->setTime(0, 0)) {
+                $next = $today->modify('first day of next month');
+                $due = new \DateTimeImmutable(sprintf('%04d-%02d-%02d', (int)$next->format('Y'), (int)$next->format('n'), $day));
+            }
+        }
+        if (!empty($item['end_date']) && $due->format('Y-m-d') > $item['end_date']) return null;
+        return $due;
+    }
+
+    /**
+     * Échéances des $days prochains jours (aujourd'hui inclus), triées par date, avec les totaux. Les montants sont
+     * ceux saisis (un annuel compte pour son montant complet le jour où il tombe).
+     * @return array{items:list<array>, expense:float, income:float, days:int}
+     */
+    public static function getUpcoming(int $familyId, ?int $accountId = null, int $days = 30, ?\DateTimeImmutable $today = null): array
+    {
+        $today = ($today ?? new \DateTimeImmutable('today'))->setTime(0, 0);
+        $limit = $today->modify('+' . max(1, $days) . ' days');
+        $out = ['items' => [], 'expense' => 0.0, 'income' => 0.0, 'days' => $days];
+        foreach (self::getRecurring($familyId, $accountId) as $r) {
+            $due = self::nextDueDate($r, $today);
+            if ($due === null || $due >= $limit) continue;
+            $r['due_date'] = $due->format('Y-m-d');
+            $r['days_left'] = (int)$today->diff($due)->days;
+            $out['items'][] = $r;
+            $out[$r['type'] === 'income' ? 'income' : 'expense'] += (float)$r['amount'];
+        }
+        usort($out['items'], fn($a, $b) => [$a['due_date'], $a['id']] <=> [$b['due_date'], $b['id']]);
+        return $out;
+    }
+
     public static function getRecurring(int $familyId, ?int $accountId = null): array
     {
         $sql = 'SELECT br.*, u.name as user_name, u.color as user_color, u.avatar as user_avatar,
@@ -306,18 +353,23 @@ class Budget
         Database::execute('UPDATE budget_recurring SET last_alert_sent=CURDATE() WHERE id=?', [$id]);
     }
 
+    /**
+     * Total MENSUEL des récurrents actifs (chiffres de tête de la page budget et du rapport). Un élément annuel compte pour 1/12 de son
+     * montant, comme dans getRecurringByAccount(), getBudgetRuleExpenses() et le rapport par catégorie : avant, il comptait pour son
+     * montant complet, ce qui gonflait « Dépenses fixes » et faussait « Budget mensuel » et « Budget restant » de tout le mois.
+     */
     public static function getRecurringSummary(int $familyId, ?int $accountId = null): array
     {
-        $sql = 'SELECT SUM(CASE WHEN type="income" THEN amount ELSE 0 END)  as income,
-                    SUM(CASE WHEN type="expense" THEN amount ELSE 0 END) as expenses
-             FROM budget_recurring WHERE family_id=? AND is_active=1 AND (end_date IS NULL OR end_date >= CURDATE())';
+        $sql = 'SELECT type, amount, frequency FROM budget_recurring
+                WHERE family_id=? AND is_active=1 AND (end_date IS NULL OR end_date >= CURDATE())';
         $params = [$familyId];
         if ($accountId) { $sql .= ' AND account_id=?'; $params[] = $accountId; }
-        $row = Database::fetch($sql, $params);
-        return [
-            'income'   => (float)($row['income']   ?? 0),
-            'expenses' => (float)($row['expenses'] ?? 0),
-        ];
+        $income = 0.0; $expenses = 0.0;
+        foreach (Database::fetchAll($sql, $params) as $r) {
+            $monthly = $r['frequency'] === 'yearly' ? ((float)$r['amount'] / 12) : (float)$r['amount'];
+            if ($r['type'] === 'income') $income += $monthly; else $expenses += $monthly;
+        }
+        return ['income' => $income, 'expenses' => $expenses];
     }
 
     /** Returns chart data: fixed (recurring) and variable (transactions) by category for given month. */

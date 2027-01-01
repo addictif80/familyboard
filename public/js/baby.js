@@ -281,6 +281,7 @@ var BabyApp = (() => {
         if (tab === 'birth') renderBirthTab();
         if (tab === 'consultations') loadConsultations();
         if (tab === 'birth-list') loadBirthList();
+        if (tab === 'milestones') loadMilestones();
     }
 
     // ── Tracking tab ──────────────────────────────────────────
@@ -351,8 +352,8 @@ var BabyApp = (() => {
                     <span class="timeline-icon">${EVENT_LABELS[e.type]}</span>
                     ${qty}${notes}
                     <div class="timeline-actions">
-                        <button class="btn-icon-sm" onclick="BabyApp.editEvent(${e.id})" title="Modifier">✏️</button>
-                        <button class="btn-icon-sm" onclick="BabyApp.deleteEventItem(${e.id})" title="Supprimer">🗑️</button>
+                        <button class="btn-icon-sm" data-on-click="BabyApp.editEvent(${e.id})" title="Modifier">✏️</button>
+                        <button class="btn-icon-sm" data-on-click="BabyApp.deleteEventItem(${e.id})" title="Supprimer">🗑️</button>
                     </div>
                 </div>`;
             } else {
@@ -366,9 +367,9 @@ var BabyApp = (() => {
                     <span class="timeline-icon">😴 Sommeil${dur}</span>
                     ${notes}
                     <div class="timeline-actions">
-                        ${active ? `<button class="btn btn-warning btn-xs" onclick="BabyApp.stopSleep(${s.id})">Arrêter</button>` : ''}
-                        <button class="btn-icon-sm" onclick="BabyApp.editSleep(${s.id})" title="Modifier">✏️</button>
-                        <button class="btn-icon-sm" onclick="BabyApp.deleteSleepItem(${s.id})" title="Supprimer">🗑️</button>
+                        ${active ? `<button class="btn btn-warning btn-xs" data-on-click="BabyApp.stopSleep(${s.id})">Arrêter</button>` : ''}
+                        <button class="btn-icon-sm" data-on-click="BabyApp.editSleep(${s.id})" title="Modifier">✏️</button>
+                        <button class="btn-icon-sm" data-on-click="BabyApp.deleteSleepItem(${s.id})" title="Supprimer">🗑️</button>
                     </div>
                 </div>`;
             }
@@ -540,7 +541,7 @@ var BabyApp = (() => {
                 ${it.image_path ? `<img src="${BASE_URL + it.image_path}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">` : ''}
                 <strong style="font-size:.85rem">${escHtml(it.title)}</strong>
                 ${it.price ? `<span class="text-muted" style="font-size:.8rem">${Number(it.price).toFixed(2)} €</span>` : ''}
-                <button class="btn-icon" title="Supprimer" onclick="BabyApp.deleteBirthListItem(${it.id})" style="align-self:flex-end">🗑</button>
+                <button class="btn-icon" title="Supprimer" data-on-click="BabyApp.deleteBirthListItem(${it.id})" style="align-self:flex-end">🗑</button>
             </div>
         `).join('');
     }
@@ -615,14 +616,14 @@ var BabyApp = (() => {
         }
         el.innerHTML = list.map(c => {
             const imgs = (c.images || []).map(img =>
-                `<img src="${BASE_URL + img.path}" class="echo-thumb" onclick="BabyApp.openLightbox('${BASE_URL + img.path}')" title="${escHtml(img.name || '')}">
-                 <button class="echo-delete" onclick="BabyApp.deletePregnancyImage(${img.id})" title="Supprimer">✕</button>`
+                `<img src="${BASE_URL + img.path}" class="echo-thumb" data-on-click="BabyApp.openLightbox('${BASE_URL + img.path}')" title="${escHtml(img.name || '')}">
+                 <button class="echo-delete" data-on-click="BabyApp.deletePregnancyImage(${img.id})" title="Supprimer">✕</button>`
             ).join('');
             return `<div class="consult-card">
                 <div class="consult-header">
                     <strong>${formatDatetime(c.consult_date)}</strong>
                     ${c.practitioner ? `<span class="consult-practitioner">👨‍⚕️ ${escHtml(c.practitioner)}</span>` : ''}
-                    <button class="btn-icon-sm" onclick="BabyApp.deletePregConsult(${c.id})" title="Supprimer">🗑️</button>
+                    <button class="btn-icon-sm" data-on-click="BabyApp.deletePregConsult(${c.id})" title="Supprimer">🗑️</button>
                 </div>
                 ${c.details ? `<p class="consult-details">${escHtml(c.details)}</p>` : ''}
                 ${imgs ? `<div class="echo-gallery">${imgs}</div>` : ''}
@@ -679,7 +680,7 @@ var BabyApp = (() => {
         const wrap = document.getElementById('pc-image-inputs');
         const d = document.createElement('div');
         d.className = 'image-field';
-        d.innerHTML = `<input type="file" name="image_${idx}" accept="image/*" onchange="BabyApp.previewImage(this, ${idx})">`;
+        d.innerHTML = `<input type="file" name="image_${idx}" accept="image/*" data-on-change="BabyApp.previewImage(this, ${idx})">`;
         wrap.appendChild(d);
     }
 
@@ -783,6 +784,74 @@ var BabyApp = (() => {
             });
     }
 
+    // ── Étapes de développement ───────────────────────────────
+
+    function loadMilestones() {
+        api(`/api/baby/${state.babyId}/milestones`).then(renderMilestones);
+    }
+
+    function monthsLabel(m) {
+        if (m < 24) return m + ' mois';
+        const y = Math.floor(m / 12), r = m % 12;
+        return y + ' an' + (y > 1 ? 's' : '') + (r ? ' ' + r + ' mois' : '');
+    }
+
+    function renderMilestones(data) {
+        const el = document.getElementById('milestones-list');
+        if (!data || !data.success) { el.innerHTML = '<p class="text-muted">Impossible de charger les étapes.</p>'; return; }
+        const today = new Date().toISOString().slice(0, 10);
+        const row = it => {
+            const r = it.recorded;
+            const range = `<span class="text-muted" style="font-size:.78rem">repère : ${monthsLabel(it.from_months)} à ${monthsLabel(it.to_months)}</span>`;
+            if (r) {
+                const age = r.age_months != null ? ` (à ${monthsLabel(r.age_months)})` : '';
+                return `<div class="milestone-row done"><div><strong>✅ ${escHtml(it.label)}</strong><br><span style="font-size:.85rem">le ${formatDate(r.achieved_on)}${age}</span> ${range}</div>
+                    <button class="btn btn-secondary btn-sm" data-on-click="BabyApp.deleteMilestone(${r.id})" aria-label="Retirer cette étape">Retirer</button></div>`;
+            }
+            return `<div class="milestone-row"><div><strong>${escHtml(it.label)}</strong><br>${range}</div>
+                <div class="milestone-add"><input type="date" id="ms-date-${it.code}" value="${today}" max="${today}" aria-label="Date de l'étape">
+                <button class="btn btn-primary btn-sm" data-on-click="BabyApp.noteMilestone('${it.code}')">Noter</button></div></div>`;
+        };
+        let html = '';
+        for (const [key, name] of Object.entries(data.domains)) {
+            const items = data.catalog.filter(i => i.domain === key);
+            if (items.length) html += `<h4 style="margin:1rem 0 .4rem">${escHtml(name)}</h4>` + items.map(row).join('');
+        }
+        if (data.custom.length) {
+            html += '<h4 style="margin:1rem 0 .4rem">Étapes personnelles</h4>' + data.custom.map(r => {
+                const age = r.age_months != null ? ` (à ${monthsLabel(r.age_months)})` : '';
+                return `<div class="milestone-row done"><div><strong>⭐ ${escHtml(r.label)}</strong><br><span style="font-size:.85rem">le ${formatDate(r.achieved_on)}${age}</span></div>
+                    <button class="btn btn-secondary btn-sm" data-on-click="BabyApp.deleteMilestone(${r.id})" aria-label="Retirer cette étape">Retirer</button></div>`;
+            }).join('');
+        }
+        el.innerHTML = html;
+        const cd = document.getElementById('ms-custom-date');
+        if (cd && !cd.value) { cd.value = today; cd.max = today; }
+    }
+
+    function postMilestone(body) {
+        return api(`/api/baby/${state.babyId}/milestones`, { method: 'POST', body: JSON.stringify(body) }).then(res => {
+            if (res.success) renderMilestones(res); else alert(res.error || "Impossible d'enregistrer cette étape.");
+            return res;
+        });
+    }
+
+    function noteMilestone(code) {
+        postMilestone({ code, achieved_on: document.getElementById('ms-date-' + code).value });
+    }
+
+    function addCustomMilestone() {
+        const label = document.getElementById('ms-custom-label').value.trim();
+        const date = document.getElementById('ms-custom-date').value;
+        if (!label || !date) { alert('Indiquez le nom de l\'étape et la date.'); return; }
+        postMilestone({ label, achieved_on: date }).then(res => { if (res.success) document.getElementById('ms-custom-label').value = ''; });
+    }
+
+    function deleteMilestone(id) {
+        if (!confirm('Retirer cette étape ?')) return;
+        api(`/api/baby/${state.babyId}/milestones/${id}/delete`, { method: 'POST' }).then(res => { if (res.success) renderMilestones(res); });
+    }
+
     // ── Consultations tab ─────────────────────────────────────
 
     function loadConsultations() {
@@ -803,8 +872,8 @@ var BabyApp = (() => {
                     <strong>${formatDatetime(c.consult_at)}</strong>
                     ${c.practitioner ? `<span class="consult-practitioner">👨‍⚕️ ${escHtml(c.practitioner)}</span>` : ''}
                     <div class="consult-actions">
-                        <button class="btn-icon-sm" onclick="BabyApp.editConsultation(${c.id})" title="Modifier">✏️</button>
-                        <button class="btn-icon-sm" onclick="BabyApp.deleteConsultation(${c.id})" title="Supprimer">🗑️</button>
+                        <button class="btn-icon-sm" data-on-click="BabyApp.editConsultation(${c.id})" title="Modifier">✏️</button>
+                        <button class="btn-icon-sm" data-on-click="BabyApp.deleteConsultation(${c.id})" title="Supprimer">🗑️</button>
                     </div>
                 </div>
                 ${c.details ? `<p class="consult-details">${escHtml(c.details)}</p>` : ''}
@@ -880,6 +949,7 @@ var BabyApp = (() => {
         openPregnancyConsultation, addImageField, previewImage, savePregnancyConsultation,
         deletePregConsult, deletePregnancyImage, openLightbox,
         openBirthForm, saveBirth,
+        loadMilestones, noteMilestone, addCustomMilestone, deleteMilestone,
         openConsultationForm, saveConsultation, editConsultation, deleteConsultation,
         closeModal,
         copyBirthListLink, addBirthListItem, deleteBirthListItem,

@@ -52,8 +52,6 @@ class CalendarFeedController extends BaseController
 
     private function feedUrl(string $token): string
     {
-        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        return $scheme . '://' . $host . BASE_URL . '/calendar-feed/' . $token . '.ics';
+        return \App\Core\Url::absolute('/calendar-feed/' . $token . '.ics');
     }
 }

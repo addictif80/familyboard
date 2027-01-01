@@ -25,6 +25,16 @@ class Database
                 // NOW() always store UTC, regardless of the MySQL server config.
                 self::$instance->exec("SET time_zone = '+00:00'");
             } catch (PDOException $e) {
+                // Journal (sans mot de passe) : sans lui, une base injoignable ne laissait aucune trace côté serveur.
+                error_log('[Database] connexion impossible : ' . preg_replace('/password=\S+/i', 'password=***', $e->getMessage()));
+                // En ligne de commande (cron, tests, outils) : code de sortie non nul. Avant, « die() » sortait avec 0 : un test ou une
+                // tâche cron lancé sans base accessible paraissait réussi.
+                if (PHP_SAPI === 'cli') {
+                    fwrite(STDERR, "Connexion à la base impossible.\n");
+                    exit(2);
+                }
+                http_response_code(503);   // avant : 200, donc invisible pour une supervision
+                header('Content-Type: application/json');
                 die(json_encode(['error' => 'Database connection failed']));
             }
         }
@@ -60,36 +70,22 @@ class Database
     }
 
     /**
-     * Run any .sql migration files that have not yet been applied.
-     * Tracks applied migrations in a `_migrations` table.
+     * Applique les scripts SQL de database/ pas encore appliqués (suivi dans _migrations) : voir App\Core\Migrator
+     * (ordre, plusieurs passes, échecs notés une fois avec délai croissant, chemin rapide).
+     * Désactivable (déploiement avec tools/migrate.php) : constante AUTO_MIGRATE à false ou variable d'environnement AUTO_MIGRATE=0.
      */
     public static function autoMigrate(string $dir): void
     {
-        $pdo = self::getInstance();
+        $off = defined('AUTO_MIGRATE') ? !AUTO_MIGRATE : (getenv('AUTO_MIGRATE') === '0');
+        if ($off) return;
+        $state = defined('BASE_PATH') && is_dir(BASE_PATH . '/storage') && is_writable(BASE_PATH . '/storage') ? BASE_PATH . '/storage/migrations.state' : null;
+        (new Migrator(self::getInstance(), $dir, '_migrations', $state, fn (string $m) => error_log($m)))->run();
+    }
 
-        $pdo->exec("CREATE TABLE IF NOT EXISTS _migrations (
-            filename   VARCHAR(255) PRIMARY KEY,
-            applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-
-        $applied = $pdo->query("SELECT filename FROM _migrations")
-                       ->fetchAll(PDO::FETCH_COLUMN);
-        $applied = array_flip($applied);
-
-        $files = glob($dir . '/*.sql') ?: [];
-        sort($files);
-
-        foreach ($files as $file) {
-            $name = basename($file);
-            if (isset($applied[$name])) continue;
-
-            try {
-                $pdo->exec((string)file_get_contents($file));
-                $pdo->prepare("INSERT INTO _migrations (filename) VALUES (?)")
-                    ->execute([$name]);
-            } catch (\PDOException $e) {
-                error_log("Migration $name failed: " . $e->getMessage());
-            }
-        }
+    /** Migrator de l'application (outil en ligne de commande, page Santé). */
+    public static function migrator(string $dir): Migrator
+    {
+        $state = defined('BASE_PATH') && is_dir(BASE_PATH . '/storage') && is_writable(BASE_PATH . '/storage') ? BASE_PATH . '/storage/migrations.state' : null;
+        return new Migrator(self::getInstance(), $dir, '_migrations', $state, fn (string $m) => error_log($m));
     }
 }

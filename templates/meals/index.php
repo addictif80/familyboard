@@ -13,8 +13,8 @@ use App\Core\Ui;
     <div class="page-head-actions">
         <a href="<?= BASE_URL ?>/meals?start=<?= $prevWeek ?>" class="btn btn-ghost btn-sm" title="Semaine précédente">←</a>
         <a href="<?= BASE_URL ?>/meals?start=<?= $nextWeek ?>" class="btn btn-ghost btn-sm" title="Semaine suivante">→</a>
-        <button class="btn btn-secondary btn-sm" onclick="addWeekIngredientsToShoppingList('<?= $start ?>')">🛒 Ajouter à la liste de courses</button>
-        <button class="btn btn-primary btn-sm" data-quick-add onclick="openRecipeModal()">+ Recette</button>
+        <button class="btn btn-secondary btn-sm" data-on-click="addWeekIngredientsToShoppingList('<?= $start ?>')">🛒 Ajouter à la liste de courses</button>
+        <button class="btn btn-primary btn-sm" data-quick-add data-on-click="openRecipeModal()">+ Recette</button>
     </div>
 </div>
 
@@ -35,7 +35,7 @@ use App\Core\Ui;
             <?php foreach ($days as $d): ?>
                 <?php $meal = $week[$d . '_' . $type] ?? null; ?>
                 <div class="meal-cell <?= $meal ? 'is-filled' : 'is-empty' ?> <?= $d === $todayStr ? 'is-today' : '' ?>"
-                     onclick='openMealModal(<?= json_encode($d) ?>, <?= json_encode($type) ?>, <?= json_encode($label) ?>, <?= json_encode($meal) ?>)'>
+                     data-on-click='openMealModal(<?= json_encode($d) ?>, <?= json_encode($type) ?>, <?= json_encode($label) ?>, <?= json_encode($meal) ?>)'>
                     <?php if ($meal): ?>
                         <span class="meal-cell-title"><?= htmlspecialchars($meal['recipe_title'] ?? $meal['custom_title'] ?? '') ?></span>
                     <?php else: ?>
@@ -79,9 +79,9 @@ use App\Core\Ui;
             <?php if ($lineCount > 4): ?><li class="more">+ <?= $lineCount - 4 ?> autre(s)</li><?php endif; ?>
         </ul>
         <div class="recipe-card-actions">
-            <button class="btn btn-secondary btn-sm" onclick='openRecipeModal(<?= json_encode($r) ?>)'>✏️ Modifier</button>
-            <button class="btn btn-secondary btn-sm" onclick="addIngredientsToShoppingList(<?= $r['id'] ?>)">🛒 Courses</button>
-            <button class="btn btn-icon-sm" onclick="deleteRecipe(<?= $r['id'] ?>)" title="Supprimer">🗑</button>
+            <button class="btn btn-secondary btn-sm" data-on-click='openRecipeModal(<?= json_encode($r) ?>)'>✏️ Modifier</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="addIngredientsToShoppingList(<?= $r['id'] ?>)">🛒 Courses</button>
+            <button class="btn btn-icon-sm" data-on-click="deleteRecipe(<?= $r['id'] ?>)" title="Supprimer">🗑</button>
         </div>
     </div>
     <?php endforeach; ?>
@@ -119,7 +119,7 @@ use App\Core\Ui;
 <?php Ui::wizardStep('Que mange-t-on ?', 'Choisissez une recette, ou écrivez un texte libre.', 'Repas'); ?>
 <div class="form-group">
                 <label for="meal-recipe-select">Recette</label>
-                <select id="meal-recipe-select" onchange="document.getElementById('meal-custom-title').disabled = !!this.value" data-recap="Recette">
+                <select id="meal-recipe-select" data-on-change="fb.disabledIf('meal-custom-title', this.value)" data-recap="Recette">
                     <option value="">— Aucune (texte libre) —</option>
                     <?php foreach ($recipes as $r): ?>
                         <option value="<?= $r['id'] ?>"><?= htmlspecialchars($r['title']) ?></option>

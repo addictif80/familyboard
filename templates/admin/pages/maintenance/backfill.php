@@ -8,7 +8,7 @@
             <form method="POST" action="<?= BASE_URL ?>/admin/storage/backfill"><?= \App\Core\Csrf::field() ?>
                 <button type="submit" class="btn btn-secondary btn-sm">▶️ Lancer en simulation</button>
             </form>
-            <form method="POST" action="<?= BASE_URL ?>/admin/storage/backfill" onsubmit="return confirm('Appliquer le rattrapage ? Les fichiers legacy (avatars, photos) seront déplacés hors de public/uploads/ et les colonnes correspondantes mises à jour. Action idempotente, sans suppression de données.');"><?= \App\Core\Csrf::field() ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/storage/backfill" data-on-submit="" data-confirm="Appliquer le rattrapage ? Les fichiers legacy (avatars, photos) seront déplacés hors de public/uploads/ et les colonnes correspondantes mises à jour. Action idempotente, sans suppression de données."><?= \App\Core\Csrf::field() ?>
                 <input type="hidden" name="apply" value="1">
                 <button type="submit" class="btn btn-primary btn-sm">✅ Appliquer</button>
             </form>

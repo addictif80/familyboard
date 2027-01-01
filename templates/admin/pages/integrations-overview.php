@@ -31,7 +31,7 @@ $testable = count(array_filter($integrationsOverview, fn($i) => $i['configured']
     <?php endforeach; ?>
     </tbody>
 </table>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () {
     var table = document.getElementById('checks-table');
     var labels = { ok: ['admin-badge-ok', 'Fonctionne'], fail: ['admin-badge-danger', 'En échec'] };

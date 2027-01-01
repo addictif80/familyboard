@@ -26,7 +26,7 @@ if (!$child) {
                         <?php if ($reserved): ?>
                             <span class="u-danger">🎁 Réservé par <?= htmlspecialchars($item['reserved_by_name']) ?></span>
                         <?php else: ?>
-                            <button class="btn btn-primary btn-sm" onclick="reserveChildWishlistItem(<?= $item['id'] ?>)">Je le prends</button>
+                            <button class="btn btn-primary btn-sm" data-on-click="reserveChildWishlistItem(<?= $item['id'] ?>)">Je le prends</button>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -61,7 +61,7 @@ if (!$child) {
 @media (max-width: 560px) { .gift-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 const LIST_TOKEN = <?= json_encode($params['token'] ?? '') ?>;
 const STORAGE_KEY = 'fb-child-wishlist-reservations-' + LIST_TOKEN;
 
@@ -85,7 +85,7 @@ function renderMyReservations() {
         const card = document.querySelector(`[data-item-id="${itemId}"] .item-status`);
         if (card && card.querySelector('button')) {
             card.innerHTML = '<span style="color:var(--success)">✅ Réservé par vous</span> '
-                + `<button class="btn btn-secondary btn-sm" onclick="unreserveChildWishlistItem(${itemId})">Annuler</button>`;
+                + `<button class="btn btn-secondary btn-sm" data-on-click="unreserveChildWishlistItem(${itemId})">Annuler</button>`;
         }
     });
 }

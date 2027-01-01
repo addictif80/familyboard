@@ -7,6 +7,10 @@
             <div class="form-group">
                 <label><input type="checkbox" name="sub_billing_enabled" value="1" <?= $subBillingEnabled ? 'checked' : '' ?>> Activer la facturation (restreint les modules Premium aux abonnés)</label>
             </div>
+            <div class="form-group">
+                <label><input type="checkbox" name="sub_trial_no_card" value="1" <?= !empty($subTrialNoCard) ? 'checked' : '' ?>> Essai gratuit sans carte bancaire</label>
+                <small class="form-hint">Décoché (défaut) : l'essai passe par Stripe et exige une carte. Coché : une nouvelle famille obtient l'accès Premium tout de suite, sans carte ; un seul essai par famille ; à la fin, elle choisit Premium ou l'offre Gratuite. Les essais Stripe déjà en cours ne changent pas.</small>
+            </div>
             <div class="form-row">
                 <div class="form-group">
                     <label>Durée de l'essai gratuit (jours)</label>

@@ -22,7 +22,7 @@
     <?php endforeach; ?>
     </tbody>
 </table>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 (function () {
     var input = document.getElementById('fam-filter'), rows = document.querySelectorAll('#fam-table tbody tr');
     input.addEventListener('input', function () {

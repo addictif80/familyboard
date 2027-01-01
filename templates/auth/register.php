@@ -37,11 +37,11 @@ ob_start();
         <div id="family-choice">
             <div class="radio-group">
                 <label class="radio-option">
-                    <input type="radio" name="family_type" value="new" checked onchange="toggleFamilyType(this)">
+                    <input type="radio" name="family_type" value="new" checked data-on-change="toggleFamilyType(this)">
                     <span>Créer une nouvelle famille</span>
                 </label>
                 <label class="radio-option">
-                    <input type="radio" name="family_type" value="join" onchange="toggleFamilyType(this)">
+                    <input type="radio" name="family_type" value="join" data-on-change="toggleFamilyType(this)">
                     <span>Rejoindre une famille existante</span>
                 </label>
             </div>
@@ -76,7 +76,7 @@ ob_start();
 
     <p class="auth-link">Déjà inscrit ? <a href="<?= BASE_URL ?>/login">Se connecter</a></p>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 function toggleFamilyType(el) {
     document.getElementById('new-family-section').style.display = el.value === 'new' ? '' : 'none';
     document.getElementById('join-family-section').style.display = el.value === 'join' ? '' : 'none';

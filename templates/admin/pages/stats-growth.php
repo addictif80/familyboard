@@ -37,3 +37,24 @@ $bucket = $statsPeriod['bucket'];
         <?php endif; ?>
     </figure>
 </div>
+<figure class="viz viz-wide">
+    <figcaption class="viz-title">Entonnoir des familles inscrites sur la période (<?= htmlspecialchars($statsPeriod['label']) ?>)</figcaption>
+    <?php if (($g['funnel']['base'] ?? 0) === 0): ?>
+        <p class="viz-empty">Aucune famille inscrite sur cette période.</p>
+    <?php else: ?>
+    <table class="admin-table">
+        <thead><tr><th>Étape</th><th>Familles</th><th>Part</th><th></th></tr></thead>
+        <tbody>
+        <?php foreach ($g['funnel']['stages'] as $st): ?>
+            <tr>
+                <td><?= htmlspecialchars($st['label']) ?></td>
+                <td><?= (int)$st['count'] ?><?= $st['of'] !== $g['funnel']['base'] ? ' / ' . (int)$st['of'] : '' ?></td>
+                <td><?= $st['pct'] !== null ? (int)$st['pct'] . ' %' : '—' ?></td>
+                <td><small><?= htmlspecialchars($st['hint']) ?></small></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    <p class="viz-note">Petits effectifs : à lire comme une tendance, pas comme une mesure précise. Les pourcentages suivent des dénominateurs différents quand c'est indiqué (« / N »). Les familles créées avant le déploiement du choix des modules sont comptées « configuration terminée » d'office : l'étape n'est fiable que pour les inscriptions plus récentes.</p>
+    <?php endif; ?>
+</figure>

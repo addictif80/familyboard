@@ -34,7 +34,7 @@ if ($_adminBlockingModal):
         </div>
     </div>
 </div>
-<script>
+<script nonce="<?= \App\Core\Csp::nonce() ?>">
 document.addEventListener('DOMContentLoaded', function () { openModal('admin-blocking-modal'); });
 </script>
 <?php unset($_adminBlockingModal, $_blockAccent); ?>

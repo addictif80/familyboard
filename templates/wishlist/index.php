@@ -30,7 +30,7 @@ foreach ($friendItems as $it) {
 }
 ?>
 <?php ob_start(); ?>
-    <button class="btn btn-primary" data-quick-add onclick="openWishlistModal()">+ Ajouter un souhait</button>
+    <button class="btn btn-primary" data-quick-add data-on-click="openWishlistModal()">+ Ajouter un souhait</button>
 <?php $__ph = ob_get_clean(); Ui::pageStart('Liste de cadeaux', '🎁', '', $__ph); ?>
 
 <?php Ui::note('Notez ce qui vous ferait plaisir : les autres membres de la famille peuvent réserver un cadeau en secret pour éviter les doublons. <strong>Vous ne voyez jamais si l\'un de vos souhaits est réservé ou déjà acheté</strong>, pour préserver la surprise.', '🎁'); ?>
@@ -60,10 +60,10 @@ foreach ($friendItems as $it) {
 
             <?php if ($isMe): ?>
                 <div class="u-row-wrap u-mt-sm">
-                    <button class="btn btn-secondary btn-sm" onclick="openWishlistModal(<?= htmlspecialchars(json_encode($it), ENT_QUOTES) ?>)">✏️ Modifier</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteWishlistItem(<?= (int)$it['id'] ?>)">🗑️</button>
+                    <button class="btn btn-secondary btn-sm" data-on-click="openWishlistModal(<?= htmlspecialchars(json_encode($it), ENT_QUOTES) ?>)">✏️ Modifier</button>
+                    <button class="btn btn-danger btn-sm" data-on-click="deleteWishlistItem(<?= (int)$it['id'] ?>)">🗑️</button>
                     <?php if (!$it['image_path'] && $it['url']): ?>
-                        <button class="btn btn-secondary btn-sm" onclick="refreshWishlistImage(<?= (int)$it['id'] ?>)">🔄 Récupérer l'image</button>
+                        <button class="btn btn-secondary btn-sm" data-on-click="refreshWishlistImage(<?= (int)$it['id'] ?>)">🔄 Récupérer l'image</button>
                     <?php endif; ?>
                 </div>
             <?php else: ?>
@@ -71,18 +71,18 @@ foreach ($friendItems as $it) {
                     <?php if (!empty($it['is_purchased'])): ?>
                         <span class="badge badge-ok">✅ Acheté</span>
                         <?php if (!empty($it['is_reserved_by_me'])): ?>
-                            <button class="btn btn-secondary btn-sm" onclick="setWishlistPurchased(<?= (int)$it['id'] ?>, false)">Annuler « acheté »</button>
+                            <button class="btn btn-secondary btn-sm" data-on-click="setWishlistPurchased(<?= (int)$it['id'] ?>, false)">Annuler « acheté »</button>
                         <?php endif; ?>
                     <?php elseif (!empty($it['reserved_by'])): ?>
                         <?php if (!empty($it['is_reserved_by_me'])): ?>
                             <span class="badge">🎀 Réservé par vous</span>
-                            <button class="btn btn-primary btn-sm" onclick="setWishlistPurchased(<?= (int)$it['id'] ?>, true)">Marquer acheté</button>
-                            <button class="btn btn-secondary btn-sm" onclick="unreserveWishlistItem(<?= (int)$it['id'] ?>)">Annuler</button>
+                            <button class="btn btn-primary btn-sm" data-on-click="setWishlistPurchased(<?= (int)$it['id'] ?>, true)">Marquer acheté</button>
+                            <button class="btn btn-secondary btn-sm" data-on-click="unreserveWishlistItem(<?= (int)$it['id'] ?>)">Annuler</button>
                         <?php else: ?>
                             <span class="badge">🎀 Réservé par <?= htmlspecialchars($it['reserved_by_user_name']) ?></span>
                         <?php endif; ?>
                     <?php else: ?>
-                        <button class="btn btn-primary btn-sm" onclick="reserveWishlistItem(<?= (int)$it['id'] ?>)">🎀 Réserver ce cadeau</button>
+                        <button class="btn btn-primary btn-sm" data-on-click="reserveWishlistItem(<?= (int)$it['id'] ?>)">🎀 Réserver ce cadeau</button>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
@@ -125,18 +125,18 @@ foreach ($friendItems as $it) {
                     <?php if (!empty($it['is_purchased'])): ?>
                         <span class="badge badge-ok">✅ Acheté</span>
                         <?php if (!empty($it['is_reserved_by_me'])): ?>
-                            <button class="btn btn-secondary btn-sm" onclick="setWishlistPurchased(<?= (int)$it['id'] ?>, false)">Annuler « acheté »</button>
+                            <button class="btn btn-secondary btn-sm" data-on-click="setWishlistPurchased(<?= (int)$it['id'] ?>, false)">Annuler « acheté »</button>
                         <?php endif; ?>
                     <?php elseif (!empty($it['reserved_by'])): ?>
                         <?php if (!empty($it['is_reserved_by_me'])): ?>
                             <span class="badge">🎀 Réservé par vous</span>
-                            <button class="btn btn-primary btn-sm" onclick="setWishlistPurchased(<?= (int)$it['id'] ?>, true)">Marquer acheté</button>
-                            <button class="btn btn-secondary btn-sm" onclick="unreserveWishlistItem(<?= (int)$it['id'] ?>)">Annuler</button>
+                            <button class="btn btn-primary btn-sm" data-on-click="setWishlistPurchased(<?= (int)$it['id'] ?>, true)">Marquer acheté</button>
+                            <button class="btn btn-secondary btn-sm" data-on-click="unreserveWishlistItem(<?= (int)$it['id'] ?>)">Annuler</button>
                         <?php else: ?>
                             <span class="badge">🎀 Réservé par <?= htmlspecialchars($it['reserved_by_user_name']) ?></span>
                         <?php endif; ?>
                     <?php else: ?>
-                        <button class="btn btn-primary btn-sm" onclick="reserveWishlistItem(<?= (int)$it['id'] ?>)">🎀 Réserver ce cadeau</button>
+                        <button class="btn btn-primary btn-sm" data-on-click="reserveWishlistItem(<?= (int)$it['id'] ?>)">🎀 Réserver ce cadeau</button>
                     <?php endif; ?>
                 </div>
             </div>
@@ -150,7 +150,7 @@ foreach ($friendItems as $it) {
 
 <h3 style="display:flex;align-items:center;justify-content:space-between;margin:1.5rem 0 .75rem">
     🧒 Listes des enfants
-    <button class="btn btn-secondary btn-sm" onclick="openNewWishlistChildModal()">+ Ajouter un enfant</button>
+    <button class="btn btn-secondary btn-sm" data-on-click="openNewWishlistChildModal()">+ Ajouter un enfant</button>
 </h3>
 <p style="color:var(--text-muted);font-size:.82rem;margin-bottom:1rem">
     Pour un enfant qui n'a pas de compte : vous gérez sa liste depuis ici, et partagez le lien
@@ -171,8 +171,8 @@ foreach ($friendItems as $it) {
             <?= htmlspecialchars($fc['name']) ?>
         </h3>
         <div class="u-row-gap">
-            <button class="btn btn-secondary btn-sm" onclick="copyChildWishlistLink('<?= htmlspecialchars($childTokens[$childId]) ?>')">🔗 Copier le lien</button>
-            <button class="btn btn-primary btn-sm" onclick="openWishlistModal(null, <?= $childId ?>)">+ Ajouter un souhait</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="copyChildWishlistLink('<?= htmlspecialchars($childTokens[$childId]) ?>')">🔗 Copier le lien</button>
+            <button class="btn btn-primary btn-sm" data-on-click="openWishlistModal(null, <?= $childId ?>)">+ Ajouter un souhait</button>
         </div>
     </div>
     <?php if (empty($childItems[$childId])): ?>
@@ -190,10 +190,10 @@ foreach ($friendItems as $it) {
             <?php if ($it['price']): ?><p class="u-fs-85">💰 <?= number_format((float)$it['price'], 2, ',', ' ') ?> €</p><?php endif; ?>
             <?php if ($it['url']): ?><p><a href="<?= htmlspecialchars($it['url']) ?>" target="_blank" rel="noopener noreferrer nofollow">🔗 Voir le produit</a></p><?php endif; ?>
             <div class="u-row-wrap u-mt-sm">
-                <button class="btn btn-secondary btn-sm" onclick="openWishlistModal(<?= htmlspecialchars(json_encode($it), ENT_QUOTES) ?>, <?= $childId ?>)">✏️ Modifier</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteWishlistItem(<?= (int)$it['id'] ?>)">🗑️</button>
+                <button class="btn btn-secondary btn-sm" data-on-click="openWishlistModal(<?= htmlspecialchars(json_encode($it), ENT_QUOTES) ?>, <?= $childId ?>)">✏️ Modifier</button>
+                <button class="btn btn-danger btn-sm" data-on-click="deleteWishlistItem(<?= (int)$it['id'] ?>)">🗑️</button>
                 <?php if (!$it['image_path'] && $it['url']): ?>
-                    <button class="btn btn-secondary btn-sm" onclick="refreshWishlistImage(<?= (int)$it['id'] ?>)">🔄 Récupérer l'image</button>
+                    <button class="btn btn-secondary btn-sm" data-on-click="refreshWishlistImage(<?= (int)$it['id'] ?>)">🔄 Récupérer l'image</button>
                 <?php endif; ?>
             </div>
         </div>

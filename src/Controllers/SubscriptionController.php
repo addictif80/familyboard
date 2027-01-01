@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Core\Session;
+use App\Core\StripeEventLog;
 use App\Core\StripeGateway;
 use App\Models\AppSetting;
 use App\Models\Family;
@@ -17,6 +18,11 @@ class SubscriptionController extends BaseController
     public function index(array $params): void
     {
         $this->requireAuth();
+        // Retour du paiement (essai démarré) : le fondateur choisit maintenant ses modules, avec toute l'offre disponible.
+        if (!empty($_GET['success']) && (Session::user()['role'] ?? '') === 'admin') {
+            $fam = \App\Models\Family::findById((int)Session::user()['family_id']);
+            if ($fam && empty($fam['onboarding_completed_at'])) { header('Location: ' . BASE_URL . '/onboarding/modules'); exit; }
+        }
         $upsell = trim($_GET['upsell'] ?? '');
         $qs = [];
         if ($upsell !== '') $qs['upsell'] = $upsell;
@@ -61,6 +67,8 @@ class SubscriptionController extends BaseController
         $familyId = (int)$user['family_id'];
         if ($user['role'] === 'admin') {
             FamilySubscription::confirmFreeTier($familyId);
+            header('Location: ' . BASE_URL . '/onboarding/modules?after=free');
+            exit;
         }
         header('Location: ' . BASE_URL . '/');
         exit;
@@ -116,6 +124,9 @@ class SubscriptionController extends BaseController
         if (!FamilySubscription::hasUsedTrial($familyId)) {
             $trialDays = (int)(AppSetting::get('sub_trial_days') ?? '14');
             if ($trialDays > 0) $subscriptionData['trial_period_days'] = $trialDays;
+        } elseif (($left = FamilySubscription::remainingTrialDays($familyId)) > 0) {
+            // Essai local sans carte en cours : on s'abonne sans perdre les jours restants (premier prélèvement à la fin de l'essai).
+            $subscriptionData['trial_period_days'] = $left;
         }
 
         try {
@@ -128,8 +139,8 @@ class SubscriptionController extends BaseController
                 // tableau de bord Stripe) — le client les saisit lui-même sur la page Checkout,
                 // aucun stockage ni logique de validation à construire ici.
                 'allow_promotion_codes' => true,
-                'success_url' => BASE_URL . '/abonnement?success=1',
-                'cancel_url' => BASE_URL . '/abonnement?canceled=1',
+                'success_url' => \App\Core\Url::absolute('/abonnement?success=1'),
+                'cancel_url' => \App\Core\Url::absolute('/abonnement?canceled=1'),
                 'metadata' => ['family_id' => $familyId, 'plan_id' => $planId],
             ]);
         } catch (\Throwable $e) {
@@ -163,7 +174,7 @@ class SubscriptionController extends BaseController
         try {
             $portalSession = $stripe->billingPortal->sessions->create([
                 'customer' => $sub['stripe_customer_id'],
-                'return_url' => BASE_URL . '/abonnement',
+                'return_url' => \App\Core\Url::absolute('/abonnement'),
             ]);
         } catch (\Throwable $e) {
             Session::flash('error', "Impossible de contacter Stripe pour le moment.");
@@ -192,9 +203,23 @@ class SubscriptionController extends BaseController
             exit;
         }
 
+        $obj = $event->data->object;
+        $type = (string)$event->type;
+        $eventId = (string)($event->id ?? '');
+        $log = $eventId !== '' ? StripeEventLog::claim($eventId, $type, StripeEventLog::objectId($type, $obj), (int)($event->created ?? 0)) : StripeEventLog::CLAIMED;
+        if ($log === StripeEventLog::BUSY) {
+            http_response_code(409);          // traité en ce moment par une autre requête : Stripe relivrera
+            echo 'busy';
+            return;
+        }
+        if ($log === StripeEventLog::DUPLICATE || $log === StripeEventLog::STALE) {
+            http_response_code(200);          // déjà traité, ou périmé : rien à faire, et surtout ne pas relivrer
+            echo $log;
+            return;
+        }
+
         try {
-            $obj = $event->data->object;
-            switch ($event->type) {
+            switch ($type) {
                 case 'checkout.session.completed':
                     if (!empty($obj->subscription)) {
                         $stripe = StripeGateway::client();
@@ -215,8 +240,15 @@ class SubscriptionController extends BaseController
                     break;
             }
         } catch (\Throwable $e) {
-            error_log('Stripe webhook handling error: ' . $e->getMessage());
+            // Avant : l'erreur était avalée et la réponse restait 200, donc Stripe ne relivrait jamais l'événement et l'abonnement
+            // restait faux. Maintenant : événement marqué en échec et réponse 500, Stripe relivre (avec délais croissants, jusqu'à 3 jours).
+            error_log('Stripe webhook handling error (' . $type . ' ' . $eventId . ') : ' . $e->getMessage());
+            if ($eventId !== '') StripeEventLog::failed($eventId, $e->getMessage());
+            http_response_code(500);
+            echo 'error';
+            return;
         }
+        if ($eventId !== '') StripeEventLog::done($eventId);
 
         http_response_code(200);
         echo 'ok';
@@ -233,6 +265,7 @@ class SubscriptionController extends BaseController
         match ($kind) {
             'storage_member' => $this->syncMemberStorageSubscriptionObject($stripeSub),
             'storage_family' => $this->syncFamilyStorageSubscriptionObject($stripeSub),
+            'pack' => $this->syncPackSubscriptionObject($stripeSub),
             default => $this->syncSubscriptionObject($stripeSub),
         };
     }
@@ -294,6 +327,32 @@ class SubscriptionController extends BaseController
         } elseif ($status !== 'canceled') {
             $id = \App\Models\FamilyStorageSubscription::create($familyId, (int)$payer['id'], $productId, $stripeSub->id);
             if ($status !== 'active') \App\Models\FamilyStorageSubscription::updateStatus($id, $status);
+        }
+    }
+
+    /** Pack thématique (metadata.kind = 'pack', family_id, pack_id) : donne accès aux modules du pack, jamais au reste de Premium.
+     *  Le payeur doit être un membre de la famille indiquée dans les métadonnées (défense en profondeur : les métadonnées sont posées par notre propre Checkout). */
+    private function syncPackSubscriptionObject($stripeSub): void
+    {
+        $meta = $stripeSub->metadata;
+        $familyId = (int)($meta->family_id ?? 0);
+        $packId = (int)($meta->pack_id ?? 0);
+        $status = self::STORAGE_STATUS_MAP[$stripeSub->status] ?? null;
+        if (!$familyId || !$packId || !$status) return;
+        if ($status === 'grace') $status = 'past_due';
+
+        $payer = \App\Models\User::findByStripeCustomerId($stripeSub->customer);
+        if (!$payer || (int)$payer['family_id'] !== $familyId || !\App\Models\Pack::findById($packId)) {
+            error_log('Stripe pack webhook ignoré : payeur, famille ou pack incohérent (subscription ' . $stripeSub->id . ')');
+            return;
+        }
+
+        $existing = \App\Models\FamilyPack::findByStripeSubscriptionId($stripeSub->id);
+        if ($existing) {
+            $status === 'canceled' ? \App\Models\FamilyPack::cancel((int)$existing['id']) : \App\Models\FamilyPack::updateStatus((int)$existing['id'], $status);
+        } elseif ($status !== 'canceled') {
+            $id = \App\Models\FamilyPack::create($familyId, (int)$payer['id'], $packId, $stripeSub->id);
+            if ($status !== 'active') \App\Models\FamilyPack::updateStatus($id, $status);
         }
     }
 
