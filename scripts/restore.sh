@@ -20,7 +20,7 @@
 . "$(dirname "${BASH_SOURCE[0]}")/backup-lib.sh"
 
 ARCHIVE="${1:-}"
-[ -n "$ARCHIVE" ] && [ -f "$ARCHIVE" ] || die "usage : restore.sh ARCHIVE [--target-db NOM] [--target-dir DOSSIER] [--production] [--db-only]"
+if [ -z "$ARCHIVE" ] || [ ! -f "$ARCHIVE" ]; then die "usage : restore.sh ARCHIVE [--target-db NOM] [--target-dir DOSSIER] [--production] [--db-only]"; fi
 shift
 TARGET_DB=""; TARGET_DIR=""; PRODUCTION=0; DB_ONLY=0
 while [ $# -gt 0 ]; do
@@ -58,7 +58,7 @@ case "$ARCHIVE" in
     *) die "extension d'archive inconnue : $ARCHIVE" ;;
 esac
 SET="$(find "$WORK" -maxdepth 1 -type d -name 'familyboard-2*' | head -n 1)"
-[ -n "$SET" ] && [ -f "$SET/manifest.json" ] || die "archive sans manifeste : ce n'est pas une sauvegarde FamilyBoard"
+if [ -z "$SET" ] || [ ! -f "$SET/manifest.json" ]; then die "archive sans manifeste : ce n'est pas une sauvegarde FamilyBoard"; fi
 log "sauvegarde du $(php -r 'echo json_decode(file_get_contents($argv[1]), true)["created_at"] ?? "?";' "$SET/manifest.json")"
 
 # 3. Destination

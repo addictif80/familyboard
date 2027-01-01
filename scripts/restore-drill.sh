@@ -22,7 +22,7 @@ ARCHIVE="${1:-}"
 if [ -z "$ARCHIVE" ]; then
     ARCHIVE="$(find "$BACKUP_DIR" -maxdepth 1 -type f -name 'familyboard-2*.tar.gz*' ! -name '*.sha256' | sort | tail -n 1)"
 fi
-[ -n "$ARCHIVE" ] && [ -f "$ARCHIVE" ] || die "aucune sauvegarde à tester dans $BACKUP_DIR"
+if [ -z "$ARCHIVE" ] || [ ! -f "$ARCHIVE" ]; then die "aucune sauvegarde à tester dans $BACKUP_DIR"; fi
 
 fb_pick_tools; need php
 : "${DRILL_TOLERANCE_PCT:=2}"

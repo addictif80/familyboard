@@ -48,7 +48,7 @@ need() { command -v "$1" >/dev/null 2>&1 || die "commande requise introuvable : 
 fb_pick_tools() {
     DUMP_BIN="$(command -v mariadb-dump || command -v mysqldump || true)"
     SQL_BIN="$(command -v mariadb || command -v mysql || true)"
-    [ -n "$DUMP_BIN" ] && [ -n "$SQL_BIN" ] || die "mariadb-dump/mysqldump et mariadb/mysql sont requis"
+    if [ -z "$DUMP_BIN" ] || [ -z "$SQL_BIN" ]; then die "mariadb-dump/mysqldump et mariadb/mysql sont requis"; fi
 }
 
 # Écrit un fichier d'options client (mode 600) avec les identifiants de la base, lus dans la configuration de l'application
