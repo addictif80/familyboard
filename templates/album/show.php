@@ -15,18 +15,18 @@ use App\Core\Ui;
         </div>
         <?php if ($canManage): ?>
         <div class="album-header-actions">
-            <select class="album-wall-scope-select" title="Afficher dans l'onglet Photos du mur" onchange="albumSetWallScope(<?= (int)$album['id'] ?>, this.value)">
+            <select class="album-wall-scope-select" title="Afficher dans l'onglet Photos du mur" data-on-change="albumSetWallScope(<?= (int)$album['id'] ?>, this.value)">
                 <option value="" <?= empty($album['wall_scope']) ? 'selected' : '' ?>>🚫 Pas sur le mur</option>
                 <option value="family" <?= ($album['wall_scope'] ?? '') === 'family' ? 'selected' : '' ?>>🏠 Mur — Famille</option>
                 <option value="personal" <?= ($album['wall_scope'] ?? '') === 'personal' ? 'selected' : '' ?>>🙋 Mur — Amis</option>
                 <option value="network" <?= ($album['wall_scope'] ?? '') === 'network' ? 'selected' : '' ?>>🤝 Mur — Familles amies</option>
             </select>
-            <button class="btn btn-secondary btn-sm" onclick="albumOpenEditModal(<?= (int)$album['id'] ?>, <?= htmlspecialchars(json_encode($album['title']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($album['description'] ?? ''), ENT_QUOTES) ?>)">Renommer</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="albumOpenEditModal(<?= (int)$album['id'] ?>, <?= htmlspecialchars(json_encode($album['title']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($album['description'] ?? ''), ENT_QUOTES) ?>)">Renommer</button>
             <?php if ($user['role'] === 'admin'): ?>
-            <button class="btn btn-secondary btn-sm" onclick="albumOpenShareModal(<?= (int)$album['id'] ?>, <?= htmlspecialchars(json_encode($album['custody_schedule_ids'] ?? '')) ?>)">Partager</button>
-            <button class="btn btn-secondary btn-sm" onclick="albumOpenPublicLinkModal(<?= (int)$album['id'] ?>, <?= htmlspecialchars(json_encode($shareLink ?: null), ENT_QUOTES) ?>)">🔗 Lien public</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="albumOpenShareModal(<?= (int)$album['id'] ?>, <?= htmlspecialchars(json_encode($album['custody_schedule_ids'] ?? '')) ?>)">Partager</button>
+            <button class="btn btn-secondary btn-sm" data-on-click="albumOpenPublicLinkModal(<?= (int)$album['id'] ?>, <?= htmlspecialchars(json_encode($shareLink ?: null), ENT_QUOTES) ?>)">🔗 Lien public</button>
             <?php endif; ?>
-            <button class="btn btn-danger btn-sm" onclick="albumDelete(<?= (int)$album['id'] ?>)">Supprimer l'album</button>
+            <button class="btn btn-danger btn-sm" data-on-click="albumDelete(<?= (int)$album['id'] ?>)">Supprimer l'album</button>
         </div>
         <?php endif; ?>
     </div>
@@ -37,7 +37,7 @@ use App\Core\Ui;
     <form method="POST" action="<?= BASE_URL ?>/albums/<?= (int)$album['id'] ?>/photos" enctype="multipart/form-data"><?= \App\Core\Csrf::field() ?>
         <label class="btn btn-secondary" for="album-photo-input">
             📷 Ajouter des photos
-            <input type="file" id="album-photo-input" name="image" accept="image/*" style="display:none" onchange="this.form.submit()">
+            <input type="file" id="album-photo-input" name="image" accept="image/*" style="display:none" data-on-change="this.form.submit()">
         </label>
     </form>
 </div>
@@ -51,14 +51,14 @@ use App\Core\Ui;
             $photoColor  = $photo['user_color'] ?? '#95A5A6';
         ?>
         <div class="album-photo">
-            <img src="<?= BASE_URL . htmlspecialchars($photo['image_path']) ?>" alt="" loading="lazy" onclick="albumViewPhoto(this.src)">
+            <img src="<?= BASE_URL . htmlspecialchars($photo['image_path']) ?>" alt="" loading="lazy" data-on-click="albumViewPhoto(this.src)">
             <div class="album-photo-meta">
                 <span title="<?= htmlspecialchars($photoAuthor) ?>" style="color:<?= htmlspecialchars($photoColor) ?>">● <?= htmlspecialchars($photoAuthor) ?></span>
                 <?php if ((int)$photo['user_id'] === (int)$user['id']): ?>
-                    <button class="album-photo-delete" onclick="openShareToWallModal(<?= (int)$photo['id'] ?>)" title="Partager sur le mur">📤</button>
+                    <button class="album-photo-delete" data-on-click="openShareToWallModal(<?= (int)$photo['id'] ?>)" title="Partager sur le mur">📤</button>
                 <?php endif; ?>
                 <?php if ($canDeletePhoto): ?>
-                    <button class="album-photo-delete" onclick="albumDeletePhoto(<?= (int)$photo['id'] ?>, this)" title="Supprimer">✕</button>
+                    <button class="album-photo-delete" data-on-click="albumDeletePhoto(<?= (int)$photo['id'] ?>, this)" title="Supprimer">✕</button>
                 <?php endif; ?>
             </div>
         </div>
@@ -88,7 +88,7 @@ use App\Core\Ui;
     <div class="modal">
         <div class="modal-header">
             <h3>🔒 Partager avec le co-parent</h3>
-            <button onclick="closeModal('album-share-modal')">✕</button>
+            <button data-on-click="closeModal('album-share-modal')">✕</button>
         </div>
         <div class="modal-body">
             <input type="hidden" id="album-share-id">
@@ -107,8 +107,8 @@ use App\Core\Ui;
             </div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('album-share-modal')">Annuler</button>
-            <button class="btn btn-primary" onclick="albumSaveShare()">Enregistrer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('album-share-modal')">Annuler</button>
+            <button class="btn btn-primary" data-on-click="albumSaveShare()">Enregistrer</button>
         </div>
     </div>
 </div>
@@ -118,7 +118,7 @@ use App\Core\Ui;
     <div class="modal">
         <div class="modal-header">
             <h3>🔗 Lien public</h3>
-            <button onclick="closeModal('album-public-link-modal')">✕</button>
+            <button data-on-click="closeModal('album-public-link-modal')">✕</button>
         </div>
         <div class="modal-body">
             <input type="hidden" id="album-public-link-album-id">
@@ -128,7 +128,7 @@ use App\Core\Ui;
                 <div class="form-group album-public-link-checkbox">
                     <label><input type="checkbox" id="album-public-link-allow-upload-new"> Autoriser l'ajout de photos par le destinataire</label>
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="albumGeneratePublicLink()">Générer un lien public</button>
+                <button class="btn btn-primary btn-sm" data-on-click="albumGeneratePublicLink()">Générer un lien public</button>
             </div>
 
             <div id="album-public-link-active" style="display:none">
@@ -136,17 +136,17 @@ use App\Core\Ui;
                     <label>Lien à partager</label>
                     <div style="display:flex;gap:.5rem">
                         <input type="text" id="album-public-link-url" readonly class="u-flex-1">
-                        <button class="btn btn-secondary btn-sm" onclick="albumCopyPublicLink()">Copier</button>
+                        <button class="btn btn-secondary btn-sm" data-on-click="albumCopyPublicLink()">Copier</button>
                     </div>
                 </div>
                 <div class="form-group album-public-link-checkbox">
-                    <label><input type="checkbox" id="album-public-link-allow-upload" onchange="albumToggleAllowUpload()"> Autoriser l'ajout de photos par le destinataire</label>
+                    <label><input type="checkbox" id="album-public-link-allow-upload" data-on-change="albumToggleAllowUpload()"> Autoriser l'ajout de photos par le destinataire</label>
                 </div>
-                <button class="btn btn-danger btn-sm" onclick="albumRevokePublicLink()">Révoquer le lien</button>
+                <button class="btn btn-danger btn-sm" data-on-click="albumRevokePublicLink()">Révoquer le lien</button>
             </div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('album-public-link-modal')">Fermer</button>
+            <button class="btn btn-secondary" data-on-click="closeModal('album-public-link-modal')">Fermer</button>
         </div>
     </div>
 </div>
@@ -169,7 +169,7 @@ use App\Core\Ui;
             </div>
 <?php Ui::wizardEnd(); ?>
 <!-- Lightbox -->
-<div class="modal-overlay" id="album-lightbox" style="display:none" onclick="closeModal('album-lightbox')">
+<div class="modal-overlay" id="album-lightbox" style="display:none" data-on-click="closeModal('album-lightbox')">
     <img id="album-lightbox-img" src="" alt="" style="max-width:92vw;max-height:92vh;border-radius:8px">
 </div>
 
