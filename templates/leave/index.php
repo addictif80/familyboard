@@ -11,14 +11,14 @@ $today = date('Y-m-d');
 $upcoming = count(array_filter($leaves, fn($l) => $l['end_date'] >= $today));
 
 Ui::pageStart('Congés familiaux', '🏖️', 'Qui est absent, et quand : visible dans le calendrier',
-    '<button class="btn btn-primary" data-quick-add onclick="openNewLeaveModal()">+ Poser un congé</button>');
+    '<button class="btn btn-primary" data-quick-add data-on-click="openNewLeaveModal()">+ Poser un congé</button>');
 Ui::stats([
     ['icon' => '🏖️', 'value' => $upcoming, 'label' => 'Congés en cours ou à venir'],
     ['icon' => '🗂️', 'value' => count($leaves), 'label' => 'Congés au total'],
 ]);
 
 if (empty($leaves)) {
-    Ui::emptyState('🏖️', 'Aucun congé posé', 'Posez les vacances et absences de chacun : elles apparaissent dans le calendrier familial.', '<button class="btn btn-primary" onclick="openNewLeaveModal()">+ Poser un congé</button>');
+    Ui::emptyState('🏖️', 'Aucun congé posé', 'Posez les vacances et absences de chacun : elles apparaissent dans le calendrier familial.', '<button class="btn btn-primary" data-on-click="openNewLeaveModal()">+ Poser un congé</button>');
 } else { ?>
 <div class="mod-table-wrap">
     <table class="admin-table mod-table">
@@ -31,7 +31,7 @@ if (empty($leaves)) {
                 <td data-label="Du"><?= $fmt($l['start_date']) ?></td>
                 <td data-label="Au"><?= $fmt($l['end_date']) ?></td>
                 <td data-label="Titre"><?= htmlspecialchars($l['title'] ?? '') ?: '—' ?></td>
-                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer le congé" onclick="deleteLeave(<?= $l['id'] ?>)">🗑</button></td>
+                <td class="col-actions" data-label=""><button class="btn-icon" title="Supprimer" aria-label="Supprimer le congé" data-on-click="deleteLeave(<?= $l['id'] ?>)">🗑</button></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
