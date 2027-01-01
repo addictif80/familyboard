@@ -16,10 +16,10 @@
     </p>
     <div class="form-group" style="text-align:left;margin-top:1.5rem">
         <label>Mot de passe FamilyBoard</label>
-        <input type="password" id="connect-storage-password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')connectNextcloudStorage()">
+        <input type="password" id="connect-storage-password" autocomplete="current-password" placeholder="••••••••" data-on-keydown="connectNextcloudStorage()" data-key="Enter">
     </div>
     <p id="connect-storage-error" style="color:var(--danger,#E74C3C);font-size:.85rem;display:none"></p>
-    <button class="btn btn-primary" id="connect-storage-btn" onclick="connectNextcloudStorage()" style="width:100%;margin-top:.5rem">
+    <button class="btn btn-primary" id="connect-storage-btn" data-on-click="connectNextcloudStorage()" style="width:100%;margin-top:.5rem">
         Connecter mon espace de stockage
     </button>
 </div>

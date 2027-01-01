@@ -15,7 +15,7 @@ if ($_modalHighlight):
     <div class="modal" style="max-width:420px;text-align:center">
         <div class="modal-header" style="border-bottom:none">
             <span></span>
-            <button onclick="closeModal('abhd-spotlight-modal')">✕</button>
+            <button data-on-click="closeModal('abhd-spotlight-modal')">✕</button>
         </div>
         <div class="modal-body">
             <a href="<?= BASE_URL ?>/highlights/<?= (int)$_modalHighlight['id'] ?>/go" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
