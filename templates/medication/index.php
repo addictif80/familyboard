@@ -28,15 +28,15 @@ $treatmentCard = function (array $t, string $ownerType, ?int $childId) use ($sch
             <?php if ($t['notes']): ?><li><span class="mod-meta-icon">📝</span><span class="u-muted-sm"><?= htmlspecialchars($t['notes']) ?></span></li><?php endif; ?>
         </ul>
         <div class="mod-card-foot">
-            <button class="btn btn-secondary btn-sm" onclick='openTreatmentModal(<?= $args ?>)'>Modifier</button>
-            <button class="btn btn-ghost btn-sm u-danger" onclick="deleteTreatment(<?= (int)$t['id'] ?>)">Supprimer</button>
+            <button class="btn btn-secondary btn-sm" data-on-click='openTreatmentModal(<?= $args ?>)'>Modifier</button>
+            <button class="btn btn-ghost btn-sm u-danger" data-on-click="deleteTreatment(<?= (int)$t['id'] ?>)">Supprimer</button>
         </div>
     </article>
     <?php
 };
 
 Ui::pageStart('Traitement médical', '💊', 'Rappels de prise par notification push',
-    '<button class="btn btn-primary" data-quick-add onclick="openTreatmentModal(\'user\', null, null)">+ Ajouter un traitement</button>');
+    '<button class="btn btn-primary" data-quick-add data-on-click="openTreatmentModal(\'user\', null, null)">+ Ajouter un traitement</button>');
 
 Ui::note('Votre traitement reste <strong>privé</strong> : aucun autre membre de la famille ne peut le voir. Vous recevez une notification push (sur votre appareil, pas par e-mail) à chaque heure de prise.', '🔒', 'ok');
 
@@ -44,7 +44,7 @@ Ui::panelStart('Mon traitement', count($myTreatments) ? count($myTreatments) . '
 ?>
     <div id="medication-grid-user">
     <?php if (empty($myTreatments)): ?>
-        <?php Ui::emptyState('💊', 'Aucun traitement enregistré', 'Ajoutez un médicament et ses heures de prise pour recevoir un rappel.', '<button class="btn btn-primary" onclick="openTreatmentModal(\'user\', null, null)">+ Ajouter un traitement</button>'); ?>
+        <?php Ui::emptyState('💊', 'Aucun traitement enregistré', 'Ajoutez un médicament et ses heures de prise pour recevoir un rappel.', '<button class="btn btn-primary" data-on-click="openTreatmentModal(\'user\', null, null)">+ Ajouter un traitement</button>'); ?>
     <?php else: ?>
         <div class="mod-grid">
             <?php foreach ($myTreatments as $t) $treatmentCard($t, 'user', null); ?>
@@ -56,7 +56,7 @@ Ui::panelStart('Mon traitement', count($myTreatments) ? count($myTreatments) . '
 <?php if ($isAdmin && $children): ?>
     <?php Ui::note('Le traitement des enfants est visible <strong>uniquement par les administrateurs</strong> de la famille. Les rappels de prise sont envoyés à tous les administrateurs, l\'enfant n\'ayant pas de compte dédié.', '👶'); ?>
     <?php foreach ($children as $c): ?>
-        <?php Ui::panelStart($c['name'], '', '<button class="btn btn-secondary btn-sm" onclick="openTreatmentModal(\'child\', ' . (int)$c['id'] . ', null)">+ Ajouter</button>'); ?>
+        <?php Ui::panelStart($c['name'], '', '<button class="btn btn-secondary btn-sm" data-on-click="openTreatmentModal(\'child\', ' . (int)$c['id'] . ', null)">+ Ajouter</button>'); ?>
         <?php if (empty($childTreatments[$c['id']])): ?>
             <?php Ui::emptyState('💊', 'Aucun traitement enregistré', '', '', extraClass: 'empty-state-compact'); ?>
         <?php else: ?>
@@ -99,14 +99,14 @@ Ui::panelStart('Mon traitement', count($myTreatments) ? count($myTreatments) . '
 <?php Ui::wizardStep('Quand le prendre ?', 'Vous recevrez une notification push à chaque prise.', 'Rappels'); ?>
         <div class="form-group">
             <div class="mod-segmented">
-                <label class="mod-segment"><input type="radio" name="treatment-schedule-type" value="fixed" checked onchange="toggleTreatmentScheduleType()"><span>Heures fixes</span></label>
-                <label class="mod-segment"><input type="radio" name="treatment-schedule-type" value="interval" onchange="toggleTreatmentScheduleType()"><span>Toutes les X heures</span></label>
+                <label class="mod-segment"><input type="radio" name="treatment-schedule-type" value="fixed" checked data-on-change="toggleTreatmentScheduleType()"><span>Heures fixes</span></label>
+                <label class="mod-segment"><input type="radio" name="treatment-schedule-type" value="interval" data-on-change="toggleTreatmentScheduleType()"><span>Toutes les X heures</span></label>
             </div>
         </div>
         <div id="treatment-fixed-times-wrap" class="form-group">
             <label>Heures de prise</label>
             <div id="treatment-fixed-times-list" class="mod-stack"></div>
-            <button type="button" class="btn btn-secondary btn-sm u-mt-sm" onclick="addTreatmentTimeRow()">+ Ajouter une heure</button>
+            <button type="button" class="btn btn-secondary btn-sm u-mt-sm" data-on-click="addTreatmentTimeRow()">+ Ajouter une heure</button>
         </div>
         <div id="treatment-interval-wrap" class="form-group" style="display:none">
             <label>Fréquence</label>
@@ -133,7 +133,7 @@ function addTreatmentTimeRow(value) {
     const row = document.createElement('div');
     row.className = 'treatment-time-row';
     row.innerHTML = `<input type="time" value="${value || ''}" class="treatment-time-input">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="this.parentElement.remove()">✕</button>`;
+        <button type="button" class="btn btn-secondary btn-sm" data-on-click="this.parentElement.remove()">✕</button>`;
     list.appendChild(row);
 }
 
